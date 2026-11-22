@@ -285,9 +285,9 @@ fun BrowserScreen(controller: MediaController?, nav: Nav, state: BrowserState, p
                     val sel = state.cursor[dir.id]?.let { it == e.id } ?: (e.id == playingId)
                     // Rockbox Voice › Say File Type, said by TalkBack after the name.
                     val type = if (fv.int("talk filetype") == 0) null else when {
-                        e.isDir -> say.folder
-                        e.isPlaylist -> say.playlist
-                        e.isTrack -> say.audio
+                        e.isDir -> say.typeFolder
+                        e.isPlaylist -> say.typePlaylist
+                        e.isTrack -> say.typeAudio
                         else -> null
                     }
                     RockRow(

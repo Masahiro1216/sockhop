@@ -65,6 +65,22 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.onLongClick
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.setProgress
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -166,6 +182,7 @@ private const val VOLUME_MS = 2000L  // cabbiev2: %?mv(2.0) / %?Tl(small_vol,2.0
 fun NowPlayingScreen(controller: MediaController?, nav: Nav) {
     val ctx = LocalContext.current
     val haptics = rememberHaptics()
+    val say = rememberSay()
     var s by remember { mutableStateOf(Snap()) }
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     var lastTouch by remember { mutableLongStateOf(0L) }
@@ -254,7 +271,14 @@ fun NowPlayingScreen(controller: MediaController?, nav: Nav) {
             mod.artGestures(controller, nav, ctx, haptics) {
                 lastTouch = System.currentTimeMillis()
                 now = lastTouch
-            },
+            }
+                // TalkBack: the track is one item, read again when it changes. Its click is
+                // the art's (the playlist); the popup's choices and the long-press are actions.
+                .semantics(mergeDescendants = true) {
+                    liveRegion = LiveRegionMode.Polite
+                    onClick(say.playlist) { nav.push(Screen.Playlist); true }
+                    customActions = popupActions(ctx, nav, say)
+                },
         ) {
             val toPlaylistAlt = Modifier.artGestures(controller, nav, ctx, haptics)
             val nextLine = if (s.next != null) "Next: ${listOf(nextArtist, nextTitle).filter { it.isNotEmpty() }.joinToString(" - ")}" else ""
@@ -333,6 +357,8 @@ fun NowPlayingScreen(controller: MediaController?, nav: Nav) {
             // A little thicker while being dragged (or fast-forwarded).
             modifier = Modifier.fillMaxWidth().padding(top = 8.dp).height(if (preview != null) 30.dp else 22.dp),
             marks = if (dur > 0) BarMarks(dur, if (s.rbRepeat == 4) s.abA else -1, if (s.rbRepeat == 4) s.abB else -1, s.cueMarks) else null,
+            label = say.progress,
+            value = if (dur > 0) say.of(fmt(shown), fmt(dur)) else null,
         ) { f, done ->
             if (dur <= 0) return@GoldBar
             val ms = (f * dur).toLong()
@@ -362,11 +388,14 @@ fun NowPlayingScreen(controller: MediaController?, nav: Nav) {
         // Rockbox's ACTION_WPS_ABSETA / ABSETB / ABRESET.
         if (s.rbRepeat == 4) {
             Row(Modifier.fillMaxWidth().height(44.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                for ((label, cmd) in listOf("A" to llm.slop.slopbox.PlaybackService.CMD_AB_SET_A,
-                    "B" to llm.slop.slopbox.PlaybackService.CMD_AB_SET_B,
-                    "A-B ✕" to llm.slop.slopbox.PlaybackService.CMD_AB_RESET)) {
+                for ((label, cmd, spoken) in listOf(
+                    Triple("A", llm.slop.slopbox.PlaybackService.CMD_AB_SET_A, say.setA),
+                    Triple("B", llm.slop.slopbox.PlaybackService.CMD_AB_SET_B, say.setB),
+                    Triple("A-B ✕", llm.slop.slopbox.PlaybackService.CMD_AB_RESET, say.clearAB))) {
                     Box(Modifier.weight(1f).fillMaxHeight().glossyPill(Cabbie.gold, Cabbie.GoldDark)
-                        .clickable { controller?.sendCustomCommand(androidx.media3.session.SessionCommand(cmd, android.os.Bundle.EMPTY), android.os.Bundle.EMPTY) },
+                        .clickable(role = Role.Button) { controller?.sendCustomCommand(androidx.media3.session.SessionCommand(cmd, android.os.Bundle.EMPTY), android.os.Bundle.EMPTY) }
+                        .clearAndSetSemantics { contentDescription = spoken; role = Role.Button
+                            onClick { controller?.sendCustomCommand(androidx.media3.session.SessionCommand(cmd, android.os.Bundle.EMPTY), android.os.Bundle.EMPTY); true } },
                         contentAlignment = Alignment.Center) {
                         BasicText(label, style = Cabbie.body.copy(color = Color.Black, fontWeight = FontWeight.Bold))
                     }
@@ -385,7 +414,7 @@ fun NowPlayingScreen(controller: MediaController?, nav: Nav) {
         Row(Modifier.fillMaxWidth().height(if (big) 92.dp else 64.dp), verticalAlignment = Alignment.CenterVertically) {
             for ((g, dir) in listOf(G.Prev to -1, G.Next to 1)) {
                 SeekButton(
-                    g, Modifier.weight(1f), glyph,
+                    g, if (dir < 0) say.prevTrack else say.nextTrack, Modifier.weight(1f), glyph,
                     onTap = { if (dir < 0) controller?.seekToPrevious() else controller?.seekToNext() },
                     onHold = { _ ->
                         haptics.tick()
@@ -413,15 +442,17 @@ fun NowPlayingScreen(controller: MediaController?, nav: Nav) {
             Spacer(Modifier.weight(0.5f))
             // Minimal and Rater: only skip and play/pause.
             if (layout != WpsLayout.MINIMAL && layout != WpsLayout.RATER) {
-            CtrlButton(Modifier.weight(1f), onTap = { volumeAt = System.currentTimeMillis() }) {
+            CtrlButton(Modifier.weight(1f), say.volume, state = "${(s.volume * 100).toInt()}%",
+                onTap = { volumeAt = System.currentTimeMillis() }) {
                 Glyph(G.Volume, Modifier.size(glyph), level = s.volume)
             }
-            CtrlButton(Modifier.weight(1f), enabled = s.canShuffle, onTap = {
+            CtrlButton(Modifier.weight(1f), say.shuffle, state = if (s.canShuffle && s.shuffle) say.on else say.off,
+                enabled = s.canShuffle, onTap = {
                 controller?.let { it.shuffleModeEnabled = !it.shuffleModeEnabled }
             }) { Glyph(G.Shuffle, Modifier.size(glyph), lit = s.canShuffle && s.shuffle) }
             // cabbiev2 "repmode": Rockbox ACTION_TOUCH_REPMODE steps the Repeat
             // setting through Off, All, One, Shuffle, A-B.
-            CtrlButton(Modifier.weight(1f), onTap = {
+            CtrlButton(Modifier.weight(1f), say.repeat, state = say.repeatMode(s.rbRepeat), onTap = {
                 val st = llm.slop.slopbox.SettingsStore.get(ctx)
                 st.catalog.byCfg["repeat"]?.let { r -> st.set(r, (st.int(r) + 1) % 5) }
             }) {
@@ -437,8 +468,10 @@ fun NowPlayingScreen(controller: MediaController?, nav: Nav) {
             }
             CtrlButton(
                 Modifier.weight(1f),
+                if (s.playing) say.pause else say.play,
                 onTap = { controller?.let { if (it.isPlaying || it.playWhenReady) it.pause() else it.play() } },
                 onLongPress = { controller?.let { it.pause(); it.seekTo(0) } },
+                longLabel = say.stop,
             ) {
                 // cabbiev2 shows what's happening: pause bars while playing, play when paused.
                 val g = seeking ?: when {
@@ -496,21 +529,11 @@ internal fun PopupMenu(nav: Nav) {
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            // Rockbox "Follow Playlist" (browse_current): the file browser opens at the playing track.
-            PopupButton(G.Folder, null, Modifier.weight(1.2f)) {
-                val id = llm.slop.slopbox.SlopPlayer.current?.currentMediaItem?.mediaId
-                if (llm.slop.slopbox.SettingsStore.get(ctx).int("follow playlist") != 0 && id != null) {
-                    FollowPlaylist.pending = id
-                    nav.toFiles()
-                } else nav.toBrowser()
-            }
-            // Rockbox "Use Shortcuts Menu Instead of Quick Screen".
-            PopupButton(G.ListQ, "Q", Modifier.weight(1f)) {
-                nav.push(if (llm.slop.slopbox.SettingsStore.get(ctx).int("shortcuts instead of quickscreen") != 0)
-                    Screen.Shortcuts else Screen.QuickScreen)
-            }
+            val say = rememberSay()
+            PopupButton(G.Folder, null, say.files, Modifier.weight(1.2f)) { openFiles(ctx, nav) }
+            PopupButton(G.ListQ, "Q", quickLabel(ctx, say), Modifier.weight(1f)) { openQuick(ctx, nav) }
             // Long press: the WPS hotkey (General Settings › While Playing Screen › WPS Hotkey).
-            PopupButton(G.ListC, "C", Modifier.weight(1f), onLongClick = {
+            PopupButton(G.ListC, "C", say.contextMenu, Modifier.weight(1f), onLongClick = {
                 WpsHotkey.pending = true
                 nav.push(Screen.ContextMenu)
             }) { nav.push(Screen.ContextMenu) }
@@ -520,14 +543,15 @@ internal fun PopupMenu(nav: Nav) {
 
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
-private fun PopupButton(g: G, letter: String?, modifier: Modifier, onLongClick: (() -> Unit)? = null, onClick: () -> Unit) {
-    Box(modifier.fillMaxHeight().combinedClickable(onLongClick = onLongClick, onClick = onClick), contentAlignment = Alignment.Center) {
+private fun PopupButton(g: G, letter: String?, label: String, modifier: Modifier, onLongClick: (() -> Unit)? = null, onClick: () -> Unit) {
+    Box(modifier.fillMaxHeight().combinedClickable(role = Role.Button, onLongClick = onLongClick, onClick = onClick)
+        .semantics { contentDescription = label }, contentAlignment = Alignment.Center) {
         Box(Modifier.fillMaxHeight(0.85f).aspectRatio(1f)) {
             Glyph(g, Modifier.fillMaxSize())
             if (letter != null) {
                 BasicText(
                     letter,
-                    Modifier.align(Alignment.BottomEnd),
+                    Modifier.align(Alignment.BottomEnd).clearAndSetSemantics {},
                     style = Cabbie.body.copy(
                         fontSize = 44.sp, fontWeight = FontWeight.Black, color = Color.Black,
                         shadow = androidx.compose.ui.graphics.Shadow(Cabbie.Gold, blurRadius = 6f),
@@ -548,7 +572,9 @@ internal fun VolumeBar(ctx: Context, volume: Float, onTouch: () -> Unit) {
             Modifier.fillMaxWidth().padding(bottom = 10.dp),
             style = Cabbie.body.copy(textAlign = TextAlign.Center),
         )
-        GoldBar(volume, Modifier.fillMaxWidth().height(44.dp)) { f, _ ->
+        val say = rememberSay()
+        GoldBar(volume, Modifier.fillMaxWidth().height(44.dp), label = say.volume,
+            value = say.of("${(volume * max).toInt()}", "$max"), steps = max - 1) { f, _ ->
             onTouch()
             am.setStreamVolume(AudioManager.STREAM_MUSIC, (f * max + 0.5f).toInt().coerceIn(0, max), 0)
         }
@@ -558,12 +584,25 @@ internal fun VolumeBar(ctx: Context, volume: Float, onTouch: () -> Unit) {
 /** What Rockbox draws on the progress bar: A-B markers and cuesheet track marks. */
 class BarMarks(val lengthMs: Long, val a: Long, val b: Long, val cues: List<Long>)
 
-/** Grey pill track with a gold fill; tap or drag reports a fraction ([done] on release). */
+/**
+ * Grey pill track with a gold fill; tap or drag reports a fraction ([done] on release).
+ * TalkBack gets it as a slider named [label], reading [value], moved in [steps] + 1 steps
+ * (0: twenty).
+ */
 @Composable
-fun GoldBar(fraction: Float, modifier: Modifier, marks: BarMarks? = null, onScrub: ((Float, Boolean) -> Unit)? = null) {
+fun GoldBar(
+    fraction: Float, modifier: Modifier, marks: BarMarks? = null,
+    label: String? = null, value: String? = null, steps: Int = 0,
+    onScrub: ((Float, Boolean) -> Unit)? = null,
+) {
     val scrub by rememberUpdatedState(onScrub)
     Box(
-        modifier.then(
+        modifier.semantics(mergeDescendants = true) {
+            label?.let { contentDescription = it }
+            value?.let { stateDescription = it }
+            progressBarRangeInfo = ProgressBarRangeInfo(fraction.coerceIn(0f, 1f), 0f..1f, steps.coerceAtLeast(0))
+            if (onScrub != null) setProgress { v -> scrub?.invoke(v.coerceIn(0f, 1f), true); true }
+        }.then(
             if (onScrub == null) Modifier else Modifier.pointerInput(Unit) {
                 awaitEachGesture {
                     val down = awaitFirstDown()
@@ -619,15 +658,27 @@ fun GoldBar(fraction: Float, modifier: Modifier, marks: BarMarks? = null, onScru
 @Composable
 private fun CtrlButton(
     modifier: Modifier,
+    /** What TalkBack calls the button, and its [state] (On, Off, a level). */
+    label: String,
+    state: String? = null,
     enabled: Boolean = true,
     onTap: () -> Unit,
     onLongPress: (() -> Unit)? = null,
+    longLabel: String? = null,
     content: @Composable () -> Unit,
 ) {
     val tap by rememberUpdatedState(onTap)
     val long by rememberUpdatedState(onLongPress)
     Box(
-        modifier.fillMaxHeight().then(
+        modifier.fillMaxHeight().semantics(mergeDescendants = true) {
+            role = Role.Button
+            contentDescription = label
+            state?.let { stateDescription = it }
+            if (!enabled) disabled() else {
+                onClick { tap(); true }
+                if (onLongPress != null) onLongClick(longLabel) { long?.invoke(); true }
+            }
+        }.then(
             if (!enabled) Modifier else Modifier.pointerInput(Unit) {
                 detectTapGestures(onTap = { tap() }, onLongPress = { long?.invoke() })
             }
@@ -638,12 +689,15 @@ private fun CtrlButton(
 
 /** Tap: [onTap]. Hold: [onHold] repeatedly with time held, then [onRelease]. */
 @Composable
-private fun SeekButton(g: G, modifier: Modifier, glyph: Dp, onTap: () -> Unit, onHold: (Long) -> Unit, onRelease: () -> Unit) {
+private fun SeekButton(g: G, label: String, modifier: Modifier, glyph: Dp, onTap: () -> Unit, onHold: (Long) -> Unit, onRelease: () -> Unit) {
     val tap by rememberUpdatedState(onTap)
     val hold by rememberUpdatedState(onHold)
     val release by rememberUpdatedState(onRelease)
     Box(
-        modifier.fillMaxHeight().pointerInput(Unit) {
+        // TalkBack: a tap; it seeks with the progress bar instead of holding.
+        modifier.fillMaxHeight().semantics(mergeDescendants = true) {
+            role = Role.Button; contentDescription = label; onClick { tap(); true }
+        }.pointerInput(Unit) {
             awaitEachGesture {
                 awaitFirstDown().consume()
                 val start = System.currentTimeMillis()
@@ -663,6 +717,31 @@ private fun SeekButton(g: G, modifier: Modifier, glyph: Dp, onTap: () -> Unit, o
         contentAlignment = Alignment.Center,
     ) { Glyph(g, Modifier.size(glyph)) }
 }
+
+/** Rockbox "Follow Playlist" (browse_current): the file browser opens at the playing track. */
+private fun openFiles(ctx: Context, nav: Nav) {
+    val id = llm.slop.slopbox.SlopPlayer.current?.currentMediaItem?.mediaId
+    if (llm.slop.slopbox.SettingsStore.get(ctx).int("follow playlist") != 0 && id != null) {
+        FollowPlaylist.pending = id
+        nav.toFiles()
+    } else nav.toBrowser()
+}
+
+/** Rockbox "Use Shortcuts Menu Instead of Quick Screen". */
+private fun openQuick(ctx: Context, nav: Nav) =
+    nav.push(if (llm.slop.slopbox.SettingsStore.get(ctx).int("shortcuts instead of quickscreen") != 0)
+        Screen.Shortcuts else Screen.QuickScreen)
+
+/** The Quick Screen button's name: Shortcuts when Rockbox's setting puts them in its place. */
+private fun quickLabel(ctx: Context, say: Say) =
+    if (llm.slop.slopbox.SettingsStore.get(ctx).int("shortcuts instead of quickscreen") != 0) say.shortcuts else say.quickScreen
+
+/** The popup's choices and the long-press, as TalkBack actions on the track. */
+private fun popupActions(ctx: Context, nav: Nav, say: Say) = listOf(
+    CustomAccessibilityAction(say.files) { openFiles(ctx, nav); true },
+    CustomAccessibilityAction(quickLabel(ctx, say)) { openQuick(ctx, nav); true },
+    CustomAccessibilityAction(say.contextMenu) { nav.push(Screen.ContextMenu); true },
+)
 
 internal fun fmt(ms: Long): String {
     val t = ms / 1000

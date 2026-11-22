@@ -34,6 +34,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -145,7 +149,9 @@ internal fun RaterStatus(mediaId: String?) {
     val rating = mediaId?.let { TagDb.statsOf(it).rating } ?: 0
     val s = Rater.stars(rating)
     val c = Cabbie.body.copy(textAlign = TextAlign.Center)
-    BasicText(if (rating > 0) "★".repeat(s) + "☆".repeat(5 - s) else "unrated", Modifier.fillMaxWidth().padding(top = 8.dp),
+    val say = rememberSay()
+    BasicText(if (rating > 0) "★".repeat(s) + "☆".repeat(5 - s) else "unrated", Modifier.fillMaxWidth().padding(top = 8.dp)
+        .then(if (rating > 0) Modifier.semantics { contentDescription = say.stars(s) } else Modifier),
         style = c.copy(color = if (rating > 0) Cabbie.Gold else Cabbie.Dim, fontSize = 26.sp))
     val note = when {
         Rater.exportFailed -> "Couldn't write ${TagDb.CHANGELOG} to the music folder"
@@ -188,7 +194,8 @@ private fun RowScope.RaterKey(
     Box(
         Modifier.weight(1f).height(height.dp).clip(RoundedCornerShape(10.dp)).background(bg)
             .then(if (selected) Modifier.background(Color.White.copy(alpha = 0.18f)) else Modifier)
-            .clickable(enabled = enabled, onClick = onClick),
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .semantics { if (selected) this.selected = true },
         contentAlignment = Alignment.Center,
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {

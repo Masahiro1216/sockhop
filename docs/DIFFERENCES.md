@@ -361,8 +361,16 @@ Anything new goes here in the same change that introduces it.
   TalkBack can't make have actions: in the playlist viewer, Remove (with
   Undo) and Move Item Up and Down replace swiping a line away and dragging
   its handle; each Quick Screen item steps its setting as a tap on it
-  would. The While Playing Screen, sliders and pickers aren't described to
-  TalkBack yet.
+  would. On the While Playing Screen the buttons are named for what they do
+  (Play or Pause, Previous Track, Next Track, Volume, Shuffle and Repeat
+  with their state); holding Play is Stop Playback. The progress bar and
+  the volume bar are sliders TalkBack can move, the progress bar reading
+  "elapsed of length"; TalkBack skips through the track with it instead of
+  holding a skip button. The track is one item, read again when the track
+  changes; activating it opens the playlist, as a tap on the art does, and
+  the popup's Files, Quick Screen and Context Menu are its actions. The
+  rest of the screens' sliders and pickers aren't described to TalkBack
+  yet.
 - **Voice settings.** Say File Type works through TalkBack: the file
   browser says "folder", "playlist" or "audio" after the name. Rockbox
   says the type for files only and "folder" only when spelling names.

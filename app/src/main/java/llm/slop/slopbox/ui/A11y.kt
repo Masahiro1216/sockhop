@@ -30,14 +30,41 @@ class Say(private val cat: RbCatalog) {
     val moveUp get() = cat.str("LANG_MOVE_ITEM_UP")
     val moveDown get() = cat.str("LANG_MOVE_ITEM_DOWN")
 
+    val play get() = cat.str("LANG_PLAY")
+    val pause get() = cat.str("LANG_PAUSE")
+    val stop get() = cat.str("LANG_STOP_PLAYBACK")
+    val prevTrack get() = cat.str("LANG_PREVTRACK")
+    val nextTrack get() = cat.str("LANG_NEXTTRACK")
+    val shuffle get() = cat.str("LANG_SHUFFLE")
+    val repeat get() = cat.str("LANG_REPEAT")
+    val on get() = cat.str("LANG_ON")
+    val off get() = cat.str("LANG_OFF")
+    val playlist get() = cat.str("LANG_PLAYLIST")
+    val files get() = cat.str("LANG_DIR_BROWSER")
+    val shortcuts get() = cat.str("LANG_SHORTCUTS")
+    val remaining get() = cat.str("LANG_REMAINING")
+
+    /** Repeat's current value as the setting names it (Off, All, One, Shuffle, A-B). */
+    fun repeatMode(v: Int) = cat.byCfg["repeat"]?.label(v)?.trim() ?: v.toString()
+
+    // SlopBox's own words (no Rockbox string, or not in the catalog).
+    val volume get() = cat.lang["LANG_VOLUME"] ?: "Volume"
+    val quickScreen get() = "Quick Screen"
+    val progress get() = "Position"
+    val setA get() = "Set A"
+    val setB get() = "Set B"
+    val clearAB get() = "Clear A-B"
+    fun of(a: String, b: String) = "$a of $b"
+    fun stars(n: Int) = if (n == 1) "1 star" else "$n stars"
+
     /** A setting SlopBox shows but doesn't act on yet (a dimmed line). */
     val notUsed get() = "not used yet"
 
     // Rockbox's Say File Type words. They are <voice> strings in english.lang
     // (VOICE_DIR, VOICE_EXT_MPA), which the catalog doesn't carry yet.
-    val folder get() = "folder"
-    val audio get() = "audio"
-    val playlist get() = "playlist"
+    val typeFolder get() = "folder"
+    val typeAudio get() = "audio"
+    val typePlaylist get() = "playlist"
 
     companion object {
         fun get(ctx: android.content.Context) = Say(SettingsStore.get(ctx).catalog)

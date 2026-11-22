@@ -39,6 +39,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.onLongClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -120,6 +126,7 @@ fun MiniPlayer(controller: MediaController?, nav: Nav, atTop: Boolean) {
             Box(Modifier.fillMaxWidth(m.fraction).fillMaxHeight().background(Cabbie.gold))
         }
     }
+    val say = rememberSay()
     val sep = @Composable { Box(Modifier.fillMaxWidth().height(1.dp).background(Cabbie.Separator.copy(alpha = 0.5f))) }
     Column(Modifier.fillMaxWidth().background(androidx.compose.ui.graphics.lerp(Cabbie.palette.bg, Cabbie.Text, 0.1f))) {
         if (atTop) sep() else line()
@@ -130,6 +137,7 @@ fun MiniPlayer(controller: MediaController?, nav: Nav, atTop: Boolean) {
                 .pointerInput(atTop) {
                     detectTapGestures { nav.toNowPlaying() }
                 }
+                .semantics(mergeDescendants = true) { onClick(say.nowPlaying) { nav.toNowPlaying(); true } }
                 .pointerInput(atTop) {
                     // Swipe away from the bar's edge, into the screen.
                     var moved = 0f
@@ -156,7 +164,12 @@ fun MiniPlayer(controller: MediaController?, nav: Nav, atTop: Boolean) {
                     maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             Box(
-                Modifier.width(60.dp).fillMaxHeight().pointerInput(Unit) {
+                Modifier.width(60.dp).fillMaxHeight().semantics(mergeDescendants = true) {
+                    role = Role.Button
+                    contentDescription = if (m.playing) say.pause else say.play
+                    onClick { if (controller.isPlaying || controller.playWhenReady) controller.pause() else controller.play(); true }
+                    onLongClick(say.stop) { controller.pause(); controller.seekTo(0); true }
+                }.pointerInput(Unit) {
                     detectTapGestures(
                         onTap = { if (controller.isPlaying || controller.playWhenReady) controller.pause() else controller.play() },
                         onLongPress = { controller.pause(); controller.seekTo(0) },
