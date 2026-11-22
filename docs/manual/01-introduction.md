@@ -35,7 +35,8 @@ headset and Bluetooth buttons.
 ## What it isn't
 
 SlopBox doesn't load Rockbox skins (`.wps`, `.sbs`), fonts or languages,
-and it has no voice menus yet. It has no recording, radio or games. Its own
+and it doesn't speak its own menus: it works with TalkBack, Android's
+screen reader, instead. It has no recording, radio or games. Its own
 layouts and themes take the place of skins (see
 [Settings](07-settings.md#theme-settings)). Settings that SlopBox doesn't act
 on yet are still in the menu, dimmed, and are saved with your settings. The

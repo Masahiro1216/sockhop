@@ -42,6 +42,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
@@ -97,7 +104,9 @@ private fun TitleRow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (onBack != null) {
-                Box(Modifier.size(48.dp).clickable(onClick = onBack), contentAlignment = Alignment.Center) {
+                val back = rememberSay().back
+                Box(Modifier.size(48.dp).clickable(role = Role.Button, onClick = onBack)
+                    .semantics { contentDescription = back }, contentAlignment = Alignment.Center) {
                     Glyph(G.Back, Modifier.size(22.dp))
                 }
             } else {
@@ -114,10 +123,11 @@ private fun TitleRow(
         }
 }
 
-/** A square touch target holding a glyph, for title bar actions. */
+/** A square touch target holding a glyph, for title bar actions; [label] is what TalkBack says. */
 @Composable
-fun BarButton(g: G, onClick: () -> Unit) {
-    Box(Modifier.size(48.dp).clickable(onClick = onClick), contentAlignment = Alignment.Center) {
+fun BarButton(g: G, label: String, onClick: () -> Unit) {
+    Box(Modifier.size(48.dp).clickable(role = Role.Button, onClick = onClick)
+        .semantics { contentDescription = label }, contentAlignment = Alignment.Center) {
         Glyph(g, Modifier.size(26.dp))
     }
 }
@@ -139,6 +149,14 @@ fun RockRow(
     /** Shown at the right, e.g. a value. */
     trailing: String? = null,
     onLongClick: (() -> Unit)? = null,
+    /** What TalkBack calls [onLongClick]; a context menu unless given. */
+    longClickLabel: String? = null,
+    /** Said by TalkBack after the line, e.g. a setting's value. */
+    state: String? = null,
+    /** Rockbox's Say File Type word ("folder", "audio"), said after the name. */
+    type: String? = null,
+    /** TalkBack's stand-ins for gestures the line has (swipe to remove, drag to move). */
+    actions: List<CustomAccessibilityAction> = emptyList(),
     /** Show the icon even with Show Icons off (Rockbox's folder picker does). */
     forceIcon: Boolean = false,
     onClick: () -> Unit,
@@ -149,6 +167,7 @@ fun RockRow(
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
     val haptics = rememberHaptics()
+    val say = rememberSay()
     val hit = (selected || pressed) && enabled
     // Rockbox Line Selector Type: a bar (inverse, solid or gradient), or Pointer (a cursor, no bar).
     val selBrush = Cabbie.selector
@@ -170,8 +189,16 @@ fun RockRow(
                     indication = null,
                     enabled = enabled,
                     onLongClick = onLongClick?.let { l -> { haptics.press(); l() } },
+                    onLongClickLabel = if (onLongClick != null) longClickLabel ?: say.contextMenu else null,
                     onClick = onClick,
                 )
+                .semantics {
+                    if (selected) this.selected = true
+                    val states = listOfNotNull(state, if (dim) say.notUsed else null)
+                    if (states.isNotEmpty()) stateDescription = states.joinToString(", ")
+                    if (type != null) contentDescription = listOfNotNull(text, sub, trailing, type).joinToString(", ")
+                    if (actions.isNotEmpty()) customActions = actions
+                }
                 .padding(horizontal = 12.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),

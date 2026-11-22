@@ -298,6 +298,11 @@ fun SettingsTreeScreen(nav: Nav, pickRoot: () -> Unit, startAt: String? = null) 
                             "%06X".format(ThemeColours.get(store, ThemeColours.index(item.param)))
                         } else null,
                         dim = item.isSetting && setting != null && !store.isLive(setting),
+                        // Rockbox lists don't show a setting's value; TalkBack says it.
+                        state = if (item.isSetting && setting != null && setting.labels.isNotEmpty()) {
+                            @Suppress("UNUSED_EXPRESSION") revision
+                            setting.label(store.int(setting)).trim()
+                        } else null,
                         onLongClick = if (item.isSetting && setting != null) ({ settingMenu = item }) else null,
                     ) {
                         when {

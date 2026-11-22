@@ -187,7 +187,7 @@ fun CatalogScreen(controller: MediaController?, nav: Nav) {
         return
     }
     CatalogList(str(ctx, "LANG_PLAYLISTS"), path, onBack = { nav.pop() }, rev = rev,
-        actions = { BarButton(G.ListC) { options = true } },
+        actions = { BarButton(G.ListC, rememberSay().contextMenu) { options = true } },
         empty = {
             ListNote(str(ctx, "LANG_CATALOG_NO_PLAYLISTS"))
             if (tree != null && !PlaylistFiles.writable(ctx, tree)) ListNote("To save playlists, choose the music folder again (Settings › General Settings › Database › Select directories to scan).")

@@ -71,7 +71,7 @@ fun statusBarPlace(): Int {
 /** The ▶ title-bar button, only needed when the Status Bar (mini-player) is off. */
 @Composable
 fun NowPlayingButton(nav: Nav) {
-    if (statusBarPlace() == 0) BarButton(G.Play) { nav.toNowPlaying() }
+    if (statusBarPlace() == 0) BarButton(G.Play, rememberSay().nowPlaying) { nav.toNowPlaying() }
 }
 
 private data class Mini(

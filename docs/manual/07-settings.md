@@ -144,7 +144,12 @@ played: about a quarter of a second, or longer with crossfade on.
 - **Bookmarking**: see [Bookmarks](05-playlists-and-bookmarks.md#bookmarks).
 - **Automatic Resume**: see
   [Automatic Resume](05-playlists-and-bookmarks.md#automatic-resume).
-- **Language**, **Voice**: not available yet.
+- **Language**: not available yet.
+- **Voice**: SlopBox works with TalkBack, Android's screen reader, rather
+  than speaking its own menus. *Say File Type* has TalkBack say "folder",
+  "playlist" or "audio" after each name in the file browser. The other
+  voice settings aren't used yet. So far the menus and lists work with
+  TalkBack; the While Playing Screen, sliders and pickers don't yet.
 
 ## Theme Settings
 

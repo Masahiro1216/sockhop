@@ -43,6 +43,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -110,6 +118,7 @@ fun PlaylistScreen(controller: MediaController?, nav: Nav) {
     var dragDy by remember { mutableStateOf(0f) }
     var rowPx by remember { mutableIntStateOf(1) }
     val haptics = rememberHaptics()
+    val say = rememberSay()
     Box(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize()) {
         TitleBar(if (moving != null) store.catalog.str("LANG_MOVE") else "Playlist (${items.size})",
@@ -148,6 +157,18 @@ fun PlaylistScreen(controller: MediaController?, nav: Nav) {
                         icon = if (!showIcons) null else if (i == current) G.Cursor else G.TangoNote,
                         selected = lifted || (if (moving != null) i == moving else i == current),
                         onLongClick = { menuFor = i },
+                        // TalkBack can't swipe a line away or drag its handle.
+                        actions = if (controller == null || moving != null) emptyList() else listOfNotNull(
+                            CustomAccessibilityAction(say.remove) {
+                                undo = i to item; controller.removeMediaItem(i); version++; true
+                            },
+                            if (i > 0) CustomAccessibilityAction(say.moveUp) {
+                                controller.moveMediaItem(i, i - 1); version++; true
+                            } else null,
+                            if (i < items.lastIndex) CustomAccessibilityAction(say.moveDown) {
+                                controller.moveMediaItem(i, i + 1); version++; true
+                            } else null,
+                        ),
                     ) {
                         val m = moving
                         if (m != null) {
@@ -159,9 +180,10 @@ fun PlaylistScreen(controller: MediaController?, nav: Nav) {
                             nav.pop()
                         }
                     }
-                    // The move handle.
+                    // The move handle (TalkBack has Move Item Up and Down instead).
                     Box(
                         Modifier.align(Alignment.CenterEnd).width(52.dp).fillMaxHeight()
+                            .clearAndSetSemantics {}
                             .pointerInput(i, version) {
                                 detectDragGestures(
                                     onDragStart = { dragFrom = i; dragDy = 0f; haptics.press() },
@@ -194,12 +216,13 @@ fun PlaylistScreen(controller: MediaController?, nav: Nav) {
         Row(
             Modifier.align(Alignment.BottomCenter).padding(12.dp).fillMaxWidth().height(52.dp)
                 .background(Cabbie.Panel, androidx.compose.foundation.shape.RoundedCornerShape(8.dp))
-                .padding(horizontal = 16.dp),
+                .padding(horizontal = 16.dp)
+                .semantics { liveRegion = LiveRegionMode.Polite },
             verticalAlignment = Alignment.CenterVertically,
         ) {
             BasicText("Removed ${name(item)}", Modifier.weight(1f), style = Cabbie.body, maxLines = 1,
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-            BasicText("UNDO", Modifier.clickable {
+            BasicText("UNDO", Modifier.clickable(role = Role.Button) {
                 controller?.addMediaItem(at.coerceAtMost(controller.mediaItemCount), item)
                 undo = null
                 version++
@@ -276,23 +299,29 @@ fun QuickScreen(@Suppress("UNUSED_PARAMETER") controller: MediaController?, nav:
                 }
             }) {
             Column(Modifier.fillMaxSize()) {
-                Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) { QsItem(top, top?.let { it.label(store.int(it)).trim() }) }
+                Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) { QsItem(top, top?.let { it.label(store.int(it)).trim() }) { step(top, false) } }
                 Row(Modifier.fillMaxWidth().weight(1f), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { QsItem(left, left?.let { it.label(store.int(it)).trim() }) }
+                    Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { QsItem(left, left?.let { it.label(store.int(it)).trim() }) { step(left, true) } }
                     Box(Modifier.weight(1f))
-                    Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { QsItem(right, right?.let { it.label(store.int(it)).trim() }) }
+                    Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { QsItem(right, right?.let { it.label(store.int(it)).trim() }) { step(right, false) } }
                 }
-                Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) { QsItem(bottom, bottom?.let { it.label(store.int(it)).trim() }) }
+                Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) { QsItem(bottom, bottom?.let { it.label(store.int(it)).trim() }) { step(bottom, true) } }
             }
         }
     }
 }
 
-/** One quick screen item: the setting's name and its value. */
+/**
+ * One quick screen item: the setting's name and its value. The screen takes
+ * taps by where they land; TalkBack gets [onStep] on the item itself.
+ */
 @Composable
-private fun QsItem(st: llm.slop.slopbox.RbSetting?, value: String?) {
+private fun QsItem(st: llm.slop.slopbox.RbSetting?, value: String?, onStep: () -> Unit) {
     st ?: return
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(
+        Modifier.semantics(mergeDescendants = true) { role = Role.Button; onClick { onStep(); true } },
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
         BasicText(st.title, style = Cabbie.body.copy(textAlign = TextAlign.Center))
         BasicText(value ?: "", style = Cabbie.body.copy(color = Cabbie.SelTop, textAlign = TextAlign.Center))
     }

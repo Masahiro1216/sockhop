@@ -168,6 +168,7 @@ fun BrowserScreen(controller: MediaController?, nav: Nav, state: BrowserState, p
     val dir = state.path.last()
     var entries by remember(dir.id) { mutableStateOf<List<Doc>?>(null) }
     val fv = remember { llm.slop.slopbox.SettingsStore.get(ctx) }
+    val say = rememberSay()
     var fvRev by remember { mutableStateOf(0) }
     DisposableEffect(fv) {
         val l: () -> Unit = { fvRev++ }
@@ -272,7 +273,7 @@ fun BrowserScreen(controller: MediaController?, nav: Nav, state: BrowserState, p
                 }
             }),
         ) {
-            BarButton(G.ListC) { menu = BrowserMenu.ForFolder }
+            BarButton(G.ListC, rememberSay().contextMenu) { menu = BrowserMenu.ForFolder }
             NowPlayingButton(nav)
         }
         val list = entries
@@ -282,8 +283,16 @@ fun BrowserScreen(controller: MediaController?, nav: Nav, state: BrowserState, p
             else -> RockList(Modifier.fillMaxSize(), state = listState, label = { i -> list.getOrNull(i)?.let { initial(FileView.displayName(it, fv)) } }) {
                 items(list, key = { it.id }) { e ->
                     val sel = state.cursor[dir.id]?.let { it == e.id } ?: (e.id == playingId)
+                    // Rockbox Voice › Say File Type, said by TalkBack after the name.
+                    val type = if (fv.int("talk filetype") == 0) null else when {
+                        e.isDir -> say.folder
+                        e.isPlaylist -> say.playlist
+                        e.isTrack -> say.audio
+                        else -> null
+                    }
                     RockRow(
                         FileView.displayName(e, fv),
+                        type = type,
                         icon = when {
                             e.isDir -> G.TangoFolder
                             e.isPlaylist -> G.ListC

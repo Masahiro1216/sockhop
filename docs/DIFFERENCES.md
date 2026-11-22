@@ -352,6 +352,23 @@ Anything new goes here in the same change that introduces it.
 
 ## Interface
 
+- **Voice and TalkBack.** Rockbox speaks its own menus because a player
+  has no screen reader. On Android that's TalkBack's job, so SlopBox
+  describes its screens to TalkBack instead of voicing them. List lines
+  are read with their state: a setting's value (which Rockbox lists don't
+  show), "selected" for the current choice or track, "not used yet" for a
+  dimmed setting. Holding a line is announced as Context Menu. Gestures
+  TalkBack can't make have actions: in the playlist viewer, Remove (with
+  Undo) and Move Item Up and Down replace swiping a line away and dragging
+  its handle; each Quick Screen item steps its setting as a tap on it
+  would. The While Playing Screen, sliders and pickers aren't described to
+  TalkBack yet.
+- **Voice settings.** Say File Type works through TalkBack: the file
+  browser says "folder", "playlist" or "audio" after the name. Rockbox
+  says the type for files only and "folder" only when spelling names.
+  Voice Menus, Voice Directories, Voice Filenames, the .talk clip settings,
+  Announce Battery Level and Voice Prompt Volume aren't used yet.
+
 - **Theme engine.** There is none. SlopBox has a native cabbiev2-style
   interface instead of Rockbox's skins.
 - **Theme colours.** Foreground, background, line selector start / end /

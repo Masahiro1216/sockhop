@@ -421,7 +421,8 @@ class SettingsStore private constructor(private val context: Context, val catalo
 
     /** Is this setting wired to anything in SlopBox yet? */
     fun isLive(s: RbSetting): Boolean =
-        s.cfg in ENGINE_IDS || s.cfg in PLAYER_SETTINGS || s.cfg?.startsWith("eq filter ") == true
+        s.cfg in ENGINE_IDS || s.cfg in PLAYER_SETTINGS || s.cfg?.startsWith("eq filter ") == true ||
+            s.cfg in VOICE_SETTINGS
 
     fun applyAllToEngine() {
         Engine.prepare(context)
@@ -478,6 +479,9 @@ class SettingsStore private constructor(private val context: Context, val catalo
             "crossfade", "crossfade fade in delay", "crossfade fade in duration",
             "crossfade fade out delay", "crossfade fade out duration", "crossfade fade out mode",
         ).withIndex().associate { (i, name) -> name to i }
+
+        /** Voice settings SlopBox acts on: Say File Type, through TalkBack. */
+        val VOICE_SETTINGS = setOf("talk filetype")
 
         /** Playback Settings that SlopPlayer acts on. */
         val PLAYER_SETTINGS = setOf(
