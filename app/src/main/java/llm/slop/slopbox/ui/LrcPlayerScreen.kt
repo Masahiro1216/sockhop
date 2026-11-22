@@ -44,6 +44,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.AnnotatedString
@@ -254,6 +258,23 @@ fun LrcPlayerScreen(controller: MediaController?, nav: Nav) {
         if (lrc != null) listState.animateScrollToItem(center)
     }
 
+    val say = rememberSay()
+    /** A tap in the 3x3 grid (keymap-touchscreen.c button_context_wps). */
+    fun gridTap(row: Int, col: Int) {
+        val c = controller
+        when (row to col) {
+            1 to 1 -> c?.let { if (it.isPlaying) it.pause() else { it.prepare(); it.play() } }
+            1 to 0 -> c?.let { if (it.currentPosition < 3000) it.seekToPrevious() else it.seekTo(0) }
+            1 to 2 -> c?.seekToNext()
+            0 to 1 -> if (!prefs.autoscroll) scroll = (scroll + 3000).coerceAtMost(length)
+                else store.catalog.byCfg["volume"]?.let { store.set(it, (store.int(it) + 1).coerceAtMost(it.labels.last().first)) }
+            2 to 1 -> if (!prefs.autoscroll) scroll = (scroll - 3000).coerceAtLeast(0)
+                else store.catalog.byCfg["volume"]?.let { store.set(it, (store.int(it) - 1).coerceAtLeast(0)) }
+            0 to 0 -> menu = true
+            0 to 2 -> { prefs.save(); nav.pop() }
+        }
+    }
+
     Column(Modifier.fillMaxSize().pointerInput(controller, prefs.autoscroll) {
         // keymap-touchscreen.c button_context_wps: a 3x3 grid.
         coroutineScope {
@@ -285,19 +306,21 @@ fun LrcPlayerScreen(controller: MediaController?, nav: Nav) {
                 job.cancel()
                 seekTo?.let { c?.seekTo(it); seekTo = null }
                 if (held) return@awaitEachGesture
-                when (row to col) {
-                    1 to 1 -> c?.let { if (it.isPlaying) it.pause() else { it.prepare(); it.play() } }
-                    1 to 0 -> c?.let { if (it.currentPosition < 3000) it.seekToPrevious() else it.seekTo(0) }
-                    1 to 2 -> c?.seekToNext()
-                    0 to 1 -> if (!prefs.autoscroll) scroll = (scroll + 3000).coerceAtMost(length)
-                        else store.catalog.byCfg["volume"]?.let { store.set(it, (store.int(it) + 1).coerceAtMost(it.labels.last().first)) }
-                    2 to 1 -> if (!prefs.autoscroll) scroll = (scroll - 3000).coerceAtLeast(0)
-                        else store.catalog.byCfg["volume"]?.let { store.set(it, (store.int(it) - 1).coerceAtLeast(0)) }
-                    0 to 0 -> menu = true
-                    0 to 2 -> { prefs.save(); nav.pop() }
-                }
+                gridTap(row, col)
             }
         }
+    }.semantics {
+        // TalkBack: the screen is one item named for the plugin, with the grid's taps as actions.
+        contentDescription = "Lrcplayer"
+        customActions = listOfNotNull(
+            CustomAccessibilityAction(if (playing) say.pause else say.play) { gridTap(1, 1); true },
+            CustomAccessibilityAction(say.previousOrRestart) { gridTap(1, 0); true },
+            CustomAccessibilityAction(say.nextTrack) { gridTap(1, 2); true },
+            CustomAccessibilityAction(if (prefs.autoscroll) say.volumeUp else say.scrollAhead) { gridTap(0, 1); true },
+            CustomAccessibilityAction(if (prefs.autoscroll) say.volumeDown else say.scrollBack) { gridTap(2, 1); true },
+            CustomAccessibilityAction(say.menu) { gridTap(0, 0); true },
+            CustomAccessibilityAction(say.quit) { gridTap(0, 2); true },
+        )
     }) {
         @Suppress("UNUSED_EXPRESSION") rev
         // display_state(): title/artist, then the time and a bar.

@@ -42,6 +42,21 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.setProgress
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.coroutineScope
@@ -85,6 +100,7 @@ fun GraphicalEq(store: SettingsStore) {
         else -> str("LANG_EQUALIZER_BAND_Q")
     }).replaceFirst("%s", when (mode) { GAIN -> "(dB)"; CUTOFF -> "(Hz)"; else -> "" })
 
+    val say = rememberSay()
     Column(Modifier.fillMaxSize()) {
         BasicText(modeLine, Modifier.padding(horizontal = 10.dp, vertical = 6.dp), style = Cabbie.body)
         RockList(Modifier.weight(1f).fillMaxWidth()) {
@@ -93,18 +109,22 @@ fun GraphicalEq(store: SettingsStore) {
                 val sel = i == band
                 Column(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 3.dp)
                     .then(if (sel) Modifier.border(2.dp, Cabbie.Gold) else Modifier)
-                    .clickable { band = i }.padding(6.dp)) {
+                    .clickable { band = i }.semantics { if (sel) selected = true }.padding(6.dp)) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        fun field(text: String, m: Int, weight: Float) =
+                        fun field(text: String, m: Int, weight: Float, spoken: String? = null) =
                             @Composable {
                                 val on = sel && mode == m
                                 BasicText(text, Modifier.weight(weight)
                                     .then(if (on) Modifier.background(Cabbie.Gold) else Modifier)
-                                    .clickable { band = i; mode = m }.padding(horizontal = 4.dp, vertical = 2.dp),
+                                    .clickable(role = Role.Button) { band = i; mode = m }
+                                    .semantics { if (on) selected = true; spoken?.let { contentDescription = it } }
+                                    .padding(horizontal = 4.dp, vertical = 2.dp),
                                     style = Cabbie.small.copy(color = if (on) Color.Black else Cabbie.Text,
                                         fontWeight = if (on) FontWeight.Bold else FontWeight.Normal))
                             }
-                        field(listOf("LS", "PK", "HS")[b.type] + "$i:", TYPE, 0.8f)()
+                        // TalkBack: "Low Shelf Filter 0" rather than the letters.
+                        field(listOf("LS", "PK", "HS")[b.type] + "$i:", TYPE, 0.8f, "${str(listOf("LANG_EQUALIZER_BAND_LOW_SHELF",
+                            "LANG_EQUALIZER_BAND_PEAK", "LANG_EQUALIZER_BAND_HIGH_SHELF")[b.type])} $i")()
                         field("%s%2d.%ddB".format(if (b.gain < 0) "-" else " ", Math.abs(b.gain) / 10, Math.abs(b.gain) % 10), GAIN, 1.1f)()
                         field("%5dHz".format(b.cutoff), CUTOFF, 1.1f)()
                         field("%d.%d Q".format(b.q / 10, b.q % 10), Q, 0.8f)()
@@ -127,7 +147,8 @@ fun GraphicalEq(store: SettingsStore) {
         }
         Row(Modifier.fillMaxWidth().height(64.dp).padding(6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             for ((label, steps, fast) in listOf(Triple("−−", -1, true), Triple("−", -1, false), Triple("+", 1, false), Triple("++", 1, true))) {
-                RepeatButton(label, Modifier.weight(1f)) { change(steps, fast) }
+                val spoken = when { steps < 0 && fast -> say.bigDecrease; steps < 0 -> say.decrease; fast -> say.bigIncrease; else -> say.increase }
+                RepeatButton(label, Modifier.weight(1f), spoken) { change(steps, fast) }
             }
         }
     }
@@ -135,10 +156,13 @@ fun GraphicalEq(store: SettingsStore) {
 
 /** A button that acts on press and repeats while held (ACTION_SETTINGS_INCREPEAT). */
 @Composable
-internal fun RepeatButton(label: String, modifier: Modifier, onStep: () -> Unit) {
+internal fun RepeatButton(label: String, modifier: Modifier, spoken: String = label, onStep: () -> Unit) {
     val haptics = rememberHaptics()
     val step by rememberUpdatedState { haptics.tick(); onStep() }
-    Box(modifier.fillMaxHeight().background(Cabbie.Gold).pointerInput(Unit) {
+    // TalkBack: one step per activation, named [spoken].
+    Box(modifier.fillMaxHeight().background(Cabbie.Gold).clearAndSetSemantics {
+        role = Role.Button; contentDescription = spoken; onClick { step(); true }
+    }.pointerInput(Unit) {
         coroutineScope {
             awaitEachGesture {
                 awaitFirstDown()

@@ -54,6 +54,22 @@ class Say(private val cat: RbCatalog) {
     val setA get() = "Set A"
     val setB get() = "Set B"
     val clearAB get() = "Clear A-B"
+    val quit get() = cat.str("LANG_MENU_QUIT")
+    val decrease get() = "Decrease"
+    val increase get() = "Increase"
+    val bigDecrease get() = "Big step down"
+    val bigIncrease get() = "Big step up"
+    val colourNames get() = listOf("Red", "Green", "Blue")
+    val changeMode get() = "Change mode"
+    val reset get() = "Reset"
+    val menu get() = "Menu"
+    val previousOrRestart get() = "Previous track or restart"
+    val scrollBack get() = "Scroll back"
+    val scrollAhead get() = "Scroll ahead"
+    val volumeUp get() = "Volume up"
+    val volumeDown get() = "Volume down"
+    val hoursOrMinutes get() = "Switch hours and minutes"
+    val setAlarm get() = "Set alarm"
     fun of(a: String, b: String) = "$a of $b"
     fun stars(n: Int) = if (n == 1) "1 star" else "$n stars"
 

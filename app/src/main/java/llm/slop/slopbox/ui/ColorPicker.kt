@@ -52,6 +52,21 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.setProgress
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -121,6 +136,7 @@ fun ColorPicker(store: SettingsStore, which: Int, onDone: () -> Unit) {
         )
         // LANG_COLOR_RGB_LABELS: "RGB", one letter per slider.
         val letters = cat.str("LANG_COLOR_RGB_LABELS").padEnd(3, ' ')
+        val say = rememberSay()
         for (i in 0..2) {
             val c = comp(i)
             val shift = 16 - 8 * i
@@ -128,11 +144,13 @@ fun ColorPicker(store: SettingsStore, which: Int, onDone: () -> Unit) {
             val hi = Color(0xFF000000.toInt() or rgb or (0xFF shl shift))
             Row(Modifier.fillMaxWidth().height(48.dp), verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                BasicText(letters[i].toString(), Modifier.width(20.dp), style = Cabbie.body.copy(fontWeight = FontWeight.Bold))
-                RepeatButton("−", Modifier.width(44.dp)) { setComp(i, comp(i) - 1) }
-                Slider(c / 255f, lo, hi, Modifier.weight(1f).fillMaxHeight()) { setComp(i, (it * 255 + 0.5f).toInt()) }
-                RepeatButton("+", Modifier.width(44.dp)) { setComp(i, comp(i) + 1) }
-                BasicText("%3d".format(c), Modifier.width(40.dp),
+                BasicText(letters[i].toString(), Modifier.width(20.dp).clearAndSetSemantics {}, style = Cabbie.body.copy(fontWeight = FontWeight.Bold))
+                val name = say.colourNames[i]
+                RepeatButton("−", Modifier.width(44.dp), "${say.decrease} $name") { setComp(i, comp(i) - 1) }
+                Slider(c / 255f, lo, hi, Modifier.weight(1f).fillMaxHeight()
+                    .semantics { contentDescription = name; stateDescription = "$c" }) { setComp(i, (it * 255 + 0.5f).toInt()) }
+                RepeatButton("+", Modifier.width(44.dp), "${say.increase} $name") { setComp(i, comp(i) + 1) }
+                BasicText("%3d".format(c), Modifier.width(40.dp).clearAndSetSemantics {},
                     style = Cabbie.small.copy(textAlign = TextAlign.End, fontFamily = FontFamily.Monospace))
             }
         }
@@ -205,7 +223,11 @@ private fun Preview(which: Int, rgb: Int) {
 private fun Slider(fraction: Float, lo: Color, hi: Color, modifier: Modifier, onChange: (Float) -> Unit) {
     val change by rememberUpdatedState(onChange)
     val rim = Cabbie.Text
-    Canvas(modifier.pointerInput(Unit) {
+    // TalkBack: a slider in 255 steps (one per swipe).
+    Canvas(modifier.semantics {
+        progressBarRangeInfo = ProgressBarRangeInfo(fraction.coerceIn(0f, 1f), 0f..1f, 254)
+        setProgress { v -> change(v.coerceIn(0f, 1f)); true }
+    }.pointerInput(Unit) {
         awaitEachGesture {
             val down = awaitFirstDown()
             down.consume()
@@ -235,7 +257,7 @@ private fun Slider(fraction: Float, lo: Color, hi: Color, modifier: Modifier, on
 
 @Composable
 private fun PickerButton(label: String, modifier: Modifier, onClick: () -> Unit) {
-    Box(modifier.fillMaxHeight().glossyPill(Cabbie.gold, Cabbie.GoldDark).clickable(onClick = onClick),
+    Box(modifier.fillMaxHeight().glossyPill(Cabbie.gold, Cabbie.GoldDark).clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center) {
         BasicText(label, style = Cabbie.body.copy(color = Cabbie.HeaderText, fontWeight = FontWeight.Bold))
     }

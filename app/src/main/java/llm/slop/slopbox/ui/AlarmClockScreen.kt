@@ -33,6 +33,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.style.TextAlign
@@ -99,21 +108,36 @@ fun AlarmClockScreen(controller: MediaController?, nav: Nav) {
     } else if (current == 0) "Set alarm at [%02d]:%02d.".format(hours, minutes)
     else "Set alarm at %02d:[%02d].".format(hours, minutes)
 
+    val say = rememberSay()
+    fun step(d: Int) {
+        val max = if (current == 0) 24 else 60
+        if (current == 0) hours = (hours + max + d) % max else minutes = (minutes + max + d) % max
+    }
+    fun start() { if (remSeconds() < 0) tomorrow = true; waiting = true }
     Column(Modifier.fillMaxSize()) {
         TitleBar("Alarm Clock", onBack = { nav.pop() })
-        Box(Modifier.fillMaxSize().pointerInput(waiting) {
+        // TalkBack: the grid's taps as actions on the message, which is read again as it changes
+        // (not while counting down, when it changes every second).
+        Box(Modifier.fillMaxSize().semantics(mergeDescendants = true) {
+            if (!waiting) {
+                liveRegion = LiveRegionMode.Polite
+                onClick(say.setAlarm) { start(); true }
+                customActions = listOf(
+                    CustomAccessibilityAction(say.increase) { step(1); true },
+                    CustomAccessibilityAction(say.decrease) { step(-1); true },
+                    CustomAccessibilityAction(say.hoursOrMinutes) { current = (current + 1) % 2; true },
+                )
+            }
+        }.pointerInput(waiting) {
             detectTapGestures { o ->
                 if (waiting) return@detectTapGestures
                 val col = when { o.x < size.width / 3f -> 0; o.x > 2 * size.width / 3f -> 2; else -> 1 }
                 val row = when { o.y < size.height / 3f -> 0; o.y > 2 * size.height / 3f -> 2; else -> 1 }
-                val max = if (current == 0) 24 else 60
-                fun set(v: Int) { if (current == 0) hours = v else minutes = v }
-                val v = if (current == 0) hours else minutes
                 when {
-                    row == 0 -> set((v + 1) % max)
-                    row == 2 -> set((v + max - 1) % max)
+                    row == 0 -> step(1)
+                    row == 2 -> step(-1)
                     col != 1 -> current = (current + 1) % 2
-                    else -> { if (remSeconds() < 0) tomorrow = true; waiting = true }
+                    else -> start()
                 }
             }
         }, contentAlignment = Alignment.Center) {

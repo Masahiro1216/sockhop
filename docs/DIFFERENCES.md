@@ -368,9 +368,14 @@ Anything new goes here in the same change that introduces it.
   "elapsed of length"; TalkBack skips through the track with it instead of
   holding a skip button. The track is one item, read again when the track
   changes; activating it opens the playlist, as a tap on the art does, and
-  the popup's Files, Quick Screen and Context Menu are its actions. The
-  rest of the screens' sliders and pickers aren't described to TalkBack
-  yet.
+  the popup's Files, Quick Screen and Context Menu are its actions.
+  Elsewhere: the graphical EQ's fields say which is being edited and its −
+  and + keys take one step per activation; the colour picker's red, green
+  and blue bars are sliders; each pitch screen cell does what a tap does,
+  with Big step up and down for holding the pitch cells, and the reading
+  is announced as it changes (the ±2% nudge, which lasts only while held,
+  is left to TalkBack's double-tap-and-hold); the Alarm Clock and the
+  Lrcplayer take their grid's taps as actions.
 - **Voice settings.** Say File Type works through TalkBack: the file
   browser says "folder", "playlist" or "audio" after the name. Rockbox
   says the type for files only and "folder" only when spelling names.
