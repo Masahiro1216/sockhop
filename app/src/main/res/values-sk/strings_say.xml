@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_say.xml. -->
+<resources>
+    <string name="say_volume">Hlasitosť</string>
+    <string name="say_quick_screen">Rýchle nastavenia</string>
+    <string name="say_progress">Pozícia</string>
+    <string name="say_set_a">Nastaviť A</string>
+    <string name="say_set_b">Nastaviť B</string>
+    <string name="say_clear_a_b">Zrušiť A-B</string>
+    <string name="say_decrease">Znížiť</string>
+    <string name="say_increase">Zvýšiť</string>
+    <string name="say_big_decrease">Veľký krok nadol</string>
+    <string name="say_big_increase">Veľký krok nahor</string>
+    <string name="say_change_mode">Zmeniť režim</string>
+    <string name="say_reset">Obnoviť</string>
+    <string name="say_menu">Ponuka</string>
+    <string name="say_previous_or_restart">Predchádzajúca stopa alebo od začiatku</string>
+    <string name="say_scroll_back">Posunúť späť</string>
+    <string name="say_scroll_ahead">Posunúť dopredu</string>
+    <string name="say_volume_up">Zvýšiť hlasitosť</string>
+    <string name="say_volume_down">Znížiť hlasitosť</string>
+    <string name="say_hours_or_minutes">Prepnúť hodiny a minúty</string>
+    <string name="say_set_alarm">Nastaviť budík</string>
+    <string name="say_not_used">zatiaľ nepoužité</string>
+    <string name="say_type_folder">priečinok</string>
+    <string name="say_type_audio">audio</string>
+    <string name="say_type_playlist">plejlist</string>
+    <string name="say_red">Červená</string>
+    <string name="say_green">Zelená</string>
+    <string name="say_blue">Modrá</string>
+    <string name="say_of">%1$s z %2$s</string>
+    <plurals name="say_stars">
+        <item quantity="one">%d hviezdička</item>
+        <item quantity="few">%d hviezdičky</item>
+        <item quantity="many">%d hviezdičky</item>
+        <item quantity="other">%d hviezdičiek</item>
+    </plurals>
+</resources>

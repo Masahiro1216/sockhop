@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_settings.xml. -->
+<resources>
+    <string name="settings_off">Fra</string>
+    <string name="settings_on">Til</string>
+    <string name="settings_swipe_tracks">Stryg på cover for at skifte nummer</string>
+    <string name="settings_swipe_playlist">Stryg op for sætliste</string>
+    <string name="settings_double_tap">Dobbelttryk for afspil/pause</string>
+    <string name="settings_long_press">Langt tryk for kontekstmenu</string>
+    <string name="settings_edge_volume">Lydstyrke på højre kant</string>
+    <string name="settings_haptics">Haptisk feedback</string>
+    <string name="settings_art_accent">Albumcoverets farver i afspilningsskærmen</string>
+    <string name="settings_flat">Flad stil</string>
+    <string name="settings_text_size">Tekststørrelse</string>
+    <string name="settings_size_small">Lille</string>
+    <string name="settings_size_normal">Normal</string>
+    <string name="settings_size_large">Stor</string>
+    <string name="settings_size_huge">Enorm</string>
+    <string name="settings_bottom_nav">Navigation nederst</string>
+    <string name="settings_rater_skip_rated">Bedømmer: spring bedømte numre over</string>
+    <string name="settings_rater_next">Bedømmer: næste nummer efter bedømmelse</string>
+    <string name="settings_min_stars">Minimum stjerner</string>
+    <string name="settings_stars_1">★1</string>
+    <string name="settings_stars_2">★2</string>
+    <string name="settings_stars_3">★3</string>
+    <string name="settings_stars_4">★4</string>
+    <string name="settings_stars_5">★5</string>
+    <string name="settings_play_unrated">Afspil ubedømte numre</string>
+    <string name="settings_now_playing_gestures">Bevægelser under afspilning</string>
+    <string name="settings_ok">OK</string>
+    <string name="settings_cant_save">Kunne ikke gemme</string>
+    <string name="settings_cant_read">Kunne ikke læse den fil</string>
+    <string name="settings_choose_music_folder">Vælg først musikmappen.</string>
+    <string name="settings_choose_music_folder_scan">Vælg først musikmappen (%1$s).</string>
+    <string name="settings_not_available">%1$s: ikke tilgængelig i SlopBox endnu.</string>
+    <string name="settings_not_editable">%1$s: denne slags indstilling kan ikke redigeres i SlopBox endnu.</string>
+    <string name="settings_not_used_yet">Bruges ikke af SlopBox endnu; gemmes med dine indstillinger.</string>
+    <string name="settings_phone_language">Telefonens sprog</string>
+    <string name="settings_language_not_in_rockbox">Findes ikke i Rockbox: engelsk</string>
+    <string name="settings_other_theme_file">Anden temafil…</string>
+    <string name="settings_info_title">SlopBox-info</string>
+    <string name="settings_about_title">Om SlopBox</string>
+    <string name="settings_about_version">SlopBox %1$s</string>
+    <string name="settings_about_what">En Android-musikafspiller bygget på Rockboxs egne codecs, lydbehandling og indstillinger.</string>
+    <string name="settings_about_derivative">SlopBox er et afledt værk (en fork) af Rockbox, den åbne firmware til digitale lydafspillere (www.rockbox.org). Det er ikke lavet, godkendt eller understøttet af Rockbox-projektet; rapportér derfor ikke problemer med SlopBox til dem.</string>
+    <string name="settings_about_maintainer">Vedligeholder: %1$s\nKildekode: %2$s</string>
+    <string name="settings_about_built_on">Bygget på Rockbox-kildekoderevision %1$s. Rockbox er ophavsretligt beskyttet af sine mange bidragsydere (se %2$s); deres ophavsretsmeddelelser bevares i kildekoden.</string>
+    <string name="settings_about_look">Udseende: efter temaet cabbiev2 af Johannes Voggenthaler, Apoo Maha, Marc Guay, Alex Vanderpol, Jerry Lange, Keith Perri, Mark Fawcus og Marianne Arnold, baseret på Cabbie af Yohann Misquitta; ikoner efter ikonsættet Tango.</string>
+    <string name="settings_file_missing">(%1$s mangler)</string>
+    <string name="settings_battery_charging">Batteri: oplader (%1$d%%)</string>
+    <string name="settings_battery">Batteri: %1$d%%</string>
+    <string name="settings_battery_na">Batteri utilgængeligt</string>
+    <string name="settings_min_stars_plus">★%1$d+</string>
+    <string name="settings_min_stars_and_unrated">★%1$d+ &amp; ubedømte</string>
+    <string name="settings_unknown_file">ukendt</string>
+</resources>

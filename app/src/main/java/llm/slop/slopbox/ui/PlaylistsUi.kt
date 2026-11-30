@@ -192,7 +192,8 @@ fun CatalogScreen(controller: MediaController?, nav: Nav) {
         actions = { BarButton(G.ListC, rememberSay().contextMenu) { options = true } },
         empty = {
             ListNote(str(ctx, "LANG_CATALOG_NO_PLAYLISTS"))
-            if (tree != null && !PlaylistFiles.writable(ctx, tree)) ListNote(tr(R.string.browse_playlists_need_folder))
+            if (tree != null && !PlaylistFiles.writable(ctx, tree)) ListNote(tr(R.string.browse_playlists_need_folder, llm.slop.slopbox.menuPath(SettingsStore.get(ctx).catalog,
+                "LANG_SETTINGS", "LANG_GENERAL_SETTINGS", "LANG_TAGCACHE", "LANG_SELECT_DATABASE_DIRS")))
         },
         onLongClick = { dir, d -> menuFor = dir to d },
     ) { _, d -> viewing = d }

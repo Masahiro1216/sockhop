@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_browse.xml. -->
+<resources>
+    <string name="browse_database">База даних</string>
+    <string name="browse_loading">Завантаження…</string>
+    <string name="browse_no_db_menus">Меню бази даних не знайдено.</string>
+    <string name="browse_no_tracks">Немає треків.</string>
+    <string name="browse_all_tracks">[Усі треки]</string>
+    <string name="browse_random">[Випадковий]</string>
+    <string name="browse_op_contains">містить</string>
+    <string name="browse_op_begins">починається з</string>
+    <string name="browse_op_ends">закінчується на</string>
+    <string name="browse_op_greater">більше за</string>
+    <string name="browse_op_from">від</string>
+    <string name="browse_op_less">менше за</string>
+    <string name="browse_op_up_to">до</string>
+    <string name="browse_op_is">дорівнює</string>
+    <string name="browse_ask_prompt">%1$s %2$s:</string>
+    <string name="browse_ok">OK</string>
+    <string name="browse_db_empty">База даних порожня.</string>
+    <string name="browse_choose_folder_first">Спершу оберіть теку з музикою</string>
+    <string name="browse_initialize_now">Створити зараз</string>
+    <string name="browse_initialize_sub">Перечитати всі файли</string>
+    <string name="browse_update_sub">Прочитати нові та змінені файли</string>
+    <string name="browse_min_stars">Мінімум зірок</string>
+    <string name="browse_skip_rated">Пропускати оцінені треки</string>
+    <string name="browse_next_after_rating">Наступний трек після оцінки</string>
+    <string name="browse_album_art">Обкладинка</string>
+    <string name="browse_cue_track_performer">%1$02d. %2$s</string>
+    <string name="browse_sort_playlists">Сортувати списки відтворення</string>
+    <string name="browse_choose_folder_first_dot">Спершу оберіть теку з музикою.</string>
+    <string name="browse_playlists_need_folder">Щоб зберігати списки відтворення, знову оберіть теку з музикою (%1$s).</string>
+    <string name="browse_cant_save">Не вдалося зберегти: знову оберіть теку з музикою, щоб дозволити запис.</string>
+    <string name="browse_cant_write">Не вдалося записати список відтворення: знову оберіть теку з музикою, щоб дозволити запис.</string>
+    <string name="browse_sort_playlist">Сортувати список відтворення</string>
+    <string name="browse_sort_changed">Список відтворення змінився під час сортування; спробуйте ще раз.</string>
+    <string name="browse_sorting">Сортування…</string>
+    <string name="browse_elapsed">Минуло: %1$s / %2$s</string>
+    <string name="browse_remaining">Залишилось: %s</string>
+    <string name="browse_track_of">Трек %1$d з %2$d</string>
+    <string name="browse_files">Файли</string>
+    <string name="browse_pick_folder">Оберіть теку з вашою музикою.</string>
+    <string name="browse_choose_folder">Обрати теку з музикою</string>
+    <string name="browse_change_folder">Змінити теку з музикою</string>
+    <string name="browse_music">Музика</string>
+    <string name="browse_cue_title">Назва: %s</string>
+    <string name="browse_cue_artist">Виконавець: %s</string>
+    <string name="browse_cue_track">%1$02d. %2$s - %3$s</string>
+    <string name="browse_playlist_title">Список відтворення (%d)</string>
+    <string name="browse_playlist_empty">Список відтворення порожній.</string>
+    <string name="browse_removed">Видалено: %s</string>
+    <string name="browse_undo">СКАСУВАТИ</string>
+    <string name="browse_quick_screen">Швидкий екран</string>
+    <plurals name="browse_tracks_in_db">
+        <item quantity="one">%d трек у базі даних.</item>
+        <item quantity="few">%d треки в базі даних.</item>
+        <item quantity="many">%d треків у базі даних.</item>
+        <item quantity="other">%d треку в базі даних.</item>
+    </plurals>
+    <string name="browse_building_database">Створення бази даних... знайдено: %1$d</string>
+</resources>

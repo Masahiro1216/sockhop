@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_browse.xml. -->
+<resources>
+    <string name="browse_database">Bază de date</string>
+    <string name="browse_loading">Se încarcă…</string>
+    <string name="browse_no_db_menus">Nu s-a găsit niciun meniu al bazei de date.</string>
+    <string name="browse_no_tracks">Nicio pistă.</string>
+    <string name="browse_all_tracks">[Toate pistele]</string>
+    <string name="browse_random">[Aleator]</string>
+    <string name="browse_op_contains">conține</string>
+    <string name="browse_op_begins">începe cu</string>
+    <string name="browse_op_ends">se termină cu</string>
+    <string name="browse_op_greater">mai mare decât</string>
+    <string name="browse_op_from">de la</string>
+    <string name="browse_op_less">mai mic decât</string>
+    <string name="browse_op_up_to">până la</string>
+    <string name="browse_op_is">este</string>
+    <string name="browse_ask_prompt">%1$s %2$s:</string>
+    <string name="browse_ok">OK</string>
+    <string name="browse_db_empty">Baza de date este goală.</string>
+    <string name="browse_choose_folder_first">Alegeți mai întâi dosarul cu muzică</string>
+    <string name="browse_initialize_now">Inițializează acum</string>
+    <string name="browse_initialize_sub">Citește din nou toate fișierele</string>
+    <string name="browse_update_sub">Citește fișierele noi și modificate</string>
+    <string name="browse_min_stars">Stele minime</string>
+    <string name="browse_skip_rated">Sari peste piesele evaluate</string>
+    <string name="browse_next_after_rating">Pista următoare după evaluare</string>
+    <string name="browse_album_art">Coperta albumului</string>
+    <string name="browse_cue_track_performer">%1$02d. %2$s</string>
+    <string name="browse_sort_playlists">Sortează listele de redare</string>
+    <string name="browse_choose_folder_first_dot">Alegeți mai întâi dosarul cu muzică.</string>
+    <string name="browse_playlists_need_folder">Pentru a salva liste de redare, alegeți din nou dosarul cu muzică (%1$s).</string>
+    <string name="browse_cant_save">Nu se poate salva: alegeți din nou dosarul cu muzică pentru a permite scrierea.</string>
+    <string name="browse_cant_write">Nu se poate scrie lista de redare: alegeți din nou dosarul cu muzică pentru a permite scrierea.</string>
+    <string name="browse_sort_playlist">Sortează lista de redare</string>
+    <string name="browse_sort_changed">Lista de redare s-a schimbat în timpul sortării; încercați din nou.</string>
+    <string name="browse_sorting">Se sortează…</string>
+    <string name="browse_elapsed">Scurs: %1$s / %2$s</string>
+    <string name="browse_remaining">Rămas: %s</string>
+    <string name="browse_track_of">Pista %1$d din %2$d</string>
+    <string name="browse_files">Fișiere</string>
+    <string name="browse_pick_folder">Alegeți dosarul în care aveți muzica.</string>
+    <string name="browse_choose_folder">Alege dosarul cu muzică</string>
+    <string name="browse_change_folder">Schimbă dosarul cu muzică</string>
+    <string name="browse_music">Muzică</string>
+    <string name="browse_cue_title">Titlu: %s</string>
+    <string name="browse_cue_artist">Artist: %s</string>
+    <string name="browse_cue_track">%1$02d. %2$s - %3$s</string>
+    <string name="browse_playlist_title">Listă de redare (%d)</string>
+    <string name="browse_playlist_empty">Lista de redare este goală.</string>
+    <string name="browse_removed">%s a fost eliminată</string>
+    <string name="browse_undo">ANULEAZĂ</string>
+    <string name="browse_quick_screen">Ecran rapid</string>
+    <plurals name="browse_tracks_in_db">
+        <item quantity="one">%d pistă în baza de date.</item>
+        <item quantity="few">%d piste în baza de date.</item>
+        <item quantity="other">%d de piste în baza de date.</item>
+    </plurals>
+    <string name="browse_building_database">Se creează baza de date... %1$d găsite</string>
+</resources>

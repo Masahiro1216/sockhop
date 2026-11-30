@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_playback.xml. -->
+<resources>
+    <string name="playback_now_playing_header">PŘEHRÁVÁ SE</string>
+    <string name="playback_nothing_playing">Nic se nepřehrává.\nKlepnutím procházejte hudbu.</string>
+    <string name="playback_next_line">Další: %1$s</string>
+    <string name="playback_next_track">Další skladba:</string>
+    <string name="playback_album_art">Obal alba</string>
+    <string name="playback_track_of">%1$d z %2$d</string>
+    <string name="playback_volume_of">Hlasitost %1$d / %2$d</string>
+    <string name="playback_codec_line">%1$s kbit/s %2$s</string>
+    <string name="playback_layout_cabbie">Cabbie</string>
+    <string name="playback_layout_cabbie_about">obrazovka cabbiev2: obal, řádky skladby, všechna ovládání</string>
+    <string name="playback_layout_big_art">Velký obal</string>
+    <string name="playback_layout_big_art_about">Obal přes celou obrazovku se skladbou nad ním, na rozostřeném pozadí</string>
+    <string name="playback_layout_large">Velké</string>
+    <string name="playback_layout_large_about">Bez obalu; velké písmo a velká tlačítka, do auta nebo do posilovny</string>
+    <string name="playback_layout_minimal">Minimální</string>
+    <string name="playback_layout_minimal_about">Bez obalu; skladba, lišta, přeskočení a přehrávání</string>
+    <string name="playback_layout_rater">Hodnocení</string>
+    <string name="playback_layout_rater_about">Minimální, s tlačítky pro ohodnocení skladby 1 až 5 hvězdičkami</string>
+    <string name="playback_sort_artist">Autor</string>
+    <string name="playback_sort_album_artist">Autor alba</string>
+    <string name="playback_sort_album">Album</string>
+    <string name="playback_sort_title">Název</string>
+    <string name="playback_sort_year">Rok</string>
+    <string name="playback_sort_file_path">Cesta k souboru</string>
+    <string name="playback_no_debug_screens">SlopBox nemá žádné ladicí obrazovky.</string>
+    <string name="playback_cant_reboot">SlopBox nemůže restartovat telefon.</string>
+</resources>

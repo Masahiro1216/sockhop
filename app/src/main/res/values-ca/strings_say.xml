@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_say.xml. -->
+<resources>
+    <string name="say_volume">Volum</string>
+    <string name="say_quick_screen">Pantalla ràpida</string>
+    <string name="say_progress">Posició</string>
+    <string name="say_set_a">Fixa A</string>
+    <string name="say_set_b">Fixa B</string>
+    <string name="say_clear_a_b">Esborra A-B</string>
+    <string name="say_decrease">Disminueix</string>
+    <string name="say_increase">Augmenta</string>
+    <string name="say_big_decrease">Disminució gran</string>
+    <string name="say_big_increase">Augment gran</string>
+    <string name="say_change_mode">Canvia el mode</string>
+    <string name="say_reset">Restableix</string>
+    <string name="say_menu">Menú</string>
+    <string name="say_previous_or_restart">Pista anterior o reinicia</string>
+    <string name="say_scroll_back">Desplaça enrere</string>
+    <string name="say_scroll_ahead">Desplaça endavant</string>
+    <string name="say_volume_up">Puja el volum</string>
+    <string name="say_volume_down">Baixa el volum</string>
+    <string name="say_hours_or_minutes">Canvia entre hores i minuts</string>
+    <string name="say_set_alarm">Fixa l\'alarma</string>
+    <string name="say_not_used">encara no s\'usa</string>
+    <string name="say_type_folder">carpeta</string>
+    <string name="say_type_audio">àudio</string>
+    <string name="say_type_playlist">llista de reproducció</string>
+    <string name="say_red">Vermell</string>
+    <string name="say_green">Verd</string>
+    <string name="say_blue">Blau</string>
+    <string name="say_of">%1$s de %2$s</string>
+    <plurals name="say_stars">
+        <item quantity="one">%d estrella</item>
+        <item quantity="many">%d d\'estrelles</item>
+        <item quantity="other">%d estrelles</item>
+    </plurals>
+</resources>

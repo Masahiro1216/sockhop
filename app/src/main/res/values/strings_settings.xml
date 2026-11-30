@@ -33,7 +33,7 @@
     <string name="settings_cant_save">Couldn\'t save</string>
     <string name="settings_cant_read">Couldn\'t read that file</string>
     <string name="settings_choose_music_folder">Choose the music folder first.</string>
-    <string name="settings_choose_music_folder_scan">Choose the music folder first (Select directories to scan).</string>
+    <string name="settings_choose_music_folder_scan">Choose the music folder first (%1$s).</string>
     <!-- %1$s is a menu or setting title -->
     <string name="settings_not_available">%1$s: not available in SlopBox yet.</string>
     <string name="settings_not_editable">%1$s: this kind of setting isn\'t editable in SlopBox yet.</string>
@@ -51,10 +51,11 @@
     <string name="settings_about_derivative">SlopBox is a derivative work (a fork) of Rockbox, the open source firmware for digital audio players (www.rockbox.org). It is not made, endorsed or supported by the Rockbox project; please don\'t report SlopBox problems to them.</string>
     <!-- %1$s is the maintainer name, %2$s the source code URL; keep the line break -->
     <string name="settings_about_maintainer">Maintainer: %1$s\nSource code: %2$s</string>
-    <!-- %1$s is the Rockbox source revision -->
-    <string name="settings_about_built_on">Built on Rockbox source revision %1$s. Rockbox is copyright its many contributors (see Credits); their copyright notices are kept in the source code.</string>
+    <!-- %1$s is the Rockbox source revision, %2$s Rockbox's "Credits" menu item -->
+    <string name="settings_about_built_on">Built on Rockbox source revision %1$s. Rockbox is copyright its many contributors (see %2$s); their copyright notices are kept in the source code.</string>
     <string name="settings_about_look">Look: after the cabbiev2 theme by Johannes Voggenthaler, Apoo Maha, Marc Guay, Alex Vanderpol, Jerry Lange, Keith Perri, Mark Fawcus and Marianne Arnold, based on Cabbie by Yohann Misquitta; icons after the Tango icon set.</string>
-    <string name="settings_about_licence">SlopBox is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 2 of the License, or (at your option) any later version. It comes with ABSOLUTELY NO WARRANTY. See Legal Notices.</string>
+    <!-- The licence notice: not translated (an unofficial translation of a licence notice can mislead) -->
+    <string name="settings_about_licence" translatable="false">SlopBox is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 2 of the License, or (at your option) any later version. It comes with ABSOLUTELY NO WARRANTY. See Legal Notices.</string>
     <!-- %1$s is an asset file name -->
     <string name="settings_file_missing">(%1$s is missing)</string>
     <!-- %1$d is a percentage; the %% is a literal percent sign -->

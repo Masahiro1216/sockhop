@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_browse.xml. -->
+<resources>
+    <string name="browse_database">Adatbázis</string>
+    <string name="browse_loading">Betöltés…</string>
+    <string name="browse_no_db_menus">Nem található adatbázis-menü.</string>
+    <string name="browse_no_tracks">Nincs szám.</string>
+    <string name="browse_all_tracks">[Összes szám]</string>
+    <string name="browse_random">[Véletlen]</string>
+    <string name="browse_op_contains">tartalmazza</string>
+    <string name="browse_op_begins">ezzel kezdődik</string>
+    <string name="browse_op_ends">ezzel végződik</string>
+    <string name="browse_op_greater">nagyobb mint</string>
+    <string name="browse_op_from">ettől</string>
+    <string name="browse_op_less">kisebb mint</string>
+    <string name="browse_op_up_to">eddig</string>
+    <string name="browse_op_is">egyenlő</string>
+    <string name="browse_ask_prompt">%1$s %2$s:</string>
+    <string name="browse_ok">OK</string>
+    <string name="browse_db_empty">Az adatbázis üres.</string>
+    <string name="browse_choose_folder_first">Először válassza ki a zenemappát</string>
+    <string name="browse_initialize_now">Indítás most</string>
+    <string name="browse_initialize_sub">Minden fájl újraolvasása</string>
+    <string name="browse_update_sub">Új és módosult fájlok beolvasása</string>
+    <string name="browse_min_stars">Minimum csillag</string>
+    <string name="browse_skip_rated">Értékelt számok kihagyása</string>
+    <string name="browse_next_after_rating">Következő szám értékelés után</string>
+    <string name="browse_album_art">Albumborító</string>
+    <string name="browse_cue_track_performer">%1$02d. %2$s</string>
+    <string name="browse_sort_playlists">Lejátszási listák rendezése</string>
+    <string name="browse_choose_folder_first_dot">Először válassza ki a zenemappát.</string>
+    <string name="browse_playlists_need_folder">Lejátszási listák mentéséhez válassza ki újra a zenemappát (%1$s).</string>
+    <string name="browse_cant_save">Nem menthető: az írás engedélyezéséhez válassza ki újra a zenemappát.</string>
+    <string name="browse_cant_write">A lejátszási lista nem írható: az írás engedélyezéséhez válassza ki újra a zenemappát.</string>
+    <string name="browse_sort_playlist">Lejátszási lista rendezése</string>
+    <string name="browse_sort_changed">A lejátszási lista megváltozott rendezés közben; próbálja újra.</string>
+    <string name="browse_sorting">Rendezés…</string>
+    <string name="browse_elapsed">Eltelt: %1$s / %2$s</string>
+    <string name="browse_remaining">Hátralévő: %s</string>
+    <string name="browse_track_of">%1$d. szám / %2$d</string>
+    <string name="browse_files">Fájlok</string>
+    <string name="browse_pick_folder">Válassza ki a zenéit tartalmazó mappát.</string>
+    <string name="browse_choose_folder">Zenemappa kiválasztása</string>
+    <string name="browse_change_folder">Zenemappa módosítása</string>
+    <string name="browse_music">Zene</string>
+    <string name="browse_cue_title">Cím: %s</string>
+    <string name="browse_cue_artist">Előadó: %s</string>
+    <string name="browse_cue_track">%1$02d. %2$s - %3$s</string>
+    <string name="browse_playlist_title">Lejátszási lista (%d)</string>
+    <string name="browse_playlist_empty">A lejátszási lista üres.</string>
+    <string name="browse_removed">Eltávolítva: %s</string>
+    <string name="browse_undo">VISSZAVONÁS</string>
+    <string name="browse_quick_screen">Gyorsképernyő</string>
+    <plurals name="browse_tracks_in_db">
+        <item quantity="one">%d szám az adatbázisban.</item>
+        <item quantity="other">%d szám az adatbázisban.</item>
+    </plurals>
+    <string name="browse_building_database">Adatbázis építése... %1$d találat</string>
+</resources>

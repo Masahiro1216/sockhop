@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_browse.xml. -->
+<resources>
+    <string name="browse_database">Båze di dnêyes</string>
+    <string name="browse_loading">Tcherdjaedje…</string>
+    <string name="browse_no_db_menus">Nou menu di båze di dnêyes trové.</string>
+    <string name="browse_no_tracks">Nou boket.</string>
+    <string name="browse_all_tracks">[Tos les bokets]</string>
+    <string name="browse_random">[A l\'astcheyance]</string>
+    <string name="browse_op_contains">contént</string>
+    <string name="browse_op_begins">cumince pa</string>
+    <string name="browse_op_ends">fini pa</string>
+    <string name="browse_op_greater">pus grand ki</string>
+    <string name="browse_op_from">did</string>
+    <string name="browse_op_less">pus ptit ki</string>
+    <string name="browse_op_up_to">disk\' a</string>
+    <string name="browse_op_is">est</string>
+    <string name="browse_ask_prompt">%1$s %2$s:</string>
+    <string name="browse_ok">OK</string>
+    <string name="browse_db_empty">Li båze di dnêyes est vude.</string>
+    <string name="browse_choose_folder_first">Tchoezixhoz d\' abord l\' ridant di musike</string>
+    <string name="browse_initialize_now">Inicialijhî asteure</string>
+    <string name="browse_initialize_sub">Relî tos les fitchîs</string>
+    <string name="browse_update_sub">Lére les nouveas fitchîs et ls candjîs</string>
+    <string name="browse_min_stars">Minimom d\' sitoeles</string>
+    <string name="browse_skip_rated">Passer les bokets notés</string>
+    <string name="browse_next_after_rating">Boket shuvant après l\' note</string>
+    <string name="browse_album_art">Imådje di l\' albom</string>
+    <string name="browse_cue_track_performer">%1$02d. %2$s</string>
+    <string name="browse_sort_playlists">Triyî les djivêyes di boket</string>
+    <string name="browse_choose_folder_first_dot">Tchoezixhoz d\' abord l\' ridant di musike.</string>
+    <string name="browse_playlists_need_folder">Po schaper les djivêyes di boket, rtchoezixhoz l\' ridant di musike (%1$s).</string>
+    <string name="browse_cant_save">Impossibe di schaper: rtchoezixhoz l\' ridant di musike po permete l\' scrijhaedje.</string>
+    <string name="browse_cant_write">Impossibe di scrire li djivêye di boket: rtchoezixhoz l\' ridant di musike po permete l\' scrijhaedje.</string>
+    <string name="browse_sort_playlist">Triyî l\' djivêye di boket</string>
+    <string name="browse_sort_changed">Li djivêye di boket a candjî pendant l\' triyaedje; rissayîz.</string>
+    <string name="browse_sorting">Triyaedje…</string>
+    <string name="browse_elapsed">Passé: %1$s / %2$s</string>
+    <string name="browse_remaining">Ki reste: %s</string>
+    <string name="browse_track_of">Boket %1$d so %2$d</string>
+    <string name="browse_files">Fitchîs</string>
+    <string name="browse_pick_folder">Tchoezixhoz l\' ridant k\' a vosse musike.</string>
+    <string name="browse_choose_folder">Tchoezi l\' ridant di musike</string>
+    <string name="browse_change_folder">Candjî l\' ridant di musike</string>
+    <string name="browse_music">Musike</string>
+    <string name="browse_cue_title">Tite: %s</string>
+    <string name="browse_cue_artist">Årtisse: %s</string>
+    <string name="browse_cue_track">%1$02d. %2$s - %3$s</string>
+    <string name="browse_playlist_title">Djivêye di boket (%d)</string>
+    <string name="browse_playlist_empty">Li djivêye di boket est vude.</string>
+    <string name="browse_removed">Oisté: %s</string>
+    <string name="browse_undo">DISFAIRE</string>
+    <string name="browse_quick_screen">Waitroûle racourcîye</string>
+    <plurals name="browse_tracks_in_db">
+        <item quantity="one">%d boket dins l\' båze di dnêyes.</item>
+        <item quantity="other">%d bokets dins l\' båze di dnêyes.</item>
+    </plurals>
+    <string name="browse_building_database">Fabricaedje di l\' båze di dnêyes... %1$d trovés</string>
+</resources>

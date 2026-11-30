@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_say.xml. -->
+<resources>
+    <string name="say_volume">Głośność</string>
+    <string name="say_quick_screen">Szybki ekran</string>
+    <string name="say_progress">Pozycja</string>
+    <string name="say_set_a">Ustaw A</string>
+    <string name="say_set_b">Ustaw B</string>
+    <string name="say_clear_a_b">Wyczyść A-B</string>
+    <string name="say_decrease">Zmniejsz</string>
+    <string name="say_increase">Zwiększ</string>
+    <string name="say_big_decrease">Duży krok w dół</string>
+    <string name="say_big_increase">Duży krok w górę</string>
+    <string name="say_change_mode">Zmień tryb</string>
+    <string name="say_reset">Resetuj</string>
+    <string name="say_menu">Menu</string>
+    <string name="say_previous_or_restart">Poprzedni utwór lub od początku</string>
+    <string name="say_scroll_back">Przewiń wstecz</string>
+    <string name="say_scroll_ahead">Przewiń do przodu</string>
+    <string name="say_volume_up">Głośniej</string>
+    <string name="say_volume_down">Ciszej</string>
+    <string name="say_hours_or_minutes">Przełącz godziny i minuty</string>
+    <string name="say_set_alarm">Ustaw budzik</string>
+    <string name="say_not_used">jeszcze nieużywane</string>
+    <string name="say_type_folder">katalog</string>
+    <string name="say_type_audio">dźwięk</string>
+    <string name="say_type_playlist">lista odtwarzania</string>
+    <string name="say_red">Czerwony</string>
+    <string name="say_green">Zielony</string>
+    <string name="say_blue">Niebieski</string>
+    <string name="say_of">%1$s z %2$s</string>
+    <plurals name="say_stars">
+        <item quantity="one">%d gwiazdka</item>
+        <item quantity="few">%d gwiazdki</item>
+        <item quantity="many">%d gwiazdek</item>
+        <item quantity="other">%d gwiazdki</item>
+    </plurals>
+</resources>

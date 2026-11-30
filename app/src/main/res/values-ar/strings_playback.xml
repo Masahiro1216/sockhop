@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_playback.xml. -->
+<resources>
+    <string name="playback_now_playing_header">قيد التشغيل</string>
+    <string name="playback_nothing_playing">لا شيء قيد التشغيل.\nاضغط لتصفح موسيقاك.</string>
+    <string name="playback_next_line">التالي: %1$s</string>
+    <string name="playback_next_track">المقطع التالي:</string>
+    <string name="playback_album_art">غلاف الألبوم</string>
+    <string name="playback_track_of">%1$d من %2$d</string>
+    <string name="playback_volume_of">مستوى الصوت %1$d / %2$d</string>
+    <string name="playback_codec_line">%1$s kbit/s %2$s</string>
+    <string name="playback_layout_cabbie">Cabbie</string>
+    <string name="playback_layout_cabbie_about">شاشة cabbiev2: الغلاف وسطور المقطع وكل أدوات التحكم</string>
+    <string name="playback_layout_big_art">غلاف كبير</string>
+    <string name="playback_layout_big_art_about">الغلاف على عرض الشاشة والمقطع فوقه، على خلفية ضبابية</string>
+    <string name="playback_layout_large">كبير</string>
+    <string name="playback_layout_large_about">بلا غلاف؛ خط كبير وأزرار كبيرة، للسيارة أو النادي الرياضي</string>
+    <string name="playback_layout_minimal">مبسّط</string>
+    <string name="playback_layout_minimal_about">بلا غلاف؛ المقطع والشريط والتخطي والتشغيل</string>
+    <string name="playback_layout_rater">المقيِّم</string>
+    <string name="playback_layout_rater_about">مبسّط، مع مفاتيح لمنح المقطع من 1 إلى 5 نجوم</string>
+    <string name="playback_sort_artist">الفنان</string>
+    <string name="playback_sort_album_artist">فنان الألبوم</string>
+    <string name="playback_sort_album">الألبوم</string>
+    <string name="playback_sort_title">العنوان</string>
+    <string name="playback_sort_year">السنة</string>
+    <string name="playback_sort_file_path">مسار الملف</string>
+    <string name="playback_no_debug_screens">لا يحتوي SlopBox على شاشات تصحيح.</string>
+    <string name="playback_cant_reboot">لا يستطيع SlopBox إعادة تشغيل الهاتف.</string>
+</resources>

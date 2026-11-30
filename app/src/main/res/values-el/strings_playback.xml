@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_playback.xml. -->
+<resources>
+    <string name="playback_now_playing_header">ΤΩΡΑ ΠΑΙΖΕΙ</string>
+    <string name="playback_nothing_playing">Δεν παίζει τίποτα.\nΠατήστε για να περιηγηθείτε στη μουσική σας.</string>
+    <string name="playback_next_line">Επόμενο: %1$s</string>
+    <string name="playback_next_track">Επόμενο κομμάτι:</string>
+    <string name="playback_album_art">Εξώφυλλο άλμπουμ</string>
+    <string name="playback_track_of">%1$d από %2$d</string>
+    <string name="playback_volume_of">Ένταση %1$d / %2$d</string>
+    <string name="playback_codec_line">%1$s kbit/s %2$s</string>
+    <string name="playback_layout_cabbie">Cabbie</string>
+    <string name="playback_layout_cabbie_about">Η οθόνη του cabbiev2: εξώφυλλο, γραμμές κομματιού, όλα τα χειριστήρια</string>
+    <string name="playback_layout_big_art">Μεγάλο εξώφυλλο</string>
+    <string name="playback_layout_big_art_about">Εξώφυλλο σε όλη την οθόνη με το κομμάτι πάνω του, σε θολό φόντο</string>
+    <string name="playback_layout_large">Μεγάλη</string>
+    <string name="playback_layout_large_about">Χωρίς εξώφυλλο· μεγάλα γράμματα και κουμπιά, για το αυτοκίνητο ή το γυμναστήριο</string>
+    <string name="playback_layout_minimal">Ελάχιστη</string>
+    <string name="playback_layout_minimal_about">Χωρίς εξώφυλλο· το κομμάτι, η μπάρα, προώθηση και αναπαραγωγή</string>
+    <string name="playback_layout_rater">Βαθμολόγηση</string>
+    <string name="playback_layout_rater_about">Ελάχιστη, με πλήκτρα για να δώσετε στο κομμάτι 1 έως 5 αστέρια</string>
+    <string name="playback_sort_artist">Καλλιτέχνης</string>
+    <string name="playback_sort_album_artist">Καλλιτέχνης Άλμπουμ</string>
+    <string name="playback_sort_album">Άλμπουμ</string>
+    <string name="playback_sort_title">Τίτλος</string>
+    <string name="playback_sort_year">Χρονιά</string>
+    <string name="playback_sort_file_path">Διαδρομή αρχείου</string>
+    <string name="playback_no_debug_screens">Το SlopBox δεν έχει οθόνες εντοπισμού σφαλμάτων.</string>
+    <string name="playback_cant_reboot">Το SlopBox δεν μπορεί να επανεκκινήσει το τηλέφωνο.</string>
+</resources>

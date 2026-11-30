@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_browse.xml. -->
+<resources>
+    <string name="browse_database">Base de datos</string>
+    <string name="browse_loading">Cargando…</string>
+    <string name="browse_no_db_menus">No se encontraron menús de la base de datos.</string>
+    <string name="browse_no_tracks">Sin pistas.</string>
+    <string name="browse_all_tracks">[Todas las pistas]</string>
+    <string name="browse_random">[Aleatorio]</string>
+    <string name="browse_op_contains">contiene</string>
+    <string name="browse_op_begins">empieza por</string>
+    <string name="browse_op_ends">termina en</string>
+    <string name="browse_op_greater">mayor que</string>
+    <string name="browse_op_from">desde</string>
+    <string name="browse_op_less">menor que</string>
+    <string name="browse_op_up_to">hasta</string>
+    <string name="browse_op_is">es</string>
+    <string name="browse_ask_prompt">%1$s %2$s:</string>
+    <string name="browse_ok">OK</string>
+    <string name="browse_db_empty">La base de datos está vacía.</string>
+    <string name="browse_choose_folder_first">Elige primero la carpeta de música</string>
+    <string name="browse_initialize_now">Inicializar ahora</string>
+    <string name="browse_initialize_sub">Releer todos los archivos</string>
+    <string name="browse_update_sub">Leer los archivos nuevos y modificados</string>
+    <string name="browse_min_stars">Estrellas mínimas</string>
+    <string name="browse_skip_rated">Omitir pistas valoradas</string>
+    <string name="browse_next_after_rating">Pista siguiente tras valorar</string>
+    <string name="browse_album_art">Carátula</string>
+    <string name="browse_cue_track_performer">%1$02d. %2$s</string>
+    <string name="browse_sort_playlists">Ordenar listas de reproducción</string>
+    <string name="browse_choose_folder_first_dot">Elige primero la carpeta de música.</string>
+    <string name="browse_playlists_need_folder">Para guardar listas de reproducción, elige de nuevo la carpeta de música (%1$s).</string>
+    <string name="browse_cant_save">No se puede guardar: elige de nuevo la carpeta de música para permitir la escritura.</string>
+    <string name="browse_cant_write">No se puede escribir la lista de reproducción: elige de nuevo la carpeta de música para permitir la escritura.</string>
+    <string name="browse_sort_playlist">Ordenar lista de reproducción</string>
+    <string name="browse_sort_changed">La lista de reproducción cambió durante la ordenación; inténtalo de nuevo.</string>
+    <string name="browse_sorting">Ordenando…</string>
+    <string name="browse_elapsed">Transcurrido: %1$s / %2$s</string>
+    <string name="browse_remaining">Restante: %s</string>
+    <string name="browse_track_of">Pista %1$d de %2$d</string>
+    <string name="browse_files">Archivos</string>
+    <string name="browse_pick_folder">Elige la carpeta que contiene tu música.</string>
+    <string name="browse_choose_folder">Elegir carpeta de música</string>
+    <string name="browse_change_folder">Cambiar carpeta de música</string>
+    <string name="browse_music">Música</string>
+    <string name="browse_cue_title">Título: %s</string>
+    <string name="browse_cue_artist">Artista: %s</string>
+    <string name="browse_cue_track">%1$02d. %2$s - %3$s</string>
+    <string name="browse_playlist_title">Lista de reproducción (%d)</string>
+    <string name="browse_playlist_empty">La lista de reproducción está vacía.</string>
+    <string name="browse_removed">%s eliminada</string>
+    <string name="browse_undo">DESHACER</string>
+    <string name="browse_quick_screen">Pantalla rápida</string>
+    <plurals name="browse_tracks_in_db">
+        <item quantity="one">%d pista en la base de datos.</item>
+        <item quantity="other">%d pistas en la base de datos.</item>
+    </plurals>
+    <string name="browse_building_database">Creando base de datos... %1$d encontrados</string>
+</resources>

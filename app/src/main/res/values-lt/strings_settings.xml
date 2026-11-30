@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_settings.xml. -->
+<resources>
+    <string name="settings_off">Išjungta</string>
+    <string name="settings_on">Įjungta</string>
+    <string name="settings_swipe_tracks">Perbraukti viršelį takeliui keisti</string>
+    <string name="settings_swipe_playlist">Perbraukti aukštyn – grojaraštis</string>
+    <string name="settings_double_tap">Dukart bakstelėti – groti/pauzė</string>
+    <string name="settings_long_press">Ilgas paspaudimas – kontekstinis meniu</string>
+    <string name="settings_edge_volume">Garsumas dešiniajame krašte</string>
+    <string name="settings_haptics">Vibracinis atsakas</string>
+    <string name="settings_art_accent">Albumo viršelio spalvos grojimo ekrane</string>
+    <string name="settings_flat">Plokščias stilius</string>
+    <string name="settings_text_size">Teksto dydis</string>
+    <string name="settings_size_small">Mažas</string>
+    <string name="settings_size_normal">Normalus</string>
+    <string name="settings_size_large">Didelis</string>
+    <string name="settings_size_huge">Milžiniškas</string>
+    <string name="settings_bottom_nav">Naršymas apačioje</string>
+    <string name="settings_rater_skip_rated">Vertintojas: praleisti įvertintus takelius</string>
+    <string name="settings_rater_next">Vertintojas: kitas takelis po įvertinimo</string>
+    <string name="settings_min_stars">Mažiausias žvaigždučių skaičius</string>
+    <string name="settings_stars_1">★1</string>
+    <string name="settings_stars_2">★2</string>
+    <string name="settings_stars_3">★3</string>
+    <string name="settings_stars_4">★4</string>
+    <string name="settings_stars_5">★5</string>
+    <string name="settings_play_unrated">Groti neįvertintus takelius</string>
+    <string name="settings_now_playing_gestures">Gestai grojimo ekrane</string>
+    <string name="settings_ok">OK</string>
+    <string name="settings_cant_save">Nepavyko įrašyti</string>
+    <string name="settings_cant_read">Nepavyko perskaityti to failo</string>
+    <string name="settings_choose_music_folder">Pirmiausia pasirinkite muzikos aplanką.</string>
+    <string name="settings_choose_music_folder_scan">Pirmiausia pasirinkite muzikos aplanką (%1$s).</string>
+    <string name="settings_not_available">%1$s: SlopBox dar nepasiekiama.</string>
+    <string name="settings_not_editable">%1$s: šio tipo nuostatos SlopBox dar negalima keisti.</string>
+    <string name="settings_not_used_yet">SlopBox dar nenaudoja; įrašoma kartu su jūsų nuostatomis.</string>
+    <string name="settings_phone_language">Telefono kalba</string>
+    <string name="settings_language_not_in_rockbox">Rockbox neturi: anglų</string>
+    <string name="settings_other_theme_file">Kitas temos failas…</string>
+    <string name="settings_info_title">SlopBox informacija</string>
+    <string name="settings_about_title">Apie SlopBox</string>
+    <string name="settings_about_version">SlopBox %1$s</string>
+    <string name="settings_about_what">Android muzikos grotuvas, sukurtas ant paties Rockbox kodekų, garso apdorojimo ir nuostatų.</string>
+    <string name="settings_about_derivative">SlopBox yra Rockbox, atvirojo kodo skaitmeninių garso grotuvų programinės aparatinės įrangos (www.rockbox.org), išvestinis kūrinys (šakė). Jo nekūrė, nepatvirtino ir neprižiūri Rockbox projektas; prašome nepranešti jiems apie SlopBox problemas.</string>
+    <string name="settings_about_maintainer">Prižiūrėtojas: %1$s\nŠaltinio kodas: %2$s</string>
+    <string name="settings_about_built_on">Sukurta ant Rockbox šaltinio kodo revizijos %1$s. Rockbox autorių teises turi daugybė jo bendraautorių (žr. %2$s); jų autorių teisių pranešimai paliekami šaltinio kode.</string>
+    <string name="settings_about_look">Išvaizda: pagal cabbiev2 temą, kurią sukūrė Johannes Voggenthaler, Apoo Maha, Marc Guay, Alex Vanderpol, Jerry Lange, Keith Perri, Mark Fawcus ir Marianne Arnold, remiantis Yohann Misquitta Cabbie tema; piktogramos pagal Tango piktogramų rinkinį.</string>
+    <string name="settings_file_missing">(trūksta %1$s)</string>
+    <string name="settings_battery_charging">Baterija: kraunasi (%1$d%%)</string>
+    <string name="settings_battery">Baterija: %1$d%%</string>
+    <string name="settings_battery_na">Baterija nepasiekiama</string>
+    <string name="settings_min_stars_plus">★%1$d+</string>
+    <string name="settings_min_stars_and_unrated">★%1$d+ ir neįvertinti</string>
+    <string name="settings_unknown_file">nežinomas</string>
+</resources>

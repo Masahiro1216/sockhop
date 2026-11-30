@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_browse.xml. -->
+<resources>
+    <string name="browse_database">資料庫</string>
+    <string name="browse_loading">載入中…</string>
+    <string name="browse_no_db_menus">找不到資料庫選單。</string>
+    <string name="browse_no_tracks">沒有曲目。</string>
+    <string name="browse_all_tracks">[所有曲目]</string>
+    <string name="browse_random">[隨機]</string>
+    <string name="browse_op_contains">包含</string>
+    <string name="browse_op_begins">開頭是</string>
+    <string name="browse_op_ends">結尾是</string>
+    <string name="browse_op_greater">大於</string>
+    <string name="browse_op_from">從</string>
+    <string name="browse_op_less">小於</string>
+    <string name="browse_op_up_to">最多</string>
+    <string name="browse_op_is">等於</string>
+    <string name="browse_ask_prompt">%1$s %2$s:</string>
+    <string name="browse_ok">確定</string>
+    <string name="browse_db_empty">資料庫是空的。</string>
+    <string name="browse_choose_folder_first">請先選擇音樂資料夾</string>
+    <string name="browse_initialize_now">即刻初始化</string>
+    <string name="browse_initialize_sub">重新讀取所有檔案</string>
+    <string name="browse_update_sub">讀取新增和已變更的檔案</string>
+    <string name="browse_min_stars">最低星級</string>
+    <string name="browse_skip_rated">略過已評分曲目</string>
+    <string name="browse_next_after_rating">評分後播放下一首</string>
+    <string name="browse_album_art">專輯封面</string>
+    <string name="browse_cue_track_performer">%1$02d. %2$s</string>
+    <string name="browse_sort_playlists">排序播放清單</string>
+    <string name="browse_choose_folder_first_dot">請先選擇音樂資料夾。</string>
+    <string name="browse_playlists_need_folder">要儲存播放清單，請重新選擇音樂資料夾（%1$s）。</string>
+    <string name="browse_cant_save">無法儲存：請重新選擇音樂資料夾以允許寫入。</string>
+    <string name="browse_cant_write">無法寫入播放清單：請重新選擇音樂資料夾以允許寫入。</string>
+    <string name="browse_sort_playlist">排序播放清單</string>
+    <string name="browse_sort_changed">排序時播放清單已變更，請重試。</string>
+    <string name="browse_sorting">排序中…</string>
+    <string name="browse_elapsed">已播放：%1$s / %2$s</string>
+    <string name="browse_remaining">剩餘：%s</string>
+    <string name="browse_track_of">第 %1$d 首，共 %2$d 首</string>
+    <string name="browse_files">檔案</string>
+    <string name="browse_pick_folder">請選擇存放音樂的資料夾。</string>
+    <string name="browse_choose_folder">選擇音樂資料夾</string>
+    <string name="browse_change_folder">變更音樂資料夾</string>
+    <string name="browse_music">音樂</string>
+    <string name="browse_cue_title">標題：%s</string>
+    <string name="browse_cue_artist">作者：%s</string>
+    <string name="browse_cue_track">%1$02d. %2$s - %3$s</string>
+    <string name="browse_playlist_title">播放清單 (%d)</string>
+    <string name="browse_playlist_empty">播放清單是空的。</string>
+    <string name="browse_removed">已移除 %s</string>
+    <string name="browse_undo">復原</string>
+    <string name="browse_quick_screen">快速設定</string>
+    <plurals name="browse_tracks_in_db">
+        <item quantity="other">資料庫中有 %d 首曲目。</item>
+    </plurals>
+    <string name="browse_building_database">建立資料庫中... 已找到 %1$d 項</string>
+</resources>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_playback.xml. -->
+<resources>
+    <string name="playback_now_playing_header">ĐANG PHÁT</string>
+    <string name="playback_nothing_playing">Không có gì đang phát.\nChạm để duyệt nhạc của bạn.</string>
+    <string name="playback_next_line">Kế tiếp: %1$s</string>
+    <string name="playback_next_track">Bài kế tiếp:</string>
+    <string name="playback_album_art">Ảnh album</string>
+    <string name="playback_track_of">%1$d trên %2$d</string>
+    <string name="playback_volume_of">Âm lượng %1$d / %2$d</string>
+    <string name="playback_codec_line">%1$s kbit/s %2$s</string>
+    <string name="playback_layout_cabbie">Cabbie</string>
+    <string name="playback_layout_cabbie_about">màn hình của cabbiev2: ảnh bìa, dòng bài hát, đầy đủ nút điều khiển</string>
+    <string name="playback_layout_big_art">Ảnh lớn</string>
+    <string name="playback_layout_big_art_about">Ảnh trải rộng toàn màn hình với bài hát phủ lên trên, nền mờ</string>
+    <string name="playback_layout_large">Lớn</string>
+    <string name="playback_layout_large_about">Không có ảnh; chữ và nút lớn, dùng khi lái xe hoặc tập gym</string>
+    <string name="playback_layout_minimal">Tối giản</string>
+    <string name="playback_layout_minimal_about">Không có ảnh; chỉ có bài hát, thanh tiến trình, chuyển bài và phát</string>
+    <string name="playback_layout_rater">Chấm điểm</string>
+    <string name="playback_layout_rater_about">Tối giản, kèm phím chấm bài từ 1 đến 5 sao</string>
+    <string name="playback_sort_artist">Nghệ sĩ</string>
+    <string name="playback_sort_album_artist">Nghệ sĩ album</string>
+    <string name="playback_sort_album">Album</string>
+    <string name="playback_sort_title">Tiêu đề</string>
+    <string name="playback_sort_year">Năm</string>
+    <string name="playback_sort_file_path">Đường dẫn tệp</string>
+    <string name="playback_no_debug_screens">SlopBox không có màn hình gỡ lỗi.</string>
+    <string name="playback_cant_reboot">SlopBox không thể khởi động lại điện thoại.</string>
+</resources>

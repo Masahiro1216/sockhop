@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_playback.xml. -->
+<resources>
+    <string name="playback_now_playing_header">NUN ludata</string>
+    <string name="playback_nothing_playing">Nenio ludiĝas.\nTuŝetu por foliumi vian muzikon.</string>
+    <string name="playback_next_line">Sekva: %1$s</string>
+    <string name="playback_next_track">Sekva kanto:</string>
+    <string name="playback_album_art">Albuma bildo</string>
+    <string name="playback_track_of">%1$d el %2$d</string>
+    <string name="playback_volume_of">Volumeno %1$d / %2$d</string>
+    <string name="playback_codec_line">%1$s kbit/s %2$s</string>
+    <string name="playback_layout_cabbie">Cabbie</string>
+    <string name="playback_layout_cabbie_about">Ekrano de cabbiev2: bildo, kantaj linioj, ĉiuj reguliloj</string>
+    <string name="playback_layout_big_art">Granda bildo</string>
+    <string name="playback_layout_big_art_about">Bildo tra la tuta ekrano kun la kanto super ĝi, sur malklara fono</string>
+    <string name="playback_layout_large">Granda</string>
+    <string name="playback_layout_large_about">Sen bildo; grandaj literoj kaj grandaj butonoj, por la aŭto aŭ la gimnastikejo</string>
+    <string name="playback_layout_minimal">Minimuma</string>
+    <string name="playback_layout_minimal_about">Sen bildo; la kanto, la stango, preterpaso kaj ludo</string>
+    <string name="playback_layout_rater">Taksilo</string>
+    <string name="playback_layout_rater_about">Minimuma, kun klavoj por doni al la kanto 1 ĝis 5 stelojn</string>
+    <string name="playback_sort_artist">Artisto</string>
+    <string name="playback_sort_album_artist">Albuma artisto</string>
+    <string name="playback_sort_album">Albumo</string>
+    <string name="playback_sort_title">Titolo</string>
+    <string name="playback_sort_year">Jaro</string>
+    <string name="playback_sort_file_path">Dosiervojo</string>
+    <string name="playback_no_debug_screens">SlopBox ne havas sencimigajn ekranojn.</string>
+    <string name="playback_cant_reboot">SlopBox ne povas relanĉi la telefonon.</string>
+</resources>

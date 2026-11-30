@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_playback.xml. -->
+<resources>
+    <string name="playback_now_playing_header">ARA SONA</string>
+    <string name="playback_nothing_playing">No hi ha res en reproducció.\nToqueu per explorar la música.</string>
+    <string name="playback_next_line">Següent: %1$s</string>
+    <string name="playback_next_track">Pista següent:</string>
+    <string name="playback_album_art">Portada de l\'àlbum</string>
+    <string name="playback_track_of">%1$d de %2$d</string>
+    <string name="playback_volume_of">Volum %1$d / %2$d</string>
+    <string name="playback_codec_line">%1$s kbit/s %2$s</string>
+    <string name="playback_layout_cabbie">Cabbie</string>
+    <string name="playback_layout_cabbie_about">Pantalla de cabbiev2: portada, línies de la pista, tots els controls</string>
+    <string name="playback_layout_big_art">Portada gran</string>
+    <string name="playback_layout_big_art_about">Portada a tota la pantalla amb la pista al damunt, sobre un fons difuminat</string>
+    <string name="playback_layout_large">Gran</string>
+    <string name="playback_layout_large_about">Sense portada; text i botons grans, per al cotxe o el gimnàs</string>
+    <string name="playback_layout_minimal">Mínim</string>
+    <string name="playback_layout_minimal_about">Sense portada; la pista, la barra, salta i reprodueix</string>
+    <string name="playback_layout_rater">Puntuador</string>
+    <string name="playback_layout_rater_about">Mínim, amb tecles per donar a la pista d\'1 a 5 estrelles</string>
+    <string name="playback_sort_artist">Artista</string>
+    <string name="playback_sort_album_artist">Artista de l\'àlbum</string>
+    <string name="playback_sort_album">Àlbum</string>
+    <string name="playback_sort_title">Títol</string>
+    <string name="playback_sort_year">Any</string>
+    <string name="playback_sort_file_path">Camí del fitxer</string>
+    <string name="playback_no_debug_screens">SlopBox no té pantalles de depuració.</string>
+    <string name="playback_cant_reboot">SlopBox no pot reiniciar el telèfon.</string>
+</resources>

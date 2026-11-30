@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_settings.xml. -->
+<resources>
+    <string name="settings_off">Выкл</string>
+    <string name="settings_on">Вкл</string>
+    <string name="settings_swipe_tracks">Смена трека смахиванием обложки</string>
+    <string name="settings_swipe_playlist">Смахивание вверх: список воспроизведения</string>
+    <string name="settings_double_tap">Двойное касание: пуск/пауза</string>
+    <string name="settings_long_press">Долгое нажатие: контекстное меню</string>
+    <string name="settings_edge_volume">Громкость у правого края</string>
+    <string name="settings_haptics">Виброотклик</string>
+    <string name="settings_art_accent">Цвета обложки на экране воспроизведения</string>
+    <string name="settings_flat">Плоский стиль</string>
+    <string name="settings_text_size">Размер текста</string>
+    <string name="settings_size_small">Маленький</string>
+    <string name="settings_size_normal">Нормальный</string>
+    <string name="settings_size_large">Большой</string>
+    <string name="settings_size_huge">Огромный</string>
+    <string name="settings_bottom_nav">Навигация внизу</string>
+    <string name="settings_rater_skip_rated">Оценка: пропускать оценённые треки</string>
+    <string name="settings_rater_next">Оценка: следующий трек после оценки</string>
+    <string name="settings_min_stars">Минимум звёзд</string>
+    <string name="settings_stars_1">★1</string>
+    <string name="settings_stars_2">★2</string>
+    <string name="settings_stars_3">★3</string>
+    <string name="settings_stars_4">★4</string>
+    <string name="settings_stars_5">★5</string>
+    <string name="settings_play_unrated">Воспроизводить неоценённые треки</string>
+    <string name="settings_now_playing_gestures">Жесты на экране воспроизведения</string>
+    <string name="settings_ok">OK</string>
+    <string name="settings_cant_save">Не удалось сохранить</string>
+    <string name="settings_cant_read">Не удалось прочитать файл</string>
+    <string name="settings_choose_music_folder">Сначала выберите папку с музыкой.</string>
+    <string name="settings_choose_music_folder_scan">Сначала выберите папку с музыкой (%1$s).</string>
+    <string name="settings_not_available">%1$s: в SlopBox пока недоступно.</string>
+    <string name="settings_not_editable">%1$s: настройки такого типа в SlopBox пока нельзя изменить.</string>
+    <string name="settings_not_used_yet">SlopBox пока не использует; сохраняется вместе с настройками.</string>
+    <string name="settings_phone_language">Язык телефона</string>
+    <string name="settings_language_not_in_rockbox">В Rockbox нет такого: английский</string>
+    <string name="settings_other_theme_file">Другой файл темы…</string>
+    <string name="settings_info_title">Сведения о SlopBox</string>
+    <string name="settings_about_title">О SlopBox</string>
+    <string name="settings_about_version">SlopBox %1$s</string>
+    <string name="settings_about_what">Музыкальный проигрыватель для Android на основе кодеков, обработки звука и настроек Rockbox.</string>
+    <string name="settings_about_derivative">SlopBox — производная работа (форк) Rockbox, прошивки с открытым исходным кодом для цифровых аудиоплееров (www.rockbox.org). Она не создана, не одобрена и не поддерживается проектом Rockbox; пожалуйста, не сообщайте им о проблемах SlopBox.</string>
+    <string name="settings_about_maintainer">Сопровождающий: %1$s\nИсходный код: %2$s</string>
+    <string name="settings_about_built_on">Основано на исходном коде Rockbox, ревизия %1$s. Авторские права на Rockbox принадлежат его многочисленным участникам (см. %2$s); их уведомления об авторских правах сохранены в исходном коде.</string>
+    <string name="settings_about_look">Оформление: по мотивам темы cabbiev2 авторов Johannes Voggenthaler, Apoo Maha, Marc Guay, Alex Vanderpol, Jerry Lange, Keith Perri, Mark Fawcus и Marianne Arnold, основанной на Cabbie Yohann Misquitta; значки по мотивам набора Tango.</string>
+    <string name="settings_file_missing">(%1$s отсутствует)</string>
+    <string name="settings_battery_charging">Аккумулятор: заряжается (%1$d%%)</string>
+    <string name="settings_battery">Аккумулятор: %1$d%%</string>
+    <string name="settings_battery_na">Аккумулятор: н/д</string>
+    <string name="settings_min_stars_plus">★%1$d+</string>
+    <string name="settings_min_stars_and_unrated">★%1$d+ &amp; без оценки</string>
+    <string name="settings_unknown_file">неизвестно</string>
+</resources>

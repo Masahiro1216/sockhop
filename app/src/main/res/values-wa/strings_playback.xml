@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_playback.xml. -->
+<resources>
+    <string name="playback_now_playing_header">DJI DJOWE ASTEURE</string>
+    <string name="playback_nothing_playing">Rén ni djoue.\nTapez po foyter dins vosse musike.</string>
+    <string name="playback_next_line">Shuvant: %1$s</string>
+    <string name="playback_next_track">Boket shuvant:</string>
+    <string name="playback_album_art">Imådje di l\' albom</string>
+    <string name="playback_track_of">%1$d so %2$d</string>
+    <string name="playback_volume_of">Volume %1$d / %2$d</string>
+    <string name="playback_codec_line">%1$s kbit/s %2$s</string>
+    <string name="playback_layout_cabbie">Cabbie</string>
+    <string name="playback_layout_cabbie_about">Waitroûle di cabbiev2: imådje, linnes do boket, tos les contrôles</string>
+    <string name="playback_layout_big_art">Grande imådje</string>
+    <string name="playback_layout_big_art_about">Imådje so tote li waitroûle avou l\' boket pa dsu, so on fond flou</string>
+    <string name="playback_layout_large">Grande</string>
+    <string name="playback_layout_large_about">Sins imådje; grandes letes et grands boutons, po l\' oto ou l\' sale di sport</string>
+    <string name="playback_layout_minimal">Minimå</string>
+    <string name="playback_layout_minimal_about">Sins imådje; li boket, li bare, passer et djouwer</string>
+    <string name="playback_layout_rater">Notaedje</string>
+    <string name="playback_layout_rater_about">Minimå, avou des tapes po dner 1 a 5 sitoeles å boket</string>
+    <string name="playback_sort_artist">Årtisse</string>
+    <string name="playback_sort_album_artist">Årtisse di l\'albom</string>
+    <string name="playback_sort_album">Albom</string>
+    <string name="playback_sort_title">Tite</string>
+    <string name="playback_sort_year">Anêye</string>
+    <string name="playback_sort_file_path">Tchimin do fitchî</string>
+    <string name="playback_no_debug_screens">SlopBox n\' a nén di waitroûles di dibug.</string>
+    <string name="playback_cant_reboot">SlopBox n\' sait nén ridimarer l\' télé.</string>
+</resources>

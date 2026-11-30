@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_playback.xml. -->
+<resources>
+    <string name="playback_now_playing_header">กำลังเล่น</string>
+    <string name="playback_nothing_playing">ไม่มีเพลงที่กำลังเล่น\nแตะเพื่อเลือกเพลง</string>
+    <string name="playback_next_line">ถัดไป: %1$s</string>
+    <string name="playback_next_track">เพลงถัดไป:</string>
+    <string name="playback_album_art">ภาพอัลบัม</string>
+    <string name="playback_track_of">%1$d จาก %2$d</string>
+    <string name="playback_volume_of">ความดัง %1$d / %2$d</string>
+    <string name="playback_codec_line">%1$s kbit/s %2$s</string>
+    <string name="playback_layout_cabbie">Cabbie</string>
+    <string name="playback_layout_cabbie_about">หน้าจอของ cabbiev2: ภาพ บรรทัดเพลง และปุ่มควบคุมทั้งหมด</string>
+    <string name="playback_layout_big_art">ภาพใหญ่</string>
+    <string name="playback_layout_big_art_about">ภาพเต็มหน้าจอ มีข้อมูลเพลงซ้อนทับ บนพื้นหลังเบลอ</string>
+    <string name="playback_layout_large">ใหญ่</string>
+    <string name="playback_layout_large_about">ไม่มีภาพ ตัวอักษรและปุ่มใหญ่ เหมาะกับใช้ในรถหรือฟิตเนส</string>
+    <string name="playback_layout_minimal">มินิมอล</string>
+    <string name="playback_layout_minimal_about">ไม่มีภาพ มีแค่เพลง แถบเวลา ข้าม และเล่น</string>
+    <string name="playback_layout_rater">ให้คะแนน</string>
+    <string name="playback_layout_rater_about">แบบมินิมอล พร้อมปุ่มให้ดาว 1 ถึง 5 ดวงแก่เพลง</string>
+    <string name="playback_sort_artist">นักร้อง</string>
+    <string name="playback_sort_album_artist">ศิลปิน</string>
+    <string name="playback_sort_album">อัลบัม</string>
+    <string name="playback_sort_title">ชื่อ</string>
+    <string name="playback_sort_year">ปี</string>
+    <string name="playback_sort_file_path">ตำแหน่งไฟล์</string>
+    <string name="playback_no_debug_screens">SlopBox ไม่มีหน้าจอดีบัก</string>
+    <string name="playback_cant_reboot">SlopBox รีบูตโทรศัพท์ไม่ได้</string>
+</resources>

@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_browse.xml. -->
+<resources>
+    <string name="browse_database">Databáze</string>
+    <string name="browse_loading">Načítám…</string>
+    <string name="browse_no_db_menus">Nebyla nalezena žádná menu databáze.</string>
+    <string name="browse_no_tracks">Žádné skladby.</string>
+    <string name="browse_all_tracks">[Všechny skladby]</string>
+    <string name="browse_random">[Náhodně]</string>
+    <string name="browse_op_contains">obsahuje</string>
+    <string name="browse_op_begins">začíná na</string>
+    <string name="browse_op_ends">končí na</string>
+    <string name="browse_op_greater">větší než</string>
+    <string name="browse_op_from">od</string>
+    <string name="browse_op_less">menší než</string>
+    <string name="browse_op_up_to">do</string>
+    <string name="browse_op_is">je</string>
+    <string name="browse_ask_prompt">%1$s %2$s:</string>
+    <string name="browse_ok">OK</string>
+    <string name="browse_db_empty">Databáze je prázdná.</string>
+    <string name="browse_choose_folder_first">Nejprve vyberte složku s hudbou</string>
+    <string name="browse_initialize_now">Inicializovat nyní</string>
+    <string name="browse_initialize_sub">Znovu načíst všechny soubory</string>
+    <string name="browse_update_sub">Načíst nové a změněné soubory</string>
+    <string name="browse_min_stars">Minimum hvězdiček</string>
+    <string name="browse_skip_rated">Přeskakovat hodnocené skladby</string>
+    <string name="browse_next_after_rating">Další skladba po hodnocení</string>
+    <string name="browse_album_art">Obal alba</string>
+    <string name="browse_cue_track_performer">%1$02d. %2$s</string>
+    <string name="browse_sort_playlists">Seřadit playlisty</string>
+    <string name="browse_choose_folder_first_dot">Nejprve vyberte složku s hudbou.</string>
+    <string name="browse_playlists_need_folder">Pro ukládání playlistů znovu vyberte složku s hudbou (%1$s).</string>
+    <string name="browse_cant_save">Nelze uložit: znovu vyberte složku s hudbou, aby bylo povoleno zapisování.</string>
+    <string name="browse_cant_write">Nelze zapsat playlist: znovu vyberte složku s hudbou, aby bylo povoleno zapisování.</string>
+    <string name="browse_sort_playlist">Seřadit playlist</string>
+    <string name="browse_sort_changed">Playlist se během řazení změnil, zkuste to znovu.</string>
+    <string name="browse_sorting">Řadím…</string>
+    <string name="browse_elapsed">Uplynulo: %1$s / %2$s</string>
+    <string name="browse_remaining">Zbývá: %s</string>
+    <string name="browse_track_of">Skladba %1$d z %2$d</string>
+    <string name="browse_files">Soubory</string>
+    <string name="browse_pick_folder">Vyberte složku, ve které máte hudbu.</string>
+    <string name="browse_choose_folder">Vybrat složku s hudbou</string>
+    <string name="browse_change_folder">Změnit složku s hudbou</string>
+    <string name="browse_music">Hudba</string>
+    <string name="browse_cue_title">Název: %s</string>
+    <string name="browse_cue_artist">Autor: %s</string>
+    <string name="browse_cue_track">%1$02d. %2$s - %3$s</string>
+    <string name="browse_playlist_title">Playlist (%d)</string>
+    <string name="browse_playlist_empty">Playlist je prázdný.</string>
+    <string name="browse_removed">Odstraněno: %s</string>
+    <string name="browse_undo">VRÁTIT</string>
+    <string name="browse_quick_screen">Rychlé nastavení</string>
+    <plurals name="browse_tracks_in_db">
+        <item quantity="one">%d skladba v databázi.</item>
+        <item quantity="few">%d skladby v databázi.</item>
+        <item quantity="many">%d skladby v databázi.</item>
+        <item quantity="other">%d skladeb v databázi.</item>
+    </plurals>
+    <string name="browse_building_database">Vytvářím databázi... nalezeno: %1$d</string>
+</resources>

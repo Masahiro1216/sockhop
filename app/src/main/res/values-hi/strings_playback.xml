@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_playback.xml. -->
+<resources>
+    <string name="playback_now_playing_header">अभी चल रहा है</string>
+    <string name="playback_nothing_playing">कुछ नहीं चल रहा।\nअपना संगीत खोजने के लिए टैप करें।</string>
+    <string name="playback_next_line">अगला: %1$s</string>
+    <string name="playback_next_track">अगला ट्रैक:</string>
+    <string name="playback_album_art">एल्बम आर्ट</string>
+    <string name="playback_track_of">%1$d / %2$d</string>
+    <string name="playback_volume_of">वॉल्यूम %1$d / %2$d</string>
+    <string name="playback_codec_line">%1$s kbit/s %2$s</string>
+    <string name="playback_layout_cabbie">Cabbie</string>
+    <string name="playback_layout_cabbie_about">cabbiev2 की स्क्रीन: आर्ट, ट्रैक की पंक्तियाँ, सारे नियंत्रण</string>
+    <string name="playback_layout_big_art">बड़ा आर्ट</string>
+    <string name="playback_layout_big_art_about">धुंधली पृष्ठभूमि पर पूरी स्क्रीन में आर्ट, उसके ऊपर ट्रैक</string>
+    <string name="playback_layout_large">बड़ा</string>
+    <string name="playback_layout_large_about">आर्ट नहीं; बड़े अक्षर और बड़े बटन, कार या जिम के लिए</string>
+    <string name="playback_layout_minimal">न्यूनतम</string>
+    <string name="playback_layout_minimal_about">आर्ट नहीं; ट्रैक, बार, स्किप और प्ले</string>
+    <string name="playback_layout_rater">रेटर</string>
+    <string name="playback_layout_rater_about">न्यूनतम, ट्रैक को 1 से 5 स्टार देने वाली कुंजियों के साथ</string>
+    <string name="playback_sort_artist">कलाकार</string>
+    <string name="playback_sort_album_artist">एल्बम कलाकार</string>
+    <string name="playback_sort_album">एल्बम</string>
+    <string name="playback_sort_title">शीर्षक</string>
+    <string name="playback_sort_year">वर्ष</string>
+    <string name="playback_sort_file_path">फ़ाइल पाथ</string>
+    <string name="playback_no_debug_screens">SlopBox में कोई डीबग स्क्रीन नहीं है।</string>
+    <string name="playback_cant_reboot">SlopBox फ़ोन को रीबूट नहीं कर सकता।</string>
+</resources>

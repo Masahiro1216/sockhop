@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_playback.xml. -->
+<resources>
+    <string name="playback_now_playing_header">KASALUKUYANG PINAPATUGTOG</string>
+    <string name="playback_nothing_playing">Walang pinapatugtog.\nMag-tap para mag-browse ng iyong musika.</string>
+    <string name="playback_next_line">Susunod: %1$s</string>
+    <string name="playback_next_track">Susunod na Track:</string>
+    <string name="playback_album_art">Album art</string>
+    <string name="playback_track_of">%1$d sa %2$d</string>
+    <string name="playback_volume_of">Volume %1$d / %2$d</string>
+    <string name="playback_codec_line">%1$s kbit/s %2$s</string>
+    <string name="playback_layout_cabbie">Cabbie</string>
+    <string name="playback_layout_cabbie_about">screen ng cabbiev2: art, mga linya ng track, lahat ng kontrol</string>
+    <string name="playback_layout_big_art">Malaking Art</string>
+    <string name="playback_layout_big_art_about">Art na sakop ang buong screen na may track sa ibabaw, sa malabong background</string>
+    <string name="playback_layout_large">Malaki</string>
+    <string name="playback_layout_large_about">Walang art; malalaking letra at malalaking button, para sa kotse o gym</string>
+    <string name="playback_layout_minimal">Minimal</string>
+    <string name="playback_layout_minimal_about">Walang art; ang track, ang bar, laktaw at play</string>
+    <string name="playback_layout_rater">Rater</string>
+    <string name="playback_layout_rater_about">Minimal, na may mga key para bigyan ang track ng 1 hanggang 5 bituin</string>
+    <string name="playback_sort_artist">Artist</string>
+    <string name="playback_sort_album_artist">Album Artist</string>
+    <string name="playback_sort_album">Album</string>
+    <string name="playback_sort_title">Pamagat</string>
+    <string name="playback_sort_year">Taon</string>
+    <string name="playback_sort_file_path">Path ng File</string>
+    <string name="playback_no_debug_screens">Walang debug screen ang SlopBox.</string>
+    <string name="playback_cant_reboot">Hindi kayang i-reboot ng SlopBox ang telepono.</string>
+</resources>

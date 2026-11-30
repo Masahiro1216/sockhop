@@ -115,10 +115,10 @@
     <string name="plugins_rater_no_unrated_after">No unrated tracks after this one</string>
     <string name="plugins_rater_end_of_playlist">End of the playlist</string>
     <string name="plugins_rater_start_of_playlist">Start of the playlist</string>
-    <!-- "Database › Update Now" is Rockbox's menu path -->
-    <string name="plugins_rater_not_in_db">Not in the database: Database › Update Now</string>
+    <!-- %1$s is Rockbox's menu path, "Database › Update Now" -->
+    <string name="plugins_rater_not_in_db">Not in the database: %1$s</string>
     <string name="plugins_rater_last_to_rate">That was the last one to rate in this playlist</string>
     <!-- %1$s: the changelog file's name -->
     <string name="plugins_rater_export_failed">Couldn\'t write %1$s to the music folder</string>
-    <string name="plugins_rater_cant_rate">Not in the database, so it can\'t be rated: Database › Update Now</string>
+    <string name="plugins_rater_cant_rate">Not in the database, so it can\'t be rated: %1$s</string>
 </resources>

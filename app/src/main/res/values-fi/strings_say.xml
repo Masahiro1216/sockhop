@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_say.xml. -->
+<resources>
+    <string name="say_volume">Äänenvoimakkuus</string>
+    <string name="say_quick_screen">Pikanäyttö</string>
+    <string name="say_progress">Kohta</string>
+    <string name="say_set_a">Aseta A</string>
+    <string name="say_set_b">Aseta B</string>
+    <string name="say_clear_a_b">Tyhjennä A-B</string>
+    <string name="say_decrease">Vähennä</string>
+    <string name="say_increase">Lisää</string>
+    <string name="say_big_decrease">Iso askel alas</string>
+    <string name="say_big_increase">Iso askel ylös</string>
+    <string name="say_change_mode">Vaihda tilaa</string>
+    <string name="say_reset">Palauta</string>
+    <string name="say_menu">Valikko</string>
+    <string name="say_previous_or_restart">Edellinen kappale tai alkuun</string>
+    <string name="say_scroll_back">Vieritä taaksepäin</string>
+    <string name="say_scroll_ahead">Vieritä eteenpäin</string>
+    <string name="say_volume_up">Äänenvoimakkuus ylös</string>
+    <string name="say_volume_down">Äänenvoimakkuus alas</string>
+    <string name="say_hours_or_minutes">Vaihda tunnit ja minuutit</string>
+    <string name="say_set_alarm">Aseta herätys</string>
+    <string name="say_not_used">ei vielä käytössä</string>
+    <string name="say_type_folder">kansio</string>
+    <string name="say_type_audio">ääni</string>
+    <string name="say_type_playlist">soittolista</string>
+    <string name="say_red">Punainen</string>
+    <string name="say_green">Vihreä</string>
+    <string name="say_blue">Sininen</string>
+    <string name="say_of">%1$s / %2$s</string>
+    <plurals name="say_stars">
+        <item quantity="one">%d tähti</item>
+        <item quantity="other">%d tähteä</item>
+    </plurals>
+</resources>

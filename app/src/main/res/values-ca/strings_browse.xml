@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_browse.xml. -->
+<resources>
+    <string name="browse_database">Base de dades</string>
+    <string name="browse_loading">S\'està carregant…</string>
+    <string name="browse_no_db_menus">No s\'ha trobat cap menú de la base de dades.</string>
+    <string name="browse_no_tracks">Cap pista.</string>
+    <string name="browse_all_tracks">[Totes les pistes]</string>
+    <string name="browse_random">[Aleatori]</string>
+    <string name="browse_op_contains">conté</string>
+    <string name="browse_op_begins">comença per</string>
+    <string name="browse_op_ends">acaba en</string>
+    <string name="browse_op_greater">més gran que</string>
+    <string name="browse_op_from">des de</string>
+    <string name="browse_op_less">més petit que</string>
+    <string name="browse_op_up_to">fins a</string>
+    <string name="browse_op_is">és</string>
+    <string name="browse_ask_prompt">%1$s %2$s:</string>
+    <string name="browse_ok">D\'acord</string>
+    <string name="browse_db_empty">La base de dades està buida.</string>
+    <string name="browse_choose_folder_first">Trieu primer la carpeta de música</string>
+    <string name="browse_initialize_now">Inicialitza ara</string>
+    <string name="browse_initialize_sub">Torna a llegir tots els fitxers</string>
+    <string name="browse_update_sub">Llegeix els fitxers nous i modificats</string>
+    <string name="browse_min_stars">Estrelles mínimes</string>
+    <string name="browse_skip_rated">Omet les pistes puntuades</string>
+    <string name="browse_next_after_rating">Pista següent després de puntuar</string>
+    <string name="browse_album_art">Portada de l\'àlbum</string>
+    <string name="browse_cue_track_performer">%1$02d. %2$s</string>
+    <string name="browse_sort_playlists">Ordena les llistes de reproducció</string>
+    <string name="browse_choose_folder_first_dot">Trieu primer la carpeta de música.</string>
+    <string name="browse_playlists_need_folder">Per desar llistes de reproducció, torneu a triar la carpeta de música (%1$s).</string>
+    <string name="browse_cant_save">No es pot desar: torneu a triar la carpeta de música per permetre l\'escriptura.</string>
+    <string name="browse_cant_write">No es pot escriure la llista de reproducció: torneu a triar la carpeta de música per permetre l\'escriptura.</string>
+    <string name="browse_sort_playlist">Ordena la llista de reproducció</string>
+    <string name="browse_sort_changed">La llista de reproducció ha canviat durant l\'ordenació; torneu-ho a provar.</string>
+    <string name="browse_sorting">S\'està ordenant…</string>
+    <string name="browse_elapsed">Transcorregut: %1$s / %2$s</string>
+    <string name="browse_remaining">Restant: %s</string>
+    <string name="browse_track_of">Pista %1$d de %2$d</string>
+    <string name="browse_files">Fitxers</string>
+    <string name="browse_pick_folder">Trieu la carpeta on teniu la música.</string>
+    <string name="browse_choose_folder">Tria la carpeta de música</string>
+    <string name="browse_change_folder">Canvia la carpeta de música</string>
+    <string name="browse_music">Música</string>
+    <string name="browse_cue_title">Títol: %s</string>
+    <string name="browse_cue_artist">Artista: %s</string>
+    <string name="browse_cue_track">%1$02d. %2$s - %3$s</string>
+    <string name="browse_playlist_title">Llista de reproducció (%d)</string>
+    <string name="browse_playlist_empty">La llista de reproducció és buida.</string>
+    <string name="browse_removed">S\'ha eliminat %s</string>
+    <string name="browse_undo">DESFÉS</string>
+    <string name="browse_quick_screen">Pantalla ràpida</string>
+    <plurals name="browse_tracks_in_db">
+        <item quantity="one">%d pista a la base de dades.</item>
+        <item quantity="many">%d de pistes a la base de dades.</item>
+        <item quantity="other">%d pistes a la base de dades.</item>
+    </plurals>
+    <string name="browse_building_database">S\'està creant la base de dades... %1$d trobades</string>
+</resources>

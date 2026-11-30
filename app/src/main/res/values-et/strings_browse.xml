@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_browse.xml. -->
+<resources>
+    <string name="browse_database">Andmebaas</string>
+    <string name="browse_loading">Laadimine…</string>
+    <string name="browse_no_db_menus">Andmebaasi menüüsid ei leitud.</string>
+    <string name="browse_no_tracks">Lugusid pole.</string>
+    <string name="browse_all_tracks">[Kõik lood]</string>
+    <string name="browse_random">[Juhuslik]</string>
+    <string name="browse_op_contains">sisaldab</string>
+    <string name="browse_op_begins">algab</string>
+    <string name="browse_op_ends">lõpeb</string>
+    <string name="browse_op_greater">suurem kui</string>
+    <string name="browse_op_from">alates</string>
+    <string name="browse_op_less">väiksem kui</string>
+    <string name="browse_op_up_to">kuni</string>
+    <string name="browse_op_is">on</string>
+    <string name="browse_ask_prompt">%1$s %2$s:</string>
+    <string name="browse_ok">OK</string>
+    <string name="browse_db_empty">Andmebaas on tühi.</string>
+    <string name="browse_choose_folder_first">Vali kõigepealt muusikakaust</string>
+    <string name="browse_initialize_now">Lähtesta kohe</string>
+    <string name="browse_initialize_sub">Loe kõik failid uuesti</string>
+    <string name="browse_update_sub">Loe uued ja muutunud failid</string>
+    <string name="browse_min_stars">Tähti vähemalt</string>
+    <string name="browse_skip_rated">Jäta hinnatud lood vahele</string>
+    <string name="browse_next_after_rating">Järgmine lugu pärast hindamist</string>
+    <string name="browse_album_art">Albumi kaanepilt</string>
+    <string name="browse_cue_track_performer">%1$02d. %2$s</string>
+    <string name="browse_sort_playlists">Sorteeri playlistid</string>
+    <string name="browse_choose_folder_first_dot">Vali kõigepealt muusikakaust.</string>
+    <string name="browse_playlists_need_folder">Playlistide salvestamiseks vali muusikakaust uuesti (%1$s).</string>
+    <string name="browse_cant_save">Salvestamine ebaõnnestus: kirjutamise lubamiseks vali muusikakaust uuesti.</string>
+    <string name="browse_cant_write">Playlisti ei saa kirjutada: kirjutamise lubamiseks vali muusikakaust uuesti.</string>
+    <string name="browse_sort_playlist">Sorteeri playlist</string>
+    <string name="browse_sort_changed">Playlist muutus sorteerimise ajal; proovi uuesti.</string>
+    <string name="browse_sorting">Sorteerimine…</string>
+    <string name="browse_elapsed">Möödunud: %1$s / %2$s</string>
+    <string name="browse_remaining">Järel: %s</string>
+    <string name="browse_track_of">Lugu %1$d / %2$d</string>
+    <string name="browse_files">Failid</string>
+    <string name="browse_pick_folder">Vali kaust, kus su muusika asub.</string>
+    <string name="browse_choose_folder">Vali muusikakaust</string>
+    <string name="browse_change_folder">Muuda muusikakausta</string>
+    <string name="browse_music">Muusika</string>
+    <string name="browse_cue_title">Pealkiri: %s</string>
+    <string name="browse_cue_artist">Esitaja: %s</string>
+    <string name="browse_cue_track">%1$02d. %2$s - %3$s</string>
+    <string name="browse_playlist_title">Playlist (%d)</string>
+    <string name="browse_playlist_empty">Playlist on tühi.</string>
+    <string name="browse_removed">Eemaldatud: %s</string>
+    <string name="browse_undo">VÕTA TAGASI</string>
+    <string name="browse_quick_screen">Kiirekraan</string>
+    <plurals name="browse_tracks_in_db">
+        <item quantity="one">Andmebaasis on %d lugu.</item>
+        <item quantity="other">Andmebaasis on %d lugu.</item>
+    </plurals>
+    <string name="browse_building_database">Andmebaasi koostamine... leitud %1$d</string>
+</resources>

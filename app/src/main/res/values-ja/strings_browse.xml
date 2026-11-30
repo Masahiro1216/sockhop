@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_browse.xml. -->
+<resources>
+    <string name="browse_database">データベース</string>
+    <string name="browse_loading">読み込み中…</string>
+    <string name="browse_no_db_menus">データベースのメニューがありません。</string>
+    <string name="browse_no_tracks">トラックがありません。</string>
+    <string name="browse_all_tracks">[すべてのトラック]</string>
+    <string name="browse_random">[ランダム]</string>
+    <string name="browse_op_contains">を含む</string>
+    <string name="browse_op_begins">で始まる</string>
+    <string name="browse_op_ends">で終わる</string>
+    <string name="browse_op_greater">より大きい</string>
+    <string name="browse_op_from">以上</string>
+    <string name="browse_op_less">より小さい</string>
+    <string name="browse_op_up_to">以下</string>
+    <string name="browse_op_is">が次と等しい</string>
+    <string name="browse_ask_prompt">%1$s %2$s:</string>
+    <string name="browse_ok">OK</string>
+    <string name="browse_db_empty">データベースは空です。</string>
+    <string name="browse_choose_folder_first">先にミュージックフォルダを選択してください</string>
+    <string name="browse_initialize_now">初期化する</string>
+    <string name="browse_initialize_sub">すべてのファイルを再読み込み</string>
+    <string name="browse_update_sub">新規・変更されたファイルを読み込み</string>
+    <string name="browse_min_stars">最小の星数</string>
+    <string name="browse_skip_rated">評価済みトラックをスキップ</string>
+    <string name="browse_next_after_rating">評価後に次のトラックへ</string>
+    <string name="browse_album_art">アルバム・アート</string>
+    <string name="browse_cue_track_performer">%1$02d. %2$s</string>
+    <string name="browse_sort_playlists">プレイリストを並べ替え</string>
+    <string name="browse_choose_folder_first_dot">先にミュージックフォルダを選択してください。</string>
+    <string name="browse_playlists_need_folder">プレイリストを保存するには、ミュージックフォルダをもう一度選択してください (%1$s)。</string>
+    <string name="browse_cant_save">保存できません。書き込みを許可するには、ミュージックフォルダをもう一度選択してください。</string>
+    <string name="browse_cant_write">プレイリストを書き込めません。書き込みを許可するには、ミュージックフォルダをもう一度選択してください。</string>
+    <string name="browse_sort_playlist">プレイリストを並べ替え</string>
+    <string name="browse_sort_changed">並べ替え中にプレイリストが変更されました。もう一度お試しください。</string>
+    <string name="browse_sorting">並べ替え中…</string>
+    <string name="browse_elapsed">経過: %1$s / %2$s</string>
+    <string name="browse_remaining">残り: %s</string>
+    <string name="browse_track_of">トラック %1$d / %2$d</string>
+    <string name="browse_files">ファイル</string>
+    <string name="browse_pick_folder">音楽が入っているフォルダを選択してください。</string>
+    <string name="browse_choose_folder">ミュージックフォルダを選択</string>
+    <string name="browse_change_folder">ミュージックフォルダを変更</string>
+    <string name="browse_music">ミュージック</string>
+    <string name="browse_cue_title">曲名: %s</string>
+    <string name="browse_cue_artist">アーティスト: %s</string>
+    <string name="browse_cue_track">%1$02d. %2$s - %3$s</string>
+    <string name="browse_playlist_title">プレイリスト (%d)</string>
+    <string name="browse_playlist_empty">プレイリストは空です。</string>
+    <string name="browse_removed">%s を削除しました</string>
+    <string name="browse_undo">元に戻す</string>
+    <string name="browse_quick_screen">クイックスクリーン</string>
+    <plurals name="browse_tracks_in_db">
+        <item quantity="other">データベースに %d トラック。</item>
+    </plurals>
+    <string name="browse_building_database">データベース構築中... %1$d 件見つかりました</string>
+</resources>

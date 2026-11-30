@@ -147,8 +147,9 @@ played: about a quarter of a second, or longer with crossfade on.
 - **Language**: the languages Rockbox has, listed by file name with each
   language's own name. SlopBox starts in your phone's language when Rockbox
   has it, and in English otherwise; *Phone's language* at the top of the
-  list goes back to that after you pick one. Words SlopBox adds to Rockbox's
-  stay in English.
+  list goes back to that after you pick one. SlopBox's own words (the ones
+  Rockbox doesn't have) are machine-translated drafts, not yet checked by
+  speakers of each language.
 - **Voice**: SlopBox works with TalkBack, Android's screen reader, rather
   than speaking its own menus. *Say File Type* has TalkBack say "folder",
   "playlist" or "audio" after each name in the file browser. SlopBox's

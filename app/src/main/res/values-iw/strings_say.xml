@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_say.xml. -->
+<resources>
+    <string name="say_volume">עוצמת קול</string>
+    <string name="say_quick_screen">מסך מהיר</string>
+    <string name="say_progress">מיקום</string>
+    <string name="say_set_a">קביעת A</string>
+    <string name="say_set_b">קביעת B</string>
+    <string name="say_clear_a_b">ניקוי A-B</string>
+    <string name="say_decrease">הפחתה</string>
+    <string name="say_increase">הגדלה</string>
+    <string name="say_big_decrease">צעד גדול למטה</string>
+    <string name="say_big_increase">צעד גדול למעלה</string>
+    <string name="say_change_mode">שינוי מצב</string>
+    <string name="say_reset">איפוס</string>
+    <string name="say_menu">תפריט</string>
+    <string name="say_previous_or_restart">השיר הקודם או התחלה מחדש</string>
+    <string name="say_scroll_back">גלילה אחורה</string>
+    <string name="say_scroll_ahead">גלילה קדימה</string>
+    <string name="say_volume_up">הגברת עוצמת קול</string>
+    <string name="say_volume_down">הנמכת עוצמת קול</string>
+    <string name="say_hours_or_minutes">מעבר בין שעות לדקות</string>
+    <string name="say_set_alarm">קביעת התראה</string>
+    <string name="say_not_used">עדיין לא בשימוש</string>
+    <string name="say_type_folder">תיקייה</string>
+    <string name="say_type_audio">שמע</string>
+    <string name="say_type_playlist">רשימת שירים</string>
+    <string name="say_red">אדום</string>
+    <string name="say_green">ירוק</string>
+    <string name="say_blue">כחול</string>
+    <string name="say_of">%1$s מתוך %2$s</string>
+    <plurals name="say_stars">
+        <item quantity="one">כוכב %d</item>
+        <item quantity="two">%d כוכבים</item>
+        <item quantity="other">%d כוכבים</item>
+    </plurals>
+</resources>

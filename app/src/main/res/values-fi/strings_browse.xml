@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_browse.xml. -->
+<resources>
+    <string name="browse_database">Tietokanta</string>
+    <string name="browse_loading">Ladataan…</string>
+    <string name="browse_no_db_menus">Tietokantavalikoita ei löytynyt.</string>
+    <string name="browse_no_tracks">Ei kappaleita.</string>
+    <string name="browse_all_tracks">[Kaikki kappaleet]</string>
+    <string name="browse_random">[Satunnainen]</string>
+    <string name="browse_op_contains">sisältää</string>
+    <string name="browse_op_begins">alkaa</string>
+    <string name="browse_op_ends">päättyy</string>
+    <string name="browse_op_greater">suurempi kuin</string>
+    <string name="browse_op_from">alkaen</string>
+    <string name="browse_op_less">pienempi kuin</string>
+    <string name="browse_op_up_to">asti</string>
+    <string name="browse_op_is">on</string>
+    <string name="browse_ask_prompt">%1$s %2$s:</string>
+    <string name="browse_ok">OK</string>
+    <string name="browse_db_empty">Tietokanta on tyhjä.</string>
+    <string name="browse_choose_folder_first">Valitse ensin musiikkikansio</string>
+    <string name="browse_initialize_now">Alusta</string>
+    <string name="browse_initialize_sub">Lue kaikki tiedostot uudelleen</string>
+    <string name="browse_update_sub">Lue uudet ja muuttuneet tiedostot</string>
+    <string name="browse_min_stars">Tähtiä vähintään</string>
+    <string name="browse_skip_rated">Ohita arvostellut kappaleet</string>
+    <string name="browse_next_after_rating">Seuraava kappale arvostelun jälkeen</string>
+    <string name="browse_album_art">Albumin kansikuva</string>
+    <string name="browse_cue_track_performer">%1$02d. %2$s</string>
+    <string name="browse_sort_playlists">Lajittele soittolistat</string>
+    <string name="browse_choose_folder_first_dot">Valitse ensin musiikkikansio.</string>
+    <string name="browse_playlists_need_folder">Jos haluat tallentaa soittolistoja, valitse musiikkikansio uudelleen (%1$s).</string>
+    <string name="browse_cant_save">Tallennus ei onnistu: valitse musiikkikansio uudelleen, jotta kirjoitus sallitaan.</string>
+    <string name="browse_cant_write">Soittolistaa ei voi kirjoittaa: valitse musiikkikansio uudelleen, jotta kirjoitus sallitaan.</string>
+    <string name="browse_sort_playlist">Lajittele soittolista</string>
+    <string name="browse_sort_changed">Soittolista muuttui lajittelun aikana; yritä uudelleen.</string>
+    <string name="browse_sorting">Lajitellaan…</string>
+    <string name="browse_elapsed">Kulunut: %1$s / %2$s</string>
+    <string name="browse_remaining">Jäljellä: %s</string>
+    <string name="browse_track_of">Kappale %1$d / %2$d</string>
+    <string name="browse_files">Tiedostot</string>
+    <string name="browse_pick_folder">Valitse kansio, jossa musiikkisi on.</string>
+    <string name="browse_choose_folder">Valitse musiikkikansio</string>
+    <string name="browse_change_folder">Vaihda musiikkikansio</string>
+    <string name="browse_music">Musiikki</string>
+    <string name="browse_cue_title">Nimi: %s</string>
+    <string name="browse_cue_artist">Esittäjä: %s</string>
+    <string name="browse_cue_track">%1$02d. %2$s - %3$s</string>
+    <string name="browse_playlist_title">Soittolista (%d)</string>
+    <string name="browse_playlist_empty">Soittolista on tyhjä.</string>
+    <string name="browse_removed">Poistettu: %s</string>
+    <string name="browse_undo">KUMOA</string>
+    <string name="browse_quick_screen">Pikanäyttö</string>
+    <plurals name="browse_tracks_in_db">
+        <item quantity="one">%d kappale tietokannassa.</item>
+        <item quantity="other">%d kappaletta tietokannassa.</item>
+    </plurals>
+    <string name="browse_building_database">Luodaan tietokantaa... %1$d löytyi</string>
+</resources>

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_settings.xml. -->
+<resources>
+    <string name="settings_off">Non</string>
+    <string name="settings_on">Oui</string>
+    <string name="settings_swipe_tracks">Glisser la pochette pour changer de piste</string>
+    <string name="settings_swipe_playlist">Glisser vers le haut pour la liste de lecture</string>
+    <string name="settings_double_tap">Double appui pour lecture/pause</string>
+    <string name="settings_long_press">Appui long pour le menu contextuel</string>
+    <string name="settings_edge_volume">Volume sur le bord droit</string>
+    <string name="settings_haptics">Retour haptique</string>
+    <string name="settings_art_accent">Couleurs de la pochette sur l\'écran de lecture</string>
+    <string name="settings_flat">Style plat</string>
+    <string name="settings_text_size">Taille du texte</string>
+    <string name="settings_size_small">Petite</string>
+    <string name="settings_size_normal">Normale</string>
+    <string name="settings_size_large">Grande</string>
+    <string name="settings_size_huge">Très grande</string>
+    <string name="settings_bottom_nav">Navigation en bas</string>
+    <string name="settings_rater_skip_rated">Notation : ignorer les pistes notées</string>
+    <string name="settings_rater_next">Notation : piste suivante après la note</string>
+    <string name="settings_min_stars">Étoiles minimum</string>
+    <string name="settings_stars_1">★1</string>
+    <string name="settings_stars_2">★2</string>
+    <string name="settings_stars_3">★3</string>
+    <string name="settings_stars_4">★4</string>
+    <string name="settings_stars_5">★5</string>
+    <string name="settings_play_unrated">Lire les pistes non notées</string>
+    <string name="settings_now_playing_gestures">Gestes de l\'écran de lecture</string>
+    <string name="settings_ok">OK</string>
+    <string name="settings_cant_save">Enregistrement impossible</string>
+    <string name="settings_cant_read">Impossible de lire ce fichier</string>
+    <string name="settings_choose_music_folder">Choisissez d\'abord le dossier de musique.</string>
+    <string name="settings_choose_music_folder_scan">Choisissez d\'abord le dossier de musique (%1$s).</string>
+    <string name="settings_not_available">%1$s : pas encore disponible dans SlopBox.</string>
+    <string name="settings_not_editable">%1$s : ce type de réglage n\'est pas encore modifiable dans SlopBox.</string>
+    <string name="settings_not_used_yet">Pas encore utilisé par SlopBox ; enregistré avec vos réglages.</string>
+    <string name="settings_phone_language">Langue du téléphone</string>
+    <string name="settings_language_not_in_rockbox">Absente de Rockbox : anglais</string>
+    <string name="settings_other_theme_file">Autre fichier de thème…</string>
+    <string name="settings_info_title">Infos SlopBox</string>
+    <string name="settings_about_title">À propos de SlopBox</string>
+    <string name="settings_about_version">SlopBox %1$s</string>
+    <string name="settings_about_what">Un lecteur de musique Android construit sur les codecs, le traitement du son et les réglages de Rockbox.</string>
+    <string name="settings_about_derivative">SlopBox est une œuvre dérivée (un fork) de Rockbox, le micrologiciel open source pour lecteurs audio numériques (www.rockbox.org). Il n\'est ni créé, ni approuvé, ni pris en charge par le projet Rockbox ; merci de ne pas leur signaler les problèmes de SlopBox.</string>
+    <string name="settings_about_maintainer">Mainteneur : %1$s\nCode source : %2$s</string>
+    <string name="settings_about_built_on">Basé sur la révision %1$s du code source de Rockbox. Rockbox est protégé par le copyright de ses nombreux contributeurs (voir %2$s) ; leurs mentions de copyright sont conservées dans le code source.</string>
+    <string name="settings_about_look">Apparence : d\'après le thème cabbiev2 de Johannes Voggenthaler, Apoo Maha, Marc Guay, Alex Vanderpol, Jerry Lange, Keith Perri, Mark Fawcus et Marianne Arnold, basé sur Cabbie de Yohann Misquitta ; icônes d\'après le jeu d\'icônes Tango.</string>
+    <string name="settings_file_missing">(%1$s est absent)</string>
+    <string name="settings_battery_charging">Batterie : en charge (%1$d%%)</string>
+    <string name="settings_battery">Batterie : %1$d%%</string>
+    <string name="settings_battery_na">Batterie n/d</string>
+    <string name="settings_min_stars_plus">★%1$d+</string>
+    <string name="settings_min_stars_and_unrated">★%1$d+ &amp; non notées</string>
+    <string name="settings_unknown_file">inconnu</string>
+</resources>

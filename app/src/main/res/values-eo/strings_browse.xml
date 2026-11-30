@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_browse.xml. -->
+<resources>
+    <string name="browse_database">Datumbazo</string>
+    <string name="browse_loading">Ŝargado…</string>
+    <string name="browse_no_db_menus">Neniu menuo de datumbazo troviĝis.</string>
+    <string name="browse_no_tracks">Neniu kanto.</string>
+    <string name="browse_all_tracks">[Ĉiuj kantoj]</string>
+    <string name="browse_random">[Hazarda]</string>
+    <string name="browse_op_contains">enhavas</string>
+    <string name="browse_op_begins">komenciĝas per</string>
+    <string name="browse_op_ends">finiĝas per</string>
+    <string name="browse_op_greater">pli ol</string>
+    <string name="browse_op_from">ekde</string>
+    <string name="browse_op_less">malpli ol</string>
+    <string name="browse_op_up_to">ĝis</string>
+    <string name="browse_op_is">estas</string>
+    <string name="browse_ask_prompt">%1$s %2$s:</string>
+    <string name="browse_ok">Bone</string>
+    <string name="browse_db_empty">La datumbazo estas malplena.</string>
+    <string name="browse_choose_folder_first">Unue elektu la muzikan dosierujon</string>
+    <string name="browse_initialize_now">Pravalorizi nun</string>
+    <string name="browse_initialize_sub">Relegi ĉiujn dosierojn</string>
+    <string name="browse_update_sub">Legi novajn kaj ŝanĝitajn dosierojn</string>
+    <string name="browse_min_stars">Minimuma nombro de steloj</string>
+    <string name="browse_skip_rated">Preterpasi taksitajn kantojn</string>
+    <string name="browse_next_after_rating">Sekva kanto post taksado</string>
+    <string name="browse_album_art">Albuma bildo</string>
+    <string name="browse_cue_track_performer">%1$02d. %2$s</string>
+    <string name="browse_sort_playlists">Ordigi leglistojn</string>
+    <string name="browse_choose_folder_first_dot">Unue elektu la muzikan dosierujon.</string>
+    <string name="browse_playlists_need_folder">Por konservi leglistojn, elektu la muzikan dosierujon denove (%1$s).</string>
+    <string name="browse_cant_save">Ne eblas konservi: elektu la muzikan dosierujon denove por permesi skribadon.</string>
+    <string name="browse_cant_write">Ne eblas skribi la leglisto: elektu la muzikan dosierujon denove por permesi skribadon.</string>
+    <string name="browse_sort_playlist">Ordigi leglison</string>
+    <string name="browse_sort_changed">La leglisto ŝanĝiĝis dum la ordigo; reprovu.</string>
+    <string name="browse_sorting">Ordigado…</string>
+    <string name="browse_elapsed">Pasinta: %1$s / %2$s</string>
+    <string name="browse_remaining">Restanta: %s</string>
+    <string name="browse_track_of">Kanto %1$d el %2$d</string>
+    <string name="browse_files">Dosieroj</string>
+    <string name="browse_pick_folder">Elektu la dosierujon, kiu enhavas vian muzikon.</string>
+    <string name="browse_choose_folder">Elekti muzikan dosierujon</string>
+    <string name="browse_change_folder">Ŝanĝi muzikan dosierujon</string>
+    <string name="browse_music">Muziko</string>
+    <string name="browse_cue_title">Titolo: %s</string>
+    <string name="browse_cue_artist">Artisto: %s</string>
+    <string name="browse_cue_track">%1$02d. %2$s - %3$s</string>
+    <string name="browse_playlist_title">Leglisto (%d)</string>
+    <string name="browse_playlist_empty">La leglisto estas malplena.</string>
+    <string name="browse_removed">Forprenita: %s</string>
+    <string name="browse_undo">MALFARI</string>
+    <string name="browse_quick_screen">Rapida ekrano</string>
+    <plurals name="browse_tracks_in_db">
+        <item quantity="one">%d kanto en la datumbazo.</item>
+        <item quantity="other">%d kantoj en la datumbazo.</item>
+    </plurals>
+    <string name="browse_building_database">Konstruado de datumbazo... %1$d trovitaj</string>
+</resources>

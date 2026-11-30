@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_say.xml. -->
+<resources>
+    <string name="say_volume">Garsumas</string>
+    <string name="say_quick_screen">Greitasis ekranas</string>
+    <string name="say_progress">Pozicija</string>
+    <string name="say_set_a">Nustatyti A</string>
+    <string name="say_set_b">Nustatyti B</string>
+    <string name="say_clear_a_b">Išvalyti A-B</string>
+    <string name="say_decrease">Sumažinti</string>
+    <string name="say_increase">Padidinti</string>
+    <string name="say_big_decrease">Didelis žingsnis žemyn</string>
+    <string name="say_big_increase">Didelis žingsnis aukštyn</string>
+    <string name="say_change_mode">Keisti režimą</string>
+    <string name="say_reset">Atstatyti</string>
+    <string name="say_menu">Meniu</string>
+    <string name="say_previous_or_restart">Ankstesnis takelis arba pradėti iš pradžių</string>
+    <string name="say_scroll_back">Slinkti atgal</string>
+    <string name="say_scroll_ahead">Slinkti pirmyn</string>
+    <string name="say_volume_up">Garsiau</string>
+    <string name="say_volume_down">Tyliau</string>
+    <string name="say_hours_or_minutes">Perjungti valandas ir minutes</string>
+    <string name="say_set_alarm">Nustatyti žadintuvą</string>
+    <string name="say_not_used">dar nenaudojama</string>
+    <string name="say_type_folder">aplankas</string>
+    <string name="say_type_audio">garsas</string>
+    <string name="say_type_playlist">grojaraštis</string>
+    <string name="say_red">Raudona</string>
+    <string name="say_green">Žalia</string>
+    <string name="say_blue">Mėlyna</string>
+    <string name="say_of">%1$s iš %2$s</string>
+    <plurals name="say_stars">
+        <item quantity="one">%d žvaigždutė</item>
+        <item quantity="few">%d žvaigždutės</item>
+        <item quantity="many">%d žvaigždutės</item>
+        <item quantity="other">%d žvaigždučių</item>
+    </plurals>
+</resources>

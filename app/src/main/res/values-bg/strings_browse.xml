@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_browse.xml. -->
+<resources>
+    <string name="browse_database">База данни</string>
+    <string name="browse_loading">Зареждане…</string>
+    <string name="browse_no_db_menus">Не са намерени менюта на базата данни.</string>
+    <string name="browse_no_tracks">Няма записи.</string>
+    <string name="browse_all_tracks">[Всички записи]</string>
+    <string name="browse_random">[Случаен]</string>
+    <string name="browse_op_contains">съдържа</string>
+    <string name="browse_op_begins">започва с</string>
+    <string name="browse_op_ends">завършва на</string>
+    <string name="browse_op_greater">по-голямо от</string>
+    <string name="browse_op_from">от</string>
+    <string name="browse_op_less">по-малко от</string>
+    <string name="browse_op_up_to">до</string>
+    <string name="browse_op_is">е</string>
+    <string name="browse_ask_prompt">%1$s %2$s:</string>
+    <string name="browse_ok">OK</string>
+    <string name="browse_db_empty">Базата данни е празна.</string>
+    <string name="browse_choose_folder_first">Първо изберете папка с музика</string>
+    <string name="browse_initialize_now">Инициализиране сега</string>
+    <string name="browse_initialize_sub">Прочитане отново на всички файлове</string>
+    <string name="browse_update_sub">Прочитане на новите и променените файлове</string>
+    <string name="browse_min_stars">Минимум звезди</string>
+    <string name="browse_skip_rated">Пропускане на оценените записи</string>
+    <string name="browse_next_after_rating">Следващ запис след оценяване</string>
+    <string name="browse_album_art">Обложка</string>
+    <string name="browse_cue_track_performer">%1$02d. %2$s</string>
+    <string name="browse_sort_playlists">Подреждане на плейлистите</string>
+    <string name="browse_choose_folder_first_dot">Първо изберете папката с музика.</string>
+    <string name="browse_playlists_need_folder">За да записвате плейлисти, изберете папката с музика отново (%1$s).</string>
+    <string name="browse_cant_save">Записването не е възможно: изберете папката с музика отново, за да разрешите запис.</string>
+    <string name="browse_cant_write">Плейлистът не може да бъде записан: изберете папката с музика отново, за да разрешите запис.</string>
+    <string name="browse_sort_playlist">Подреждане на плейлиста</string>
+    <string name="browse_sort_changed">Плейлистът се промени по време на подреждането; опитайте отново.</string>
+    <string name="browse_sorting">Подреждане…</string>
+    <string name="browse_elapsed">Изминало: %1$s / %2$s</string>
+    <string name="browse_remaining">Оставащо: %s</string>
+    <string name="browse_track_of">Запис %1$d от %2$d</string>
+    <string name="browse_files">Файлове</string>
+    <string name="browse_pick_folder">Изберете папката, в която е музиката ви.</string>
+    <string name="browse_choose_folder">Избор на папка с музика</string>
+    <string name="browse_change_folder">Смяна на папката с музика</string>
+    <string name="browse_music">Музика</string>
+    <string name="browse_cue_title">Заглавие: %s</string>
+    <string name="browse_cue_artist">Изпълнител: %s</string>
+    <string name="browse_cue_track">%1$02d. %2$s - %3$s</string>
+    <string name="browse_playlist_title">Плейлист (%d)</string>
+    <string name="browse_playlist_empty">Плейлистът е празен.</string>
+    <string name="browse_removed">Премахнато: %s</string>
+    <string name="browse_undo">ОТМЯНА</string>
+    <string name="browse_quick_screen">Бърз екран</string>
+    <plurals name="browse_tracks_in_db">
+        <item quantity="one">%d запис в базата данни.</item>
+        <item quantity="other">%d записа в базата данни.</item>
+    </plurals>
+    <string name="browse_building_database">Създаване на базата данни... намерени: %1$d</string>
+</resources>

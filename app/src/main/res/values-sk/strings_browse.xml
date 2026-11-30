@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_browse.xml. -->
+<resources>
+    <string name="browse_database">Databáza</string>
+    <string name="browse_loading">Načítavam…</string>
+    <string name="browse_no_db_menus">Nenašli sa žiadne ponuky databázy.</string>
+    <string name="browse_no_tracks">Žiadne stopy.</string>
+    <string name="browse_all_tracks">[Všetky stopy]</string>
+    <string name="browse_random">[Náhodne]</string>
+    <string name="browse_op_contains">obsahuje</string>
+    <string name="browse_op_begins">začína na</string>
+    <string name="browse_op_ends">končí na</string>
+    <string name="browse_op_greater">väčšie ako</string>
+    <string name="browse_op_from">od</string>
+    <string name="browse_op_less">menšie ako</string>
+    <string name="browse_op_up_to">do</string>
+    <string name="browse_op_is">je</string>
+    <string name="browse_ask_prompt">%1$s %2$s:</string>
+    <string name="browse_ok">OK</string>
+    <string name="browse_db_empty">Databáza je prázdna.</string>
+    <string name="browse_choose_folder_first">Najprv vyberte priečinok s hudbou</string>
+    <string name="browse_initialize_now">Inicializovať teraz</string>
+    <string name="browse_initialize_sub">Znova načítať všetky súbory</string>
+    <string name="browse_update_sub">Načítať nové a zmenené súbory</string>
+    <string name="browse_min_stars">Minimum hviezdičiek</string>
+    <string name="browse_skip_rated">Preskakovať hodnotené stopy</string>
+    <string name="browse_next_after_rating">Nasledujúca stopa po hodnotení</string>
+    <string name="browse_album_art">Obal albumu</string>
+    <string name="browse_cue_track_performer">%1$02d. %2$s</string>
+    <string name="browse_sort_playlists">Zoradiť plejlisty</string>
+    <string name="browse_choose_folder_first_dot">Najprv vyberte priečinok s hudbou.</string>
+    <string name="browse_playlists_need_folder">Ak chcete ukladať plejlisty, znova vyberte priečinok s hudbou (%1$s).</string>
+    <string name="browse_cant_save">Nedá sa uložiť: znova vyberte priečinok s hudbou, aby sa povolilo zapisovanie.</string>
+    <string name="browse_cant_write">Plejlist sa nedá zapísať: znova vyberte priečinok s hudbou, aby sa povolilo zapisovanie.</string>
+    <string name="browse_sort_playlist">Zoradiť plejlist</string>
+    <string name="browse_sort_changed">Plejlist sa počas zoraďovania zmenil, skúste to znova.</string>
+    <string name="browse_sorting">Zoraďujem…</string>
+    <string name="browse_elapsed">Uplynulo: %1$s / %2$s</string>
+    <string name="browse_remaining">Zostáva: %s</string>
+    <string name="browse_track_of">Stopa %1$d z %2$d</string>
+    <string name="browse_files">Súbory</string>
+    <string name="browse_pick_folder">Vyberte priečinok, v ktorom máte hudbu.</string>
+    <string name="browse_choose_folder">Vybrať priečinok s hudbou</string>
+    <string name="browse_change_folder">Zmeniť priečinok s hudbou</string>
+    <string name="browse_music">Hudba</string>
+    <string name="browse_cue_title">Názov: %s</string>
+    <string name="browse_cue_artist">Interpret: %s</string>
+    <string name="browse_cue_track">%1$02d. %2$s - %3$s</string>
+    <string name="browse_playlist_title">Plejlist (%d)</string>
+    <string name="browse_playlist_empty">Plejlist je prázdny.</string>
+    <string name="browse_removed">Odstránené: %s</string>
+    <string name="browse_undo">SPÄŤ</string>
+    <string name="browse_quick_screen">Rýchle nastavenia</string>
+    <plurals name="browse_tracks_in_db">
+        <item quantity="one">%d stopa v databáze.</item>
+        <item quantity="few">%d stopy v databáze.</item>
+        <item quantity="many">%d stopy v databáze.</item>
+        <item quantity="other">%d stôp v databáze.</item>
+    </plurals>
+    <string name="browse_building_database">Vytváram databázu... nájdených: %1$d</string>
+</resources>

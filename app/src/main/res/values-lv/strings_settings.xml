@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_settings.xml. -->
+<resources>
+    <string name="settings_off">Izslēgts</string>
+    <string name="settings_on">Ieslēgts</string>
+    <string name="settings_swipe_tracks">Pārvelciet vāku, lai mainītu dziesmu</string>
+    <string name="settings_swipe_playlist">Pārvelciet uz augšu, lai atvērtu sarakstu</string>
+    <string name="settings_double_tap">Dubultskāriens atskaņošanai/pauzei</string>
+    <string name="settings_long_press">Ilga nospiešana izvēlnei</string>
+    <string name="settings_edge_volume">Skaļums labajā malā</string>
+    <string name="settings_haptics">Vibrācijas atgriezeniskā saite</string>
+    <string name="settings_art_accent">Albuma vāka krāsas atskaņotāja skatā</string>
+    <string name="settings_flat">Plakans stils</string>
+    <string name="settings_text_size">Teksta izmērs</string>
+    <string name="settings_size_small">Mazs</string>
+    <string name="settings_size_normal">Normāls</string>
+    <string name="settings_size_large">Liels</string>
+    <string name="settings_size_huge">Milzīgs</string>
+    <string name="settings_bottom_nav">Navigācija apakšā</string>
+    <string name="settings_rater_skip_rated">Vērtētājs: izlaist novērtētās dziesmas</string>
+    <string name="settings_rater_next">Vērtētājs: nākamā dziesma pēc vērtēšanas</string>
+    <string name="settings_min_stars">Minimālais zvaigžņu skaits</string>
+    <string name="settings_stars_1">★1</string>
+    <string name="settings_stars_2">★2</string>
+    <string name="settings_stars_3">★3</string>
+    <string name="settings_stars_4">★4</string>
+    <string name="settings_stars_5">★5</string>
+    <string name="settings_play_unrated">Atskaņot nenovērtētās dziesmas</string>
+    <string name="settings_now_playing_gestures">Žesti atskaņošanas laikā</string>
+    <string name="settings_ok">Labi</string>
+    <string name="settings_cant_save">Neizdevās saglabāt</string>
+    <string name="settings_cant_read">Šo failu neizdevās nolasīt</string>
+    <string name="settings_choose_music_folder">Vispirms izvēlieties mūzikas mapi.</string>
+    <string name="settings_choose_music_folder_scan">Vispirms izvēlieties mūzikas mapi (%1$s).</string>
+    <string name="settings_not_available">%1$s: SlopBox vēl nav pieejams.</string>
+    <string name="settings_not_editable">%1$s: šāda veida iestatījumu SlopBox vēl nevar labot.</string>
+    <string name="settings_not_used_yet">SlopBox vēl neizmanto; tiek saglabāts kopā ar jūsu iestatījumiem.</string>
+    <string name="settings_phone_language">Tālruņa valoda</string>
+    <string name="settings_language_not_in_rockbox">Rockbox tādas nav: angļu</string>
+    <string name="settings_other_theme_file">Cits tēmas fails…</string>
+    <string name="settings_info_title">SlopBox informācija</string>
+    <string name="settings_about_title">Par SlopBox</string>
+    <string name="settings_about_version">SlopBox %1$s</string>
+    <string name="settings_about_what">Android mūzikas atskaņotājs, kas veidots uz Rockbox kodekiem, skaņas apstrādes un iestatījumiem.</string>
+    <string name="settings_about_derivative">SlopBox ir Rockbox, atvērtā pirmkoda digitālo audio atskaņotāju programmaparatūras (www.rockbox.org), atvasināts darbs (fork). Rockbox projekts to nav izveidojis, apstiprinājis vai atbalsta; lūdzu, neziņojiet viņiem par SlopBox problēmām.</string>
+    <string name="settings_about_maintainer">Uzturētājs: %1$s\nPirmkods: %2$s</string>
+    <string name="settings_about_built_on">Veidots uz Rockbox pirmkoda, revīzija %1$s. Rockbox autortiesības pieder tā daudzajiem autoriem (skatiet %2$s); viņu autortiesību paziņojumi ir saglabāti pirmkodā.</string>
+    <string name="settings_about_look">Izskats: pēc cabbiev2 tēmas, autori Johannes Voggenthaler, Apoo Maha, Marc Guay, Alex Vanderpol, Jerry Lange, Keith Perri, Mark Fawcus un Marianne Arnold, kas balstīta uz Yohann Misquitta veidoto Cabbie; ikonas pēc Tango ikonu kopas.</string>
+    <string name="settings_file_missing">(trūkst %1$s)</string>
+    <string name="settings_battery_charging">Baterija: lādējas (%1$d%%)</string>
+    <string name="settings_battery">Baterija: %1$d%%</string>
+    <string name="settings_battery_na">Baterija nav pieejama</string>
+    <string name="settings_min_stars_plus">★%1$d+</string>
+    <string name="settings_min_stars_and_unrated">★%1$d+ &amp; nenovērtētās</string>
+    <string name="settings_unknown_file">nezināms</string>
+</resources>

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_say.xml. -->
+<resources>
+    <string name="say_volume">مستوى الصوت</string>
+    <string name="say_quick_screen">الشاشة السريعة</string>
+    <string name="say_progress">الموضع</string>
+    <string name="say_set_a">تعيين A</string>
+    <string name="say_set_b">تعيين B</string>
+    <string name="say_clear_a_b">مسح A-B</string>
+    <string name="say_decrease">تقليل</string>
+    <string name="say_increase">زيادة</string>
+    <string name="say_big_decrease">خطوة كبيرة للأسفل</string>
+    <string name="say_big_increase">خطوة كبيرة للأعلى</string>
+    <string name="say_change_mode">تغيير الوضع</string>
+    <string name="say_reset">إعادة ضبط</string>
+    <string name="say_menu">القائمة</string>
+    <string name="say_previous_or_restart">المقطع السابق أو إعادة البدء</string>
+    <string name="say_scroll_back">تمرير للخلف</string>
+    <string name="say_scroll_ahead">تمرير للأمام</string>
+    <string name="say_volume_up">رفع الصوت</string>
+    <string name="say_volume_down">خفض الصوت</string>
+    <string name="say_hours_or_minutes">التبديل بين الساعات والدقائق</string>
+    <string name="say_set_alarm">ضبط المنبه</string>
+    <string name="say_not_used">غير مستخدم بعد</string>
+    <string name="say_type_folder">مجلد</string>
+    <string name="say_type_audio">صوت</string>
+    <string name="say_type_playlist">قائمة تشغيل</string>
+    <string name="say_red">أحمر</string>
+    <string name="say_green">أخضر</string>
+    <string name="say_blue">أزرق</string>
+    <string name="say_of">%1$s من %2$s</string>
+    <plurals name="say_stars">
+        <item quantity="zero">%d نجمة</item>
+        <item quantity="one">نجمة واحدة</item>
+        <item quantity="two">نجمتان</item>
+        <item quantity="few">%d نجوم</item>
+        <item quantity="many">%d نجمة</item>
+        <item quantity="other">%d نجمة</item>
+    </plurals>
+</resources>

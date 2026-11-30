@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_playback.xml. -->
+<resources>
+    <string name="playback_now_playing_header">DABAR GROJA</string>
+    <string name="playback_nothing_playing">Nieko negroja.\nPaliesk, kad naršytum muziką.</string>
+    <string name="playback_next_line">Kitas: %1$s</string>
+    <string name="playback_next_track">Kitas takelis:</string>
+    <string name="playback_album_art">Albumo viršelis</string>
+    <string name="playback_track_of">%1$d iš %2$d</string>
+    <string name="playback_volume_of">Garsumas %1$d / %2$d</string>
+    <string name="playback_codec_line">%1$s kbit/s %2$s</string>
+    <string name="playback_layout_cabbie">Cabbie</string>
+    <string name="playback_layout_cabbie_about">cabbiev2 ekranas: viršelis, takelio eilutės, visi valdikliai</string>
+    <string name="playback_layout_big_art">Didelis viršelis</string>
+    <string name="playback_layout_big_art_about">Viršelis per visą ekraną, takelis virš jo, neryškiame fone</string>
+    <string name="playback_layout_large">Didelis</string>
+    <string name="playback_layout_large_about">Be viršelio; stambus šriftas ir dideli mygtukai – automobiliui ar sporto salei</string>
+    <string name="playback_layout_minimal">Minimalus</string>
+    <string name="playback_layout_minimal_about">Be viršelio; takelis, juosta, praleidimas ir grojimas</string>
+    <string name="playback_layout_rater">Vertintojas</string>
+    <string name="playback_layout_rater_about">Minimalus, su klavišais takeliui įvertinti 1–5 žvaigždutėmis</string>
+    <string name="playback_sort_artist">Autorius</string>
+    <string name="playback_sort_album_artist">Albumo autorius</string>
+    <string name="playback_sort_album">Albumas</string>
+    <string name="playback_sort_title">Pavadinimas</string>
+    <string name="playback_sort_year">Metai</string>
+    <string name="playback_sort_file_path">Failo kelias</string>
+    <string name="playback_no_debug_screens">SlopBox neturi derinimo ekranų.</string>
+    <string name="playback_cant_reboot">SlopBox negali perkrauti telefono.</string>
+</resources>

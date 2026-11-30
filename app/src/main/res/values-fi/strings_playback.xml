@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_playback.xml. -->
+<resources>
+    <string name="playback_now_playing_header">SOI NYT</string>
+    <string name="playback_nothing_playing">Mitään ei soi.\nSelaa musiikkia napauttamalla.</string>
+    <string name="playback_next_line">Seuraava: %1$s</string>
+    <string name="playback_next_track">Seuraava kappale:</string>
+    <string name="playback_album_art">Albumin kansikuva</string>
+    <string name="playback_track_of">%1$d / %2$d</string>
+    <string name="playback_volume_of">Äänenvoimakkuus %1$d / %2$d</string>
+    <string name="playback_codec_line">%1$s kbit/s %2$s</string>
+    <string name="playback_layout_cabbie">Cabbie</string>
+    <string name="playback_layout_cabbie_about">cabbiev2:n näyttö: kansikuva, kappaleen tiedot, kaikki painikkeet</string>
+    <string name="playback_layout_big_art">Iso kansikuva</string>
+    <string name="playback_layout_big_art_about">Kansikuva koko näytön leveydeltä ja kappale sen päällä, sumennetulla taustalla</string>
+    <string name="playback_layout_large">Suuri</string>
+    <string name="playback_layout_large_about">Ei kansikuvaa; iso teksti ja isot painikkeet autoon tai kuntosalille</string>
+    <string name="playback_layout_minimal">Minimaalinen</string>
+    <string name="playback_layout_minimal_about">Ei kansikuvaa; kappale, palkki, ohitus ja toisto</string>
+    <string name="playback_layout_rater">Arvostelu</string>
+    <string name="playback_layout_rater_about">Minimaalinen, painikkeilla joilla kappaleelle voi antaa 1–5 tähteä</string>
+    <string name="playback_sort_artist">Esittäjä</string>
+    <string name="playback_sort_album_artist">Albumin esittäjä</string>
+    <string name="playback_sort_album">Albumi</string>
+    <string name="playback_sort_title">Kappale</string>
+    <string name="playback_sort_year">Vuosi</string>
+    <string name="playback_sort_file_path">Tiedostopolku</string>
+    <string name="playback_no_debug_screens">SlopBoxissa ei ole vianetsintänäyttöjä.</string>
+    <string name="playback_cant_reboot">SlopBox ei voi käynnistää puhelinta uudelleen.</string>
+</resources>

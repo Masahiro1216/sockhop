@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_settings.xml. -->
+<resources>
+    <string name="settings_off">बंद</string>
+    <string name="settings_on">चालू</string>
+    <string name="settings_swipe_tracks">ट्रैक बदलने के लिए आर्ट स्वाइप करें</string>
+    <string name="settings_swipe_playlist">प्लेलिस्ट के लिए ऊपर स्वाइप करें</string>
+    <string name="settings_double_tap">चलाने/रोकने के लिए डबल-टैप</string>
+    <string name="settings_long_press">संदर्भ मेनू के लिए लंबा दबाएँ</string>
+    <string name="settings_edge_volume">दाएँ किनारे पर वॉल्यूम</string>
+    <string name="settings_haptics">हैप्टिक फ़ीडबैक</string>
+    <string name="settings_art_accent">चलते समय की स्क्रीन पर एल्बम आर्ट के रंग</string>
+    <string name="settings_flat">फ़्लैट शैली</string>
+    <string name="settings_text_size">टेक्स्ट का आकार</string>
+    <string name="settings_size_small">छोटा</string>
+    <string name="settings_size_normal">सामान्य</string>
+    <string name="settings_size_large">बड़ा</string>
+    <string name="settings_size_huge">बहुत बड़ा</string>
+    <string name="settings_bottom_nav">नेविगेशन नीचे</string>
+    <string name="settings_rater_skip_rated">रेटर: रेटिंग वाले ट्रैक छोड़ें</string>
+    <string name="settings_rater_next">रेटर: रेटिंग के बाद अगला ट्रैक</string>
+    <string name="settings_min_stars">न्यूनतम स्टार</string>
+    <string name="settings_stars_1">★1</string>
+    <string name="settings_stars_2">★2</string>
+    <string name="settings_stars_3">★3</string>
+    <string name="settings_stars_4">★4</string>
+    <string name="settings_stars_5">★5</string>
+    <string name="settings_play_unrated">बिना रेटिंग वाले ट्रैक चलाएँ</string>
+    <string name="settings_now_playing_gestures">अभी चल रहे का जेस्चर</string>
+    <string name="settings_ok">ठीक है</string>
+    <string name="settings_cant_save">सहेज नहीं सके</string>
+    <string name="settings_cant_read">वह फ़ाइल पढ़ नहीं सके</string>
+    <string name="settings_choose_music_folder">पहले संगीत फ़ोल्डर चुनें।</string>
+    <string name="settings_choose_music_folder_scan">पहले संगीत फ़ोल्डर चुनें (%1$s)।</string>
+    <string name="settings_not_available">%1$s: SlopBox में अभी उपलब्ध नहीं।</string>
+    <string name="settings_not_editable">%1$s: इस तरह की सेटिंग SlopBox में अभी बदली नहीं जा सकती।</string>
+    <string name="settings_not_used_yet">SlopBox में अभी उपयोग नहीं होती; आपकी सेटिंग्स के साथ सहेजी जाती है।</string>
+    <string name="settings_phone_language">फ़ोन की भाषा</string>
+    <string name="settings_language_not_in_rockbox">Rockbox में नहीं है: अंग्रेज़ी</string>
+    <string name="settings_other_theme_file">दूसरी थीम फ़ाइल…</string>
+    <string name="settings_info_title">SlopBox जानकारी</string>
+    <string name="settings_about_title">SlopBox के बारे में</string>
+    <string name="settings_about_version">SlopBox %1$s</string>
+    <string name="settings_about_what">Rockbox के अपने कोडेक, साउंड प्रोसेसिंग और सेटिंग्स पर बना Android म्यूज़िक प्लेयर।</string>
+    <string name="settings_about_derivative">SlopBox, डिजिटल ऑडियो प्लेयर के ओपन सोर्स फ़र्मवेयर Rockbox (www.rockbox.org) का व्युत्पन्न कार्य (फ़ोर्क) है। इसे Rockbox प्रोजेक्ट ने न बनाया है, न इसका समर्थन या सहयोग करता है; कृपया SlopBox की समस्याएँ उन्हें रिपोर्ट न करें।</string>
+    <string name="settings_about_maintainer">रखरखावकर्ता: %1$s\nसोर्स कोड: %2$s</string>
+    <string name="settings_about_built_on">Rockbox सोर्स रिविज़न %1$s पर बना। Rockbox का कॉपीराइट उसके अनेक योगदानकर्ताओं के पास है (%2$s देखें); उनके कॉपीराइट नोटिस सोर्स कोड में रखे गए हैं।</string>
+    <string name="settings_about_look">रूप: Johannes Voggenthaler, Apoo Maha, Marc Guay, Alex Vanderpol, Jerry Lange, Keith Perri, Mark Fawcus और Marianne Arnold की cabbiev2 थीम के अनुसार, जो Yohann Misquitta की Cabbie पर आधारित है; आइकन Tango आइकन सेट के अनुसार।</string>
+    <string name="settings_file_missing">(%1$s नहीं मिली)</string>
+    <string name="settings_battery_charging">बैटरी: चार्ज हो रही है (%1$d%%)</string>
+    <string name="settings_battery">बैटरी: %1$d%%</string>
+    <string name="settings_battery_na">बैटरी जानकारी उपलब्ध नहीं</string>
+    <string name="settings_min_stars_plus">★%1$d+</string>
+    <string name="settings_min_stars_and_unrated">★%1$d+ &amp; बिना रेटिंग</string>
+    <string name="settings_unknown_file">अज्ञात</string>
+</resources>

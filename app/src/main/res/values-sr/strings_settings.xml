@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_settings.xml. -->
+<resources>
+    <string name="settings_off">Искљ.</string>
+    <string name="settings_on">Укљ.</string>
+    <string name="settings_swipe_tracks">Промена нумере превлачењем слике омота</string>
+    <string name="settings_swipe_playlist">Превуци нагоре за плејлисту</string>
+    <string name="settings_double_tap">Двоструки додир за пуштање/паузу</string>
+    <string name="settings_long_press">Дуги притисак за контекст мени</string>
+    <string name="settings_edge_volume">Јачина на десној ивици</string>
+    <string name="settings_haptics">Тактилна повратна информација</string>
+    <string name="settings_art_accent">Боје слике омота на екрану за време репродукције</string>
+    <string name="settings_flat">Раван стил</string>
+    <string name="settings_text_size">Величина текста</string>
+    <string name="settings_size_small">Мало</string>
+    <string name="settings_size_normal">Нормално</string>
+    <string name="settings_size_large">Велико</string>
+    <string name="settings_size_huge">Огромно</string>
+    <string name="settings_bottom_nav">Навигација при дну</string>
+    <string name="settings_rater_skip_rated">Оцењивање: прескочи оцењене нумере</string>
+    <string name="settings_rater_next">Оцењивање: наредна нумера након оцењивања</string>
+    <string name="settings_min_stars">Минимум звездица</string>
+    <string name="settings_stars_1">★1</string>
+    <string name="settings_stars_2">★2</string>
+    <string name="settings_stars_3">★3</string>
+    <string name="settings_stars_4">★4</string>
+    <string name="settings_stars_5">★5</string>
+    <string name="settings_play_unrated">Пуштај неоцењене нумере</string>
+    <string name="settings_now_playing_gestures">Покрети на екрану репродукције</string>
+    <string name="settings_ok">У реду</string>
+    <string name="settings_cant_save">Није могуће сачувати</string>
+    <string name="settings_cant_read">Није могуће прочитати тај фајл</string>
+    <string name="settings_choose_music_folder">Прво изаберите директоријум са музиком.</string>
+    <string name="settings_choose_music_folder_scan">Прво изаберите директоријум са музиком (%1$s).</string>
+    <string name="settings_not_available">%1$s: још није доступно у SlopBox-у.</string>
+    <string name="settings_not_editable">%1$s: ова врста подешавања још није променљива у SlopBox-у.</string>
+    <string name="settings_not_used_yet">SlopBox је још не користи; чува се са вашим подешавањима.</string>
+    <string name="settings_phone_language">Језик телефона</string>
+    <string name="settings_language_not_in_rockbox">Нема га у Rockbox-у: енглески</string>
+    <string name="settings_other_theme_file">Други фајл теме…</string>
+    <string name="settings_info_title">Подаци о SlopBox-у</string>
+    <string name="settings_about_title">О SlopBox-у</string>
+    <string name="settings_about_version">SlopBox %1$s</string>
+    <string name="settings_about_what">Музички плејер за Android изграђен на Rockbox-овим кодецима, обради звука и подешавањима.</string>
+    <string name="settings_about_derivative">SlopBox је изведено дело (форк) Rockbox-а, фирмвера отвореног кода за дигиталне аудио плејере (www.rockbox.org). Не прави га, не подржава га нити одобрава пројекат Rockbox; молимо вас да им не пријављујете проблеме са SlopBox-ом.</string>
+    <string name="settings_about_maintainer">Одржава: %1$s\nИзворни код: %2$s</string>
+    <string name="settings_about_built_on">Изграђено на изворном коду Rockbox-а, ревизија %1$s. Ауторска права на Rockbox припадају његовим бројним сарадницима (погледајте %2$s); њихове напомене о ауторским правима су сачуване у изворном коду.</string>
+    <string name="settings_about_look">Изглед: по теми cabbiev2 аутора Johannes Voggenthaler, Apoo Maha, Marc Guay, Alex Vanderpol, Jerry Lange, Keith Perri, Mark Fawcus и Marianne Arnold, засноване на теми Cabbie аутора Yohann Misquitta; иконе су по скупу Tango.</string>
+    <string name="settings_file_missing">(%1$s недостаје)</string>
+    <string name="settings_battery_charging">Батерија: пуни се (%1$d%%)</string>
+    <string name="settings_battery">Батерија: %1$d%%</string>
+    <string name="settings_battery_na">Батерија: н/д</string>
+    <string name="settings_min_stars_plus">★%1$d+</string>
+    <string name="settings_min_stars_and_unrated">★%1$d+ &amp; неоцењено</string>
+    <string name="settings_unknown_file">непознато</string>
+</resources>

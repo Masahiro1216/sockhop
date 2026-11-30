@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_playback.xml. -->
+<resources>
+    <string name="playback_now_playing_header">TOCANDO AGORA</string>
+    <string name="playback_nothing_playing">Nada tocando.\nToque para explorar a sua música.</string>
+    <string name="playback_next_line">Próxima: %1$s</string>
+    <string name="playback_next_track">Próxima Faixa:</string>
+    <string name="playback_album_art">Capa do álbum</string>
+    <string name="playback_track_of">%1$d de %2$d</string>
+    <string name="playback_volume_of">Volume %1$d / %2$d</string>
+    <string name="playback_codec_line">%1$s kbit/s %2$s</string>
+    <string name="playback_layout_cabbie">Cabbie</string>
+    <string name="playback_layout_cabbie_about">Tela do cabbiev2: capa, linhas da faixa, todos os controles</string>
+    <string name="playback_layout_big_art">Capa Grande</string>
+    <string name="playback_layout_big_art_about">Capa em toda a tela com a faixa por cima, sobre um fundo desfocado</string>
+    <string name="playback_layout_large">Grande</string>
+    <string name="playback_layout_large_about">Sem capa; letras e botões grandes, para o carro ou o ginásio</string>
+    <string name="playback_layout_minimal">Mínimo</string>
+    <string name="playback_layout_minimal_about">Sem capa; a faixa, a barra, pular e reproduzir</string>
+    <string name="playback_layout_rater">Classificador</string>
+    <string name="playback_layout_rater_about">Mínimo, com teclas para dar de 1 a 5 estrelas à faixa</string>
+    <string name="playback_sort_artist">Artista</string>
+    <string name="playback_sort_album_artist">Artista do Álbum</string>
+    <string name="playback_sort_album">Álbum</string>
+    <string name="playback_sort_title">Título</string>
+    <string name="playback_sort_year">Ano</string>
+    <string name="playback_sort_file_path">Caminho do Arquivo</string>
+    <string name="playback_no_debug_screens">O SlopBox não tem telas de depuração.</string>
+    <string name="playback_cant_reboot">O SlopBox não pode reiniciar o celular.</string>
+</resources>

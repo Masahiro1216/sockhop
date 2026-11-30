@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_playback.xml. -->
+<resources>
+    <string name="playback_now_playing_header">再生中</string>
+    <string name="playback_nothing_playing">再生中の曲はありません。\nタップして音楽を探す。</string>
+    <string name="playback_next_line">次: %1$s</string>
+    <string name="playback_next_track">次のトラック:</string>
+    <string name="playback_album_art">アルバム・アート</string>
+    <string name="playback_track_of">%1$d / %2$d</string>
+    <string name="playback_volume_of">音量 %1$d / %2$d</string>
+    <string name="playback_codec_line">%1$s kbit/s %2$s</string>
+    <string name="playback_layout_cabbie">Cabbie</string>
+    <string name="playback_layout_cabbie_about">cabbiev2 の画面: アート、トラック行、すべてのコントロール</string>
+    <string name="playback_layout_big_art">ビッグアート</string>
+    <string name="playback_layout_big_art_about">画面いっぱいのアートにトラック情報を重ねて表示、背景はぼかし</string>
+    <string name="playback_layout_large">ラージ</string>
+    <string name="playback_layout_large_about">アートなし。大きな文字と大きなボタンで、車やジム向け</string>
+    <string name="playback_layout_minimal">ミニマル</string>
+    <string name="playback_layout_minimal_about">アートなし。トラック、バー、スキップと再生</string>
+    <string name="playback_layout_rater">レーター</string>
+    <string name="playback_layout_rater_about">ミニマルに、トラックへ星1～5を付けるキー付き</string>
+    <string name="playback_sort_artist">アーティスト</string>
+    <string name="playback_sort_album_artist">アルバムアーティスト</string>
+    <string name="playback_sort_album">アルバム</string>
+    <string name="playback_sort_title">曲名</string>
+    <string name="playback_sort_year">年</string>
+    <string name="playback_sort_file_path">ファイルパス</string>
+    <string name="playback_no_debug_screens">SlopBox にデバッグ画面はありません。</string>
+    <string name="playback_cant_reboot">SlopBox はスマートフォンを再起動できません。</string>
+</resources>

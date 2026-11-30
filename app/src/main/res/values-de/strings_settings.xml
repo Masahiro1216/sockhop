@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_settings.xml. -->
+<resources>
+    <string name="settings_off">Aus</string>
+    <string name="settings_on">Ein</string>
+    <string name="settings_swipe_tracks">Über Cover wischen für Titelwechsel</string>
+    <string name="settings_swipe_playlist">Nach oben wischen für Wiedergabeliste</string>
+    <string name="settings_double_tap">Doppeltippen für Wiedergabe/Pause</string>
+    <string name="settings_long_press">Lange drücken für Kontextmenü</string>
+    <string name="settings_edge_volume">Lautstärke am rechten Rand</string>
+    <string name="settings_haptics">Haptisches Feedback</string>
+    <string name="settings_art_accent">Albumcover-Farben im Wiedergabebildschirm</string>
+    <string name="settings_flat">Flacher Stil</string>
+    <string name="settings_text_size">Schriftgröße</string>
+    <string name="settings_size_small">Klein</string>
+    <string name="settings_size_normal">Normal</string>
+    <string name="settings_size_large">Groß</string>
+    <string name="settings_size_huge">Riesig</string>
+    <string name="settings_bottom_nav">Navigation unten</string>
+    <string name="settings_rater_skip_rated">Bewerter: Bewertete Titel überspringen</string>
+    <string name="settings_rater_next">Bewerter: Nächster Titel nach Bewertung</string>
+    <string name="settings_min_stars">Mindeststerne</string>
+    <string name="settings_stars_1">★1</string>
+    <string name="settings_stars_2">★2</string>
+    <string name="settings_stars_3">★3</string>
+    <string name="settings_stars_4">★4</string>
+    <string name="settings_stars_5">★5</string>
+    <string name="settings_play_unrated">Unbewertete Titel abspielen</string>
+    <string name="settings_now_playing_gestures">Gesten bei der Wiedergabe</string>
+    <string name="settings_ok">OK</string>
+    <string name="settings_cant_save">Speichern nicht möglich</string>
+    <string name="settings_cant_read">Diese Datei konnte nicht gelesen werden</string>
+    <string name="settings_choose_music_folder">Wähle zuerst den Musikordner.</string>
+    <string name="settings_choose_music_folder_scan">Wähle zuerst den Musikordner (%1$s).</string>
+    <string name="settings_not_available">%1$s: in SlopBox noch nicht verfügbar.</string>
+    <string name="settings_not_editable">%1$s: Diese Art von Einstellung ist in SlopBox noch nicht bearbeitbar.</string>
+    <string name="settings_not_used_yet">Von SlopBox noch nicht verwendet; wird mit deinen Einstellungen gespeichert.</string>
+    <string name="settings_phone_language">Sprache des Telefons</string>
+    <string name="settings_language_not_in_rockbox">Keine von Rockbox: Englisch</string>
+    <string name="settings_other_theme_file">Andere Theme-Datei…</string>
+    <string name="settings_info_title">SlopBox-Info</string>
+    <string name="settings_about_title">Über SlopBox</string>
+    <string name="settings_about_version">SlopBox %1$s</string>
+    <string name="settings_about_what">Ein Android-Musikplayer auf Basis der eigenen Codecs, Klangverarbeitung und Einstellungen von Rockbox.</string>
+    <string name="settings_about_derivative">SlopBox ist ein abgeleitetes Werk (ein Fork) von Rockbox, der Open-Source-Firmware für digitale Audioplayer (www.rockbox.org). Es wird nicht vom Rockbox-Projekt erstellt, unterstützt oder betreut; bitte melde SlopBox-Probleme nicht dort.</string>
+    <string name="settings_about_maintainer">Betreuer: %1$s\nQuellcode: %2$s</string>
+    <string name="settings_about_built_on">Basiert auf dem Rockbox-Quellcode, Revision %1$s. Das Urheberrecht an Rockbox liegt bei den vielen Mitwirkenden (siehe %2$s); ihre Copyright-Hinweise sind im Quellcode erhalten.</string>
+    <string name="settings_about_look">Aussehen: nach dem Theme cabbiev2 von Johannes Voggenthaler, Apoo Maha, Marc Guay, Alex Vanderpol, Jerry Lange, Keith Perri, Mark Fawcus und Marianne Arnold, basierend auf Cabbie von Yohann Misquitta; Symbole nach dem Tango-Icon-Set.</string>
+    <string name="settings_file_missing">(%1$s fehlt)</string>
+    <string name="settings_battery_charging">Batterie: lädt (%1$d%%)</string>
+    <string name="settings_battery">Batterie: %1$d%%</string>
+    <string name="settings_battery_na">Batterie n. v.</string>
+    <string name="settings_min_stars_plus">★%1$d+</string>
+    <string name="settings_min_stars_and_unrated">★%1$d+ &amp; unbewertet</string>
+    <string name="settings_unknown_file">unbekannt</string>
+</resources>

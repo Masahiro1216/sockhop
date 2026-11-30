@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_playback.xml. -->
+<resources>
+    <string name="playback_now_playing_header">A REPRODUCIR</string>
+    <string name="playback_nothing_playing">Non hai nada en reprodución.\nToca para explorar a túa música.</string>
+    <string name="playback_next_line">Seguinte: %1$s</string>
+    <string name="playback_next_track">Pista seguinte:</string>
+    <string name="playback_album_art">Portada do álbum</string>
+    <string name="playback_track_of">%1$d de %2$d</string>
+    <string name="playback_volume_of">Volume %1$d / %2$d</string>
+    <string name="playback_codec_line">%1$s kbit/s %2$s</string>
+    <string name="playback_layout_cabbie">Cabbie</string>
+    <string name="playback_layout_cabbie_about">Pantalla de cabbiev2: portada, liñas da pista, todos os controis</string>
+    <string name="playback_layout_big_art">Portada grande</string>
+    <string name="playback_layout_big_art_about">Portada en toda a pantalla coa pista por riba, sobre un fondo esvaecido</string>
+    <string name="playback_layout_large">Grande</string>
+    <string name="playback_layout_large_about">Sen portada; texto e botóns grandes, para o coche ou o ximnasio</string>
+    <string name="playback_layout_minimal">Mínimo</string>
+    <string name="playback_layout_minimal_about">Sen portada; a pista, a barra, saltar e reproducir</string>
+    <string name="playback_layout_rater">Puntuador</string>
+    <string name="playback_layout_rater_about">Mínimo, con teclas para darlle á pista de 1 a 5 estrelas</string>
+    <string name="playback_sort_artist">Artista</string>
+    <string name="playback_sort_album_artist">Artista do álbum</string>
+    <string name="playback_sort_album">Álbum</string>
+    <string name="playback_sort_title">Título</string>
+    <string name="playback_sort_year">Ano</string>
+    <string name="playback_sort_file_path">Ruta do ficheiro</string>
+    <string name="playback_no_debug_screens">SlopBox non ten pantallas de depuración.</string>
+    <string name="playback_cant_reboot">SlopBox non pode reiniciar o teléfono.</string>
+</resources>

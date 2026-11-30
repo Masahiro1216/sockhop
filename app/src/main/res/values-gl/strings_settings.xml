@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_settings.xml. -->
+<resources>
+    <string name="settings_off">Desactivado</string>
+    <string name="settings_on">Activado</string>
+    <string name="settings_swipe_tracks">Esvarar a portada para cambiar de pista</string>
+    <string name="settings_swipe_playlist">Esvarar cara arriba para a lista de reprodución</string>
+    <string name="settings_double_tap">Toque dobre para reproducir/pausar</string>
+    <string name="settings_long_press">Pulsación longa para o menú contextual</string>
+    <string name="settings_edge_volume">Volume no bordo dereito</string>
+    <string name="settings_haptics">Resposta táctil</string>
+    <string name="settings_art_accent">Cores da portada na pantalla de reprodución</string>
+    <string name="settings_flat">Estilo plano</string>
+    <string name="settings_text_size">Tamaño do texto</string>
+    <string name="settings_size_small">Pequeno</string>
+    <string name="settings_size_normal">Normal</string>
+    <string name="settings_size_large">Grande</string>
+    <string name="settings_size_huge">Enorme</string>
+    <string name="settings_bottom_nav">Navegación embaixo</string>
+    <string name="settings_rater_skip_rated">Puntuador: saltar as pistas puntuadas</string>
+    <string name="settings_rater_next">Puntuador: pista seguinte tras puntuar</string>
+    <string name="settings_min_stars">Estrelas mínimas</string>
+    <string name="settings_stars_1">★1</string>
+    <string name="settings_stars_2">★2</string>
+    <string name="settings_stars_3">★3</string>
+    <string name="settings_stars_4">★4</string>
+    <string name="settings_stars_5">★5</string>
+    <string name="settings_play_unrated">Reproducir as pistas sen puntuar</string>
+    <string name="settings_now_playing_gestures">Xestos de reprodución</string>
+    <string name="settings_ok">Aceptar</string>
+    <string name="settings_cant_save">Non se puido gardar</string>
+    <string name="settings_cant_read">Non se puido ler ese ficheiro</string>
+    <string name="settings_choose_music_folder">Escolle primeiro o cartafol de música.</string>
+    <string name="settings_choose_music_folder_scan">Escolle primeiro o cartafol de música (%1$s).</string>
+    <string name="settings_not_available">%1$s: aínda non dispoñible en SlopBox.</string>
+    <string name="settings_not_editable">%1$s: este tipo de axuste aínda non se pode editar en SlopBox.</string>
+    <string name="settings_not_used_yet">SlopBox aínda non o usa; gárdase cos teus axustes.</string>
+    <string name="settings_phone_language">Lingua do teléfono</string>
+    <string name="settings_language_not_in_rockbox">Rockbox non a ten: inglés</string>
+    <string name="settings_other_theme_file">Outro ficheiro de tema…</string>
+    <string name="settings_info_title">Información de SlopBox</string>
+    <string name="settings_about_title">Acerca de SlopBox</string>
+    <string name="settings_about_version">SlopBox %1$s</string>
+    <string name="settings_about_what">Un reprodutor de música para Android construído sobre os códecs, o procesamento de son e os axustes do propio Rockbox.</string>
+    <string name="settings_about_derivative">SlopBox é unha obra derivada (un fork) de Rockbox, o firmware de código aberto para reprodutores de audio dixitais (www.rockbox.org). Non o fai, avala nin apoia o proxecto Rockbox; non lles comuniques os problemas de SlopBox.</string>
+    <string name="settings_about_maintainer">Mantedor: %1$s\nCódigo fonte: %2$s</string>
+    <string name="settings_about_built_on">Construído sobre a revisión %1$s do código fonte de Rockbox. Rockbox ten dereitos de autor dos seus moitos colaboradores (consulta %2$s); os avisos de dereitos de autor consérvanse no código fonte.</string>
+    <string name="settings_about_look">Aspecto: segundo o tema cabbiev2 de Johannes Voggenthaler, Apoo Maha, Marc Guay, Alex Vanderpol, Jerry Lange, Keith Perri, Mark Fawcus e Marianne Arnold, baseado en Cabbie de Yohann Misquitta; iconas segundo o conxunto Tango.</string>
+    <string name="settings_file_missing">(falta %1$s)</string>
+    <string name="settings_battery_charging">Batería: cargando (%1$d%%)</string>
+    <string name="settings_battery">Batería: %1$d%%</string>
+    <string name="settings_battery_na">Batería n/d</string>
+    <string name="settings_min_stars_plus">★%1$d+</string>
+    <string name="settings_min_stars_and_unrated">★%1$d+ e sen puntuar</string>
+    <string name="settings_unknown_file">descoñecido</string>
+</resources>

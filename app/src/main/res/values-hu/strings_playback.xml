@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_playback.xml. -->
+<resources>
+    <string name="playback_now_playing_header">MOST JÁTSZOM</string>
+    <string name="playback_nothing_playing">Nem szól semmi.\nÉrintse meg a zene böngészéséhez.</string>
+    <string name="playback_next_line">Következő: %1$s</string>
+    <string name="playback_next_track">Következő szám:</string>
+    <string name="playback_album_art">Albumborító</string>
+    <string name="playback_track_of">%1$d / %2$d</string>
+    <string name="playback_volume_of">Hangerő %1$d / %2$d</string>
+    <string name="playback_codec_line">%1$s kbit/s %2$s</string>
+    <string name="playback_layout_cabbie">Cabbie</string>
+    <string name="playback_layout_cabbie_about">a cabbiev2 képernyője: borító, számsorok, minden vezérlő</string>
+    <string name="playback_layout_big_art">Nagy borító</string>
+    <string name="playback_layout_big_art_about">A borító az egész képernyőn, rajta a szám, elmosott háttéren</string>
+    <string name="playback_layout_large">Nagy</string>
+    <string name="playback_layout_large_about">Borító nélkül; nagy betűk és nagy gombok autóhoz vagy edzőterembe</string>
+    <string name="playback_layout_minimal">Minimális</string>
+    <string name="playback_layout_minimal_about">Borító nélkül; a szám, a sáv, ugrás és lejátszás</string>
+    <string name="playback_layout_rater">Értékelő</string>
+    <string name="playback_layout_rater_about">Minimális, billentyűkkel a számok 1-5 csillagos értékeléséhez</string>
+    <string name="playback_sort_artist">Előadó</string>
+    <string name="playback_sort_album_artist">Album előadója</string>
+    <string name="playback_sort_album">Album</string>
+    <string name="playback_sort_title">Cím</string>
+    <string name="playback_sort_year">Év</string>
+    <string name="playback_sort_file_path">Fájl elérési útja</string>
+    <string name="playback_no_debug_screens">A SlopBoxnak nincsenek hibakereső képernyői.</string>
+    <string name="playback_cant_reboot">A SlopBox nem tudja újraindítani a telefont.</string>
+</resources>

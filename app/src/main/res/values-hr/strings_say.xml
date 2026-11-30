@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_say.xml. -->
+<resources>
+    <string name="say_volume">Glasnoća</string>
+    <string name="say_quick_screen">Brze postavke</string>
+    <string name="say_progress">Položaj</string>
+    <string name="say_set_a">Postavi A</string>
+    <string name="say_set_b">Postavi B</string>
+    <string name="say_clear_a_b">Očisti A-B</string>
+    <string name="say_decrease">Smanji</string>
+    <string name="say_increase">Povećaj</string>
+    <string name="say_big_decrease">Veliki korak dolje</string>
+    <string name="say_big_increase">Veliki korak gore</string>
+    <string name="say_change_mode">Promijeni način</string>
+    <string name="say_reset">Poništi</string>
+    <string name="say_menu">Izbornik</string>
+    <string name="say_previous_or_restart">Prethodna pjesma ili ispočetka</string>
+    <string name="say_scroll_back">Pomakni natrag</string>
+    <string name="say_scroll_ahead">Pomakni naprijed</string>
+    <string name="say_volume_up">Pojačaj</string>
+    <string name="say_volume_down">Smanji glasnoću</string>
+    <string name="say_hours_or_minutes">Prebaci između sati i minuta</string>
+    <string name="say_set_alarm">Postavi alarm</string>
+    <string name="say_not_used">još se ne koristi</string>
+    <string name="say_type_folder">mapa</string>
+    <string name="say_type_audio">zvuk</string>
+    <string name="say_type_playlist">popis izvođenja</string>
+    <string name="say_red">Crvena</string>
+    <string name="say_green">Zelena</string>
+    <string name="say_blue">Plava</string>
+    <string name="say_of">%1$s od %2$s</string>
+    <plurals name="say_stars">
+        <item quantity="one">%d zvjezdica</item>
+        <item quantity="few">%d zvjezdice</item>
+        <item quantity="other">%d zvjezdica</item>
+    </plurals>
+</resources>

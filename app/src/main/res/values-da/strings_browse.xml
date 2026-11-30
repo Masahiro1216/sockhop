@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_browse.xml. -->
+<resources>
+    <string name="browse_database">Database</string>
+    <string name="browse_loading">Indlæser…</string>
+    <string name="browse_no_db_menus">Ingen databasemenuer fundet.</string>
+    <string name="browse_no_tracks">Ingen numre.</string>
+    <string name="browse_all_tracks">[Alle numre]</string>
+    <string name="browse_random">[Tilfældig]</string>
+    <string name="browse_op_contains">indeholder</string>
+    <string name="browse_op_begins">begynder med</string>
+    <string name="browse_op_ends">slutter med</string>
+    <string name="browse_op_greater">større end</string>
+    <string name="browse_op_from">fra</string>
+    <string name="browse_op_less">mindre end</string>
+    <string name="browse_op_up_to">op til</string>
+    <string name="browse_op_is">er</string>
+    <string name="browse_ask_prompt">%1$s %2$s:</string>
+    <string name="browse_ok">OK</string>
+    <string name="browse_db_empty">Databasen er tom.</string>
+    <string name="browse_choose_folder_first">Vælg først musikmappen</string>
+    <string name="browse_initialize_now">Initialiser nu</string>
+    <string name="browse_initialize_sub">Læs alle filer igen</string>
+    <string name="browse_update_sub">Læs nye og ændrede filer</string>
+    <string name="browse_min_stars">Minimum stjerner</string>
+    <string name="browse_skip_rated">Spring bedømte numre over</string>
+    <string name="browse_next_after_rating">Næste nummer efter bedømmelse</string>
+    <string name="browse_album_art">Albumcover</string>
+    <string name="browse_cue_track_performer">%1$02d. %2$s</string>
+    <string name="browse_sort_playlists">Sortér sætlister</string>
+    <string name="browse_choose_folder_first_dot">Vælg først musikmappen.</string>
+    <string name="browse_playlists_need_folder">Vælg musikmappen igen for at gemme sætlister (%1$s).</string>
+    <string name="browse_cant_save">Kan ikke gemme: vælg musikmappen igen for at tillade skrivning.</string>
+    <string name="browse_cant_write">Kan ikke skrive sætlisten: vælg musikmappen igen for at tillade skrivning.</string>
+    <string name="browse_sort_playlist">Sortér sætliste</string>
+    <string name="browse_sort_changed">Sætlisten ændrede sig under sorteringen; prøv igen.</string>
+    <string name="browse_sorting">Sorterer…</string>
+    <string name="browse_elapsed">Forløbet: %1$s / %2$s</string>
+    <string name="browse_remaining">Tilbage: %s</string>
+    <string name="browse_track_of">Nummer %1$d af %2$d</string>
+    <string name="browse_files">Filer</string>
+    <string name="browse_pick_folder">Vælg den mappe, der indeholder din musik.</string>
+    <string name="browse_choose_folder">Vælg musikmappe</string>
+    <string name="browse_change_folder">Skift musikmappe</string>
+    <string name="browse_music">Musik</string>
+    <string name="browse_cue_title">Titel: %s</string>
+    <string name="browse_cue_artist">Kunstner: %s</string>
+    <string name="browse_cue_track">%1$02d. %2$s - %3$s</string>
+    <string name="browse_playlist_title">Sætliste (%d)</string>
+    <string name="browse_playlist_empty">Sætlisten er tom.</string>
+    <string name="browse_removed">%s fjernet</string>
+    <string name="browse_undo">FORTRYD</string>
+    <string name="browse_quick_screen">Hurtigskærm</string>
+    <plurals name="browse_tracks_in_db">
+        <item quantity="one">%d nummer i databasen.</item>
+        <item quantity="other">%d numre i databasen.</item>
+    </plurals>
+    <string name="browse_building_database">Opbygger database... %1$d fundet</string>
+</resources>

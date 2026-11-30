@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_playback.xml. -->
+<resources>
+    <string name="playback_now_playing_header">PRÁVE SA PREHRÁVA</string>
+    <string name="playback_nothing_playing">Nič sa neprehráva.\nKlepnutím prehľadáte hudbu.</string>
+    <string name="playback_next_line">Ďalej: %1$s</string>
+    <string name="playback_next_track">Nasledujúca stopa:</string>
+    <string name="playback_album_art">Obal albumu</string>
+    <string name="playback_track_of">%1$d z %2$d</string>
+    <string name="playback_volume_of">Hlasitosť %1$d / %2$d</string>
+    <string name="playback_codec_line">%1$s kbit/s %2$s</string>
+    <string name="playback_layout_cabbie">Cabbie</string>
+    <string name="playback_layout_cabbie_about">obrazovka cabbiev2: obal, riadky stopy, všetky ovládacie prvky</string>
+    <string name="playback_layout_big_art">Veľký obal</string>
+    <string name="playback_layout_big_art_about">Obal cez celú obrazovku so stopou nad ním, na rozmazanom pozadí</string>
+    <string name="playback_layout_large">Veľké</string>
+    <string name="playback_layout_large_about">Bez obalu; veľké písmo a veľké tlačidlá, do auta alebo do posilňovne</string>
+    <string name="playback_layout_minimal">Minimálne</string>
+    <string name="playback_layout_minimal_about">Bez obalu; stopa, lišta, preskočenie a prehrávanie</string>
+    <string name="playback_layout_rater">Hodnotenie</string>
+    <string name="playback_layout_rater_about">Minimálne, s tlačidlami na ohodnotenie stopy 1 až 5 hviezdičkami</string>
+    <string name="playback_sort_artist">Interpret</string>
+    <string name="playback_sort_album_artist">Interpret albumu</string>
+    <string name="playback_sort_album">Album</string>
+    <string name="playback_sort_title">Názov</string>
+    <string name="playback_sort_year">Rok</string>
+    <string name="playback_sort_file_path">Cesta k súboru</string>
+    <string name="playback_no_debug_screens">SlopBox nemá žiadne ladiace obrazovky.</string>
+    <string name="playback_cant_reboot">SlopBox nemôže reštartovať telefón.</string>
+</resources>

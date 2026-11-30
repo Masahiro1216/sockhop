@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_settings.xml. -->
+<resources>
+    <string name="settings_off">Distindu</string>
+    <string name="settings_on">Aloumé</string>
+    <string name="settings_swipe_tracks">Glissî l\' imådje po candjî d\' boket</string>
+    <string name="settings_swipe_playlist">Glissî viè l\' hôt po l\' djivêye di boket</string>
+    <string name="settings_double_tap">Dobe tape po djouwer/pause</string>
+    <string name="settings_long_press">Tchôkî longtins po l\' menu d\' contecse</string>
+    <string name="settings_edge_volume">Volume so l\' costé droet</string>
+    <string name="settings_haptics">Rispondaedje tactile</string>
+    <string name="settings_art_accent">Coleurs di l\' imådje di l\' albom so l\' waitroûle di djouwaedje</string>
+    <string name="settings_flat">Stîle plat</string>
+    <string name="settings_text_size">Grandeur do tecse</string>
+    <string name="settings_size_small">Ptit</string>
+    <string name="settings_size_normal">Normål</string>
+    <string name="settings_size_large">Grand</string>
+    <string name="settings_size_huge">Foirt grand</string>
+    <string name="settings_bottom_nav">Navigåcion å fond</string>
+    <string name="settings_rater_skip_rated">Notaedje: passer les bokets notés</string>
+    <string name="settings_rater_next">Notaedje: boket shuvant après l\' note</string>
+    <string name="settings_min_stars">Minimom d\' sitoeles</string>
+    <string name="settings_stars_1">★1</string>
+    <string name="settings_stars_2">★2</string>
+    <string name="settings_stars_3">★3</string>
+    <string name="settings_stars_4">★4</string>
+    <string name="settings_stars_5">★5</string>
+    <string name="settings_play_unrated">Djouwer les bokets nén notés</string>
+    <string name="settings_now_playing_gestures">Jestes so l\' waitroûle di djouwaedje</string>
+    <string name="settings_ok">OK</string>
+    <string name="settings_cant_save">Impossibe di schaper</string>
+    <string name="settings_cant_read">Impossibe di lére ci fitchî-la</string>
+    <string name="settings_choose_music_folder">Tchoezixhoz d\' abord l\' ridant di musike.</string>
+    <string name="settings_choose_music_folder_scan">Tchoezixhoz d\' abord l\' ridant di musike (%1$s).</string>
+    <string name="settings_not_available">%1$s: nén co disponibe dins SlopBox.</string>
+    <string name="settings_not_editable">%1$s: ci sôre di apontiaedje n\' est nén co candjåve dins SlopBox.</string>
+    <string name="settings_not_used_yet">Nén co eployî pa SlopBox; schapé avou vos apontiaedjes.</string>
+    <string name="settings_phone_language">Lingaedje do télé</string>
+    <string name="settings_language_not_in_rockbox">Rockbox n\' l\' a nén: inglès</string>
+    <string name="settings_other_theme_file">Ôte fitchî di tinme…</string>
+    <string name="settings_info_title">Infôrmåcions so SlopBox</string>
+    <string name="settings_about_title">Å dfait di SlopBox</string>
+    <string name="settings_about_version">SlopBox %1$s</string>
+    <string name="settings_about_what">On djouweu di musike po Android fwait avou les codecs, l\' traitmint do son et les apontiaedjes di Rockbox.</string>
+    <string name="settings_about_derivative">SlopBox est ene ouve dérivêye (ene fork) di Rockbox, li fîrmware libe po les djouweus audio nombrikes (www.rockbox.org). Il n\' est nén fwait, aprovè ni sopoirté pa l\' projet Rockbox; ni lzî rapoirtez nén les problemes di SlopBox.</string>
+    <string name="settings_about_maintainer">Mintneu: %1$s\nCode sourcê: %2$s</string>
+    <string name="settings_about_built_on">Fwait so l\' révision %1$s do code sourcê di Rockbox. Rockbox est copyright di ses efants contribueus (vey %2$s); leus notes di copyright sont wårdêyes dins l\' code sourcê.</string>
+    <string name="settings_about_look">Aparince: d\' après l\' tinme cabbiev2 di Johannes Voggenthaler, Apoo Maha, Marc Guay, Alex Vanderpol, Jerry Lange, Keith Perri, Mark Fawcus et Marianne Arnold, dissu Cabbie di Yohann Misquitta; icônes d\' après l\' djeu d\' icônes Tango.</string>
+    <string name="settings_file_missing">(%1$s manke)</string>
+    <string name="settings_battery_charging">Batreye: å tchådjaedje (%1$d%%)</string>
+    <string name="settings_battery">Batreye: %1$d%%</string>
+    <string name="settings_battery_na">Batreye nén disponibe</string>
+    <string name="settings_min_stars_plus">★%1$d+</string>
+    <string name="settings_min_stars_and_unrated">★%1$d+ &amp; nén notés</string>
+    <string name="settings_unknown_file">nén cnoxhou</string>
+</resources>

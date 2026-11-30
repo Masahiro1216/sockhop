@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_playback.xml. -->
+<resources>
+    <string name="playback_now_playing_header">正在播放</string>
+    <string name="playback_nothing_playing">没有正在播放的内容。\n点按以浏览音乐。</string>
+    <string name="playback_next_line">下一曲：%1$s</string>
+    <string name="playback_next_track">下一曲：</string>
+    <string name="playback_album_art">专辑封面</string>
+    <string name="playback_track_of">%1$d / %2$d</string>
+    <string name="playback_volume_of">音量 %1$d / %2$d</string>
+    <string name="playback_codec_line">%1$s kbit/s %2$s</string>
+    <string name="playback_layout_cabbie">Cabbie</string>
+    <string name="playback_layout_cabbie_about">cabbiev2 的界面：封面、曲目行、全部控制</string>
+    <string name="playback_layout_big_art">大封面</string>
+    <string name="playback_layout_big_art_about">封面铺满屏幕，曲目信息叠在上面，背景模糊</string>
+    <string name="playback_layout_large">大号</string>
+    <string name="playback_layout_large_about">无封面；大字体大按钮，适合开车或健身时使用</string>
+    <string name="playback_layout_minimal">简约</string>
+    <string name="playback_layout_minimal_about">无封面；只有曲目、进度条、跳曲和播放</string>
+    <string name="playback_layout_rater">评分</string>
+    <string name="playback_layout_rater_about">简约布局，带有给曲目打 1 到 5 星的按键</string>
+    <string name="playback_sort_artist">艺术家</string>
+    <string name="playback_sort_album_artist">专辑艺术家</string>
+    <string name="playback_sort_album">专辑</string>
+    <string name="playback_sort_title">标题</string>
+    <string name="playback_sort_year">年份</string>
+    <string name="playback_sort_file_path">文件路径</string>
+    <string name="playback_no_debug_screens">SlopBox 没有调试界面。</string>
+    <string name="playback_cant_reboot">SlopBox 无法重启手机。</string>
+</resources>

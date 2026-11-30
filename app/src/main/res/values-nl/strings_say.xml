@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_say.xml. -->
+<resources>
+    <string name="say_volume">Volume</string>
+    <string name="say_quick_screen">Snelscherm</string>
+    <string name="say_progress">Positie</string>
+    <string name="say_set_a">A instellen</string>
+    <string name="say_set_b">B instellen</string>
+    <string name="say_clear_a_b">A-B wissen</string>
+    <string name="say_decrease">Verlagen</string>
+    <string name="say_increase">Verhogen</string>
+    <string name="say_big_decrease">Grote stap omlaag</string>
+    <string name="say_big_increase">Grote stap omhoog</string>
+    <string name="say_change_mode">Modus wijzigen</string>
+    <string name="say_reset">Herstellen</string>
+    <string name="say_menu">Menu</string>
+    <string name="say_previous_or_restart">Vorig nummer of opnieuw beginnen</string>
+    <string name="say_scroll_back">Terugscrollen</string>
+    <string name="say_scroll_ahead">Vooruitscrollen</string>
+    <string name="say_volume_up">Volume omhoog</string>
+    <string name="say_volume_down">Volume omlaag</string>
+    <string name="say_hours_or_minutes">Wisselen tussen uren en minuten</string>
+    <string name="say_set_alarm">Wekker instellen</string>
+    <string name="say_not_used">nog niet in gebruik</string>
+    <string name="say_type_folder">map</string>
+    <string name="say_type_audio">audio</string>
+    <string name="say_type_playlist">afspeellijst</string>
+    <string name="say_red">Rood</string>
+    <string name="say_green">Groen</string>
+    <string name="say_blue">Blauw</string>
+    <string name="say_of">%1$s van %2$s</string>
+    <plurals name="say_stars">
+        <item quantity="one">%d ster</item>
+        <item quantity="other">%d sterren</item>
+    </plurals>
+</resources>

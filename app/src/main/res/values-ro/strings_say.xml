@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_say.xml. -->
+<resources>
+    <string name="say_volume">Volum</string>
+    <string name="say_quick_screen">Ecran rapid</string>
+    <string name="say_progress">Poziție</string>
+    <string name="say_set_a">Setează A</string>
+    <string name="say_set_b">Setează B</string>
+    <string name="say_clear_a_b">Șterge A-B</string>
+    <string name="say_decrease">Scade</string>
+    <string name="say_increase">Crește</string>
+    <string name="say_big_decrease">Scădere mare</string>
+    <string name="say_big_increase">Creștere mare</string>
+    <string name="say_change_mode">Schimbă modul</string>
+    <string name="say_reset">Resetează</string>
+    <string name="say_menu">Meniu</string>
+    <string name="say_previous_or_restart">Pista anterioară sau de la capăt</string>
+    <string name="say_scroll_back">Derulează înapoi</string>
+    <string name="say_scroll_ahead">Derulează înainte</string>
+    <string name="say_volume_up">Mărește volumul</string>
+    <string name="say_volume_down">Scade volumul</string>
+    <string name="say_hours_or_minutes">Comută între ore și minute</string>
+    <string name="say_set_alarm">Setează alarma</string>
+    <string name="say_not_used">încă nefolosit</string>
+    <string name="say_type_folder">dosar</string>
+    <string name="say_type_audio">audio</string>
+    <string name="say_type_playlist">listă de redare</string>
+    <string name="say_red">Roșu</string>
+    <string name="say_green">Verde</string>
+    <string name="say_blue">Albastru</string>
+    <string name="say_of">%1$s din %2$s</string>
+    <plurals name="say_stars">
+        <item quantity="one">%d stea</item>
+        <item quantity="few">%d stele</item>
+        <item quantity="other">%d de stele</item>
+    </plurals>
+</resources>

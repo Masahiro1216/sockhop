@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_settings.xml. -->
+<resources>
+    <string name="settings_off">Ezgaitu</string>
+    <string name="settings_on">Gaitu</string>
+    <string name="settings_swipe_tracks">Irristatu Azala Pista Aldatzeko</string>
+    <string name="settings_swipe_playlist">Irristatu Gora Zerrendarako</string>
+    <string name="settings_double_tap">Ukitu Birritan Jo/Pausatzeko</string>
+    <string name="settings_long_press">Sakatze Luzea Testuinguru Menurako</string>
+    <string name="settings_edge_volume">Eskuineko Ertzeko Bolumena</string>
+    <string name="settings_haptics">Feedback Haptikoa</string>
+    <string name="settings_art_accent">Albumaren Azalaren Koloreak Erreproduzio Pantailan</string>
+    <string name="settings_flat">Estilo Laua</string>
+    <string name="settings_text_size">Testuaren Tamaina</string>
+    <string name="settings_size_small">Txikia</string>
+    <string name="settings_size_normal">Normala</string>
+    <string name="settings_size_large">Handia</string>
+    <string name="settings_size_huge">Erraldoia</string>
+    <string name="settings_bottom_nav">Nabigazioa Behean</string>
+    <string name="settings_rater_skip_rated">Baloratzailea: Saltatu Baloratutako Pistak</string>
+    <string name="settings_rater_next">Baloratzailea: Hurrengo Pista Baloratu Ondoren</string>
+    <string name="settings_min_stars">Gutxieneko Izarrak</string>
+    <string name="settings_stars_1">★1</string>
+    <string name="settings_stars_2">★2</string>
+    <string name="settings_stars_3">★3</string>
+    <string name="settings_stars_4">★4</string>
+    <string name="settings_stars_5">★5</string>
+    <string name="settings_play_unrated">Jo Baloratu Gabeko Pistak</string>
+    <string name="settings_now_playing_gestures">Orain Jotzen Keinuak</string>
+    <string name="settings_ok">Ados</string>
+    <string name="settings_cant_save">Ezin izan da gorde</string>
+    <string name="settings_cant_read">Ezin izan da fitxategi hori irakurri</string>
+    <string name="settings_choose_music_folder">Aukeratu lehenik musika karpeta.</string>
+    <string name="settings_choose_music_folder_scan">Aukeratu lehenik musika karpeta (%1$s).</string>
+    <string name="settings_not_available">%1$s: oraindik ez dago eskuragarri SlopBox-en.</string>
+    <string name="settings_not_editable">%1$s: aukera mota hau oraindik ezin da editatu SlopBox-en.</string>
+    <string name="settings_not_used_yet">SlopBox-ek oraindik ez du erabiltzen; zure aukerekin gordetzen da.</string>
+    <string name="settings_phone_language">Telefonoaren hizkuntza</string>
+    <string name="settings_language_not_in_rockbox">Rockbox-ek ez duena: ingelesa</string>
+    <string name="settings_other_theme_file">Beste gai fitxategi bat…</string>
+    <string name="settings_info_title">SlopBox Informazioa</string>
+    <string name="settings_about_title">SlopBox-i buruz</string>
+    <string name="settings_about_version">SlopBox %1$s</string>
+    <string name="settings_about_what">Android musika erreproduzitzailea, Rockbox-en kodek, soinu prozesamendu eta aukera propioetan oinarritua.</string>
+    <string name="settings_about_derivative">SlopBox Rockbox-en lan eratorria (fork bat) da; Rockbox audio digitaleko erreproduzitzaileetarako firmware kode irekia da (www.rockbox.org). Rockbox proiektuak ez du egin, onartu edo laguntzen; mesedez, ez jakinarazi SlopBox-en arazorik haiei.</string>
+    <string name="settings_about_maintainer">Mantentzailea: %1$s\nIturburu kodea: %2$s</string>
+    <string name="settings_about_built_on">Rockbox-en %1$s iturburu bertsioan oinarritua. Rockbox-en copyright-a bere kolaboratzaile askorena da (ikus %2$s); haien copyright oharrak iturburu kodean gordetzen dira.</string>
+    <string name="settings_about_look">Itxura: Johannes Voggenthaler, Apoo Maha, Marc Guay, Alex Vanderpol, Jerry Lange, Keith Perri, Mark Fawcus eta Marianne Arnold-en cabbiev2 gaiaren arabera, Yohann Misquitta-ren Cabbie-n oinarritua; ikonoak Tango ikono multzoaren arabera.</string>
+    <string name="settings_file_missing">(%1$s falta da)</string>
+    <string name="settings_battery_charging">Bateria: kargatzen (%%%1$d)</string>
+    <string name="settings_battery">Bateria: %%%1$d</string>
+    <string name="settings_battery_na">Bateria ez dago eskuragarri</string>
+    <string name="settings_min_stars_plus">★%1$d+</string>
+    <string name="settings_min_stars_and_unrated">★%1$d+ &amp; baloratu gabe</string>
+    <string name="settings_unknown_file">ezezaguna</string>
+</resources>

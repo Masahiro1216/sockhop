@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_say.xml. -->
+<resources>
+    <string name="say_volume">Hangerő</string>
+    <string name="say_quick_screen">Gyorsképernyő</string>
+    <string name="say_progress">Pozíció</string>
+    <string name="say_set_a">A beállítása</string>
+    <string name="say_set_b">B beállítása</string>
+    <string name="say_clear_a_b">A-B törlése</string>
+    <string name="say_decrease">Csökkentés</string>
+    <string name="say_increase">Növelés</string>
+    <string name="say_big_decrease">Nagy lépés lefelé</string>
+    <string name="say_big_increase">Nagy lépés felfelé</string>
+    <string name="say_change_mode">Mód váltása</string>
+    <string name="say_reset">Visszaállítás</string>
+    <string name="say_menu">Menü</string>
+    <string name="say_previous_or_restart">Előző szám vagy újraindítás</string>
+    <string name="say_scroll_back">Görgetés vissza</string>
+    <string name="say_scroll_ahead">Görgetés előre</string>
+    <string name="say_volume_up">Hangerő fel</string>
+    <string name="say_volume_down">Hangerő le</string>
+    <string name="say_hours_or_minutes">Váltás órák és percek között</string>
+    <string name="say_set_alarm">Ébresztés beállítása</string>
+    <string name="say_not_used">még nincs használatban</string>
+    <string name="say_type_folder">mappa</string>
+    <string name="say_type_audio">hang</string>
+    <string name="say_type_playlist">lejátszási lista</string>
+    <string name="say_red">Piros</string>
+    <string name="say_green">Zöld</string>
+    <string name="say_blue">Kék</string>
+    <string name="say_of">%1$s / %2$s</string>
+    <plurals name="say_stars">
+        <item quantity="one">%d csillag</item>
+        <item quantity="other">%d csillag</item>
+    </plurals>
+</resources>

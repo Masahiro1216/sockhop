@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_browse.xml. -->
+<resources>
+    <string name="browse_database">Datubasea</string>
+    <string name="browse_loading">Kargatzen…</string>
+    <string name="browse_no_db_menus">Ez da datubase menurik aurkitu.</string>
+    <string name="browse_no_tracks">Pistarik ez.</string>
+    <string name="browse_all_tracks">[Pista guztiak]</string>
+    <string name="browse_random">[Ausazkoa]</string>
+    <string name="browse_op_contains">dauka</string>
+    <string name="browse_op_begins">honekin hasten da</string>
+    <string name="browse_op_ends">honekin amaitzen da</string>
+    <string name="browse_op_greater">hau baino handiagoa</string>
+    <string name="browse_op_from">hemendik</string>
+    <string name="browse_op_less">hau baino txikiagoa</string>
+    <string name="browse_op_up_to">honaino</string>
+    <string name="browse_op_is">hau da</string>
+    <string name="browse_ask_prompt">%1$s %2$s:</string>
+    <string name="browse_ok">Ados</string>
+    <string name="browse_db_empty">Datubasea hutsik dago.</string>
+    <string name="browse_choose_folder_first">Aukeratu lehenik musika karpeta</string>
+    <string name="browse_initialize_now">Hasieratu Orain</string>
+    <string name="browse_initialize_sub">Fitxategi guztiak berriro irakurri</string>
+    <string name="browse_update_sub">Fitxategi berriak eta aldatuak irakurri</string>
+    <string name="browse_min_stars">Gutxieneko Izarrak</string>
+    <string name="browse_skip_rated">Saltatu Baloratutako Pistak</string>
+    <string name="browse_next_after_rating">Hurrengo Pista Baloratu Ondoren</string>
+    <string name="browse_album_art">Albumaren azala</string>
+    <string name="browse_cue_track_performer">%1$02d. %2$s</string>
+    <string name="browse_sort_playlists">Ordenatu Zerrendak</string>
+    <string name="browse_choose_folder_first_dot">Aukeratu lehenik musika karpeta.</string>
+    <string name="browse_playlists_need_folder">Zerrendak gordetzeko, aukeratu berriro musika karpeta (%1$s).</string>
+    <string name="browse_cant_save">Ezin da gorde: aukeratu berriro musika karpeta idazteko baimena emateko.</string>
+    <string name="browse_cant_write">Ezin da zerrenda idatzi: aukeratu berriro musika karpeta idazteko baimena emateko.</string>
+    <string name="browse_sort_playlist">Ordenatu Zerrenda</string>
+    <string name="browse_sort_changed">Zerrenda aldatu egin da ordenatzean; saiatu berriro.</string>
+    <string name="browse_sorting">Ordenatzen…</string>
+    <string name="browse_elapsed">Igarota: %1$s / %2$s</string>
+    <string name="browse_remaining">Falta da: %s</string>
+    <string name="browse_track_of">%2$d pistatik %1$d.a</string>
+    <string name="browse_files">Fitxategiak</string>
+    <string name="browse_pick_folder">Aukeratu zure musika duen karpeta.</string>
+    <string name="browse_choose_folder">Aukeratu musika karpeta</string>
+    <string name="browse_change_folder">Aldatu musika karpeta</string>
+    <string name="browse_music">Musika</string>
+    <string name="browse_cue_title">Titulua: %s</string>
+    <string name="browse_cue_artist">Artista: %s</string>
+    <string name="browse_cue_track">%1$02d. %2$s - %3$s</string>
+    <string name="browse_playlist_title">Zerrenda (%d)</string>
+    <string name="browse_playlist_empty">Zerrenda hutsik dago.</string>
+    <string name="browse_removed">Kenduta: %s</string>
+    <string name="browse_undo">DESEGIN</string>
+    <string name="browse_quick_screen">Pantaila Azkarra</string>
+    <plurals name="browse_tracks_in_db">
+        <item quantity="one">Pista %d datubasean.</item>
+        <item quantity="other">%d pista datubasean.</item>
+    </plurals>
+    <string name="browse_building_database">Datubasea eraikitzen... %1$d aurkituak</string>
+</resources>

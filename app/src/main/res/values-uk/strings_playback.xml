@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_playback.xml. -->
+<resources>
+    <string name="playback_now_playing_header">ВІДТВОРЕННЯ</string>
+    <string name="playback_nothing_playing">Нічого не грає.\nНатисніть, щоб обрати музику.</string>
+    <string name="playback_next_line">Далі: %1$s</string>
+    <string name="playback_next_track">Наступний трек:</string>
+    <string name="playback_album_art">Обкладинка</string>
+    <string name="playback_track_of">%1$d з %2$d</string>
+    <string name="playback_volume_of">Гучність %1$d / %2$d</string>
+    <string name="playback_codec_line">%1$s kbit/s %2$s</string>
+    <string name="playback_layout_cabbie">Cabbie</string>
+    <string name="playback_layout_cabbie_about">екран із cabbiev2: обкладинка, рядки треку, усі елементи керування</string>
+    <string name="playback_layout_big_art">Велика обкладинка</string>
+    <string name="playback_layout_big_art_about">Обкладинка на весь екран із треком поверх, на розмитому тлі</string>
+    <string name="playback_layout_large">Великий</string>
+    <string name="playback_layout_large_about">Без обкладинки; великий шрифт і великі кнопки, для авто чи спортзалу</string>
+    <string name="playback_layout_minimal">Мінімальний</string>
+    <string name="playback_layout_minimal_about">Без обкладинки: трек, смужка, перемотування та відтворення</string>
+    <string name="playback_layout_rater">Оцінювання</string>
+    <string name="playback_layout_rater_about">Мінімальний, з кнопками для оцінки треку від 1 до 5 зірок</string>
+    <string name="playback_sort_artist">Виконавець</string>
+    <string name="playback_sort_album_artist">Виконавець альбому</string>
+    <string name="playback_sort_album">Альбом</string>
+    <string name="playback_sort_title">Назва</string>
+    <string name="playback_sort_year">Рік</string>
+    <string name="playback_sort_file_path">Шлях до файлу</string>
+    <string name="playback_no_debug_screens">У SlopBox немає екранів налагодження.</string>
+    <string name="playback_cant_reboot">SlopBox не може перезавантажити телефон.</string>
+</resources>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_say.xml. -->
+<resources>
+    <string name="say_volume">Јачина</string>
+    <string name="say_quick_screen">Брзи екран</string>
+    <string name="say_progress">Позиција</string>
+    <string name="say_set_a">Постави A</string>
+    <string name="say_set_b">Постави B</string>
+    <string name="say_clear_a_b">Обриши A-B</string>
+    <string name="say_decrease">Смањи</string>
+    <string name="say_increase">Повећај</string>
+    <string name="say_big_decrease">Велики корак надоле</string>
+    <string name="say_big_increase">Велики корак нагоре</string>
+    <string name="say_change_mode">Промени режим</string>
+    <string name="say_reset">Ресетуј</string>
+    <string name="say_menu">Мени</string>
+    <string name="say_previous_or_restart">Претходна нумера или од почетка</string>
+    <string name="say_scroll_back">Скролуј уназад</string>
+    <string name="say_scroll_ahead">Скролуј унапред</string>
+    <string name="say_volume_up">Појачај</string>
+    <string name="say_volume_down">Утишај</string>
+    <string name="say_hours_or_minutes">Пребаци сате и минуте</string>
+    <string name="say_set_alarm">Постави аларм</string>
+    <string name="say_not_used">још се не користи</string>
+    <string name="say_type_folder">директоријум</string>
+    <string name="say_type_audio">звук</string>
+    <string name="say_type_playlist">плејлиста</string>
+    <string name="say_red">Црвена</string>
+    <string name="say_green">Зелена</string>
+    <string name="say_blue">Плава</string>
+    <string name="say_of">%1$s од %2$s</string>
+    <plurals name="say_stars">
+        <item quantity="one">%d звездица</item>
+        <item quantity="few">%d звездице</item>
+        <item quantity="other">%d звездица</item>
+    </plurals>
+</resources>

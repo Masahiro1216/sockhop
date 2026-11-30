@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_playback.xml. -->
+<resources>
+    <string name="playback_now_playing_header">ACUM SE REDĂ</string>
+    <string name="playback_nothing_playing">Nu se redă nimic.\nAtingeți pentru a răsfoi muzica.</string>
+    <string name="playback_next_line">Următoarea: %1$s</string>
+    <string name="playback_next_track">Pista următoare:</string>
+    <string name="playback_album_art">Coperta albumului</string>
+    <string name="playback_track_of">%1$d din %2$d</string>
+    <string name="playback_volume_of">Volum %1$d / %2$d</string>
+    <string name="playback_codec_line">%1$s kbit/s %2$s</string>
+    <string name="playback_layout_cabbie">Cabbie</string>
+    <string name="playback_layout_cabbie_about">Ecranul cabbiev2: copertă, rândurile pistei, toate comenzile</string>
+    <string name="playback_layout_big_art">Copertă mare</string>
+    <string name="playback_layout_big_art_about">Coperta pe tot ecranul, cu pista deasupra, pe un fundal estompat</string>
+    <string name="playback_layout_large">Mare</string>
+    <string name="playback_layout_large_about">Fără copertă; text și butoane mari, pentru mașină sau sala de sport</string>
+    <string name="playback_layout_minimal">Minimal</string>
+    <string name="playback_layout_minimal_about">Fără copertă; pista, bara, salt și redare</string>
+    <string name="playback_layout_rater">Evaluator</string>
+    <string name="playback_layout_rater_about">Minimal, cu taste pentru a da pistei de la 1 la 5 stele</string>
+    <string name="playback_sort_artist">Artist</string>
+    <string name="playback_sort_album_artist">Artistul albumului</string>
+    <string name="playback_sort_album">Album</string>
+    <string name="playback_sort_title">Titlu</string>
+    <string name="playback_sort_year">An</string>
+    <string name="playback_sort_file_path">Calea fișierului</string>
+    <string name="playback_no_debug_screens">SlopBox nu are ecrane de depanare.</string>
+    <string name="playback_cant_reboot">SlopBox nu poate reporni telefonul.</string>
+</resources>

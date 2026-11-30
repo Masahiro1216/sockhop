@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_playback.xml. -->
+<resources>
+    <string name="playback_now_playing_header">ORAIN JOTZEN</string>
+    <string name="playback_nothing_playing">Ez dago ezer jotzen.\nHunkitu musika arakatzeko.</string>
+    <string name="playback_next_line">Hurrengoa: %1$s</string>
+    <string name="playback_next_track">Hurrengo Pista:</string>
+    <string name="playback_album_art">Albumaren azala</string>
+    <string name="playback_track_of">%2$d tik %1$d</string>
+    <string name="playback_volume_of">Bolumena %1$d / %2$d</string>
+    <string name="playback_codec_line">%1$s kbit/s %2$s</string>
+    <string name="playback_layout_cabbie">Cabbie</string>
+    <string name="playback_layout_cabbie_about">cabbiev2-ren pantaila: azala, pista lerroak, kontrol guztiak</string>
+    <string name="playback_layout_big_art">Azal Handia</string>
+    <string name="playback_layout_big_art_about">Azala pantaila osoan eta pista gainean, atzealde lausotuarekin</string>
+    <string name="playback_layout_large">Handia</string>
+    <string name="playback_layout_large_about">Azalik gabe; letra handia eta botoi handiak, autorako edo gimnasiorako</string>
+    <string name="playback_layout_minimal">Minimoa</string>
+    <string name="playback_layout_minimal_about">Azalik gabe; pista, barra, saltatu eta jo</string>
+    <string name="playback_layout_rater">Baloratzailea</string>
+    <string name="playback_layout_rater_about">Minimoa, pistari 1etik 5era izar emateko teklekin</string>
+    <string name="playback_sort_artist">Artista</string>
+    <string name="playback_sort_album_artist">Albuma Artista</string>
+    <string name="playback_sort_album">Albuma</string>
+    <string name="playback_sort_title">Titulua</string>
+    <string name="playback_sort_year">Urtea</string>
+    <string name="playback_sort_file_path">Fitxategi Bidea</string>
+    <string name="playback_no_debug_screens">SlopBox-ek ez du arazketa pantailarik.</string>
+    <string name="playback_cant_reboot">SlopBox-ek ezin du telefonoa berrabiarazi.</string>
+</resources>

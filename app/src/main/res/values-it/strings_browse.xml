@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_browse.xml. -->
+<resources>
+    <string name="browse_database">Database</string>
+    <string name="browse_loading">Caricamento…</string>
+    <string name="browse_no_db_menus">Nessun menu del database trovato.</string>
+    <string name="browse_no_tracks">Nessuna traccia.</string>
+    <string name="browse_all_tracks">[Tutte le tracce]</string>
+    <string name="browse_random">[Casuale]</string>
+    <string name="browse_op_contains">contiene</string>
+    <string name="browse_op_begins">inizia con</string>
+    <string name="browse_op_ends">finisce con</string>
+    <string name="browse_op_greater">maggiore di</string>
+    <string name="browse_op_from">da</string>
+    <string name="browse_op_less">minore di</string>
+    <string name="browse_op_up_to">fino a</string>
+    <string name="browse_op_is">è</string>
+    <string name="browse_ask_prompt">%1$s %2$s:</string>
+    <string name="browse_ok">OK</string>
+    <string name="browse_db_empty">Il database è vuoto.</string>
+    <string name="browse_choose_folder_first">Scegli prima la cartella della musica</string>
+    <string name="browse_initialize_now">Inizializza ora</string>
+    <string name="browse_initialize_sub">Rileggi tutti i file</string>
+    <string name="browse_update_sub">Leggi i file nuovi e modificati</string>
+    <string name="browse_min_stars">Stelle minime</string>
+    <string name="browse_skip_rated">Salta le tracce valutate</string>
+    <string name="browse_next_after_rating">Traccia successiva dopo la valutazione</string>
+    <string name="browse_album_art">Copertina</string>
+    <string name="browse_cue_track_performer">%1$02d. %2$s</string>
+    <string name="browse_sort_playlists">Ordina le playlist</string>
+    <string name="browse_choose_folder_first_dot">Scegli prima la cartella della musica.</string>
+    <string name="browse_playlists_need_folder">Per salvare le playlist, scegli di nuovo la cartella della musica (%1$s).</string>
+    <string name="browse_cant_save">Impossibile salvare: scegli di nuovo la cartella della musica per consentire la scrittura.</string>
+    <string name="browse_cant_write">Impossibile scrivere la playlist: scegli di nuovo la cartella della musica per consentire la scrittura.</string>
+    <string name="browse_sort_playlist">Ordina playlist</string>
+    <string name="browse_sort_changed">La playlist è cambiata durante l\'ordinamento; riprova.</string>
+    <string name="browse_sorting">Ordinamento…</string>
+    <string name="browse_elapsed">Trascorso: %1$s / %2$s</string>
+    <string name="browse_remaining">Rimanente: %s</string>
+    <string name="browse_track_of">Traccia %1$d di %2$d</string>
+    <string name="browse_files">File</string>
+    <string name="browse_pick_folder">Scegli la cartella che contiene la tua musica.</string>
+    <string name="browse_choose_folder">Scegli la cartella della musica</string>
+    <string name="browse_change_folder">Cambia la cartella della musica</string>
+    <string name="browse_music">Musica</string>
+    <string name="browse_cue_title">Titolo: %s</string>
+    <string name="browse_cue_artist">Artista: %s</string>
+    <string name="browse_cue_track">%1$02d. %2$s - %3$s</string>
+    <string name="browse_playlist_title">Playlist (%d)</string>
+    <string name="browse_playlist_empty">La playlist è vuota.</string>
+    <string name="browse_removed">%s rimossa</string>
+    <string name="browse_undo">ANNULLA</string>
+    <string name="browse_quick_screen">Schermata rapida</string>
+    <plurals name="browse_tracks_in_db">
+        <item quantity="one">%d traccia nel database.</item>
+        <item quantity="other">%d tracce nel database.</item>
+    </plurals>
+    <string name="browse_building_database">Creazione del database... %1$d trovati</string>
+</resources>

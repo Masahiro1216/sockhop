@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_say.xml. -->
+<resources>
+    <string name="say_volume">Ses düzeyi</string>
+    <string name="say_quick_screen">Hızlı ekran</string>
+    <string name="say_progress">Konum</string>
+    <string name="say_set_a">A\'yı ayarla</string>
+    <string name="say_set_b">B\'yi ayarla</string>
+    <string name="say_clear_a_b">A-B\'yi temizle</string>
+    <string name="say_decrease">Azalt</string>
+    <string name="say_increase">Artır</string>
+    <string name="say_big_decrease">Büyük adımla azalt</string>
+    <string name="say_big_increase">Büyük adımla artır</string>
+    <string name="say_change_mode">Modu değiştir</string>
+    <string name="say_reset">Sıfırla</string>
+    <string name="say_menu">Menü</string>
+    <string name="say_previous_or_restart">Önceki parça veya başa dön</string>
+    <string name="say_scroll_back">Geri kaydır</string>
+    <string name="say_scroll_ahead">İleri kaydır</string>
+    <string name="say_volume_up">Sesi artır</string>
+    <string name="say_volume_down">Sesi azalt</string>
+    <string name="say_hours_or_minutes">Saat ve dakika arasında geç</string>
+    <string name="say_set_alarm">Alarm kur</string>
+    <string name="say_not_used">henüz kullanılmıyor</string>
+    <string name="say_type_folder">klasör</string>
+    <string name="say_type_audio">ses</string>
+    <string name="say_type_playlist">şarkı listesi</string>
+    <string name="say_red">Kırmızı</string>
+    <string name="say_green">Yeşil</string>
+    <string name="say_blue">Mavi</string>
+    <string name="say_of">%1$s / %2$s</string>
+    <plurals name="say_stars">
+        <item quantity="one">%d yıldız</item>
+        <item quantity="other">%d yıldız</item>
+    </plurals>
+</resources>

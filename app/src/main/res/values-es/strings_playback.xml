@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_playback.xml. -->
+<resources>
+    <string name="playback_now_playing_header">REPRODUCIENDO</string>
+    <string name="playback_nothing_playing">No se está reproduciendo nada.\nToca para explorar tu música.</string>
+    <string name="playback_next_line">Siguiente: %1$s</string>
+    <string name="playback_next_track">Siguiente pista:</string>
+    <string name="playback_album_art">Carátula</string>
+    <string name="playback_track_of">%1$d de %2$d</string>
+    <string name="playback_volume_of">Volumen %1$d / %2$d</string>
+    <string name="playback_codec_line">%1$s kbit/s %2$s</string>
+    <string name="playback_layout_cabbie">Cabbie</string>
+    <string name="playback_layout_cabbie_about">La pantalla de cabbiev2: carátula, líneas de la pista, todos los controles</string>
+    <string name="playback_layout_big_art">Carátula grande</string>
+    <string name="playback_layout_big_art_about">Carátula a pantalla completa con la pista encima, sobre un fondo desenfocado</string>
+    <string name="playback_layout_large">Grande</string>
+    <string name="playback_layout_large_about">Sin carátula; letra y botones grandes, para el coche o el gimnasio</string>
+    <string name="playback_layout_minimal">Mínimo</string>
+    <string name="playback_layout_minimal_about">Sin carátula; la pista, la barra, saltar y reproducir</string>
+    <string name="playback_layout_rater">Valorador</string>
+    <string name="playback_layout_rater_about">Mínimo, con teclas para dar de 1 a 5 estrellas a la pista</string>
+    <string name="playback_sort_artist">Artista</string>
+    <string name="playback_sort_album_artist">Artista del Álbum</string>
+    <string name="playback_sort_album">Álbum</string>
+    <string name="playback_sort_title">Título</string>
+    <string name="playback_sort_year">Año</string>
+    <string name="playback_sort_file_path">Ruta del archivo</string>
+    <string name="playback_no_debug_screens">SlopBox no tiene pantallas de depuración.</string>
+    <string name="playback_cant_reboot">SlopBox no puede reiniciar el teléfono.</string>
+</resources>

@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_browse.xml. -->
+<resources>
+    <string name="browse_database">Duomenų bazė</string>
+    <string name="browse_loading">Kraunasi…</string>
+    <string name="browse_no_db_menus">Duomenų bazės meniu nerasta.</string>
+    <string name="browse_no_tracks">Takelių nėra.</string>
+    <string name="browse_all_tracks">[Visi takeliai]</string>
+    <string name="browse_random">[Atsitiktinis]</string>
+    <string name="browse_op_contains">turi</string>
+    <string name="browse_op_begins">prasideda</string>
+    <string name="browse_op_ends">baigiasi</string>
+    <string name="browse_op_greater">didesnis nei</string>
+    <string name="browse_op_from">nuo</string>
+    <string name="browse_op_less">mažesnis nei</string>
+    <string name="browse_op_up_to">iki</string>
+    <string name="browse_op_is">yra</string>
+    <string name="browse_ask_prompt">%1$s %2$s:</string>
+    <string name="browse_ok">OK</string>
+    <string name="browse_db_empty">Duomenų bazė tuščia.</string>
+    <string name="browse_choose_folder_first">Pirmiausia pasirinkite muzikos aplanką</string>
+    <string name="browse_initialize_now">Įkrauti dabar</string>
+    <string name="browse_initialize_sub">Iš naujo perskaityti visus failus</string>
+    <string name="browse_update_sub">Skaityti naujus ir pakeistus failus</string>
+    <string name="browse_min_stars">Mažiausias žvaigždučių skaičius</string>
+    <string name="browse_skip_rated">Praleisti įvertintus takelius</string>
+    <string name="browse_next_after_rating">Kitas takelis po įvertinimo</string>
+    <string name="browse_album_art">Albumo viršelis</string>
+    <string name="browse_cue_track_performer">%1$02d. %2$s</string>
+    <string name="browse_sort_playlists">Rūšiuoti grojaraščius</string>
+    <string name="browse_choose_folder_first_dot">Pirmiausia pasirinkite muzikos aplanką.</string>
+    <string name="browse_playlists_need_folder">Norėdami įrašyti grojaraščius, dar kartą pasirinkite muzikos aplanką (%1$s).</string>
+    <string name="browse_cant_save">Nepavyko įrašyti: dar kartą pasirinkite muzikos aplanką, kad būtų leidžiama rašyti.</string>
+    <string name="browse_cant_write">Nepavyko įrašyti grojaraščio: dar kartą pasirinkite muzikos aplanką, kad būtų leidžiama rašyti.</string>
+    <string name="browse_sort_playlist">Rūšiuoti grojaraštį</string>
+    <string name="browse_sort_changed">Rūšiuojant grojaraštis pasikeitė; bandykite dar kartą.</string>
+    <string name="browse_sorting">Rūšiuojama…</string>
+    <string name="browse_elapsed">Praėjo: %1$s / %2$s</string>
+    <string name="browse_remaining">Liko: %s</string>
+    <string name="browse_track_of">Takelis %1$d iš %2$d</string>
+    <string name="browse_files">Failai</string>
+    <string name="browse_pick_folder">Pasirinkite aplanką, kuriame yra jūsų muzika.</string>
+    <string name="browse_choose_folder">Pasirinkti muzikos aplanką</string>
+    <string name="browse_change_folder">Pakeisti muzikos aplanką</string>
+    <string name="browse_music">Muzika</string>
+    <string name="browse_cue_title">Pavadinimas: %s</string>
+    <string name="browse_cue_artist">Autorius: %s</string>
+    <string name="browse_cue_track">%1$02d. %2$s - %3$s</string>
+    <string name="browse_playlist_title">Grojaraštis (%d)</string>
+    <string name="browse_playlist_empty">Grojaraštis tuščias.</string>
+    <string name="browse_removed">Pašalinta: %s</string>
+    <string name="browse_undo">ATSAUKTI</string>
+    <string name="browse_quick_screen">Greitasis ekranas</string>
+    <plurals name="browse_tracks_in_db">
+        <item quantity="one">%d takelis duomenų bazėje.</item>
+        <item quantity="few">%d takeliai duomenų bazėje.</item>
+        <item quantity="many">%d takelio duomenų bazėje.</item>
+        <item quantity="other">%d takelių duomenų bazėje.</item>
+    </plurals>
+    <string name="browse_building_database">Kuriama duomenų bazė... rasta: %1$d</string>
+</resources>

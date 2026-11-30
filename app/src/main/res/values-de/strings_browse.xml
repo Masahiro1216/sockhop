@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_browse.xml. -->
+<resources>
+    <string name="browse_database">Datenbank</string>
+    <string name="browse_loading">Lade…</string>
+    <string name="browse_no_db_menus">Keine Datenbankmenüs gefunden.</string>
+    <string name="browse_no_tracks">Keine Titel.</string>
+    <string name="browse_all_tracks">[Alle Titel]</string>
+    <string name="browse_random">[Zufall]</string>
+    <string name="browse_op_contains">enthält</string>
+    <string name="browse_op_begins">beginnt mit</string>
+    <string name="browse_op_ends">endet mit</string>
+    <string name="browse_op_greater">größer als</string>
+    <string name="browse_op_from">ab</string>
+    <string name="browse_op_less">kleiner als</string>
+    <string name="browse_op_up_to">bis</string>
+    <string name="browse_op_is">ist</string>
+    <string name="browse_ask_prompt">%1$s %2$s:</string>
+    <string name="browse_ok">OK</string>
+    <string name="browse_db_empty">Die Datenbank ist leer.</string>
+    <string name="browse_choose_folder_first">Zuerst Musikordner wählen</string>
+    <string name="browse_initialize_now">Neu generieren</string>
+    <string name="browse_initialize_sub">Alle Dateien neu einlesen</string>
+    <string name="browse_update_sub">Neue und geänderte Dateien einlesen</string>
+    <string name="browse_min_stars">Mindeststerne</string>
+    <string name="browse_skip_rated">Bewertete Titel überspringen</string>
+    <string name="browse_next_after_rating">Nächster Titel nach Bewertung</string>
+    <string name="browse_album_art">Albumcover</string>
+    <string name="browse_cue_track_performer">%1$02d. %2$s</string>
+    <string name="browse_sort_playlists">Wiedergabelisten sortieren</string>
+    <string name="browse_choose_folder_first_dot">Wähle zuerst den Musikordner.</string>
+    <string name="browse_playlists_need_folder">Um Wiedergabelisten zu speichern, wähle den Musikordner erneut (%1$s).</string>
+    <string name="browse_cant_save">Speichern nicht möglich: Wähle den Musikordner erneut, um Schreibzugriff zu erlauben.</string>
+    <string name="browse_cant_write">Wiedergabeliste kann nicht geschrieben werden: Wähle den Musikordner erneut, um Schreibzugriff zu erlauben.</string>
+    <string name="browse_sort_playlist">Wiedergabeliste sortieren</string>
+    <string name="browse_sort_changed">Die Wiedergabeliste hat sich beim Sortieren geändert; versuche es erneut.</string>
+    <string name="browse_sorting">Sortiere…</string>
+    <string name="browse_elapsed">Vergangen: %1$s / %2$s</string>
+    <string name="browse_remaining">Verbleibend: %s</string>
+    <string name="browse_track_of">Titel %1$d von %2$d</string>
+    <string name="browse_files">Dateien</string>
+    <string name="browse_pick_folder">Wähle den Ordner mit deiner Musik.</string>
+    <string name="browse_choose_folder">Musikordner wählen</string>
+    <string name="browse_change_folder">Musikordner ändern</string>
+    <string name="browse_music">Musik</string>
+    <string name="browse_cue_title">Titel: %s</string>
+    <string name="browse_cue_artist">Künstler: %s</string>
+    <string name="browse_cue_track">%1$02d. %2$s - %3$s</string>
+    <string name="browse_playlist_title">Wiedergabeliste (%d)</string>
+    <string name="browse_playlist_empty">Die Wiedergabeliste ist leer.</string>
+    <string name="browse_removed">%s entfernt</string>
+    <string name="browse_undo">RÜCKGÄNGIG</string>
+    <string name="browse_quick_screen">Schnellmenü</string>
+    <plurals name="browse_tracks_in_db">
+        <item quantity="one">%d Titel in der Datenbank.</item>
+        <item quantity="other">%d Titel in der Datenbank.</item>
+    </plurals>
+    <string name="browse_building_database">Erzeuge Datenbank... %1$d gefunden</string>
+</resources>

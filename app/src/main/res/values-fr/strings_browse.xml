@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_browse.xml. -->
+<resources>
+    <string name="browse_database">Base de données</string>
+    <string name="browse_loading">Chargement…</string>
+    <string name="browse_no_db_menus">Aucun menu de base de données trouvé.</string>
+    <string name="browse_no_tracks">Aucune piste.</string>
+    <string name="browse_all_tracks">[Toutes les pistes]</string>
+    <string name="browse_random">[Aléatoire]</string>
+    <string name="browse_op_contains">contient</string>
+    <string name="browse_op_begins">commence par</string>
+    <string name="browse_op_ends">finit par</string>
+    <string name="browse_op_greater">supérieur à</string>
+    <string name="browse_op_from">à partir de</string>
+    <string name="browse_op_less">inférieur à</string>
+    <string name="browse_op_up_to">jusqu\'à</string>
+    <string name="browse_op_is">est</string>
+    <string name="browse_ask_prompt">%1$s %2$s :</string>
+    <string name="browse_ok">OK</string>
+    <string name="browse_db_empty">La base de données est vide.</string>
+    <string name="browse_choose_folder_first">Choisissez d\'abord le dossier de musique</string>
+    <string name="browse_initialize_now">Initialiser maintenant</string>
+    <string name="browse_initialize_sub">Relire tous les fichiers</string>
+    <string name="browse_update_sub">Lire les fichiers nouveaux et modifiés</string>
+    <string name="browse_min_stars">Étoiles minimum</string>
+    <string name="browse_skip_rated">Ignorer les pistes notées</string>
+    <string name="browse_next_after_rating">Piste suivante après la note</string>
+    <string name="browse_album_art">Pochette</string>
+    <string name="browse_cue_track_performer">%1$02d. %2$s</string>
+    <string name="browse_sort_playlists">Trier les listes de lecture</string>
+    <string name="browse_choose_folder_first_dot">Choisissez d\'abord le dossier de musique.</string>
+    <string name="browse_playlists_need_folder">Pour enregistrer des listes de lecture, choisissez à nouveau le dossier de musique (%1$s).</string>
+    <string name="browse_cant_save">Enregistrement impossible : choisissez à nouveau le dossier de musique pour autoriser l\'écriture.</string>
+    <string name="browse_cant_write">Impossible d\'écrire la liste de lecture : choisissez à nouveau le dossier de musique pour autoriser l\'écriture.</string>
+    <string name="browse_sort_playlist">Trier la liste de lecture</string>
+    <string name="browse_sort_changed">La liste de lecture a changé pendant le tri ; réessayez.</string>
+    <string name="browse_sorting">Tri en cours…</string>
+    <string name="browse_elapsed">Écoulé : %1$s / %2$s</string>
+    <string name="browse_remaining">Restant : %s</string>
+    <string name="browse_track_of">Piste %1$d sur %2$d</string>
+    <string name="browse_files">Dossiers et fichiers</string>
+    <string name="browse_pick_folder">Choisissez le dossier qui contient votre musique.</string>
+    <string name="browse_choose_folder">Choisir le dossier de musique</string>
+    <string name="browse_change_folder">Changer le dossier de musique</string>
+    <string name="browse_music">Musique</string>
+    <string name="browse_cue_title">Titre : %s</string>
+    <string name="browse_cue_artist">Artiste : %s</string>
+    <string name="browse_cue_track">%1$02d. %2$s - %3$s</string>
+    <string name="browse_playlist_title">Liste de lecture (%d)</string>
+    <string name="browse_playlist_empty">La liste de lecture est vide.</string>
+    <string name="browse_removed">%s retiré</string>
+    <string name="browse_undo">ANNULER</string>
+    <string name="browse_quick_screen">Écran rapide</string>
+    <plurals name="browse_tracks_in_db">
+        <item quantity="one">%d piste dans la base de données.</item>
+        <item quantity="many">%d de pistes dans la base de données.</item>
+        <item quantity="other">%d pistes dans la base de données.</item>
+    </plurals>
+    <string name="browse_building_database">Création de la base de données... %1$d trouvé(s)</string>
+</resources>

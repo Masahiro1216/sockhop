@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_settings.xml. -->
+<resources>
+    <string name="settings_off">关闭</string>
+    <string name="settings_on">开启</string>
+    <string name="settings_swipe_tracks">滑动封面切换曲目</string>
+    <string name="settings_swipe_playlist">上滑查看播放列表</string>
+    <string name="settings_double_tap">双击播放/暂停</string>
+    <string name="settings_long_press">长按打开相关菜单</string>
+    <string name="settings_edge_volume">右边缘调节音量</string>
+    <string name="settings_haptics">触感反馈</string>
+    <string name="settings_art_accent">音乐播放界面使用专辑封面配色</string>
+    <string name="settings_flat">扁平风格</string>
+    <string name="settings_text_size">文字大小</string>
+    <string name="settings_size_small">小</string>
+    <string name="settings_size_normal">正常</string>
+    <string name="settings_size_large">大</string>
+    <string name="settings_size_huge">特大</string>
+    <string name="settings_bottom_nav">导航栏置于底部</string>
+    <string name="settings_rater_skip_rated">评分：跳过已评分曲目</string>
+    <string name="settings_rater_next">评分：评分后播放下一曲</string>
+    <string name="settings_min_stars">最低星级</string>
+    <string name="settings_stars_1">★1</string>
+    <string name="settings_stars_2">★2</string>
+    <string name="settings_stars_3">★3</string>
+    <string name="settings_stars_4">★4</string>
+    <string name="settings_stars_5">★5</string>
+    <string name="settings_play_unrated">播放未评分曲目</string>
+    <string name="settings_now_playing_gestures">播放界面手势</string>
+    <string name="settings_ok">确定</string>
+    <string name="settings_cant_save">无法保存</string>
+    <string name="settings_cant_read">无法读取该文件</string>
+    <string name="settings_choose_music_folder">请先选择音乐文件夹。</string>
+    <string name="settings_choose_music_folder_scan">请先选择音乐文件夹（%1$s）。</string>
+    <string name="settings_not_available">%1$s：SlopBox 暂不支持。</string>
+    <string name="settings_not_editable">%1$s：SlopBox 暂不支持编辑这类设置。</string>
+    <string name="settings_not_used_yet">SlopBox 暂未使用；随设置一并保存。</string>
+    <string name="settings_phone_language">手机语言</string>
+    <string name="settings_language_not_in_rockbox">Rockbox 没有的语言：英语</string>
+    <string name="settings_other_theme_file">其他主题文件…</string>
+    <string name="settings_info_title">SlopBox 信息</string>
+    <string name="settings_about_title">关于 SlopBox</string>
+    <string name="settings_about_version">SlopBox %1$s</string>
+    <string name="settings_about_what">基于 Rockbox 自有的解码器、音效处理和设置构建的 Android 音乐播放器。</string>
+    <string name="settings_about_derivative">SlopBox 是 Rockbox（面向数字音频播放器的开源固件，www.rockbox.org）的衍生作品（分支）。它并非由 Rockbox 项目制作、认可或提供支持；请不要向其报告 SlopBox 的问题。</string>
+    <string name="settings_about_maintainer">维护者：%1$s\n源代码：%2$s</string>
+    <string name="settings_about_built_on">基于 Rockbox 源代码修订版 %1$s 构建。Rockbox 的版权归众多贡献者所有（参见%2$s）；其版权声明保留在源代码中。</string>
+    <string name="settings_about_look">外观：参照 Johannes Voggenthaler、Apoo Maha、Marc Guay、Alex Vanderpol、Jerry Lange、Keith Perri、Mark Fawcus 和 Marianne Arnold 的 cabbiev2 主题，该主题基于 Yohann Misquitta 的 Cabbie；图标参照 Tango 图标集。</string>
+    <string name="settings_file_missing">(缺少 %1$s)</string>
+    <string name="settings_battery_charging">电池：充电中 (%1$d%%)</string>
+    <string name="settings_battery">电池：%1$d%%</string>
+    <string name="settings_battery_na">电池信息不可用</string>
+    <string name="settings_min_stars_plus">★%1$d+</string>
+    <string name="settings_min_stars_and_unrated">★%1$d+ 及未评分</string>
+    <string name="settings_unknown_file">未知</string>
+</resources>

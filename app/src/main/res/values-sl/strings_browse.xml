@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_browse.xml. -->
+<resources>
+    <string name="browse_database">Zbirka podatkov</string>
+    <string name="browse_loading">Nalaganje…</string>
+    <string name="browse_no_db_menus">Menijev zbirke podatkov ni.</string>
+    <string name="browse_no_tracks">Ni skladb.</string>
+    <string name="browse_all_tracks">[Vse skladbe]</string>
+    <string name="browse_random">[Naključno]</string>
+    <string name="browse_op_contains">vsebuje</string>
+    <string name="browse_op_begins">se začne z</string>
+    <string name="browse_op_ends">se konča z</string>
+    <string name="browse_op_greater">večje od</string>
+    <string name="browse_op_from">od</string>
+    <string name="browse_op_less">manjše od</string>
+    <string name="browse_op_up_to">do</string>
+    <string name="browse_op_is">je</string>
+    <string name="browse_ask_prompt">%1$s %2$s:</string>
+    <string name="browse_ok">V redu</string>
+    <string name="browse_db_empty">Zbirka podatkov je prazna.</string>
+    <string name="browse_choose_folder_first">Najprej izberite mapo z glasbo</string>
+    <string name="browse_initialize_now">Inicializiraj zdaj</string>
+    <string name="browse_initialize_sub">Znova preberi vse datoteke</string>
+    <string name="browse_update_sub">Preberi nove in spremenjene datoteke</string>
+    <string name="browse_min_stars">Najmanj zvezdic</string>
+    <string name="browse_skip_rated">Preskoči ocenjene skladbe</string>
+    <string name="browse_next_after_rating">Naslednja skladba po ocenjevanju</string>
+    <string name="browse_album_art">Naslovnica albuma</string>
+    <string name="browse_cue_track_performer">%1$02d. %2$s</string>
+    <string name="browse_sort_playlists">Razvrsti sezname predvajanja</string>
+    <string name="browse_choose_folder_first_dot">Najprej izberite mapo z glasbo.</string>
+    <string name="browse_playlists_need_folder">Če želite shranjevati sezname predvajanja, znova izberite mapo z glasbo (%1$s).</string>
+    <string name="browse_cant_save">Shranjevanje ni mogoče: znova izberite mapo z glasbo, da omogočite pisanje.</string>
+    <string name="browse_cant_write">Seznama predvajanja ni mogoče zapisati: znova izberite mapo z glasbo, da omogočite pisanje.</string>
+    <string name="browse_sort_playlist">Razvrsti seznam predvajanja</string>
+    <string name="browse_sort_changed">Seznam predvajanja se je med razvrščanjem spremenil; poskusite znova.</string>
+    <string name="browse_sorting">Razvrščanje…</string>
+    <string name="browse_elapsed">Preteklo: %1$s / %2$s</string>
+    <string name="browse_remaining">Preostalo: %s</string>
+    <string name="browse_track_of">Skladba %1$d od %2$d</string>
+    <string name="browse_files">Datoteke</string>
+    <string name="browse_pick_folder">Izberite mapo, v kateri je vaša glasba.</string>
+    <string name="browse_choose_folder">Izberi mapo z glasbo</string>
+    <string name="browse_change_folder">Spremeni mapo z glasbo</string>
+    <string name="browse_music">Glasba</string>
+    <string name="browse_cue_title">Naslov: %s</string>
+    <string name="browse_cue_artist">Avtor: %s</string>
+    <string name="browse_cue_track">%1$02d. %2$s - %3$s</string>
+    <string name="browse_playlist_title">Seznam predvajanja (%d)</string>
+    <string name="browse_playlist_empty">Seznam predvajanja je prazen.</string>
+    <string name="browse_removed">Odstranjeno: %s</string>
+    <string name="browse_undo">RAZVELJAVI</string>
+    <string name="browse_quick_screen">Hitre nastavitve</string>
+    <plurals name="browse_tracks_in_db">
+        <item quantity="one">%d skladba v zbirki podatkov.</item>
+        <item quantity="two">%d skladbi v zbirki podatkov.</item>
+        <item quantity="few">%d skladbe v zbirki podatkov.</item>
+        <item quantity="other">%d skladb v zbirki podatkov.</item>
+    </plurals>
+    <string name="browse_building_database">Gradnja zbirke podatkov... najdenih: %1$d</string>
+</resources>

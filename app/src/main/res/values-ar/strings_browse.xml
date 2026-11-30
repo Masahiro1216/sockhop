@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_browse.xml. -->
+<resources>
+    <string name="browse_database">قاعدة البيانات</string>
+    <string name="browse_loading">جارٍ التحميل…</string>
+    <string name="browse_no_db_menus">لم يتم العثور على قوائم قاعدة البيانات.</string>
+    <string name="browse_no_tracks">لا توجد مقاطع.</string>
+    <string name="browse_all_tracks">[كل المقاطع]</string>
+    <string name="browse_random">[عشوائي]</string>
+    <string name="browse_op_contains">يحتوي على</string>
+    <string name="browse_op_begins">يبدأ بـ</string>
+    <string name="browse_op_ends">ينتهي بـ</string>
+    <string name="browse_op_greater">أكبر من</string>
+    <string name="browse_op_from">من</string>
+    <string name="browse_op_less">أقل من</string>
+    <string name="browse_op_up_to">حتى</string>
+    <string name="browse_op_is">هو</string>
+    <string name="browse_ask_prompt">%1$s %2$s:</string>
+    <string name="browse_ok">موافق</string>
+    <string name="browse_db_empty">قاعدة البيانات فارغة.</string>
+    <string name="browse_choose_folder_first">اختر مجلد الموسيقى أولًا</string>
+    <string name="browse_initialize_now">تهيئة الآن</string>
+    <string name="browse_initialize_sub">إعادة قراءة كل الملفات</string>
+    <string name="browse_update_sub">قراءة الملفات الجديدة والمتغيرة</string>
+    <string name="browse_min_stars">الحد الأدنى للنجوم</string>
+    <string name="browse_skip_rated">تخطي المقاطع المقيَّمة</string>
+    <string name="browse_next_after_rating">المقطع التالي بعد التقييم</string>
+    <string name="browse_album_art">غلاف الألبوم</string>
+    <string name="browse_cue_track_performer">%1$02d. %2$s</string>
+    <string name="browse_sort_playlists">ترتيب قوائم التشغيل</string>
+    <string name="browse_choose_folder_first_dot">اختر مجلد الموسيقى أولًا.</string>
+    <string name="browse_playlists_need_folder">لحفظ قوائم التشغيل، اختر مجلد الموسيقى مرة أخرى (%1$s).</string>
+    <string name="browse_cant_save">تعذر الحفظ: اختر مجلد الموسيقى مرة أخرى للسماح بالكتابة.</string>
+    <string name="browse_cant_write">تعذرت كتابة قائمة التشغيل: اختر مجلد الموسيقى مرة أخرى للسماح بالكتابة.</string>
+    <string name="browse_sort_playlist">ترتيب قائمة التشغيل</string>
+    <string name="browse_sort_changed">تغيرت قائمة التشغيل أثناء الترتيب؛ حاول مرة أخرى.</string>
+    <string name="browse_sorting">جارٍ الترتيب…</string>
+    <string name="browse_elapsed">المنقضي: %1$s / %2$s</string>
+    <string name="browse_remaining">المتبقي: %s</string>
+    <string name="browse_track_of">المقطع %1$d من %2$d</string>
+    <string name="browse_files">الملفات</string>
+    <string name="browse_pick_folder">اختر المجلد الذي يحتوي على موسيقاك.</string>
+    <string name="browse_choose_folder">اختر مجلد الموسيقى</string>
+    <string name="browse_change_folder">تغيير مجلد الموسيقى</string>
+    <string name="browse_music">الموسيقى</string>
+    <string name="browse_cue_title">العنوان: %s</string>
+    <string name="browse_cue_artist">الفنان: %s</string>
+    <string name="browse_cue_track">%1$02d. %2$s - %3$s</string>
+    <string name="browse_playlist_title">قائمة التشغيل (%d)</string>
+    <string name="browse_playlist_empty">قائمة التشغيل فارغة.</string>
+    <string name="browse_removed">تمت إزالة %s</string>
+    <string name="browse_undo">تراجع</string>
+    <string name="browse_quick_screen">الشاشة السريعة</string>
+    <plurals name="browse_tracks_in_db">
+        <item quantity="zero">لا توجد مقاطع في قاعدة البيانات (%d).</item>
+        <item quantity="one">مقطع واحد في قاعدة البيانات.</item>
+        <item quantity="two">مقطعان في قاعدة البيانات.</item>
+        <item quantity="few">%d مقاطع في قاعدة البيانات.</item>
+        <item quantity="many">%d مقطعًا في قاعدة البيانات.</item>
+        <item quantity="other">%d مقطع في قاعدة البيانات.</item>
+    </plurals>
+    <string name="browse_building_database">جارٍ بناء قاعدة البيانات... تم العثور على %1$d</string>
+</resources>

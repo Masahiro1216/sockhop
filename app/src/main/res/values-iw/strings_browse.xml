@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_browse.xml. -->
+<resources>
+    <string name="browse_database">מסד נתונים</string>
+    <string name="browse_loading">טוען…</string>
+    <string name="browse_no_db_menus">לא נמצאו תפריטי מסד נתונים.</string>
+    <string name="browse_no_tracks">אין שירים.</string>
+    <string name="browse_all_tracks">[כל השירים]</string>
+    <string name="browse_random">[אקראי]</string>
+    <string name="browse_op_contains">מכיל</string>
+    <string name="browse_op_begins">מתחיל ב</string>
+    <string name="browse_op_ends">מסתיים ב</string>
+    <string name="browse_op_greater">גדול מ</string>
+    <string name="browse_op_from">מ</string>
+    <string name="browse_op_less">קטן מ</string>
+    <string name="browse_op_up_to">עד</string>
+    <string name="browse_op_is">הוא</string>
+    <string name="browse_ask_prompt">%1$s %2$s:</string>
+    <string name="browse_ok">אישור</string>
+    <string name="browse_db_empty">מסד הנתונים ריק.</string>
+    <string name="browse_choose_folder_first">בחרו תחילה את תיקיית המוזיקה</string>
+    <string name="browse_initialize_now">אתחול עכשיו</string>
+    <string name="browse_initialize_sub">קריאה מחדש של כל הקבצים</string>
+    <string name="browse_update_sub">קריאת קבצים חדשים ושהשתנו</string>
+    <string name="browse_min_stars">מינימום כוכבים</string>
+    <string name="browse_skip_rated">דילוג על שירים מדורגים</string>
+    <string name="browse_next_after_rating">השיר הבא אחרי דירוג</string>
+    <string name="browse_album_art">עטיפת אלבום</string>
+    <string name="browse_cue_track_performer">%1$02d. %2$s</string>
+    <string name="browse_sort_playlists">מיון רשימות שירים</string>
+    <string name="browse_choose_folder_first_dot">בחרו תחילה את תיקיית המוזיקה.</string>
+    <string name="browse_playlists_need_folder">כדי לשמור רשימות שירים, בחרו שוב את תיקיית המוזיקה (%1$s).</string>
+    <string name="browse_cant_save">אי אפשר לשמור: בחרו שוב את תיקיית המוזיקה כדי לאפשר כתיבה.</string>
+    <string name="browse_cant_write">אי אפשר לכתוב את רשימת השירים: בחרו שוב את תיקיית המוזיקה כדי לאפשר כתיבה.</string>
+    <string name="browse_sort_playlist">מיון רשימת שירים</string>
+    <string name="browse_sort_changed">רשימת השירים השתנתה בזמן המיון; נסו שוב.</string>
+    <string name="browse_sorting">ממיין…</string>
+    <string name="browse_elapsed">עבר: %1$s / %2$s</string>
+    <string name="browse_remaining">נותר: %s</string>
+    <string name="browse_track_of">שיר %1$d מתוך %2$d</string>
+    <string name="browse_files">קבצים</string>
+    <string name="browse_pick_folder">בחרו את התיקייה שמכילה את המוזיקה שלכם.</string>
+    <string name="browse_choose_folder">בחירת תיקיית מוזיקה</string>
+    <string name="browse_change_folder">שינוי תיקיית מוזיקה</string>
+    <string name="browse_music">מוזיקה</string>
+    <string name="browse_cue_title">כותרת: %s</string>
+    <string name="browse_cue_artist">אמן: %s</string>
+    <string name="browse_cue_track">%1$02d. %2$s - %3$s</string>
+    <string name="browse_playlist_title">רשימת שירים (%d)</string>
+    <string name="browse_playlist_empty">רשימת השירים ריקה.</string>
+    <string name="browse_removed">%s הוסר</string>
+    <string name="browse_undo">ביטול</string>
+    <string name="browse_quick_screen">מסך מהיר</string>
+    <plurals name="browse_tracks_in_db">
+        <item quantity="one">שיר %d במסד הנתונים.</item>
+        <item quantity="two">%d שירים במסד הנתונים.</item>
+        <item quantity="other">%d שירים במסד הנתונים.</item>
+    </plurals>
+    <string name="browse_building_database">בונה מסד נתונים... נמצאו %1$d</string>
+</resources>

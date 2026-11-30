@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_settings.xml. -->
+<resources>
+    <string name="settings_off">Kapalı</string>
+    <string name="settings_on">Açık</string>
+    <string name="settings_swipe_tracks">Parçayı Değiştirmek İçin Kapağı Kaydır</string>
+    <string name="settings_swipe_playlist">Şarkı Listesi İçin Yukarı Kaydır</string>
+    <string name="settings_double_tap">Çal/Duraklat İçin Çift Dokun</string>
+    <string name="settings_long_press">Bağlam Menüsü İçin Uzun Bas</string>
+    <string name="settings_edge_volume">Sağ Kenarda Ses Düzeyi</string>
+    <string name="settings_haptics">Dokunsal Geri Bildirim</string>
+    <string name="settings_art_accent">Oynatma Ekranında Albüm Kapağı Renkleri</string>
+    <string name="settings_flat">Düz Stil</string>
+    <string name="settings_text_size">Yazı Boyutu</string>
+    <string name="settings_size_small">Küçük</string>
+    <string name="settings_size_normal">Normal</string>
+    <string name="settings_size_large">Büyük</string>
+    <string name="settings_size_huge">Çok büyük</string>
+    <string name="settings_bottom_nav">Gezinme Altta</string>
+    <string name="settings_rater_skip_rated">Puanlayıcı: Puanlanmış Parçaları Atla</string>
+    <string name="settings_rater_next">Puanlayıcı: Puanlamadan Sonra Sonraki Parça</string>
+    <string name="settings_min_stars">En Az Yıldız</string>
+    <string name="settings_stars_1">★1</string>
+    <string name="settings_stars_2">★2</string>
+    <string name="settings_stars_3">★3</string>
+    <string name="settings_stars_4">★4</string>
+    <string name="settings_stars_5">★5</string>
+    <string name="settings_play_unrated">Puansız Parçaları Çal</string>
+    <string name="settings_now_playing_gestures">Şimdi Çalıyor Hareketleri</string>
+    <string name="settings_ok">Tamam</string>
+    <string name="settings_cant_save">Kaydedilemedi</string>
+    <string name="settings_cant_read">Bu dosya okunamadı</string>
+    <string name="settings_choose_music_folder">Önce müzik klasörünü seçin.</string>
+    <string name="settings_choose_music_folder_scan">Önce müzik klasörünü seçin (%1$s).</string>
+    <string name="settings_not_available">%1$s: SlopBox\'ta henüz kullanılamıyor.</string>
+    <string name="settings_not_editable">%1$s: bu tür ayar SlopBox\'ta henüz düzenlenemiyor.</string>
+    <string name="settings_not_used_yet">SlopBox tarafından henüz kullanılmıyor; ayarlarınızla birlikte kaydedilir.</string>
+    <string name="settings_phone_language">Telefonun dili</string>
+    <string name="settings_language_not_in_rockbox">Rockbox\'ta yok: İngilizce</string>
+    <string name="settings_other_theme_file">Başka tema dosyası…</string>
+    <string name="settings_info_title">SlopBox Bilgisi</string>
+    <string name="settings_about_title">SlopBox Hakkında</string>
+    <string name="settings_about_version">SlopBox %1$s</string>
+    <string name="settings_about_what">Rockbox\'ın kendi kodekleri, ses işleme ve ayarları üzerine kurulu bir Android müzik çalar.</string>
+    <string name="settings_about_derivative">SlopBox, dijital ses oynatıcıları için açık kaynaklı bellenim olan Rockbox\'ın (www.rockbox.org) türev çalışmasıdır (bir çatalıdır). Rockbox projesi tarafından yapılmamıştır, onaylanmamıştır ve desteklenmemektedir; lütfen SlopBox sorunlarını onlara bildirmeyin.</string>
+    <string name="settings_about_maintainer">Bakımcı: %1$s\nKaynak kodu: %2$s</string>
+    <string name="settings_about_built_on">Rockbox kaynak sürümü %1$s üzerine kuruludur. Rockbox\'ın telif hakkı birçok katkıda bulunana aittir (bkz. %2$s); telif hakkı bildirimleri kaynak kodunda korunmuştur.</string>
+    <string name="settings_about_look">Görünüm: Johannes Voggenthaler, Apoo Maha, Marc Guay, Alex Vanderpol, Jerry Lange, Keith Perri, Mark Fawcus ve Marianne Arnold\'un cabbiev2 temasına göre; bu tema Yohann Misquitta\'nın Cabbie temasına dayanır; simgeler Tango simge setine göredir.</string>
+    <string name="settings_file_missing">(%1$s eksik)</string>
+    <string name="settings_battery_charging">Pil: şarj oluyor (%%%1$d)</string>
+    <string name="settings_battery">Pil: %%%1$d</string>
+    <string name="settings_battery_na">Pil yok</string>
+    <string name="settings_min_stars_plus">★%1$d+</string>
+    <string name="settings_min_stars_and_unrated">★%1$d+ ve puansız</string>
+    <string name="settings_unknown_file">bilinmiyor</string>
+</resources>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_say.xml. -->
+<resources>
+    <string name="say_volume">Tugevus</string>
+    <string name="say_quick_screen">Kiirekraan</string>
+    <string name="say_progress">Asukoht</string>
+    <string name="say_set_a">Sea A</string>
+    <string name="say_set_b">Sea B</string>
+    <string name="say_clear_a_b">Tühjenda A-B</string>
+    <string name="say_decrease">Vähenda</string>
+    <string name="say_increase">Suurenda</string>
+    <string name="say_big_decrease">Suur samm alla</string>
+    <string name="say_big_increase">Suur samm üles</string>
+    <string name="say_change_mode">Muuda režiimi</string>
+    <string name="say_reset">Lähtesta</string>
+    <string name="say_menu">Menüü</string>
+    <string name="say_previous_or_restart">Eelmine lugu või algusesse</string>
+    <string name="say_scroll_back">Keri tagasi</string>
+    <string name="say_scroll_ahead">Keri edasi</string>
+    <string name="say_volume_up">Tugevus üles</string>
+    <string name="say_volume_down">Tugevus alla</string>
+    <string name="say_hours_or_minutes">Vaheta tunnid ja minutid</string>
+    <string name="say_set_alarm">Sea äratus</string>
+    <string name="say_not_used">pole veel kasutusel</string>
+    <string name="say_type_folder">kaust</string>
+    <string name="say_type_audio">heli</string>
+    <string name="say_type_playlist">playlist</string>
+    <string name="say_red">Punane</string>
+    <string name="say_green">Roheline</string>
+    <string name="say_blue">Sinine</string>
+    <string name="say_of">%1$s / %2$s</string>
+    <plurals name="say_stars">
+        <item quantity="one">%d täht</item>
+        <item quantity="other">%d tähte</item>
+    </plurals>
+</resources>

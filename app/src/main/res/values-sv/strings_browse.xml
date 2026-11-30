@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_browse.xml. -->
+<resources>
+    <string name="browse_database">Databas</string>
+    <string name="browse_loading">Läser in…</string>
+    <string name="browse_no_db_menus">Inga databasmenyer hittades.</string>
+    <string name="browse_no_tracks">Inga spår.</string>
+    <string name="browse_all_tracks">[Alla spår]</string>
+    <string name="browse_random">[Slumpvald]</string>
+    <string name="browse_op_contains">innehåller</string>
+    <string name="browse_op_begins">börjar med</string>
+    <string name="browse_op_ends">slutar med</string>
+    <string name="browse_op_greater">större än</string>
+    <string name="browse_op_from">från</string>
+    <string name="browse_op_less">mindre än</string>
+    <string name="browse_op_up_to">upp till</string>
+    <string name="browse_op_is">är</string>
+    <string name="browse_ask_prompt">%1$s %2$s:</string>
+    <string name="browse_ok">OK</string>
+    <string name="browse_db_empty">Databasen är tom.</string>
+    <string name="browse_choose_folder_first">Välj musikmapp först</string>
+    <string name="browse_initialize_now">Initiera nu</string>
+    <string name="browse_initialize_sub">Läs om alla filer</string>
+    <string name="browse_update_sub">Läs nya och ändrade filer</string>
+    <string name="browse_min_stars">Minsta antal stjärnor</string>
+    <string name="browse_skip_rated">Hoppa över betygsatta spår</string>
+    <string name="browse_next_after_rating">Nästa spår efter betyg</string>
+    <string name="browse_album_art">Albumomslag</string>
+    <string name="browse_cue_track_performer">%1$02d. %2$s</string>
+    <string name="browse_sort_playlists">Sortera spellistor</string>
+    <string name="browse_choose_folder_first_dot">Välj musikmappen först.</string>
+    <string name="browse_playlists_need_folder">Välj musikmappen igen för att spara spellistor (%1$s).</string>
+    <string name="browse_cant_save">Kan inte spara: välj musikmappen igen för att tillåta skrivning.</string>
+    <string name="browse_cant_write">Kan inte skriva spellistan: välj musikmappen igen för att tillåta skrivning.</string>
+    <string name="browse_sort_playlist">Sortera spellista</string>
+    <string name="browse_sort_changed">Spellistan ändrades under sorteringen; försök igen.</string>
+    <string name="browse_sorting">Sorterar…</string>
+    <string name="browse_elapsed">Förfluten: %1$s / %2$s</string>
+    <string name="browse_remaining">Återstående: %s</string>
+    <string name="browse_track_of">Spår %1$d av %2$d</string>
+    <string name="browse_files">Filer</string>
+    <string name="browse_pick_folder">Välj mappen som innehåller din musik.</string>
+    <string name="browse_choose_folder">Välj musikmapp</string>
+    <string name="browse_change_folder">Byt musikmapp</string>
+    <string name="browse_music">Musik</string>
+    <string name="browse_cue_title">Titel: %s</string>
+    <string name="browse_cue_artist">Artist: %s</string>
+    <string name="browse_cue_track">%1$02d. %2$s - %3$s</string>
+    <string name="browse_playlist_title">Spellista (%d)</string>
+    <string name="browse_playlist_empty">Spellistan är tom.</string>
+    <string name="browse_removed">%s borttaget</string>
+    <string name="browse_undo">ÅNGRA</string>
+    <string name="browse_quick_screen">Snabbskärm</string>
+    <plurals name="browse_tracks_in_db">
+        <item quantity="one">%d spår i databasen.</item>
+        <item quantity="other">%d spår i databasen.</item>
+    </plurals>
+    <string name="browse_building_database">Bygger databas... %1$d hittade</string>
+</resources>

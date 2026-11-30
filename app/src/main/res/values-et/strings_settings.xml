@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_settings.xml. -->
+<resources>
+    <string name="settings_off">Väljas</string>
+    <string name="settings_on">Sees</string>
+    <string name="settings_swipe_tracks">Loo vahetamine kaanepildil pühkides</string>
+    <string name="settings_swipe_playlist">Playlisti jaoks pühi üles</string>
+    <string name="settings_double_tap">Topeltpuude: esita/peata</string>
+    <string name="settings_long_press">Pikk vajutus: kontekstimenüü</string>
+    <string name="settings_edge_volume">Tugevus parempoolsest servast</string>
+    <string name="settings_haptics">Haptiline tagasiside</string>
+    <string name="settings_art_accent">Albumi kaanepildi värvid esituskuval</string>
+    <string name="settings_flat">Lame stiil</string>
+    <string name="settings_text_size">Teksti suurus</string>
+    <string name="settings_size_small">Väike</string>
+    <string name="settings_size_normal">Tavaline</string>
+    <string name="settings_size_large">Suur</string>
+    <string name="settings_size_huge">Väga suur</string>
+    <string name="settings_bottom_nav">Navigeerimine all</string>
+    <string name="settings_rater_skip_rated">Hindaja: jäta hinnatud lood vahele</string>
+    <string name="settings_rater_next">Hindaja: järgmine lugu pärast hindamist</string>
+    <string name="settings_min_stars">Tähti vähemalt</string>
+    <string name="settings_stars_1">★1</string>
+    <string name="settings_stars_2">★2</string>
+    <string name="settings_stars_3">★3</string>
+    <string name="settings_stars_4">★4</string>
+    <string name="settings_stars_5">★5</string>
+    <string name="settings_play_unrated">Esita hindamata lugusid</string>
+    <string name="settings_now_playing_gestures">Esituskuva žestid</string>
+    <string name="settings_ok">OK</string>
+    <string name="settings_cant_save">Salvestamine ebaõnnestus</string>
+    <string name="settings_cant_read">Seda faili ei saanud lugeda</string>
+    <string name="settings_choose_music_folder">Vali kõigepealt muusikakaust.</string>
+    <string name="settings_choose_music_folder_scan">Vali kõigepealt muusikakaust (%1$s).</string>
+    <string name="settings_not_available">%1$s: pole SlopBoxis veel saadaval.</string>
+    <string name="settings_not_editable">%1$s: seda tüüpi seadet ei saa SlopBoxis veel muuta.</string>
+    <string name="settings_not_used_yet">SlopBox ei kasuta veel; salvestatakse koos seadetega.</string>
+    <string name="settings_phone_language">Telefoni keel</string>
+    <string name="settings_language_not_in_rockbox">Rockboxil seda pole: inglise</string>
+    <string name="settings_other_theme_file">Muu teemafail…</string>
+    <string name="settings_info_title">SlopBoxi info</string>
+    <string name="settings_about_title">SlopBoxist</string>
+    <string name="settings_about_version">SlopBox %1$s</string>
+    <string name="settings_about_what">Androidi muusikamängija, mis põhineb Rockboxi enda koodekitel, helitöötlusel ja seadetel.</string>
+    <string name="settings_about_derivative">SlopBox on Rockboxi, digitaalsete helimängijate avatud lähtekoodiga püsivara (www.rockbox.org), tuletatud teos (fork). Rockboxi projekt ei ole seda loonud, heaks kiitnud ega toeta seda; palun ära teavita neile SlopBoxi probleemidest.</string>
+    <string name="settings_about_maintainer">Haldaja: %1$s\nLähtekood: %2$s</string>
+    <string name="settings_about_built_on">Põhineb Rockboxi lähtekoodi versioonil %1$s. Rockboxi autoriõigused kuuluvad selle paljudele kaasautoritele (vt %2$s); nende autoriõiguse märked on lähtekoodis säilitatud.</string>
+    <string name="settings_about_look">Välimus: Johannes Voggenthaleri, Apoo Maha, Marc Guay, Alex Vanderpoli, Jerry Lange, Keith Perri, Mark Fawcusi ja Marianne Arnoldi cabbiev2 teema järgi, mis põhineb Yohann Misquitta Cabbiel; ikoonid Tango ikoonikomplekti järgi.</string>
+    <string name="settings_file_missing">(%1$s puudub)</string>
+    <string name="settings_battery_charging">Aku: laeb (%1$d%%)</string>
+    <string name="settings_battery">Aku: %1$d%%</string>
+    <string name="settings_battery_na">Aku: pole saadaval</string>
+    <string name="settings_min_stars_plus">★%1$d+</string>
+    <string name="settings_min_stars_and_unrated">★%1$d+ &amp; hindamata</string>
+    <string name="settings_unknown_file">tundmatu</string>
+</resources>

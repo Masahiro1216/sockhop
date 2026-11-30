@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_say.xml. -->
+<resources>
+    <string name="say_volume">Volume</string>
+    <string name="say_quick_screen">Waitroûle racourcîye</string>
+    <string name="say_progress">Position</string>
+    <string name="say_set_a">Apontyî A</string>
+    <string name="say_set_b">Apontyî B</string>
+    <string name="say_clear_a_b">Vudî A-B</string>
+    <string name="say_decrease">Diminuwer</string>
+    <string name="say_increase">Aumenter</string>
+    <string name="say_big_decrease">Grand pas pus bas</string>
+    <string name="say_big_increase">Grand pas pus hôt</string>
+    <string name="say_change_mode">Candjî d\' modêye</string>
+    <string name="say_reset">Rimete a zero</string>
+    <string name="say_menu">Menu</string>
+    <string name="say_previous_or_restart">Boket d\' dvant ou rcommencî</string>
+    <string name="say_scroll_back">Défiler en erî</string>
+    <string name="say_scroll_ahead">Défiler pa d\' dvant</string>
+    <string name="say_volume_up">Volume pus hôt</string>
+    <string name="say_volume_down">Volume pus bas</string>
+    <string name="say_hours_or_minutes">Candjî ds eures et ds minutes</string>
+    <string name="say_set_alarm">Apontyî l\' alarme</string>
+    <string name="say_not_used">nén co eployî</string>
+    <string name="say_type_folder">ridant</string>
+    <string name="say_type_audio">son</string>
+    <string name="say_type_playlist">djivêye di boket</string>
+    <string name="say_red">Rodje</string>
+    <string name="say_green">Vete</string>
+    <string name="say_blue">Bleu</string>
+    <string name="say_of">%1$s so %2$s</string>
+    <plurals name="say_stars">
+        <item quantity="one">%d sitoele</item>
+        <item quantity="other">%d sitoeles</item>
+    </plurals>
+</resources>

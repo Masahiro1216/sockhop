@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_say.xml. -->
+<resources>
+    <string name="say_volume">Skaļums</string>
+    <string name="say_quick_screen">Ātrie iestatījumi</string>
+    <string name="say_progress">Pozīcija</string>
+    <string name="say_set_a">Iestatīt A</string>
+    <string name="say_set_b">Iestatīt B</string>
+    <string name="say_clear_a_b">Notīrīt A-B</string>
+    <string name="say_decrease">Samazināt</string>
+    <string name="say_increase">Palielināt</string>
+    <string name="say_big_decrease">Liels solis uz leju</string>
+    <string name="say_big_increase">Liels solis uz augšu</string>
+    <string name="say_change_mode">Mainīt režīmu</string>
+    <string name="say_reset">Atiestatīt</string>
+    <string name="say_menu">Izvēlne</string>
+    <string name="say_previous_or_restart">Iepriekšējā dziesma vai sākums</string>
+    <string name="say_scroll_back">Ritināt atpakaļ</string>
+    <string name="say_scroll_ahead">Ritināt uz priekšu</string>
+    <string name="say_volume_up">Skaļāk</string>
+    <string name="say_volume_down">Klusāk</string>
+    <string name="say_hours_or_minutes">Pārslēgt stundas un minūtes</string>
+    <string name="say_set_alarm">Iestatīt modinātāju</string>
+    <string name="say_not_used">vēl netiek izmantots</string>
+    <string name="say_type_folder">mape</string>
+    <string name="say_type_audio">audio</string>
+    <string name="say_type_playlist">atskaņošanas saraksts</string>
+    <string name="say_red">Sarkans</string>
+    <string name="say_green">Zaļš</string>
+    <string name="say_blue">Zils</string>
+    <string name="say_of">%1$s no %2$s</string>
+    <plurals name="say_stars">
+        <item quantity="zero">%d zvaigžņu</item>
+        <item quantity="one">%d zvaigzne</item>
+        <item quantity="other">%d zvaigznes</item>
+    </plurals>
+</resources>

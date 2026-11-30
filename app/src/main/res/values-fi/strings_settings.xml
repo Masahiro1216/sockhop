@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_settings.xml. -->
+<resources>
+    <string name="settings_off">Pois päältä</string>
+    <string name="settings_on">Päällä</string>
+    <string name="settings_swipe_tracks">Vaihda kappaletta pyyhkäisemällä kansikuvaa</string>
+    <string name="settings_swipe_playlist">Pyyhkäise ylös soittolistaa varten</string>
+    <string name="settings_double_tap">Kaksoisnapautus: toisto/tauko</string>
+    <string name="settings_long_press">Pitkä painallus: tilannekohtainen valikko</string>
+    <string name="settings_edge_volume">Äänenvoimakkuus oikeasta reunasta</string>
+    <string name="settings_haptics">Haptinen palaute</string>
+    <string name="settings_art_accent">Albumin kansikuvan värit soittonäytössä</string>
+    <string name="settings_flat">Tasainen tyyli</string>
+    <string name="settings_text_size">Tekstin koko</string>
+    <string name="settings_size_small">Pieni</string>
+    <string name="settings_size_normal">Normaali</string>
+    <string name="settings_size_large">Suuri</string>
+    <string name="settings_size_huge">Valtava</string>
+    <string name="settings_bottom_nav">Navigointi alhaalla</string>
+    <string name="settings_rater_skip_rated">Arvostelu: ohita arvostellut kappaleet</string>
+    <string name="settings_rater_next">Arvostelu: seuraava kappale arvostelun jälkeen</string>
+    <string name="settings_min_stars">Tähtiä vähintään</string>
+    <string name="settings_stars_1">★1</string>
+    <string name="settings_stars_2">★2</string>
+    <string name="settings_stars_3">★3</string>
+    <string name="settings_stars_4">★4</string>
+    <string name="settings_stars_5">★5</string>
+    <string name="settings_play_unrated">Soita arvostelemattomat kappaleet</string>
+    <string name="settings_now_playing_gestures">Soittonäytön eleet</string>
+    <string name="settings_ok">OK</string>
+    <string name="settings_cant_save">Tallennus ei onnistunut</string>
+    <string name="settings_cant_read">Tiedostoa ei voitu lukea</string>
+    <string name="settings_choose_music_folder">Valitse ensin musiikkikansio.</string>
+    <string name="settings_choose_music_folder_scan">Valitse ensin musiikkikansio (%1$s).</string>
+    <string name="settings_not_available">%1$s: ei vielä saatavilla SlopBoxissa.</string>
+    <string name="settings_not_editable">%1$s: tämän tyyppistä asetusta ei voi vielä muokata SlopBoxissa.</string>
+    <string name="settings_not_used_yet">SlopBox ei käytä vielä; tallennetaan asetusten mukana.</string>
+    <string name="settings_phone_language">Puhelimen kieli</string>
+    <string name="settings_language_not_in_rockbox">Ei Rockboxissa: englanti</string>
+    <string name="settings_other_theme_file">Muu teematiedosto…</string>
+    <string name="settings_info_title">SlopBoxin tiedot</string>
+    <string name="settings_about_title">Tietoja: SlopBox</string>
+    <string name="settings_about_version">SlopBox %1$s</string>
+    <string name="settings_about_what">Android-musiikkisoitin, joka perustuu Rockboxin omiin koodekkeihin, äänenkäsittelyyn ja asetuksiin.</string>
+    <string name="settings_about_derivative">SlopBox on Rockboxin, avoimen lähdekoodin digitaalisten äänisoittimien laiteohjelmiston (www.rockbox.org), johdannaisteos (fork). Rockbox-projekti ei ole tehnyt, hyväksynyt tai tue sitä; älä ilmoita SlopBoxin ongelmista heille.</string>
+    <string name="settings_about_maintainer">Ylläpitäjä: %1$s\nLähdekoodi: %2$s</string>
+    <string name="settings_about_built_on">Perustuu Rockboxin lähdekoodiversioon %1$s. Rockboxin tekijänoikeudet kuuluvat sen lukuisille kehittäjille (katso %2$s); heidän tekijänoikeusmerkintänsä säilytetään lähdekoodissa.</string>
+    <string name="settings_about_look">Ulkoasu: Johannes Voggenthalerin, Apoo Mahan, Marc Guayn, Alex Vanderpolin, Jerry Langen, Keith Perrin, Mark Fawcusin ja Marianne Arnoldin cabbiev2-teeman mukaan, joka perustuu Yohann Misquittan Cabbieen; kuvakkeet Tango-kuvakesarjan mukaan.</string>
+    <string name="settings_file_missing">(%1$s puuttuu)</string>
+    <string name="settings_battery_charging">Akku: latautuu (%1$d %%)</string>
+    <string name="settings_battery">Akku: %1$d %%</string>
+    <string name="settings_battery_na">Akku: ei tietoa</string>
+    <string name="settings_min_stars_plus">★%1$d+</string>
+    <string name="settings_min_stars_and_unrated">★%1$d+ &amp; arvostelemattomat</string>
+    <string name="settings_unknown_file">tuntematon</string>
+</resources>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_say.xml. -->
+<resources>
+    <string name="say_volume">वॉल्यूम</string>
+    <string name="say_quick_screen">क्विक स्क्रीन</string>
+    <string name="say_progress">स्थिति</string>
+    <string name="say_set_a">A सेट करें</string>
+    <string name="say_set_b">B सेट करें</string>
+    <string name="say_clear_a_b">A-B हटाएँ</string>
+    <string name="say_decrease">घटाएँ</string>
+    <string name="say_increase">बढ़ाएँ</string>
+    <string name="say_big_decrease">बड़ा कदम घटाएँ</string>
+    <string name="say_big_increase">बड़ा कदम बढ़ाएँ</string>
+    <string name="say_change_mode">मोड बदलें</string>
+    <string name="say_reset">रीसेट</string>
+    <string name="say_menu">मेनू</string>
+    <string name="say_previous_or_restart">पिछला ट्रैक या फिर से शुरू</string>
+    <string name="say_scroll_back">पीछे स्क्रॉल करें</string>
+    <string name="say_scroll_ahead">आगे स्क्रॉल करें</string>
+    <string name="say_volume_up">वॉल्यूम बढ़ाएँ</string>
+    <string name="say_volume_down">वॉल्यूम घटाएँ</string>
+    <string name="say_hours_or_minutes">घंटे और मिनट बदलें</string>
+    <string name="say_set_alarm">अलार्म सेट करें</string>
+    <string name="say_not_used">अभी उपयोग में नहीं</string>
+    <string name="say_type_folder">फ़ोल्डर</string>
+    <string name="say_type_audio">ऑडियो</string>
+    <string name="say_type_playlist">प्लेलिस्ट</string>
+    <string name="say_red">लाल</string>
+    <string name="say_green">हरा</string>
+    <string name="say_blue">नीला</string>
+    <string name="say_of">%1$s / %2$s</string>
+    <plurals name="say_stars">
+        <item quantity="one">%d स्टार</item>
+        <item quantity="other">%d स्टार</item>
+    </plurals>
+</resources>

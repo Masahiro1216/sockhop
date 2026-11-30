@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_browse.xml. -->
+<resources>
+    <string name="browse_database">Database</string>
+    <string name="browse_loading">Naglo-load…</string>
+    <string name="browse_no_db_menus">Walang nakitang menu ng database.</string>
+    <string name="browse_no_tracks">Walang track.</string>
+    <string name="browse_all_tracks">[Lahat ng track]</string>
+    <string name="browse_random">[Random]</string>
+    <string name="browse_op_contains">naglalaman ng</string>
+    <string name="browse_op_begins">nagsisimula sa</string>
+    <string name="browse_op_ends">nagtatapos sa</string>
+    <string name="browse_op_greater">mas malaki kaysa</string>
+    <string name="browse_op_from">mula</string>
+    <string name="browse_op_less">mas maliit kaysa</string>
+    <string name="browse_op_up_to">hanggang</string>
+    <string name="browse_op_is">ay</string>
+    <string name="browse_ask_prompt">%1$s %2$s:</string>
+    <string name="browse_ok">OK</string>
+    <string name="browse_db_empty">Walang laman ang database.</string>
+    <string name="browse_choose_folder_first">Piliin muna ang folder ng musika</string>
+    <string name="browse_initialize_now">I-initialize Ngayon</string>
+    <string name="browse_initialize_sub">Basahin muli ang bawat file</string>
+    <string name="browse_update_sub">Basahin ang mga bago at binagong file</string>
+    <string name="browse_min_stars">Pinakamababang Bituin</string>
+    <string name="browse_skip_rated">Laktawan ang mga Na-rate na Track</string>
+    <string name="browse_next_after_rating">Susunod na Track Pagkatapos Mag-rate</string>
+    <string name="browse_album_art">Album art</string>
+    <string name="browse_cue_track_performer">%1$02d. %2$s</string>
+    <string name="browse_sort_playlists">I-sort ang mga Playlist</string>
+    <string name="browse_choose_folder_first_dot">Piliin muna ang folder ng musika.</string>
+    <string name="browse_playlists_need_folder">Para makapag-save ng mga playlist, piliin muli ang folder ng musika (%1$s).</string>
+    <string name="browse_cant_save">Hindi ma-save: piliin muli ang folder ng musika para payagan ang pagsulat.</string>
+    <string name="browse_cant_write">Hindi maisulat ang playlist: piliin muli ang folder ng musika para payagan ang pagsulat.</string>
+    <string name="browse_sort_playlist">I-sort ang Playlist</string>
+    <string name="browse_sort_changed">Nagbago ang playlist habang nagso-sort; subukan muli.</string>
+    <string name="browse_sorting">Nagso-sort…</string>
+    <string name="browse_elapsed">Lumipas: %1$s / %2$s</string>
+    <string name="browse_remaining">Natitira: %s</string>
+    <string name="browse_track_of">Track %1$d sa %2$d</string>
+    <string name="browse_files">Mga File</string>
+    <string name="browse_pick_folder">Piliin ang folder na naglalaman ng iyong musika.</string>
+    <string name="browse_choose_folder">Pumili ng folder ng musika</string>
+    <string name="browse_change_folder">Palitan ang folder ng musika</string>
+    <string name="browse_music">Musika</string>
+    <string name="browse_cue_title">Pamagat: %s</string>
+    <string name="browse_cue_artist">Artist: %s</string>
+    <string name="browse_cue_track">%1$02d. %2$s - %3$s</string>
+    <string name="browse_playlist_title">Playlist (%d)</string>
+    <string name="browse_playlist_empty">Walang laman ang playlist.</string>
+    <string name="browse_removed">Inalis ang %s</string>
+    <string name="browse_undo">I-UNDO</string>
+    <string name="browse_quick_screen">Quick Screen</string>
+    <plurals name="browse_tracks_in_db">
+        <item quantity="one">%d track sa database.</item>
+        <item quantity="other">%d na track sa database.</item>
+    </plurals>
+    <string name="browse_building_database">Binubuo ang database... %1$d ang nakita</string>
+</resources>

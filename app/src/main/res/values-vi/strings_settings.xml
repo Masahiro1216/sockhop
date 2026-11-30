@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_settings.xml. -->
+<resources>
+    <string name="settings_off">Tắt</string>
+    <string name="settings_on">Bật</string>
+    <string name="settings_swipe_tracks">Vuốt ảnh bìa để đổi bài</string>
+    <string name="settings_swipe_playlist">Vuốt lên để xem danh sách phát</string>
+    <string name="settings_double_tap">Chạm đúp để phát/tạm dừng</string>
+    <string name="settings_long_press">Nhấn giữ để mở Menu ngữ cảnh</string>
+    <string name="settings_edge_volume">Âm lượng ở cạnh phải</string>
+    <string name="settings_haptics">Phản hồi rung</string>
+    <string name="settings_art_accent">Màu ảnh album trên Màn hình Đang Phát</string>
+    <string name="settings_flat">Kiểu phẳng</string>
+    <string name="settings_text_size">Cỡ chữ</string>
+    <string name="settings_size_small">Nhỏ</string>
+    <string name="settings_size_normal">Bình thường</string>
+    <string name="settings_size_large">Lớn</string>
+    <string name="settings_size_huge">Rất lớn</string>
+    <string name="settings_bottom_nav">Điều hướng ở dưới</string>
+    <string name="settings_rater_skip_rated">Chấm điểm: Bỏ qua bài đã chấm</string>
+    <string name="settings_rater_next">Chấm điểm: Bài kế tiếp sau khi chấm</string>
+    <string name="settings_min_stars">Số sao tối thiểu</string>
+    <string name="settings_stars_1">★1</string>
+    <string name="settings_stars_2">★2</string>
+    <string name="settings_stars_3">★3</string>
+    <string name="settings_stars_4">★4</string>
+    <string name="settings_stars_5">★5</string>
+    <string name="settings_play_unrated">Phát bài chưa chấm</string>
+    <string name="settings_now_playing_gestures">Cử chỉ Đang Phát</string>
+    <string name="settings_ok">OK</string>
+    <string name="settings_cant_save">Không thể lưu</string>
+    <string name="settings_cant_read">Không đọc được tệp đó</string>
+    <string name="settings_choose_music_folder">Hãy chọn thư mục nhạc trước.</string>
+    <string name="settings_choose_music_folder_scan">Hãy chọn thư mục nhạc trước (%1$s).</string>
+    <string name="settings_not_available">%1$s: SlopBox chưa hỗ trợ.</string>
+    <string name="settings_not_editable">%1$s: SlopBox chưa cho chỉnh sửa loại cài đặt này.</string>
+    <string name="settings_not_used_yet">SlopBox chưa sử dụng; được lưu cùng cài đặt của bạn.</string>
+    <string name="settings_phone_language">Ngôn ngữ của điện thoại</string>
+    <string name="settings_language_not_in_rockbox">Rockbox không có: Tiếng Anh</string>
+    <string name="settings_other_theme_file">Tệp giao diện khác…</string>
+    <string name="settings_info_title">Thông tin SlopBox</string>
+    <string name="settings_about_title">Giới thiệu SlopBox</string>
+    <string name="settings_about_version">SlopBox %1$s</string>
+    <string name="settings_about_what">Một trình phát nhạc Android xây dựng trên codec, xử lý âm thanh và cài đặt của chính Rockbox.</string>
+    <string name="settings_about_derivative">SlopBox là một tác phẩm phái sinh (bản fork) của Rockbox, firmware mã nguồn mở cho máy nghe nhạc kỹ thuật số (www.rockbox.org). Dự án Rockbox không tạo ra, không chứng thực và không hỗ trợ SlopBox; vui lòng đừng báo lỗi của SlopBox cho họ.</string>
+    <string name="settings_about_maintainer">Người duy trì: %1$s\nMã nguồn: %2$s</string>
+    <string name="settings_about_built_on">Xây dựng trên bản mã nguồn Rockbox phiên bản %1$s. Rockbox thuộc bản quyền của nhiều người đóng góp (xem %2$s); thông báo bản quyền của họ được giữ trong mã nguồn.</string>
+    <string name="settings_about_look">Giao diện: theo giao diện cabbiev2 của Johannes Voggenthaler, Apoo Maha, Marc Guay, Alex Vanderpol, Jerry Lange, Keith Perri, Mark Fawcus và Marianne Arnold, dựa trên Cabbie của Yohann Misquitta; biểu tượng theo bộ biểu tượng Tango.</string>
+    <string name="settings_file_missing">(thiếu %1$s)</string>
+    <string name="settings_battery_charging">Pin: đang sạc (%1$d%%)</string>
+    <string name="settings_battery">Pin: %1$d%%</string>
+    <string name="settings_battery_na">Không có thông tin pin</string>
+    <string name="settings_min_stars_plus">★%1$d+</string>
+    <string name="settings_min_stars_and_unrated">★%1$d+ &amp; chưa chấm</string>
+    <string name="settings_unknown_file">không rõ</string>
+</resources>

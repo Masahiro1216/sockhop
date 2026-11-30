@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_browse.xml. -->
+<resources>
+    <string name="browse_database">Datubāze</string>
+    <string name="browse_loading">Ielādē…</string>
+    <string name="browse_no_db_menus">Datubāzes izvēlnes netika atrastas.</string>
+    <string name="browse_no_tracks">Nav dziesmu.</string>
+    <string name="browse_all_tracks">[Visas dziesmas]</string>
+    <string name="browse_random">[Nejauši]</string>
+    <string name="browse_op_contains">satur</string>
+    <string name="browse_op_begins">sākas ar</string>
+    <string name="browse_op_ends">beidzas ar</string>
+    <string name="browse_op_greater">lielāks par</string>
+    <string name="browse_op_from">no</string>
+    <string name="browse_op_less">mazāks par</string>
+    <string name="browse_op_up_to">līdz</string>
+    <string name="browse_op_is">ir</string>
+    <string name="browse_ask_prompt">%1$s %2$s:</string>
+    <string name="browse_ok">Labi</string>
+    <string name="browse_db_empty">Datubāze ir tukša.</string>
+    <string name="browse_choose_folder_first">Vispirms izvēlieties mūzikas mapi</string>
+    <string name="browse_initialize_now">Inicializēt tagad</string>
+    <string name="browse_initialize_sub">Pārlasīt visus failus</string>
+    <string name="browse_update_sub">Nolasīt jaunos un mainītos failus</string>
+    <string name="browse_min_stars">Minimālais zvaigžņu skaits</string>
+    <string name="browse_skip_rated">Izlaist novērtētās dziesmas</string>
+    <string name="browse_next_after_rating">Nākamā dziesma pēc vērtēšanas</string>
+    <string name="browse_album_art">Albuma vāks</string>
+    <string name="browse_cue_track_performer">%1$02d. %2$s</string>
+    <string name="browse_sort_playlists">Kārtot atskaņošanas sarakstus</string>
+    <string name="browse_choose_folder_first_dot">Vispirms izvēlieties mūzikas mapi.</string>
+    <string name="browse_playlists_need_folder">Lai saglabātu atskaņošanas sarakstus, vēlreiz izvēlieties mūzikas mapi (%1$s).</string>
+    <string name="browse_cant_save">Nevar saglabāt: vēlreiz izvēlieties mūzikas mapi, lai atļautu ierakstīšanu.</string>
+    <string name="browse_cant_write">Nevar ierakstīt atskaņošanas sarakstu: vēlreiz izvēlieties mūzikas mapi, lai atļautu ierakstīšanu.</string>
+    <string name="browse_sort_playlist">Kārtot atskaņošanas sarakstu</string>
+    <string name="browse_sort_changed">Atskaņošanas saraksts kārtošanas laikā mainījās; mēģiniet vēlreiz.</string>
+    <string name="browse_sorting">Kārto…</string>
+    <string name="browse_elapsed">Pagājis: %1$s / %2$s</string>
+    <string name="browse_remaining">Atlicis: %s</string>
+    <string name="browse_track_of">Dziesma %1$d no %2$d</string>
+    <string name="browse_files">Faili</string>
+    <string name="browse_pick_folder">Izvēlieties mapi, kurā ir jūsu mūzika.</string>
+    <string name="browse_choose_folder">Izvēlēties mūzikas mapi</string>
+    <string name="browse_change_folder">Mainīt mūzikas mapi</string>
+    <string name="browse_music">Mūzika</string>
+    <string name="browse_cue_title">Nosaukums: %s</string>
+    <string name="browse_cue_artist">Izpildītājs: %s</string>
+    <string name="browse_cue_track">%1$02d. %2$s - %3$s</string>
+    <string name="browse_playlist_title">Atskaņošanas saraksts (%d)</string>
+    <string name="browse_playlist_empty">Atskaņošanas saraksts ir tukšs.</string>
+    <string name="browse_removed">Noņemts: %s</string>
+    <string name="browse_undo">ATSAUKT</string>
+    <string name="browse_quick_screen">Ātrie iestatījumi</string>
+    <plurals name="browse_tracks_in_db">
+        <item quantity="zero">%d dziesmu datubāzē.</item>
+        <item quantity="one">%d dziesma datubāzē.</item>
+        <item quantity="other">%d dziesmas datubāzē.</item>
+    </plurals>
+    <string name="browse_building_database">Veido datubāzi... atrasts: %1$d</string>
+</resources>

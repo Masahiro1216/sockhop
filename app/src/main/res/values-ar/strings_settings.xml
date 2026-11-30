@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_settings.xml. -->
+<resources>
+    <string name="settings_off">إيقاف</string>
+    <string name="settings_on">تشغيل</string>
+    <string name="settings_swipe_tracks">اسحب الغلاف لتغيير المقطع</string>
+    <string name="settings_swipe_playlist">اسحب لأعلى لعرض قائمة التشغيل</string>
+    <string name="settings_double_tap">النقر المزدوج للتشغيل/الإيقاف المؤقت</string>
+    <string name="settings_long_press">الضغط المطول لقائمة السياق</string>
+    <string name="settings_edge_volume">مستوى الصوت على الحافة اليمنى</string>
+    <string name="settings_haptics">الاستجابة اللمسية</string>
+    <string name="settings_art_accent">ألوان غلاف الألبوم في شاشة التشغيل</string>
+    <string name="settings_flat">نمط مسطح</string>
+    <string name="settings_text_size">حجم النص</string>
+    <string name="settings_size_small">صغير</string>
+    <string name="settings_size_normal">عادي</string>
+    <string name="settings_size_large">كبير</string>
+    <string name="settings_size_huge">ضخم</string>
+    <string name="settings_bottom_nav">التنقل في الأسفل</string>
+    <string name="settings_rater_skip_rated">المقيِّم: تخطي المقاطع المقيَّمة</string>
+    <string name="settings_rater_next">المقيِّم: المقطع التالي بعد التقييم</string>
+    <string name="settings_min_stars">الحد الأدنى للنجوم</string>
+    <string name="settings_stars_1">★1</string>
+    <string name="settings_stars_2">★2</string>
+    <string name="settings_stars_3">★3</string>
+    <string name="settings_stars_4">★4</string>
+    <string name="settings_stars_5">★5</string>
+    <string name="settings_play_unrated">تشغيل المقاطع غير المقيَّمة</string>
+    <string name="settings_now_playing_gestures">إيماءات شاشة التشغيل</string>
+    <string name="settings_ok">موافق</string>
+    <string name="settings_cant_save">تعذر الحفظ</string>
+    <string name="settings_cant_read">تعذرت قراءة هذا الملف</string>
+    <string name="settings_choose_music_folder">اختر مجلد الموسيقى أولًا.</string>
+    <string name="settings_choose_music_folder_scan">اختر مجلد الموسيقى أولًا (%1$s).</string>
+    <string name="settings_not_available">%1$s: غير متاح في SlopBox بعد.</string>
+    <string name="settings_not_editable">%1$s: هذا النوع من الإعدادات غير قابل للتعديل في SlopBox بعد.</string>
+    <string name="settings_not_used_yet">لا يستخدمه SlopBox بعد؛ يُحفظ مع إعداداتك.</string>
+    <string name="settings_phone_language">لغة الهاتف</string>
+    <string name="settings_language_not_in_rockbox">غير موجودة في Rockbox: الإنجليزية</string>
+    <string name="settings_other_theme_file">ملف سمة آخر…</string>
+    <string name="settings_info_title">معلومات SlopBox</string>
+    <string name="settings_about_title">حول SlopBox</string>
+    <string name="settings_about_version">SlopBox %1$s</string>
+    <string name="settings_about_what">مشغّل موسيقى لأندرويد مبني على برامج ترميز Rockbox ومعالجة الصوت والإعدادات الخاصة به.</string>
+    <string name="settings_about_derivative">SlopBox عمل مشتق (نسخة متفرعة) من Rockbox، البرنامج الثابت مفتوح المصدر لمشغّلات الصوت الرقمية (www.rockbox.org). لم يصنعه مشروع Rockbox ولا يرعاه ولا يدعمه؛ يُرجى عدم إبلاغهم بمشاكل SlopBox.</string>
+    <string name="settings_about_maintainer">المشرف على الصيانة: %1$s\nالشفرة المصدرية: %2$s</string>
+    <string name="settings_about_built_on">مبني على نسخة الشفرة المصدرية %1$s من Rockbox. حقوق نشر Rockbox محفوظة لمساهميه الكثر (انظر %2$s)؛ وإشعارات حقوق نشرهم محفوظة في الشفرة المصدرية.</string>
+    <string name="settings_about_look">المظهر: مأخوذ عن سمة cabbiev2 من Johannes Voggenthaler وApoo Maha وMarc Guay وAlex Vanderpol وJerry Lange وKeith Perri وMark Fawcus وMarianne Arnold، المبنية على Cabbie من Yohann Misquitta؛ والأيقونات مأخوذة عن مجموعة أيقونات Tango.</string>
+    <string name="settings_file_missing">(%1$s مفقود)</string>
+    <string name="settings_battery_charging">البطارية: قيد الشحن (%1$d%%)</string>
+    <string name="settings_battery">البطارية: %1$d%%</string>
+    <string name="settings_battery_na">البطارية غير متاحة</string>
+    <string name="settings_min_stars_plus">★%1$d+</string>
+    <string name="settings_min_stars_and_unrated">★%1$d+ وغير مقيَّم</string>
+    <string name="settings_unknown_file">غير معروف</string>
+</resources>

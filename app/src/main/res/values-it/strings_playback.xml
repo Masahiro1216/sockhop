@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_playback.xml. -->
+<resources>
+    <string name="playback_now_playing_header">IN RIPRODUZIONE</string>
+    <string name="playback_nothing_playing">Nessuna riproduzione in corso.\nTocca per sfogliare la tua musica.</string>
+    <string name="playback_next_line">Prossima: %1$s</string>
+    <string name="playback_next_track">Traccia Successiva:</string>
+    <string name="playback_album_art">Copertina</string>
+    <string name="playback_track_of">%1$d di %2$d</string>
+    <string name="playback_volume_of">Volume %1$d / %2$d</string>
+    <string name="playback_codec_line">%1$s kbit/s %2$s</string>
+    <string name="playback_layout_cabbie">Cabbie</string>
+    <string name="playback_layout_cabbie_about">La schermata di cabbiev2: copertina, righe della traccia, tutti i controlli</string>
+    <string name="playback_layout_big_art">Copertina grande</string>
+    <string name="playback_layout_big_art_about">Copertina a tutto schermo con la traccia sopra, su uno sfondo sfocato</string>
+    <string name="playback_layout_large">Grande</string>
+    <string name="playback_layout_large_about">Senza copertina; testo e pulsanti grandi, per l\'auto o la palestra</string>
+    <string name="playback_layout_minimal">Minimale</string>
+    <string name="playback_layout_minimal_about">Senza copertina; la traccia, la barra, salta e riproduci</string>
+    <string name="playback_layout_rater">Valutatore</string>
+    <string name="playback_layout_rater_about">Minimale, con tasti per dare alla traccia da 1 a 5 stelle</string>
+    <string name="playback_sort_artist">Artista</string>
+    <string name="playback_sort_album_artist">Album Artista</string>
+    <string name="playback_sort_album">Album</string>
+    <string name="playback_sort_title">Titolo</string>
+    <string name="playback_sort_year">Anno</string>
+    <string name="playback_sort_file_path">Percorso del file</string>
+    <string name="playback_no_debug_screens">SlopBox non ha schermate di debug.</string>
+    <string name="playback_cant_reboot">SlopBox non può riavviare il telefono.</string>
+</resources>

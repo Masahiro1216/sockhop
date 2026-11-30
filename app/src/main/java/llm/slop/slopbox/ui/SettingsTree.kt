@@ -168,7 +168,7 @@ fun SettingsTreeScreen(nav: Nav, pickRoot: () -> Unit, startAt: String? = null) 
             }
             // General Settings › Database
             "tagcache_rebuild_with_splash", "tagcache_update_with_splash" ->
-                if (tree == null) message = tr(R.string.settings_choose_music_folder_scan)
+                if (tree == null) message = tr(R.string.settings_choose_music_folder_scan, cat.str("LANG_SELECT_DATABASE_DIRS"))
                 else {
                     TagDb.scan(ctx, tree, full = item.function == "tagcache_rebuild_with_splash")
                     toast(cat.str("LANG_TAGCACHE_FORCE_UPDATE_SPLASH"))

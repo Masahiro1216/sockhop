@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_playback.xml. -->
+<resources>
+    <string name="playback_now_playing_header">SPELER NO</string>
+    <string name="playback_nothing_playing">Ingenting blir spelt.\nTrykk for å bla gjennom musikken din.</string>
+    <string name="playback_next_line">Neste: %1$s</string>
+    <string name="playback_next_track">Neste spor:</string>
+    <string name="playback_album_art">Albumcover</string>
+    <string name="playback_track_of">%1$d av %2$d</string>
+    <string name="playback_volume_of">Lydstyrke %1$d / %2$d</string>
+    <string name="playback_codec_line">%1$s kbit/s %2$s</string>
+    <string name="playback_layout_cabbie">Cabbie</string>
+    <string name="playback_layout_cabbie_about">cabbiev2-skjermen: cover, sporlinjer, alle kontrollane</string>
+    <string name="playback_layout_big_art">Stort cover</string>
+    <string name="playback_layout_big_art_about">Cover over heile skjermen med sporet oppå, på ein uskarp bakgrunn</string>
+    <string name="playback_layout_large">Stor</string>
+    <string name="playback_layout_large_about">Inkje cover; stor tekst og store knappar, for bilen eller treningssenteret</string>
+    <string name="playback_layout_minimal">Minimal</string>
+    <string name="playback_layout_minimal_about">Inkje cover; sporet, linja, hopp over og spel av</string>
+    <string name="playback_layout_rater">Vurdering</string>
+    <string name="playback_layout_rater_about">Minimal, med tastar for å gi sporet 1 til 5 stjerner</string>
+    <string name="playback_sort_artist">Artist</string>
+    <string name="playback_sort_album_artist">Albumartist</string>
+    <string name="playback_sort_album">Album</string>
+    <string name="playback_sort_title">Tittel</string>
+    <string name="playback_sort_year">År</string>
+    <string name="playback_sort_file_path">Filsti</string>
+    <string name="playback_no_debug_screens">SlopBox har ingen feilsøkingsskjermar.</string>
+    <string name="playback_cant_reboot">SlopBox kan ikkje starte telefonen på nytt.</string>
+</resources>

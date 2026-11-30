@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_browse.xml. -->
+<resources>
+    <string name="browse_database">Gagnagrunnur</string>
+    <string name="browse_loading">Hleð…</string>
+    <string name="browse_no_db_menus">Engir gagnagrunnsvalmyndir fundust.</string>
+    <string name="browse_no_tracks">Engin lög.</string>
+    <string name="browse_all_tracks">[Öll lög]</string>
+    <string name="browse_random">[Handahóf]</string>
+    <string name="browse_op_contains">inniheldur</string>
+    <string name="browse_op_begins">byrjar á</string>
+    <string name="browse_op_ends">endar á</string>
+    <string name="browse_op_greater">stærra en</string>
+    <string name="browse_op_from">frá</string>
+    <string name="browse_op_less">minna en</string>
+    <string name="browse_op_up_to">upp að</string>
+    <string name="browse_op_is">er</string>
+    <string name="browse_ask_prompt">%1$s %2$s:</string>
+    <string name="browse_ok">Í lagi</string>
+    <string name="browse_db_empty">Gagnagrunnurinn er tómur.</string>
+    <string name="browse_choose_folder_first">Veldu tónlistarmöppu fyrst</string>
+    <string name="browse_initialize_now">Frumstilla núna</string>
+    <string name="browse_initialize_sub">Lesa allar skrár aftur</string>
+    <string name="browse_update_sub">Lesa nýjar og breyttar skrár</string>
+    <string name="browse_min_stars">Lágmarksstjörnur</string>
+    <string name="browse_skip_rated">Sleppa metnum lögum</string>
+    <string name="browse_next_after_rating">Næsta lag eftir mat</string>
+    <string name="browse_album_art">Plötuumslag</string>
+    <string name="browse_cue_track_performer">%1$02d. %2$s</string>
+    <string name="browse_sort_playlists">Raða lagalistum</string>
+    <string name="browse_choose_folder_first_dot">Veldu tónlistarmöppuna fyrst.</string>
+    <string name="browse_playlists_need_folder">Til að vista lagalista skaltu velja tónlistarmöppuna aftur (%1$s).</string>
+    <string name="browse_cant_save">Ekki tókst að vista: veldu tónlistarmöppuna aftur til að leyfa skrif.</string>
+    <string name="browse_cant_write">Ekki tókst að skrifa lagalistann: veldu tónlistarmöppuna aftur til að leyfa skrif.</string>
+    <string name="browse_sort_playlist">Raða lagalista</string>
+    <string name="browse_sort_changed">Lagalistanum var breytt meðan á röðun stóð; reyndu aftur.</string>
+    <string name="browse_sorting">Raða…</string>
+    <string name="browse_elapsed">Liðið: %1$s / %2$s</string>
+    <string name="browse_remaining">Eftir: %s</string>
+    <string name="browse_track_of">Lag %1$d af %2$d</string>
+    <string name="browse_files">Skrár</string>
+    <string name="browse_pick_folder">Veldu möppuna sem geymir tónlistina þína.</string>
+    <string name="browse_choose_folder">Velja tónlistarmöppu</string>
+    <string name="browse_change_folder">Breyta tónlistarmöppu</string>
+    <string name="browse_music">Tónlist</string>
+    <string name="browse_cue_title">Heiti: %s</string>
+    <string name="browse_cue_artist">Listamaður: %s</string>
+    <string name="browse_cue_track">%1$02d. %2$s - %3$s</string>
+    <string name="browse_playlist_title">Lagalisti (%d)</string>
+    <string name="browse_playlist_empty">Lagalistinn er tómur.</string>
+    <string name="browse_removed">Fjarlægt: %s</string>
+    <string name="browse_undo">AFTURKALLA</string>
+    <string name="browse_quick_screen">Flýtiskjár</string>
+    <plurals name="browse_tracks_in_db">
+        <item quantity="one">%d lag í gagnagrunninum.</item>
+        <item quantity="other">%d lög í gagnagrunninum.</item>
+    </plurals>
+    <string name="browse_building_database">Byggi gagnagrunn... %1$d fundust</string>
+</resources>

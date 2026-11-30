@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_settings.xml. -->
+<resources>
+    <string name="settings_off">Apagat</string>
+    <string name="settings_on">Actiu</string>
+    <string name="settings_swipe_tracks">Llisca la portada per canviar de pista</string>
+    <string name="settings_swipe_playlist">Llisca cap amunt per a la llista de reproducció</string>
+    <string name="settings_double_tap">Toc doble per reproduir/pausar</string>
+    <string name="settings_long_press">Pulsació llarga per al menú de context</string>
+    <string name="settings_edge_volume">Volum a la vora dreta</string>
+    <string name="settings_haptics">Resposta tàctil</string>
+    <string name="settings_art_accent">Colors de la portada a la pantalla de reproducció</string>
+    <string name="settings_flat">Estil pla</string>
+    <string name="settings_text_size">Mida del text</string>
+    <string name="settings_size_small">Petita</string>
+    <string name="settings_size_normal">Normal</string>
+    <string name="settings_size_large">Gran</string>
+    <string name="settings_size_huge">Enorme</string>
+    <string name="settings_bottom_nav">Navegació a baix</string>
+    <string name="settings_rater_skip_rated">Puntuador: omet les pistes puntuades</string>
+    <string name="settings_rater_next">Puntuador: pista següent després de puntuar</string>
+    <string name="settings_min_stars">Estrelles mínimes</string>
+    <string name="settings_stars_1">★1</string>
+    <string name="settings_stars_2">★2</string>
+    <string name="settings_stars_3">★3</string>
+    <string name="settings_stars_4">★4</string>
+    <string name="settings_stars_5">★5</string>
+    <string name="settings_play_unrated">Reprodueix les pistes sense puntuar</string>
+    <string name="settings_now_playing_gestures">Gestos de reproducció</string>
+    <string name="settings_ok">D\'acord</string>
+    <string name="settings_cant_save">No s\'ha pogut desar</string>
+    <string name="settings_cant_read">No s\'ha pogut llegir aquest fitxer</string>
+    <string name="settings_choose_music_folder">Trieu primer la carpeta de música.</string>
+    <string name="settings_choose_music_folder_scan">Trieu primer la carpeta de música (%1$s).</string>
+    <string name="settings_not_available">%1$s: encara no disponible a SlopBox.</string>
+    <string name="settings_not_editable">%1$s: aquest tipus d\'opció encara no es pot editar a SlopBox.</string>
+    <string name="settings_not_used_yet">SlopBox encara no ho usa; es desa amb les vostres opcions.</string>
+    <string name="settings_phone_language">Idioma del telèfon</string>
+    <string name="settings_language_not_in_rockbox">Rockbox no la té: anglès</string>
+    <string name="settings_other_theme_file">Un altre fitxer de tema…</string>
+    <string name="settings_info_title">Informació de SlopBox</string>
+    <string name="settings_about_title">Quant a SlopBox</string>
+    <string name="settings_about_version">SlopBox %1$s</string>
+    <string name="settings_about_what">Un reproductor de música per a Android construït sobre els còdecs, el processament de so i les opcions del mateix Rockbox.</string>
+    <string name="settings_about_derivative">SlopBox és una obra derivada (una bifurcació) de Rockbox, el programari lliure per a reproductors d\'àudio digitals (www.rockbox.org). No l\'ha fet, avalat ni donat suport el projecte Rockbox; no els comuniqueu els problemes de SlopBox.</string>
+    <string name="settings_about_maintainer">Mantenidor: %1$s\nCodi font: %2$s</string>
+    <string name="settings_about_built_on">Construït sobre la revisió %1$s del codi font de Rockbox. Rockbox té drets d\'autor dels seus molts col·laboradors (vegeu %2$s); els avisos de drets d\'autor es conserven al codi font.</string>
+    <string name="settings_about_look">Aspecte: segons el tema cabbiev2 de Johannes Voggenthaler, Apoo Maha, Marc Guay, Alex Vanderpol, Jerry Lange, Keith Perri, Mark Fawcus i Marianne Arnold, basat en Cabbie de Yohann Misquitta; icones segons el conjunt Tango.</string>
+    <string name="settings_file_missing">(falta %1$s)</string>
+    <string name="settings_battery_charging">Bateria: carregant (%1$d%%)</string>
+    <string name="settings_battery">Bateria: %1$d%%</string>
+    <string name="settings_battery_na">Bateria n/d</string>
+    <string name="settings_min_stars_plus">★%1$d+</string>
+    <string name="settings_min_stars_and_unrated">★%1$d+ i sense puntuar</string>
+    <string name="settings_unknown_file">desconegut</string>
+</resources>

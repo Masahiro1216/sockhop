@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_settings.xml. -->
+<resources>
+    <string name="settings_off">Vypnuté</string>
+    <string name="settings_on">Zapnuté</string>
+    <string name="settings_swipe_tracks">Zmena stopy potiahnutím obalu</string>
+    <string name="settings_swipe_playlist">Plejlist potiahnutím nahor</string>
+    <string name="settings_double_tap">Dvojité klepnutie na prehrať/pauza</string>
+    <string name="settings_long_press">Dlhé stlačenie pre kontextovú ponuku</string>
+    <string name="settings_edge_volume">Hlasitosť na pravom okraji</string>
+    <string name="settings_haptics">Haptická odozva</string>
+    <string name="settings_art_accent">Farby obalu albumu na obrazovke prehrávania</string>
+    <string name="settings_flat">Plochý štýl</string>
+    <string name="settings_text_size">Veľkosť textu</string>
+    <string name="settings_size_small">Malá</string>
+    <string name="settings_size_normal">Normálna</string>
+    <string name="settings_size_large">Veľká</string>
+    <string name="settings_size_huge">Obrovská</string>
+    <string name="settings_bottom_nav">Navigácia dole</string>
+    <string name="settings_rater_skip_rated">Hodnotenie: preskakovať hodnotené stopy</string>
+    <string name="settings_rater_next">Hodnotenie: nasledujúca stopa po hodnotení</string>
+    <string name="settings_min_stars">Minimum hviezdičiek</string>
+    <string name="settings_stars_1">★1</string>
+    <string name="settings_stars_2">★2</string>
+    <string name="settings_stars_3">★3</string>
+    <string name="settings_stars_4">★4</string>
+    <string name="settings_stars_5">★5</string>
+    <string name="settings_play_unrated">Prehrávať nehodnotené stopy</string>
+    <string name="settings_now_playing_gestures">Gestá pri prehrávaní</string>
+    <string name="settings_ok">OK</string>
+    <string name="settings_cant_save">Nepodarilo sa uložiť</string>
+    <string name="settings_cant_read">Tento súbor sa nepodarilo prečítať</string>
+    <string name="settings_choose_music_folder">Najprv vyberte priečinok s hudbou.</string>
+    <string name="settings_choose_music_folder_scan">Najprv vyberte priečinok s hudbou (%1$s).</string>
+    <string name="settings_not_available">%1$s: v SlopBox zatiaľ nie je k dispozícii.</string>
+    <string name="settings_not_editable">%1$s: tento druh nastavenia sa v SlopBox zatiaľ nedá upravovať.</string>
+    <string name="settings_not_used_yet">SlopBox ho zatiaľ nepoužíva; ukladá sa spolu s nastaveniami.</string>
+    <string name="settings_phone_language">Jazyk telefónu</string>
+    <string name="settings_language_not_in_rockbox">Rockbox ho nemá: angličtina</string>
+    <string name="settings_other_theme_file">Iný súbor motívu…</string>
+    <string name="settings_info_title">Informácie o SlopBox</string>
+    <string name="settings_about_title">O aplikácii SlopBox</string>
+    <string name="settings_about_version">SlopBox %1$s</string>
+    <string name="settings_about_what">Hudobný prehrávač pre Android postavený na kodekoch, spracovaní zvuku a nastaveniach z Rockboxu.</string>
+    <string name="settings_about_derivative">SlopBox je odvodené dielo (fork) Rockboxu, open source firmvéru pre digitálne audio prehrávače (www.rockbox.org). Projekt Rockbox ho nevytvoril, neschvaľuje ani nepodporuje; problémy so SlopBox mu prosím nehláste.</string>
+    <string name="settings_about_maintainer">Správca: %1$s\nZdrojový kód: %2$s</string>
+    <string name="settings_about_built_on">Postavené na zdrojovom kóde Rockboxu, revízia %1$s. Autorské práva k Rockboxu majú jeho početní prispievatelia (pozri %2$s); ich oznámenia o autorských právach sú zachované v zdrojovom kóde.</string>
+    <string name="settings_about_look">Vzhľad: podľa motívu cabbiev2 od Johannesa Voggenthalera, Apoo Mahy, Marca Guaya, Alexa Vanderpola, Jerryho Langea, Keitha Perriho, Marka Fawcusa a Marianne Arnold, založeného na Cabbie od Yohanna Misquitu; ikony podľa sady Tango.</string>
+    <string name="settings_file_missing">(%1$s chýba)</string>
+    <string name="settings_battery_charging">Batéria: nabíja sa (%1$d%%)</string>
+    <string name="settings_battery">Batéria: %1$d%%</string>
+    <string name="settings_battery_na">Batéria nedostupná</string>
+    <string name="settings_min_stars_plus">★%1$d+</string>
+    <string name="settings_min_stars_and_unrated">★%1$d+ &amp; nehodnotené</string>
+    <string name="settings_unknown_file">neznámy</string>
+</resources>

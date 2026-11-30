@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_browse.xml. -->
+<resources>
+    <string name="browse_database">डेटाबेस</string>
+    <string name="browse_loading">लोड हो रहा है…</string>
+    <string name="browse_no_db_menus">कोई डेटाबेस मेनू नहीं मिला।</string>
+    <string name="browse_no_tracks">कोई ट्रैक नहीं।</string>
+    <string name="browse_all_tracks">[सभी ट्रैक]</string>
+    <string name="browse_random">[रैंडम]</string>
+    <string name="browse_op_contains">में शामिल है</string>
+    <string name="browse_op_begins">से शुरू होता है</string>
+    <string name="browse_op_ends">पर खत्म होता है</string>
+    <string name="browse_op_greater">से अधिक</string>
+    <string name="browse_op_from">से</string>
+    <string name="browse_op_less">से कम</string>
+    <string name="browse_op_up_to">तक</string>
+    <string name="browse_op_is">है</string>
+    <string name="browse_ask_prompt">%1$s %2$s:</string>
+    <string name="browse_ok">ठीक है</string>
+    <string name="browse_db_empty">डेटाबेस खाली है।</string>
+    <string name="browse_choose_folder_first">पहले संगीत फ़ोल्डर चुनें</string>
+    <string name="browse_initialize_now">अभी इनिशियलाइज़ करें</string>
+    <string name="browse_initialize_sub">हर फ़ाइल दोबारा पढ़ें</string>
+    <string name="browse_update_sub">नई और बदली हुई फ़ाइलें पढ़ें</string>
+    <string name="browse_min_stars">न्यूनतम स्टार</string>
+    <string name="browse_skip_rated">रेटिंग वाले ट्रैक छोड़ें</string>
+    <string name="browse_next_after_rating">रेटिंग के बाद अगला ट्रैक</string>
+    <string name="browse_album_art">एल्बम आर्ट</string>
+    <string name="browse_cue_track_performer">%1$02d. %2$s</string>
+    <string name="browse_sort_playlists">प्लेलिस्ट क्रमबद्ध करें</string>
+    <string name="browse_choose_folder_first_dot">पहले संगीत फ़ोल्डर चुनें।</string>
+    <string name="browse_playlists_need_folder">प्लेलिस्ट सहेजने के लिए संगीत फ़ोल्डर दोबारा चुनें (%1$s)।</string>
+    <string name="browse_cant_save">सहेज नहीं सकते: लिखने की अनुमति देने के लिए संगीत फ़ोल्डर दोबारा चुनें।</string>
+    <string name="browse_cant_write">प्लेलिस्ट नहीं लिख सकते: लिखने की अनुमति देने के लिए संगीत फ़ोल्डर दोबारा चुनें।</string>
+    <string name="browse_sort_playlist">प्लेलिस्ट क्रमबद्ध करें</string>
+    <string name="browse_sort_changed">क्रमबद्ध करते समय प्लेलिस्ट बदल गई; फिर कोशिश करें।</string>
+    <string name="browse_sorting">क्रमबद्ध हो रहा है…</string>
+    <string name="browse_elapsed">बीता हुआ: %1$s / %2$s</string>
+    <string name="browse_remaining">शेष: %s</string>
+    <string name="browse_track_of">ट्रैक %1$d / %2$d</string>
+    <string name="browse_files">फ़ाइलें</string>
+    <string name="browse_pick_folder">वह फ़ोल्डर चुनें जिसमें आपका संगीत है।</string>
+    <string name="browse_choose_folder">संगीत फ़ोल्डर चुनें</string>
+    <string name="browse_change_folder">संगीत फ़ोल्डर बदलें</string>
+    <string name="browse_music">संगीत</string>
+    <string name="browse_cue_title">शीर्षक: %s</string>
+    <string name="browse_cue_artist">कलाकार: %s</string>
+    <string name="browse_cue_track">%1$02d. %2$s - %3$s</string>
+    <string name="browse_playlist_title">प्लेलिस्ट (%d)</string>
+    <string name="browse_playlist_empty">प्लेलिस्ट खाली है।</string>
+    <string name="browse_removed">%s हटाया गया</string>
+    <string name="browse_undo">पूर्ववत करें</string>
+    <string name="browse_quick_screen">क्विक स्क्रीन</string>
+    <plurals name="browse_tracks_in_db">
+        <item quantity="one">डेटाबेस में %d ट्रैक।</item>
+        <item quantity="other">डेटाबेस में %d ट्रैक।</item>
+    </plurals>
+    <string name="browse_building_database">डेटाबेस बन रहा है... %1$d मिले</string>
+</resources>

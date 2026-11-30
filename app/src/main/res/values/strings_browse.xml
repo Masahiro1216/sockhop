@@ -22,7 +22,6 @@
     <string name="browse_choose_folder_first">Choose music folder first</string>
     <string name="browse_initialize_now">Initialize Now</string>
     <string name="browse_initialize_sub">Re-read every file</string>
-    <string name="browse_update_now">Update Now</string>
     <string name="browse_update_sub">Read new and changed files</string>
     <string name="browse_min_stars">Minimum Stars</string>
     <string name="browse_skip_rated">Skip Rated Tracks</string>
@@ -32,7 +31,7 @@
     <string name="browse_cue_track_performer">%1$02d. %2$s</string>
     <string name="browse_sort_playlists">Sort Playlists</string>
     <string name="browse_choose_folder_first_dot">Choose the music folder first.</string>
-    <string name="browse_playlists_need_folder">To save playlists, choose the music folder again (Settings › General Settings › Database › Select directories to scan).</string>
+    <string name="browse_playlists_need_folder">To save playlists, choose the music folder again (%1$s).</string>
     <string name="browse_cant_save">Can\'t save: choose the music folder again to allow writing.</string>
     <string name="browse_cant_write">Can\'t write the playlist: choose the music folder again to allow writing.</string>
     <string name="browse_sort_playlist">Sort Playlist</string>

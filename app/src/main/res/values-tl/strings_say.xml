@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_say.xml. -->
+<resources>
+    <string name="say_volume">Volume</string>
+    <string name="say_quick_screen">Quick Screen</string>
+    <string name="say_progress">Posisyon</string>
+    <string name="say_set_a">Itakda ang A</string>
+    <string name="say_set_b">Itakda ang B</string>
+    <string name="say_clear_a_b">I-clear ang A-B</string>
+    <string name="say_decrease">Bawasan</string>
+    <string name="say_increase">Dagdagan</string>
+    <string name="say_big_decrease">Malaking hakbang pababa</string>
+    <string name="say_big_increase">Malaking hakbang pataas</string>
+    <string name="say_change_mode">Palitan ang mode</string>
+    <string name="say_reset">I-reset</string>
+    <string name="say_menu">Menu</string>
+    <string name="say_previous_or_restart">Nakaraang track o ulitin</string>
+    <string name="say_scroll_back">Mag-scroll pabalik</string>
+    <string name="say_scroll_ahead">Mag-scroll pasulong</string>
+    <string name="say_volume_up">Lakasan ang volume</string>
+    <string name="say_volume_down">Hinaan ang volume</string>
+    <string name="say_hours_or_minutes">Magpalit sa pagitan ng oras at minuto</string>
+    <string name="say_set_alarm">Itakda ang alarm</string>
+    <string name="say_not_used">hindi pa ginagamit</string>
+    <string name="say_type_folder">folder</string>
+    <string name="say_type_audio">audio</string>
+    <string name="say_type_playlist">playlist</string>
+    <string name="say_red">Pula</string>
+    <string name="say_green">Berde</string>
+    <string name="say_blue">Asul</string>
+    <string name="say_of">%1$s sa %2$s</string>
+    <plurals name="say_stars">
+        <item quantity="one">%d bituin</item>
+        <item quantity="other">%d na bituin</item>
+    </plurals>
+</resources>

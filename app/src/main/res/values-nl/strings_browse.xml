@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_browse.xml. -->
+<resources>
+    <string name="browse_database">Databank</string>
+    <string name="browse_loading">Laden…</string>
+    <string name="browse_no_db_menus">Geen databankmenu\'s gevonden.</string>
+    <string name="browse_no_tracks">Geen nummers.</string>
+    <string name="browse_all_tracks">[Alle nummers]</string>
+    <string name="browse_random">[Willekeurig]</string>
+    <string name="browse_op_contains">bevat</string>
+    <string name="browse_op_begins">begint met</string>
+    <string name="browse_op_ends">eindigt op</string>
+    <string name="browse_op_greater">groter dan</string>
+    <string name="browse_op_from">vanaf</string>
+    <string name="browse_op_less">kleiner dan</string>
+    <string name="browse_op_up_to">tot</string>
+    <string name="browse_op_is">is</string>
+    <string name="browse_ask_prompt">%1$s %2$s:</string>
+    <string name="browse_ok">OK</string>
+    <string name="browse_db_empty">De databank is leeg.</string>
+    <string name="browse_choose_folder_first">Kies eerst de muziekmap</string>
+    <string name="browse_initialize_now">Nu initialiseren</string>
+    <string name="browse_initialize_sub">Alle bestanden opnieuw lezen</string>
+    <string name="browse_update_sub">Nieuwe en gewijzigde bestanden lezen</string>
+    <string name="browse_min_stars">Minimum aantal sterren</string>
+    <string name="browse_skip_rated">Beoordeelde nummers overslaan</string>
+    <string name="browse_next_after_rating">Volgend nummer na beoordeling</string>
+    <string name="browse_album_art">Albumhoes</string>
+    <string name="browse_cue_track_performer">%1$02d. %2$s</string>
+    <string name="browse_sort_playlists">Afspeellijsten sorteren</string>
+    <string name="browse_choose_folder_first_dot">Kies eerst de muziekmap.</string>
+    <string name="browse_playlists_need_folder">Kies de muziekmap opnieuw om afspeellijsten op te slaan (%1$s).</string>
+    <string name="browse_cant_save">Opslaan lukt niet: kies de muziekmap opnieuw om schrijven toe te staan.</string>
+    <string name="browse_cant_write">De afspeellijst kan niet worden geschreven: kies de muziekmap opnieuw om schrijven toe te staan.</string>
+    <string name="browse_sort_playlist">Afspeellijst sorteren</string>
+    <string name="browse_sort_changed">De afspeellijst is tijdens het sorteren gewijzigd; probeer het opnieuw.</string>
+    <string name="browse_sorting">Sorteren…</string>
+    <string name="browse_elapsed">Verstreken: %1$s / %2$s</string>
+    <string name="browse_remaining">Resterend: %s</string>
+    <string name="browse_track_of">Nummer %1$d van %2$d</string>
+    <string name="browse_files">Bestanden</string>
+    <string name="browse_pick_folder">Kies de map met je muziek.</string>
+    <string name="browse_choose_folder">Muziekmap kiezen</string>
+    <string name="browse_change_folder">Muziekmap wijzigen</string>
+    <string name="browse_music">Muziek</string>
+    <string name="browse_cue_title">Titel: %s</string>
+    <string name="browse_cue_artist">Artiest: %s</string>
+    <string name="browse_cue_track">%1$02d. %2$s - %3$s</string>
+    <string name="browse_playlist_title">Afspeellijst (%d)</string>
+    <string name="browse_playlist_empty">De afspeellijst is leeg.</string>
+    <string name="browse_removed">%s verwijderd</string>
+    <string name="browse_undo">ONGEDAAN MAKEN</string>
+    <string name="browse_quick_screen">Snelscherm</string>
+    <plurals name="browse_tracks_in_db">
+        <item quantity="one">%d nummer in de databank.</item>
+        <item quantity="other">%d nummers in de databank.</item>
+    </plurals>
+    <string name="browse_building_database">Databank opbouwen... %1$d gevonden</string>
+</resources>

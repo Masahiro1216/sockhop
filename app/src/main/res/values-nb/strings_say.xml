@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_say.xml. -->
+<resources>
+    <string name="say_volume">Volum</string>
+    <string name="say_quick_screen">Hurtigskjerm</string>
+    <string name="say_progress">Posisjon</string>
+    <string name="say_set_a">Sett A</string>
+    <string name="say_set_b">Sett B</string>
+    <string name="say_clear_a_b">Tøm A-B</string>
+    <string name="say_decrease">Reduser</string>
+    <string name="say_increase">Øk</string>
+    <string name="say_big_decrease">Stort steg ned</string>
+    <string name="say_big_increase">Stort steg opp</string>
+    <string name="say_change_mode">Bytt modus</string>
+    <string name="say_reset">Tilbakestill</string>
+    <string name="say_menu">Meny</string>
+    <string name="say_previous_or_restart">Forrige spor eller start på nytt</string>
+    <string name="say_scroll_back">Rull tilbake</string>
+    <string name="say_scroll_ahead">Rull fremover</string>
+    <string name="say_volume_up">Volum opp</string>
+    <string name="say_volume_down">Volum ned</string>
+    <string name="say_hours_or_minutes">Bytt mellom timer og minutter</string>
+    <string name="say_set_alarm">Still alarm</string>
+    <string name="say_not_used">ikke i bruk ennå</string>
+    <string name="say_type_folder">mappe</string>
+    <string name="say_type_audio">lyd</string>
+    <string name="say_type_playlist">spilleliste</string>
+    <string name="say_red">Rød</string>
+    <string name="say_green">Grønn</string>
+    <string name="say_blue">Blå</string>
+    <string name="say_of">%1$s av %2$s</string>
+    <plurals name="say_stars">
+        <item quantity="one">%d stjerne</item>
+        <item quantity="other">%d stjerner</item>
+    </plurals>
+</resources>

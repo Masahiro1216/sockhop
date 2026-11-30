@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_browse.xml. -->
+<resources>
+    <string name="browse_database">Biblioteka</string>
+    <string name="browse_loading">Wczytuję…</string>
+    <string name="browse_no_db_menus">Nie znaleziono menu biblioteki.</string>
+    <string name="browse_no_tracks">Brak utworów.</string>
+    <string name="browse_all_tracks">[Wszystkie utwory]</string>
+    <string name="browse_random">[Losowo]</string>
+    <string name="browse_op_contains">zawiera</string>
+    <string name="browse_op_begins">zaczyna się od</string>
+    <string name="browse_op_ends">kończy się na</string>
+    <string name="browse_op_greater">większe niż</string>
+    <string name="browse_op_from">od</string>
+    <string name="browse_op_less">mniejsze niż</string>
+    <string name="browse_op_up_to">do</string>
+    <string name="browse_op_is">to</string>
+    <string name="browse_ask_prompt">%1$s %2$s:</string>
+    <string name="browse_ok">OK</string>
+    <string name="browse_db_empty">Biblioteka jest pusta.</string>
+    <string name="browse_choose_folder_first">Najpierw wybierz katalog z muzyką</string>
+    <string name="browse_initialize_now">Zainicjuj teraz</string>
+    <string name="browse_initialize_sub">Wczytaj ponownie wszystkie pliki</string>
+    <string name="browse_update_sub">Wczytaj nowe i zmienione pliki</string>
+    <string name="browse_min_stars">Minimum gwiazdek</string>
+    <string name="browse_skip_rated">Pomijaj ocenione utwory</string>
+    <string name="browse_next_after_rating">Następny utwór po ocenie</string>
+    <string name="browse_album_art">Okładka albumu</string>
+    <string name="browse_cue_track_performer">%1$02d. %2$s</string>
+    <string name="browse_sort_playlists">Sortuj listy odtwarzania</string>
+    <string name="browse_choose_folder_first_dot">Najpierw wybierz katalog z muzyką.</string>
+    <string name="browse_playlists_need_folder">Aby zapisywać listy odtwarzania, wybierz katalog z muzyką ponownie (%1$s).</string>
+    <string name="browse_cant_save">Nie można zapisać: wybierz katalog z muzyką ponownie, aby zezwolić na zapis.</string>
+    <string name="browse_cant_write">Nie można zapisać listy odtwarzania: wybierz katalog z muzyką ponownie, aby zezwolić na zapis.</string>
+    <string name="browse_sort_playlist">Sortuj listę odtwarzania</string>
+    <string name="browse_sort_changed">Lista odtwarzania zmieniła się podczas sortowania; spróbuj ponownie.</string>
+    <string name="browse_sorting">Sortuję…</string>
+    <string name="browse_elapsed">Upłynęło: %1$s / %2$s</string>
+    <string name="browse_remaining">Pozostało: %s</string>
+    <string name="browse_track_of">Utwór %1$d z %2$d</string>
+    <string name="browse_files">Pliki</string>
+    <string name="browse_pick_folder">Wybierz katalog, w którym jest twoja muzyka.</string>
+    <string name="browse_choose_folder">Wybierz katalog z muzyką</string>
+    <string name="browse_change_folder">Zmień katalog z muzyką</string>
+    <string name="browse_music">Muzyka</string>
+    <string name="browse_cue_title">Tytuł: %s</string>
+    <string name="browse_cue_artist">Wykonawca: %s</string>
+    <string name="browse_cue_track">%1$02d. %2$s - %3$s</string>
+    <string name="browse_playlist_title">Lista odtwarzania (%d)</string>
+    <string name="browse_playlist_empty">Lista odtwarzania jest pusta.</string>
+    <string name="browse_removed">Usunięto: %s</string>
+    <string name="browse_undo">COFNIJ</string>
+    <string name="browse_quick_screen">Szybki ekran</string>
+    <plurals name="browse_tracks_in_db">
+        <item quantity="one">%d utwór w bibliotece.</item>
+        <item quantity="few">%d utwory w bibliotece.</item>
+        <item quantity="many">%d utworów w bibliotece.</item>
+        <item quantity="other">%d utworu w bibliotece.</item>
+    </plurals>
+    <string name="browse_building_database">Tworzę bibliotekę... znaleziono: %1$d</string>
+</resources>

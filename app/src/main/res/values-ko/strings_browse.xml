@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_browse.xml. -->
+<resources>
+    <string name="browse_database">데이터베이스</string>
+    <string name="browse_loading">로딩 중…</string>
+    <string name="browse_no_db_menus">데이터베이스 메뉴가 없습니다.</string>
+    <string name="browse_no_tracks">트랙이 없습니다.</string>
+    <string name="browse_all_tracks">[모든 트랙]</string>
+    <string name="browse_random">[무작위]</string>
+    <string name="browse_op_contains">포함</string>
+    <string name="browse_op_begins">시작</string>
+    <string name="browse_op_ends">끝</string>
+    <string name="browse_op_greater">초과</string>
+    <string name="browse_op_from">이상</string>
+    <string name="browse_op_less">미만</string>
+    <string name="browse_op_up_to">이하</string>
+    <string name="browse_op_is">일치</string>
+    <string name="browse_ask_prompt">%1$s %2$s:</string>
+    <string name="browse_ok">확인</string>
+    <string name="browse_db_empty">데이터베이스가 비어 있습니다.</string>
+    <string name="browse_choose_folder_first">먼저 음악 폴더를 선택하세요</string>
+    <string name="browse_initialize_now">지금 초기화</string>
+    <string name="browse_initialize_sub">모든 파일 다시 읽기</string>
+    <string name="browse_update_sub">새 파일과 변경된 파일 읽기</string>
+    <string name="browse_min_stars">최소 별점</string>
+    <string name="browse_skip_rated">평가한 트랙 건너뛰기</string>
+    <string name="browse_next_after_rating">평가 후 다음 트랙</string>
+    <string name="browse_album_art">앨범 아트</string>
+    <string name="browse_cue_track_performer">%1$02d. %2$s</string>
+    <string name="browse_sort_playlists">재생목록 정렬</string>
+    <string name="browse_choose_folder_first_dot">먼저 음악 폴더를 선택하세요.</string>
+    <string name="browse_playlists_need_folder">재생목록을 저장하려면 음악 폴더를 다시 선택하세요 (%1$s).</string>
+    <string name="browse_cant_save">저장할 수 없음: 쓰기를 허용하려면 음악 폴더를 다시 선택하세요.</string>
+    <string name="browse_cant_write">재생목록을 쓸 수 없음: 쓰기를 허용하려면 음악 폴더를 다시 선택하세요.</string>
+    <string name="browse_sort_playlist">재생목록 정렬</string>
+    <string name="browse_sort_changed">정렬하는 동안 재생목록이 변경되었습니다. 다시 시도하세요.</string>
+    <string name="browse_sorting">정렬 중…</string>
+    <string name="browse_elapsed">경과: %1$s / %2$s</string>
+    <string name="browse_remaining">남음: %s</string>
+    <string name="browse_track_of">트랙 %1$d / %2$d</string>
+    <string name="browse_files">파일</string>
+    <string name="browse_pick_folder">음악이 들어 있는 폴더를 선택하세요.</string>
+    <string name="browse_choose_folder">음악 폴더 선택</string>
+    <string name="browse_change_folder">음악 폴더 변경</string>
+    <string name="browse_music">음악</string>
+    <string name="browse_cue_title">제목: %s</string>
+    <string name="browse_cue_artist">아티스트: %s</string>
+    <string name="browse_cue_track">%1$02d. %2$s - %3$s</string>
+    <string name="browse_playlist_title">재생목록 (%d)</string>
+    <string name="browse_playlist_empty">재생목록이 비어 있습니다.</string>
+    <string name="browse_removed">%s 제거됨</string>
+    <string name="browse_undo">실행 취소</string>
+    <string name="browse_quick_screen">퀵 스크린</string>
+    <plurals name="browse_tracks_in_db">
+        <item quantity="other">데이터베이스에 트랙 %d개.</item>
+    </plurals>
+    <string name="browse_building_database">데이터베이스 구축 중... %1$d개 발견</string>
+</resources>

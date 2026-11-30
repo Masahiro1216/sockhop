@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_browse.xml. -->
+<resources>
+    <string name="browse_database">Database</string>
+    <string name="browse_loading">Laster…</string>
+    <string name="browse_no_db_menus">Fant ingen databasemenyer.</string>
+    <string name="browse_no_tracks">Ingen spor.</string>
+    <string name="browse_all_tracks">[Alle spor]</string>
+    <string name="browse_random">[Tilfeldig]</string>
+    <string name="browse_op_contains">inneholder</string>
+    <string name="browse_op_begins">begynner med</string>
+    <string name="browse_op_ends">slutter med</string>
+    <string name="browse_op_greater">større enn</string>
+    <string name="browse_op_from">fra</string>
+    <string name="browse_op_less">mindre enn</string>
+    <string name="browse_op_up_to">opptil</string>
+    <string name="browse_op_is">er</string>
+    <string name="browse_ask_prompt">%1$s %2$s:</string>
+    <string name="browse_ok">OK</string>
+    <string name="browse_db_empty">Databasen er tom.</string>
+    <string name="browse_choose_folder_first">Velg musikkmappen først</string>
+    <string name="browse_initialize_now">Generer nå</string>
+    <string name="browse_initialize_sub">Les alle filer på nytt</string>
+    <string name="browse_update_sub">Les nye og endrede filer</string>
+    <string name="browse_min_stars">Minimum stjerner</string>
+    <string name="browse_skip_rated">Hopp over vurderte spor</string>
+    <string name="browse_next_after_rating">Neste spor etter vurdering</string>
+    <string name="browse_album_art">Albumcover</string>
+    <string name="browse_cue_track_performer">%1$02d. %2$s</string>
+    <string name="browse_sort_playlists">Sorter spillelister</string>
+    <string name="browse_choose_folder_first_dot">Velg musikkmappen først.</string>
+    <string name="browse_playlists_need_folder">Velg musikkmappen på nytt for å lagre spillelister (%1$s).</string>
+    <string name="browse_cant_save">Kan ikke lagre: velg musikkmappen på nytt for å tillate skriving.</string>
+    <string name="browse_cant_write">Kan ikke skrive spillelisten: velg musikkmappen på nytt for å tillate skriving.</string>
+    <string name="browse_sort_playlist">Sorter spilleliste</string>
+    <string name="browse_sort_changed">Spillelisten ble endret under sorteringen; prøv igjen.</string>
+    <string name="browse_sorting">Sorterer…</string>
+    <string name="browse_elapsed">Spilt: %1$s / %2$s</string>
+    <string name="browse_remaining">Gjenstår: %s</string>
+    <string name="browse_track_of">Spor %1$d av %2$d</string>
+    <string name="browse_files">Filer</string>
+    <string name="browse_pick_folder">Velg mappen som inneholder musikken din.</string>
+    <string name="browse_choose_folder">Velg musikkmappe</string>
+    <string name="browse_change_folder">Bytt musikkmappe</string>
+    <string name="browse_music">Musikk</string>
+    <string name="browse_cue_title">Tittel: %s</string>
+    <string name="browse_cue_artist">Artist: %s</string>
+    <string name="browse_cue_track">%1$02d. %2$s - %3$s</string>
+    <string name="browse_playlist_title">Spilleliste (%d)</string>
+    <string name="browse_playlist_empty">Spillelisten er tom.</string>
+    <string name="browse_removed">%s fjernet</string>
+    <string name="browse_undo">ANGRE</string>
+    <string name="browse_quick_screen">Hurtigskjerm</string>
+    <plurals name="browse_tracks_in_db">
+        <item quantity="one">%d spor i databasen.</item>
+        <item quantity="other">%d spor i databasen.</item>
+    </plurals>
+    <string name="browse_building_database">Bygger database... %1$d funnet</string>
+</resources>

@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_browse.xml. -->
+<resources>
+    <string name="browse_database">База података</string>
+    <string name="browse_loading">Учитавам…</string>
+    <string name="browse_no_db_menus">Нису пронађени менији базе података.</string>
+    <string name="browse_no_tracks">Нема нумера.</string>
+    <string name="browse_all_tracks">[Све нумере]</string>
+    <string name="browse_random">[Насумично]</string>
+    <string name="browse_op_contains">садржи</string>
+    <string name="browse_op_begins">почиње са</string>
+    <string name="browse_op_ends">завршава се на</string>
+    <string name="browse_op_greater">веће од</string>
+    <string name="browse_op_from">од</string>
+    <string name="browse_op_less">мање од</string>
+    <string name="browse_op_up_to">до</string>
+    <string name="browse_op_is">је</string>
+    <string name="browse_ask_prompt">%1$s %2$s:</string>
+    <string name="browse_ok">У реду</string>
+    <string name="browse_db_empty">База података је празна.</string>
+    <string name="browse_choose_folder_first">Прво изаберите директоријум са музиком</string>
+    <string name="browse_initialize_now">Иницијализуј одмах</string>
+    <string name="browse_initialize_sub">Поново прочитај све фајлове</string>
+    <string name="browse_update_sub">Прочитај нове и измењене фајлове</string>
+    <string name="browse_min_stars">Минимум звездица</string>
+    <string name="browse_skip_rated">Прескочи оцењене нумере</string>
+    <string name="browse_next_after_rating">Наредна нумера након оцењивања</string>
+    <string name="browse_album_art">Слика омота</string>
+    <string name="browse_cue_track_performer">%1$02d. %2$s</string>
+    <string name="browse_sort_playlists">Сортирај плејлисте</string>
+    <string name="browse_choose_folder_first_dot">Прво изаберите директоријум са музиком.</string>
+    <string name="browse_playlists_need_folder">Да бисте сачували плејлисте, поново изаберите директоријум са музиком (%1$s).</string>
+    <string name="browse_cant_save">Није могуће сачувати: поново изаберите директоријум са музиком да бисте омогућили упис.</string>
+    <string name="browse_cant_write">Није могуће уписати плејлисту: поново изаберите директоријум са музиком да бисте омогућили упис.</string>
+    <string name="browse_sort_playlist">Сортирај плејлисту</string>
+    <string name="browse_sort_changed">Плејлиста се променила током сортирања; покушајте поново.</string>
+    <string name="browse_sorting">Сортирам…</string>
+    <string name="browse_elapsed">Протекло: %1$s / %2$s</string>
+    <string name="browse_remaining">Преостало: %s</string>
+    <string name="browse_track_of">Нумера %1$d од %2$d</string>
+    <string name="browse_files">Фајлови</string>
+    <string name="browse_pick_folder">Изаберите директоријум у коме је ваша музика.</string>
+    <string name="browse_choose_folder">Изабери директоријум са музиком</string>
+    <string name="browse_change_folder">Промени директоријум са музиком</string>
+    <string name="browse_music">Музика</string>
+    <string name="browse_cue_title">Наслов: %s</string>
+    <string name="browse_cue_artist">Уметник: %s</string>
+    <string name="browse_cue_track">%1$02d. %2$s - %3$s</string>
+    <string name="browse_playlist_title">Плејлиста (%d)</string>
+    <string name="browse_playlist_empty">Плејлиста је празна.</string>
+    <string name="browse_removed">Уклоњено: %s</string>
+    <string name="browse_undo">ПОНИШТИ</string>
+    <string name="browse_quick_screen">Брзи екран</string>
+    <plurals name="browse_tracks_in_db">
+        <item quantity="one">%d нумера у бази података.</item>
+        <item quantity="few">%d нумере у бази података.</item>
+        <item quantity="other">%d нумера у бази података.</item>
+    </plurals>
+    <string name="browse_building_database">Градим базу података... пронађено: %1$d</string>
+</resources>

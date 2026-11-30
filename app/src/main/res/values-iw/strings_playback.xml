@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_playback.xml. -->
+<resources>
+    <string name="playback_now_playing_header">מתנגן עכשיו</string>
+    <string name="playback_nothing_playing">שום דבר לא מתנגן.\nהקישו כדי לעיין במוזיקה שלכם.</string>
+    <string name="playback_next_line">הבא: %1$s</string>
+    <string name="playback_next_track">השיר הבא:</string>
+    <string name="playback_album_art">עטיפת אלבום</string>
+    <string name="playback_track_of">%1$d מתוך %2$d</string>
+    <string name="playback_volume_of">עוצמת קול %1$d / %2$d</string>
+    <string name="playback_codec_line">%1$s kbit/s %2$s</string>
+    <string name="playback_layout_cabbie">Cabbie</string>
+    <string name="playback_layout_cabbie_about">המסך של cabbiev2: עטיפה, שורות השיר, כל הפקדים</string>
+    <string name="playback_layout_big_art">עטיפה גדולה</string>
+    <string name="playback_layout_big_art_about">עטיפה לרוחב המסך והשיר מעליה, על רקע מטושטש</string>
+    <string name="playback_layout_large">גדול</string>
+    <string name="playback_layout_large_about">בלי עטיפה; כתב גדול וכפתורים גדולים, לרכב או לחדר כושר</string>
+    <string name="playback_layout_minimal">מינימלי</string>
+    <string name="playback_layout_minimal_about">בלי עטיפה; השיר, הסרגל, דילוג והשמעה</string>
+    <string name="playback_layout_rater">מדרג</string>
+    <string name="playback_layout_rater_about">מינימלי, עם מקשים למתן 1 עד 5 כוכבים לשיר</string>
+    <string name="playback_sort_artist">אמן</string>
+    <string name="playback_sort_album_artist">אמן האלבום</string>
+    <string name="playback_sort_album">אלבום</string>
+    <string name="playback_sort_title">כותרת</string>
+    <string name="playback_sort_year">שנה</string>
+    <string name="playback_sort_file_path">נתיב קובץ</string>
+    <string name="playback_no_debug_screens">ל-SlopBox אין מסכי ניפוי שגיאות.</string>
+    <string name="playback_cant_reboot">SlopBox לא יכול לאתחל את הטלפון.</string>
+</resources>

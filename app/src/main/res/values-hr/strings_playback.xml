@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_playback.xml. -->
+<resources>
+    <string name="playback_now_playing_header">SADA SVIRA</string>
+    <string name="playback_nothing_playing">Ništa ne svira.\nDodirnite za pregled glazbe.</string>
+    <string name="playback_next_line">Sljedeća: %1$s</string>
+    <string name="playback_next_track">Sljedeća pjesma:</string>
+    <string name="playback_album_art">Omot albuma</string>
+    <string name="playback_track_of">%1$d od %2$d</string>
+    <string name="playback_volume_of">Glasnoća %1$d / %2$d</string>
+    <string name="playback_codec_line">%1$s kbit/s %2$s</string>
+    <string name="playback_layout_cabbie">Cabbie</string>
+    <string name="playback_layout_cabbie_about">zaslon cabbiev2: omot, retci pjesme, sve kontrole</string>
+    <string name="playback_layout_big_art">Veliki omot</string>
+    <string name="playback_layout_big_art_about">Omot preko cijelog zaslona s pjesmom iznad, na zamućenoj pozadini</string>
+    <string name="playback_layout_large">Veliko</string>
+    <string name="playback_layout_large_about">Bez omota; veliki tekst i velike tipke, za auto ili teretanu</string>
+    <string name="playback_layout_minimal">Minimalno</string>
+    <string name="playback_layout_minimal_about">Bez omota; pjesma, traka, preskakanje i sviranje</string>
+    <string name="playback_layout_rater">Ocjenjivač</string>
+    <string name="playback_layout_rater_about">Minimalno, s tipkama za ocjenu pjesme od 1 do 5 zvjezdica</string>
+    <string name="playback_sort_artist">Izvođač</string>
+    <string name="playback_sort_album_artist">Izvođač albuma</string>
+    <string name="playback_sort_album">Album</string>
+    <string name="playback_sort_title">Naslov</string>
+    <string name="playback_sort_year">Godina</string>
+    <string name="playback_sort_file_path">Putanja datoteke</string>
+    <string name="playback_no_debug_screens">SlopBox nema zaslone za otklanjanje pogrešaka.</string>
+    <string name="playback_cant_reboot">SlopBox ne može ponovno pokrenuti telefon.</string>
+</resources>

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_say.xml. -->
+<resources>
+    <string name="say_volume">Громкость</string>
+    <string name="say_quick_screen">Быстрый экран</string>
+    <string name="say_progress">Позиция</string>
+    <string name="say_set_a">Задать A</string>
+    <string name="say_set_b">Задать B</string>
+    <string name="say_clear_a_b">Сбросить A-B</string>
+    <string name="say_decrease">Уменьшить</string>
+    <string name="say_increase">Увеличить</string>
+    <string name="say_big_decrease">Большой шаг вниз</string>
+    <string name="say_big_increase">Большой шаг вверх</string>
+    <string name="say_change_mode">Сменить режим</string>
+    <string name="say_reset">Сбросить</string>
+    <string name="say_menu">Меню</string>
+    <string name="say_previous_or_restart">Предыдущий трек или сначала</string>
+    <string name="say_scroll_back">Прокрутить назад</string>
+    <string name="say_scroll_ahead">Прокрутить вперёд</string>
+    <string name="say_volume_up">Громче</string>
+    <string name="say_volume_down">Тише</string>
+    <string name="say_hours_or_minutes">Переключить часы и минуты</string>
+    <string name="say_set_alarm">Установить будильник</string>
+    <string name="say_not_used">пока не используется</string>
+    <string name="say_type_folder">папка</string>
+    <string name="say_type_audio">аудио</string>
+    <string name="say_type_playlist">список воспроизведения</string>
+    <string name="say_red">Красный</string>
+    <string name="say_green">Зелёный</string>
+    <string name="say_blue">Синий</string>
+    <string name="say_of">%1$s из %2$s</string>
+    <plurals name="say_stars">
+        <item quantity="one">%d звезда</item>
+        <item quantity="few">%d звезды</item>
+        <item quantity="many">%d звёзд</item>
+        <item quantity="other">%d звезды</item>
+    </plurals>
+</resources>

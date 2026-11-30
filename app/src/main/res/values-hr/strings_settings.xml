@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_settings.xml. -->
+<resources>
+    <string name="settings_off">Isključeno</string>
+    <string name="settings_on">Uključeno</string>
+    <string name="settings_swipe_tracks">Povlačenje po omotu mijenja pjesmu</string>
+    <string name="settings_swipe_playlist">Povlačenje prema gore za popis izvođenja</string>
+    <string name="settings_double_tap">Dvostruki dodir za sviranje/stanku</string>
+    <string name="settings_long_press">Dugi pritisak za kontekstualni izbornik</string>
+    <string name="settings_edge_volume">Glasnoća na desnom rubu</string>
+    <string name="settings_haptics">Haptička povratna informacija</string>
+    <string name="settings_art_accent">Boje omota albuma na ekranu sviranja</string>
+    <string name="settings_flat">Ravni stil</string>
+    <string name="settings_text_size">Veličina teksta</string>
+    <string name="settings_size_small">Mala</string>
+    <string name="settings_size_normal">Normalna</string>
+    <string name="settings_size_large">Velika</string>
+    <string name="settings_size_huge">Ogromna</string>
+    <string name="settings_bottom_nav">Navigacija pri dnu</string>
+    <string name="settings_rater_skip_rated">Ocjenjivač: preskoči ocijenjene pjesme</string>
+    <string name="settings_rater_next">Ocjenjivač: sljedeća pjesma nakon ocjenjivanja</string>
+    <string name="settings_min_stars">Najmanje zvjezdica</string>
+    <string name="settings_stars_1">★1</string>
+    <string name="settings_stars_2">★2</string>
+    <string name="settings_stars_3">★3</string>
+    <string name="settings_stars_4">★4</string>
+    <string name="settings_stars_5">★5</string>
+    <string name="settings_play_unrated">Sviraj neocijenjene pjesme</string>
+    <string name="settings_now_playing_gestures">Geste tijekom sviranja</string>
+    <string name="settings_ok">U redu</string>
+    <string name="settings_cant_save">Spremanje nije uspjelo</string>
+    <string name="settings_cant_read">Ta datoteka nije se mogla pročitati</string>
+    <string name="settings_choose_music_folder">Prvo odaberite mapu s glazbom.</string>
+    <string name="settings_choose_music_folder_scan">Prvo odaberite mapu s glazbom (%1$s).</string>
+    <string name="settings_not_available">%1$s: još nije dostupno u SlopBoxu.</string>
+    <string name="settings_not_editable">%1$s: ova vrsta postavke još se ne može uređivati u SlopBoxu.</string>
+    <string name="settings_not_used_yet">SlopBox je još ne koristi; sprema se s vašim postavkama.</string>
+    <string name="settings_phone_language">Jezik telefona</string>
+    <string name="settings_language_not_in_rockbox">Rockbox ga nema: engleski</string>
+    <string name="settings_other_theme_file">Druga datoteka teme…</string>
+    <string name="settings_info_title">Informacije o SlopBoxu</string>
+    <string name="settings_about_title">O SlopBoxu</string>
+    <string name="settings_about_version">SlopBox %1$s</string>
+    <string name="settings_about_what">Glazbeni player za Android izgrađen na Rockboxovim kodecima, obradi zvuka i postavkama.</string>
+    <string name="settings_about_derivative">SlopBox je izvedeno djelo (fork) Rockboxa, firmwarea otvorenog koda za digitalne audio playere (www.rockbox.org). Projekt Rockbox ga nije izradio, ne podupire ga niti pruža podršku za njega; molimo da im ne prijavljujete probleme sa SlopBoxom.</string>
+    <string name="settings_about_maintainer">Održavatelj: %1$s\nIzvorni kod: %2$s</string>
+    <string name="settings_about_built_on">Izgrađeno na izvornom kodu Rockboxa, revizija %1$s. Autorska prava za Rockbox imaju njegovi brojni suradnici (vidi %2$s); njihove obavijesti o autorskim pravima sačuvane su u izvornom kodu.</string>
+    <string name="settings_about_look">Izgled: prema temi cabbiev2 autora Johannesa Voggenthalera, Apoo Mahe, Marca Guaya, Alexa Vanderpola, Jerryja Langea, Keitha Perrija, Marka Fawcusa i Marianne Arnold, utemeljenoj na temi Cabbie autora Yohanna Misquite; ikone prema skupu Tango.</string>
+    <string name="settings_file_missing">(%1$s nedostaje)</string>
+    <string name="settings_battery_charging">Baterija: puni se (%1$d%%)</string>
+    <string name="settings_battery">Baterija: %1$d%%</string>
+    <string name="settings_battery_na">Baterija nedostupna</string>
+    <string name="settings_min_stars_plus">★%1$d+</string>
+    <string name="settings_min_stars_and_unrated">★%1$d+ &amp; neocijenjene</string>
+    <string name="settings_unknown_file">nepoznato</string>
+</resources>

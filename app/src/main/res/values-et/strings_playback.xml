@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_playback.xml. -->
+<resources>
+    <string name="playback_now_playing_header">PRAEGU MÄNGIB</string>
+    <string name="playback_nothing_playing">Midagi ei mängi.\nPuuduta, et muusikat sirvida.</string>
+    <string name="playback_next_line">Järgmine: %1$s</string>
+    <string name="playback_next_track">Järgmine lugu:</string>
+    <string name="playback_album_art">Albumi kaanepilt</string>
+    <string name="playback_track_of">%1$d / %2$d</string>
+    <string name="playback_volume_of">Tugevus %1$d / %2$d</string>
+    <string name="playback_codec_line">%1$s kbit/s %2$s</string>
+    <string name="playback_layout_cabbie">Cabbie</string>
+    <string name="playback_layout_cabbie_about">cabbiev2 ekraan: kaanepilt, loo read, kõik juhtnupud</string>
+    <string name="playback_layout_big_art">Suur kaanepilt</string>
+    <string name="playback_layout_big_art_about">Kaanepilt üle kogu ekraani ja lugu selle peal, hägustatud taustal</string>
+    <string name="playback_layout_large">Suur</string>
+    <string name="playback_layout_large_about">Kaanepildita; suur kiri ja suured nupud autosse või jõusaali</string>
+    <string name="playback_layout_minimal">Minimaalne</string>
+    <string name="playback_layout_minimal_about">Kaanepildita; lugu, riba, vahelejätmine ja esitus</string>
+    <string name="playback_layout_rater">Hindaja</string>
+    <string name="playback_layout_rater_about">Minimaalne, klahvidega loole 1 kuni 5 tähe andmiseks</string>
+    <string name="playback_sort_artist">Esitaja</string>
+    <string name="playback_sort_album_artist">Albumi esitaja</string>
+    <string name="playback_sort_album">Album</string>
+    <string name="playback_sort_title">Pealkiri</string>
+    <string name="playback_sort_year">Aasta</string>
+    <string name="playback_sort_file_path">Faili tee</string>
+    <string name="playback_no_debug_screens">SlopBoxil pole silumisekraane.</string>
+    <string name="playback_cant_reboot">SlopBox ei saa telefoni taaskäivitada.</string>
+</resources>

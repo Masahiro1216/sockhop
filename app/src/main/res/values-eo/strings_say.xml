@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_say.xml. -->
+<resources>
+    <string name="say_volume">Volumeno</string>
+    <string name="say_quick_screen">Rapida ekrano</string>
+    <string name="say_progress">Pozicio</string>
+    <string name="say_set_a">Agordi A</string>
+    <string name="say_set_b">Agordi B</string>
+    <string name="say_clear_a_b">Vakigi A-B</string>
+    <string name="say_decrease">Malpliigi</string>
+    <string name="say_increase">Pliigi</string>
+    <string name="say_big_decrease">Granda paŝo malsupren</string>
+    <string name="say_big_increase">Granda paŝo supren</string>
+    <string name="say_change_mode">Ŝanĝi reĝimon</string>
+    <string name="say_reset">Remeti</string>
+    <string name="say_menu">Menuo</string>
+    <string name="say_previous_or_restart">Antaŭa kanto aŭ rekomenci</string>
+    <string name="say_scroll_back">Ruli malantaŭen</string>
+    <string name="say_scroll_ahead">Ruli antaŭen</string>
+    <string name="say_volume_up">Pli laŭte</string>
+    <string name="say_volume_down">Pli mallaŭte</string>
+    <string name="say_hours_or_minutes">Ŝanĝi inter horoj kaj minutoj</string>
+    <string name="say_set_alarm">Agordi alarmon</string>
+    <string name="say_not_used">ankoraŭ ne uzata</string>
+    <string name="say_type_folder">dosierujo</string>
+    <string name="say_type_audio">sono</string>
+    <string name="say_type_playlist">leglisto</string>
+    <string name="say_red">Ruĝa</string>
+    <string name="say_green">Verda</string>
+    <string name="say_blue">Blua</string>
+    <string name="say_of">%1$s el %2$s</string>
+    <plurals name="say_stars">
+        <item quantity="one">%d stelo</item>
+        <item quantity="other">%d steloj</item>
+    </plurals>
+</resources>

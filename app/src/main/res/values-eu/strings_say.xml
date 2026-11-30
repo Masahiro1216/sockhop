@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_say.xml. -->
+<resources>
+    <string name="say_volume">Bolumena</string>
+    <string name="say_quick_screen">Pantaila Azkarra</string>
+    <string name="say_progress">Posizioa</string>
+    <string name="say_set_a">Ezarri A</string>
+    <string name="say_set_b">Ezarri B</string>
+    <string name="say_clear_a_b">Garbitu A-B</string>
+    <string name="say_decrease">Txikitu</string>
+    <string name="say_increase">Handitu</string>
+    <string name="say_big_decrease">Jauzi handia behera</string>
+    <string name="say_big_increase">Jauzi handia gora</string>
+    <string name="say_change_mode">Aldatu modua</string>
+    <string name="say_reset">Berrezarri</string>
+    <string name="say_menu">Menua</string>
+    <string name="say_previous_or_restart">Aurreko pista edo hasieratik</string>
+    <string name="say_scroll_back">Korritu atzera</string>
+    <string name="say_scroll_ahead">Korritu aurrera</string>
+    <string name="say_volume_up">Bolumena igo</string>
+    <string name="say_volume_down">Bolumena jaitsi</string>
+    <string name="say_hours_or_minutes">Aldatu orduen eta minutuen artean</string>
+    <string name="say_set_alarm">Ezarri alarma</string>
+    <string name="say_not_used">oraindik erabili gabe</string>
+    <string name="say_type_folder">karpeta</string>
+    <string name="say_type_audio">audioa</string>
+    <string name="say_type_playlist">zerrenda</string>
+    <string name="say_red">Gorria</string>
+    <string name="say_green">Berdea</string>
+    <string name="say_blue">Urdina</string>
+    <string name="say_of">%2$s tik %1$s</string>
+    <plurals name="say_stars">
+        <item quantity="one">izar %d</item>
+        <item quantity="other">%d izar</item>
+    </plurals>
+</resources>

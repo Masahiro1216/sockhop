@@ -378,7 +378,7 @@ fun DatabaseSettings(onBack: () -> Unit, nav: Nav) {
             RockRow(tr(R.string.browse_initialize_now), sub = tr(R.string.browse_initialize_sub), icon = G.Cursor, enabled = !TagDb.scanning) {
                 TagDb.scan(ctx, tree, full = true)
             }
-            RockRow(tr(R.string.browse_update_now), sub = tr(R.string.browse_update_sub), icon = G.Cursor, enabled = !TagDb.scanning) {
+            RockRow(llm.slop.slopbox.SettingsStore.get(LocalContext.current).catalog.str("LANG_TAGCACHE_UPDATE"), sub = tr(R.string.browse_update_sub), icon = G.Cursor, enabled = !TagDb.scanning) {
                 TagDb.scan(ctx, tree, full = false)
             }
         }

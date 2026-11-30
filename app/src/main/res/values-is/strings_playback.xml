@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_playback.xml. -->
+<resources>
+    <string name="playback_now_playing_header">SPILAR NÚNA</string>
+    <string name="playback_nothing_playing">Ekkert er í spilun.\nSnertu til að skoða tónlistina þína.</string>
+    <string name="playback_next_line">Næst: %1$s</string>
+    <string name="playback_next_track">Næsta lag:</string>
+    <string name="playback_album_art">Plötuumslag</string>
+    <string name="playback_track_of">%1$d af %2$d</string>
+    <string name="playback_volume_of">Hljóðstyrkur %1$d / %2$d</string>
+    <string name="playback_codec_line">%1$s kbit/s %2$s</string>
+    <string name="playback_layout_cabbie">Cabbie</string>
+    <string name="playback_layout_cabbie_about">skjár cabbiev2: umslag, lagalínur, allir stjórnhnappar</string>
+    <string name="playback_layout_big_art">Stórt umslag</string>
+    <string name="playback_layout_big_art_about">Umslag yfir allan skjáinn með laginu ofan á, á óskýrum bakgrunni</string>
+    <string name="playback_layout_large">Stórt</string>
+    <string name="playback_layout_large_about">Ekkert umslag; stór texti og stórir hnappar, fyrir bílinn eða ræktina</string>
+    <string name="playback_layout_minimal">Lágmark</string>
+    <string name="playback_layout_minimal_about">Ekkert umslag; lagið, stikan, sleppa og spila</string>
+    <string name="playback_layout_rater">Mat</string>
+    <string name="playback_layout_rater_about">Lágmark, með tökkum til að gefa laginu 1 til 5 stjörnur</string>
+    <string name="playback_sort_artist">Listamaður</string>
+    <string name="playback_sort_album_artist">Listamaður plötu</string>
+    <string name="playback_sort_album">Hljómplata</string>
+    <string name="playback_sort_title">Heiti</string>
+    <string name="playback_sort_year">Ár</string>
+    <string name="playback_sort_file_path">Skráarslóð</string>
+    <string name="playback_no_debug_screens">SlopBox er ekki með villuleitarskjái.</string>
+    <string name="playback_cant_reboot">SlopBox getur ekki endurræst símann.</string>
+</resources>

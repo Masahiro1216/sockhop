@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_settings.xml. -->
+<resources>
+    <string name="settings_off">オフ</string>
+    <string name="settings_on">オン</string>
+    <string name="settings_swipe_tracks">アートのスワイプでトラック変更</string>
+    <string name="settings_swipe_playlist">上スワイプでプレイリスト</string>
+    <string name="settings_double_tap">ダブルタップで再生/一時停止</string>
+    <string name="settings_long_press">長押しでコンテキストメニュー</string>
+    <string name="settings_edge_volume">右端で音量調整</string>
+    <string name="settings_haptics">触覚フィードバック</string>
+    <string name="settings_art_accent">WPS にアルバムアートの色を使用</string>
+    <string name="settings_flat">フラットスタイル</string>
+    <string name="settings_text_size">文字サイズ</string>
+    <string name="settings_size_small">小</string>
+    <string name="settings_size_normal">通常</string>
+    <string name="settings_size_large">大</string>
+    <string name="settings_size_huge">特大</string>
+    <string name="settings_bottom_nav">ナビゲーションを下部に表示</string>
+    <string name="settings_rater_skip_rated">レーター: 評価済みトラックをスキップ</string>
+    <string name="settings_rater_next">レーター: 評価後に次のトラックへ</string>
+    <string name="settings_min_stars">最小の星数</string>
+    <string name="settings_stars_1">★1</string>
+    <string name="settings_stars_2">★2</string>
+    <string name="settings_stars_3">★3</string>
+    <string name="settings_stars_4">★4</string>
+    <string name="settings_stars_5">★5</string>
+    <string name="settings_play_unrated">未評価トラックを再生</string>
+    <string name="settings_now_playing_gestures">再生中画面のジェスチャー</string>
+    <string name="settings_ok">OK</string>
+    <string name="settings_cant_save">保存できませんでした</string>
+    <string name="settings_cant_read">そのファイルを読み込めませんでした</string>
+    <string name="settings_choose_music_folder">先にミュージックフォルダを選択してください。</string>
+    <string name="settings_choose_music_folder_scan">先にミュージックフォルダを選択してください (%1$s)。</string>
+    <string name="settings_not_available">%1$s: SlopBox ではまだ利用できません。</string>
+    <string name="settings_not_editable">%1$s: この種類の設定は SlopBox ではまだ編集できません。</string>
+    <string name="settings_not_used_yet">SlopBox ではまだ使用されません。設定とともに保存されます。</string>
+    <string name="settings_phone_language">スマートフォンの言語</string>
+    <string name="settings_language_not_in_rockbox">Rockbox にない言語: 英語</string>
+    <string name="settings_other_theme_file">その他のテーマファイル…</string>
+    <string name="settings_info_title">SlopBox 情報</string>
+    <string name="settings_about_title">SlopBox について</string>
+    <string name="settings_about_version">SlopBox %1$s</string>
+    <string name="settings_about_what">Rockbox 独自のコーデック、サウンド処理、設定を基に作られた Android 用音楽プレーヤー。</string>
+    <string name="settings_about_derivative">SlopBox は、デジタルオーディオプレーヤー向けのオープンソースファームウェア Rockbox (www.rockbox.org) の派生作品 (フォーク) です。Rockbox プロジェクトによる制作・承認・サポートはありません。SlopBox の問題を同プロジェクトに報告しないでください。</string>
+    <string name="settings_about_maintainer">メンテナー: %1$s\nソースコード: %2$s</string>
+    <string name="settings_about_built_on">Rockbox ソースのリビジョン %1$s を基に構築。Rockbox の著作権は多くの貢献者に帰属します (%2$s を参照)。著作権表示はソースコードに保持されています。</string>
+    <string name="settings_about_look">ルック: Johannes Voggenthaler、Apoo Maha、Marc Guay、Alex Vanderpol、Jerry Lange、Keith Perri、Mark Fawcus、Marianne Arnold による cabbiev2 テーマに基づく (原作は Yohann Misquitta の Cabbie)。アイコンは Tango アイコンセットに基づく。</string>
+    <string name="settings_file_missing">(%1$s が見つかりません)</string>
+    <string name="settings_battery_charging">バッテリー: 充電中 (%1$d%%)</string>
+    <string name="settings_battery">バッテリー: %1$d%%</string>
+    <string name="settings_battery_na">バッテリー: 利用不可</string>
+    <string name="settings_min_stars_plus">★%1$d+</string>
+    <string name="settings_min_stars_and_unrated">★%1$d+ と未評価</string>
+    <string name="settings_unknown_file">不明</string>
+</resources>

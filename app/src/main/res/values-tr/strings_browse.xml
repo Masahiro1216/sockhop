@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_browse.xml. -->
+<resources>
+    <string name="browse_database">Veritabanı</string>
+    <string name="browse_loading">Yükleniyor…</string>
+    <string name="browse_no_db_menus">Veritabanı menüsü bulunamadı.</string>
+    <string name="browse_no_tracks">Parça yok.</string>
+    <string name="browse_all_tracks">[Tüm parçalar]</string>
+    <string name="browse_random">[Rastgele]</string>
+    <string name="browse_op_contains">içerir</string>
+    <string name="browse_op_begins">ile başlar</string>
+    <string name="browse_op_ends">ile biter</string>
+    <string name="browse_op_greater">şundan büyük</string>
+    <string name="browse_op_from">şundan itibaren</string>
+    <string name="browse_op_less">şundan küçük</string>
+    <string name="browse_op_up_to">şuna kadar</string>
+    <string name="browse_op_is">şudur</string>
+    <string name="browse_ask_prompt">%1$s %2$s:</string>
+    <string name="browse_ok">Tamam</string>
+    <string name="browse_db_empty">Veritabanı boş.</string>
+    <string name="browse_choose_folder_first">Önce müzik klasörünü seçin</string>
+    <string name="browse_initialize_now">Şimdi Başlat</string>
+    <string name="browse_initialize_sub">Tüm dosyaları yeniden oku</string>
+    <string name="browse_update_sub">Yeni ve değişen dosyaları oku</string>
+    <string name="browse_min_stars">En Az Yıldız</string>
+    <string name="browse_skip_rated">Puanlanmış Parçaları Atla</string>
+    <string name="browse_next_after_rating">Puanlamadan Sonra Sonraki Parça</string>
+    <string name="browse_album_art">Albüm kapağı</string>
+    <string name="browse_cue_track_performer">%1$02d. %2$s</string>
+    <string name="browse_sort_playlists">Şarkı Listelerini Sırala</string>
+    <string name="browse_choose_folder_first_dot">Önce müzik klasörünü seçin.</string>
+    <string name="browse_playlists_need_folder">Şarkı listelerini kaydetmek için müzik klasörünü yeniden seçin (%1$s).</string>
+    <string name="browse_cant_save">Kaydedilemiyor: yazmaya izin vermek için müzik klasörünü yeniden seçin.</string>
+    <string name="browse_cant_write">Şarkı listesi yazılamıyor: yazmaya izin vermek için müzik klasörünü yeniden seçin.</string>
+    <string name="browse_sort_playlist">Şarkı Listesini Sırala</string>
+    <string name="browse_sort_changed">Sıralama sırasında şarkı listesi değişti; yeniden deneyin.</string>
+    <string name="browse_sorting">Sıralanıyor…</string>
+    <string name="browse_elapsed">Geçen: %1$s / %2$s</string>
+    <string name="browse_remaining">Kalan: %s</string>
+    <string name="browse_track_of">Parça %1$d / %2$d</string>
+    <string name="browse_files">Dosyalar</string>
+    <string name="browse_pick_folder">Müziğinizin bulunduğu klasörü seçin.</string>
+    <string name="browse_choose_folder">Müzik klasörünü seç</string>
+    <string name="browse_change_folder">Müzik klasörünü değiştir</string>
+    <string name="browse_music">Müzik</string>
+    <string name="browse_cue_title">Başlık: %s</string>
+    <string name="browse_cue_artist">Sanatçı: %s</string>
+    <string name="browse_cue_track">%1$02d. %2$s - %3$s</string>
+    <string name="browse_playlist_title">Şarkı Listesi (%d)</string>
+    <string name="browse_playlist_empty">Şarkı listesi boş.</string>
+    <string name="browse_removed">Kaldırıldı: %s</string>
+    <string name="browse_undo">GERİ AL</string>
+    <string name="browse_quick_screen">Hızlı Ekran</string>
+    <plurals name="browse_tracks_in_db">
+        <item quantity="one">Veritabanında %d parça.</item>
+        <item quantity="other">Veritabanında %d parça.</item>
+    </plurals>
+    <string name="browse_building_database">Veritabanı oluşturuluyor... %1$d bulundu</string>
+</resources>

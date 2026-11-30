@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_browse.xml. -->
+<resources>
+    <string name="browse_database">Base de Dados</string>
+    <string name="browse_loading">Carregando…</string>
+    <string name="browse_no_db_menus">Nenhum menu da base de dados encontrado.</string>
+    <string name="browse_no_tracks">Sem faixas.</string>
+    <string name="browse_all_tracks">[Todas as faixas]</string>
+    <string name="browse_random">[Aleatório]</string>
+    <string name="browse_op_contains">contém</string>
+    <string name="browse_op_begins">começa por</string>
+    <string name="browse_op_ends">termina em</string>
+    <string name="browse_op_greater">maior que</string>
+    <string name="browse_op_from">desde</string>
+    <string name="browse_op_less">menor que</string>
+    <string name="browse_op_up_to">até</string>
+    <string name="browse_op_is">é</string>
+    <string name="browse_ask_prompt">%1$s %2$s:</string>
+    <string name="browse_ok">OK</string>
+    <string name="browse_db_empty">A base de dados está vazia.</string>
+    <string name="browse_choose_folder_first">Escolha primeiro a pasta de música</string>
+    <string name="browse_initialize_now">Inicializar Agora</string>
+    <string name="browse_initialize_sub">Reler todos os arquivos</string>
+    <string name="browse_update_sub">Ler arquivos novos e alterados</string>
+    <string name="browse_min_stars">Mínimo de Estrelas</string>
+    <string name="browse_skip_rated">Pular Faixas Classificadas</string>
+    <string name="browse_next_after_rating">Próxima Faixa Após Classificar</string>
+    <string name="browse_album_art">Capa do álbum</string>
+    <string name="browse_cue_track_performer">%1$02d. %2$s</string>
+    <string name="browse_sort_playlists">Ordenar Playlists</string>
+    <string name="browse_choose_folder_first_dot">Escolha primeiro a pasta de música.</string>
+    <string name="browse_playlists_need_folder">Para salvar playlists, escolha de novo a pasta de música (%1$s).</string>
+    <string name="browse_cant_save">Não é possível salvar: escolha novamente a pasta de música para permitir a gravação.</string>
+    <string name="browse_cant_write">Não é possível gravar a playlist: escolha novamente a pasta de música para permitir a gravação.</string>
+    <string name="browse_sort_playlist">Ordenar Playlist</string>
+    <string name="browse_sort_changed">A playlist mudou durante a ordenação; tente novamente.</string>
+    <string name="browse_sorting">Ordenando…</string>
+    <string name="browse_elapsed">Decorrido: %1$s / %2$s</string>
+    <string name="browse_remaining">Restante: %s</string>
+    <string name="browse_track_of">Faixa %1$d de %2$d</string>
+    <string name="browse_files">Arquivos</string>
+    <string name="browse_pick_folder">Escolha a pasta onde está a sua música.</string>
+    <string name="browse_choose_folder">Escolher pasta de música</string>
+    <string name="browse_change_folder">Alterar pasta de música</string>
+    <string name="browse_music">Música</string>
+    <string name="browse_cue_title">Título: %s</string>
+    <string name="browse_cue_artist">Artista: %s</string>
+    <string name="browse_cue_track">%1$02d. %2$s - %3$s</string>
+    <string name="browse_playlist_title">Playlist (%d)</string>
+    <string name="browse_playlist_empty">A playlist está vazia.</string>
+    <string name="browse_removed">%s removida</string>
+    <string name="browse_undo">DESFAZER</string>
+    <string name="browse_quick_screen">Tela Rápida</string>
+    <plurals name="browse_tracks_in_db">
+        <item quantity="one">%d faixa na base de dados.</item>
+        <item quantity="many">%d de faixas na base de dados.</item>
+        <item quantity="other">%d faixas na base de dados.</item>
+    </plurals>
+    <string name="browse_building_database">Construindo a base de dados... %1$d encontradas</string>
+</resources>

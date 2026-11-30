@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_settings.xml. -->
+<resources>
+    <string name="settings_off">Malŝaltita</string>
+    <string name="settings_on">Ŝaltita</string>
+    <string name="settings_swipe_tracks">Ŝovi bildon por ŝanĝi kanton</string>
+    <string name="settings_swipe_playlist">Ŝovi supren por leglisto</string>
+    <string name="settings_double_tap">Duoble tuŝeti por ludi/paŭzi</string>
+    <string name="settings_long_press">Longe premi por kuntekstmenuo</string>
+    <string name="settings_edge_volume">Volumeno ĉe dekstra rando</string>
+    <string name="settings_haptics">Tuŝa reago</string>
+    <string name="settings_art_accent">Koloroj de albuma bildo sur la ludata ekrano</string>
+    <string name="settings_flat">Plata stilo</string>
+    <string name="settings_text_size">Grandeco de teksto</string>
+    <string name="settings_size_small">Malgranda</string>
+    <string name="settings_size_normal">Normala</string>
+    <string name="settings_size_large">Granda</string>
+    <string name="settings_size_huge">Grandega</string>
+    <string name="settings_bottom_nav">Navigado malsupre</string>
+    <string name="settings_rater_skip_rated">Taksilo: preterpasi taksitajn kantojn</string>
+    <string name="settings_rater_next">Taksilo: sekva kanto post taksado</string>
+    <string name="settings_min_stars">Minimuma nombro de steloj</string>
+    <string name="settings_stars_1">★1</string>
+    <string name="settings_stars_2">★2</string>
+    <string name="settings_stars_3">★3</string>
+    <string name="settings_stars_4">★4</string>
+    <string name="settings_stars_5">★5</string>
+    <string name="settings_play_unrated">Ludi netaksitajn kantojn</string>
+    <string name="settings_now_playing_gestures">Gestoj sur la ludata ekrano</string>
+    <string name="settings_ok">Bone</string>
+    <string name="settings_cant_save">Ne eblis konservi</string>
+    <string name="settings_cant_read">Ne eblis legi tiun dosieron</string>
+    <string name="settings_choose_music_folder">Unue elektu la muzikan dosierujon.</string>
+    <string name="settings_choose_music_folder_scan">Unue elektu la muzikan dosierujon (%1$s).</string>
+    <string name="settings_not_available">%1$s: ankoraŭ ne disponebla en SlopBox.</string>
+    <string name="settings_not_editable">%1$s: tiu speco de agordo ankoraŭ ne redakteblas en SlopBox.</string>
+    <string name="settings_not_used_yet">Ankoraŭ ne uzata de SlopBox; konservita kun viaj agordoj.</string>
+    <string name="settings_phone_language">Lingvo de la telefono</string>
+    <string name="settings_language_not_in_rockbox">Ne havata de Rockbox: Angla</string>
+    <string name="settings_other_theme_file">Alia etosa dosiero…</string>
+    <string name="settings_info_title">Informoj pri SlopBox</string>
+    <string name="settings_about_title">Pri SlopBox</string>
+    <string name="settings_about_version">SlopBox %1$s</string>
+    <string name="settings_about_what">Androida muzikludilo konstruita sur la propraj kodekoj, sontraktado kaj agordoj de Rockbox.</string>
+    <string name="settings_about_derivative">SlopBox estas derivita verko (disbranĉigo) de Rockbox, la malfermkoda firmvaro por ciferecaj sonludiloj (www.rockbox.org). Ĝi ne estas farita, aprobita aŭ subtenata de la projekto Rockbox; bonvolu ne raporti problemojn de SlopBox al ili.</string>
+    <string name="settings_about_maintainer">Prizorganto: %1$s\nFontkodo: %2$s</string>
+    <string name="settings_about_built_on">Konstruita sur la fontkoda revizio %1$s de Rockbox. La kopirajto de Rockbox apartenas al ĝiaj multaj kontribuintoj (vidu %2$s); iliaj kopirajtaj avizoj restas en la fontkodo.</string>
+    <string name="settings_about_look">Aspekto: laŭ la etoso cabbiev2 de Johannes Voggenthaler, Apoo Maha, Marc Guay, Alex Vanderpol, Jerry Lange, Keith Perri, Mark Fawcus kaj Marianne Arnold, surbaze de Cabbie de Yohann Misquitta; piktogramoj laŭ la piktograma aro Tango.</string>
+    <string name="settings_file_missing">(%1$s mankas)</string>
+    <string name="settings_battery_charging">Baterio: ŝargiĝas (%1$d%%)</string>
+    <string name="settings_battery">Baterio: %1$d%%</string>
+    <string name="settings_battery_na">Baterio ne disponebla</string>
+    <string name="settings_min_stars_plus">★%1$d+</string>
+    <string name="settings_min_stars_and_unrated">★%1$d+ kaj netaksitaj</string>
+    <string name="settings_unknown_file">nekonata</string>
+</resources>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_playback.xml. -->
+<resources>
+    <string name="playback_now_playing_header">ZDAJ SE PREDVAJA</string>
+    <string name="playback_nothing_playing">Nič se ne predvaja.\nDotaknite se za brskanje po glasbi.</string>
+    <string name="playback_next_line">Naslednja: %1$s</string>
+    <string name="playback_next_track">Naslednja skladba:</string>
+    <string name="playback_album_art">Naslovnica albuma</string>
+    <string name="playback_track_of">%1$d od %2$d</string>
+    <string name="playback_volume_of">Glasnost %1$d / %2$d</string>
+    <string name="playback_codec_line">%1$s kbit/s %2$s</string>
+    <string name="playback_layout_cabbie">Cabbie</string>
+    <string name="playback_layout_cabbie_about">zaslon cabbiev2: naslovnica, vrstice skladbe, vsi kontrolniki</string>
+    <string name="playback_layout_big_art">Velika naslovnica</string>
+    <string name="playback_layout_big_art_about">Naslovnica čez cel zaslon s skladbo nad njo, na zamegljenem ozadju</string>
+    <string name="playback_layout_large">Veliko</string>
+    <string name="playback_layout_large_about">Brez naslovnice; velik tekst in veliki gumbi, za v avto ali v telovadnico</string>
+    <string name="playback_layout_minimal">Minimalno</string>
+    <string name="playback_layout_minimal_about">Brez naslovnice; skladba, vrstica, preskok in predvajanje</string>
+    <string name="playback_layout_rater">Ocenjevalnik</string>
+    <string name="playback_layout_rater_about">Minimalno, s tipkami za oceno skladbe od 1 do 5 zvezdic</string>
+    <string name="playback_sort_artist">Avtor</string>
+    <string name="playback_sort_album_artist">Avtor albuma</string>
+    <string name="playback_sort_album">Album</string>
+    <string name="playback_sort_title">Naslov</string>
+    <string name="playback_sort_year">Leto</string>
+    <string name="playback_sort_file_path">Pot datoteke</string>
+    <string name="playback_no_debug_screens">SlopBox nima razhroščevalnih zaslonov.</string>
+    <string name="playback_cant_reboot">SlopBox ne more znova zagnati telefona.</string>
+</resources>

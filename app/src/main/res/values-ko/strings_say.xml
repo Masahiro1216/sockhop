@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_say.xml. -->
+<resources>
+    <string name="say_volume">볼륨</string>
+    <string name="say_quick_screen">퀵 스크린</string>
+    <string name="say_progress">재생 위치</string>
+    <string name="say_set_a">A 지정</string>
+    <string name="say_set_b">B 지정</string>
+    <string name="say_clear_a_b">A-B 해제</string>
+    <string name="say_decrease">줄이기</string>
+    <string name="say_increase">늘리기</string>
+    <string name="say_big_decrease">크게 줄이기</string>
+    <string name="say_big_increase">크게 늘리기</string>
+    <string name="say_change_mode">모드 변경</string>
+    <string name="say_reset">초기화</string>
+    <string name="say_menu">메뉴</string>
+    <string name="say_previous_or_restart">이전 트랙 또는 처음부터</string>
+    <string name="say_scroll_back">뒤로 스크롤</string>
+    <string name="say_scroll_ahead">앞으로 스크롤</string>
+    <string name="say_volume_up">볼륨 높이기</string>
+    <string name="say_volume_down">볼륨 낮추기</string>
+    <string name="say_hours_or_minutes">시간과 분 전환</string>
+    <string name="say_set_alarm">알람 설정</string>
+    <string name="say_not_used">아직 사용 안 함</string>
+    <string name="say_type_folder">폴더</string>
+    <string name="say_type_audio">오디오</string>
+    <string name="say_type_playlist">재생목록</string>
+    <string name="say_red">빨강</string>
+    <string name="say_green">초록</string>
+    <string name="say_blue">파랑</string>
+    <string name="say_of">%1$s / %2$s</string>
+    <plurals name="say_stars">
+        <item quantity="other">별 %d개</item>
+    </plurals>
+</resources>

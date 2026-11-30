@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_playback.xml. -->
+<resources>
+    <string name="playback_now_playing_header">재생 중</string>
+    <string name="playback_nothing_playing">재생 중인 곡이 없습니다.\n탭하여 음악을 찾아보세요.</string>
+    <string name="playback_next_line">다음: %1$s</string>
+    <string name="playback_next_track">다음 트랙:</string>
+    <string name="playback_album_art">앨범 아트</string>
+    <string name="playback_track_of">%1$d / %2$d</string>
+    <string name="playback_volume_of">볼륨 %1$d / %2$d</string>
+    <string name="playback_codec_line">%1$s kbit/s %2$s</string>
+    <string name="playback_layout_cabbie">Cabbie</string>
+    <string name="playback_layout_cabbie_about">cabbiev2 화면: 아트, 트랙 줄, 모든 컨트롤</string>
+    <string name="playback_layout_big_art">큰 아트</string>
+    <string name="playback_layout_big_art_about">화면 가득한 아트 위에 트랙 표시, 배경은 흐림 처리</string>
+    <string name="playback_layout_large">크게</string>
+    <string name="playback_layout_large_about">아트 없음, 큰 글씨와 큰 버튼. 자동차나 헬스장용</string>
+    <string name="playback_layout_minimal">미니멀</string>
+    <string name="playback_layout_minimal_about">아트 없음, 트랙, 진행 바, 건너뛰기와 재생</string>
+    <string name="playback_layout_rater">평가</string>
+    <string name="playback_layout_rater_about">미니멀에 트랙에 별 1~5개를 주는 키 추가</string>
+    <string name="playback_sort_artist">아티스트</string>
+    <string name="playback_sort_album_artist">앨범 아티스트</string>
+    <string name="playback_sort_album">앨범</string>
+    <string name="playback_sort_title">제목</string>
+    <string name="playback_sort_year">년도</string>
+    <string name="playback_sort_file_path">파일 경로</string>
+    <string name="playback_no_debug_screens">SlopBox에는 디버그 화면이 없습니다.</string>
+    <string name="playback_cant_reboot">SlopBox는 휴대폰을 재부팅할 수 없습니다.</string>
+</resources>

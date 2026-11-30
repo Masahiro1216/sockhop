@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_say.xml. -->
+<resources>
+    <string name="say_volume">Hljóðstyrkur</string>
+    <string name="say_quick_screen">Flýtiskjár</string>
+    <string name="say_progress">Staðsetning</string>
+    <string name="say_set_a">Setja A</string>
+    <string name="say_set_b">Setja B</string>
+    <string name="say_clear_a_b">Hreinsa A-B</string>
+    <string name="say_decrease">Minnka</string>
+    <string name="say_increase">Auka</string>
+    <string name="say_big_decrease">Stórt skref niður</string>
+    <string name="say_big_increase">Stórt skref upp</string>
+    <string name="say_change_mode">Skipta um stillingu</string>
+    <string name="say_reset">Endurstilla</string>
+    <string name="say_menu">Valmynd</string>
+    <string name="say_previous_or_restart">Fyrra lag eða byrja upp á nýtt</string>
+    <string name="say_scroll_back">Skruna til baka</string>
+    <string name="say_scroll_ahead">Skruna áfram</string>
+    <string name="say_volume_up">Hækka</string>
+    <string name="say_volume_down">Lækka</string>
+    <string name="say_hours_or_minutes">Skipta milli klukkustunda og mínútna</string>
+    <string name="say_set_alarm">Stilla vekjara</string>
+    <string name="say_not_used">ekki enn í notkun</string>
+    <string name="say_type_folder">mappa</string>
+    <string name="say_type_audio">hljóð</string>
+    <string name="say_type_playlist">lagalisti</string>
+    <string name="say_red">Rautt</string>
+    <string name="say_green">Grænt</string>
+    <string name="say_blue">Blátt</string>
+    <string name="say_of">%1$s af %2$s</string>
+    <plurals name="say_stars">
+        <item quantity="one">%d stjarna</item>
+        <item quantity="other">%d stjörnur</item>
+    </plurals>
+</resources>

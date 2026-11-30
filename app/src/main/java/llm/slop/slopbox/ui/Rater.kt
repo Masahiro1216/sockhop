@@ -158,8 +158,9 @@ internal fun RaterStatus(mediaId: String?) {
         style = c.copy(color = if (rating > 0) Cabbie.Gold else Cabbie.Dim, fontSize = 26.sp))
     val note = when {
         Rater.exportFailed -> tr(R.string.plugins_rater_export_failed, TagDb.CHANGELOG)
-        mediaId != null && !inDb -> tr(R.string.plugins_rater_cant_rate)
-        else -> Rater.message?.let { tr(it) }
+        mediaId != null && !inDb -> tr(R.string.plugins_rater_cant_rate, updateNow(LocalContext.current))
+        // A message may point to Database › Update Now (the argument is unused otherwise).
+        else -> Rater.message?.let { tr(it, updateNow(LocalContext.current)) }
     }
     note?.let { BasicText(it, Modifier.fillMaxWidth().padding(top = 4.dp), style = Cabbie.small.copy(color = Cabbie.Gold, textAlign = TextAlign.Center)) }
 }
@@ -210,3 +211,7 @@ private fun RowScope.RaterKey(
         }
     }
 }
+
+/** Rockbox's "Database › Update Now", where a track not in the database gets added. */
+private fun updateNow(ctx: android.content.Context) =
+    llm.slop.slopbox.menuPath(llm.slop.slopbox.SettingsStore.get(ctx).catalog, "LANG_TAGCACHE", "LANG_TAGCACHE_UPDATE")

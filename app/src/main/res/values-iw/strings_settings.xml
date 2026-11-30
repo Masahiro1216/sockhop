@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_settings.xml. -->
+<resources>
+    <string name="settings_off">כבוי</string>
+    <string name="settings_on">פועל</string>
+    <string name="settings_swipe_tracks">החלקה על העטיפה להחלפת שיר</string>
+    <string name="settings_swipe_playlist">החלקה למעלה לרשימת השירים</string>
+    <string name="settings_double_tap">הקשה כפולה להשמעה/השהיה</string>
+    <string name="settings_long_press">לחיצה ארוכה לתפריט הקשר</string>
+    <string name="settings_edge_volume">עוצמת קול בקצה הימני</string>
+    <string name="settings_haptics">משוב רטט</string>
+    <string name="settings_art_accent">צבעי עטיפת האלבום במסך בזמן נגינה</string>
+    <string name="settings_flat">סגנון שטוח</string>
+    <string name="settings_text_size">גודל טקסט</string>
+    <string name="settings_size_small">קטן</string>
+    <string name="settings_size_normal">רגיל</string>
+    <string name="settings_size_large">גדול</string>
+    <string name="settings_size_huge">ענק</string>
+    <string name="settings_bottom_nav">ניווט בתחתית</string>
+    <string name="settings_rater_skip_rated">מדרג: דילוג על שירים מדורגים</string>
+    <string name="settings_rater_next">מדרג: השיר הבא אחרי דירוג</string>
+    <string name="settings_min_stars">מינימום כוכבים</string>
+    <string name="settings_stars_1">★1</string>
+    <string name="settings_stars_2">★2</string>
+    <string name="settings_stars_3">★3</string>
+    <string name="settings_stars_4">★4</string>
+    <string name="settings_stars_5">★5</string>
+    <string name="settings_play_unrated">השמעת שירים לא מדורגים</string>
+    <string name="settings_now_playing_gestures">מחוות במסך מתנגן עכשיו</string>
+    <string name="settings_ok">אישור</string>
+    <string name="settings_cant_save">השמירה נכשלה</string>
+    <string name="settings_cant_read">לא ניתן לקרוא את הקובץ</string>
+    <string name="settings_choose_music_folder">בחרו תחילה את תיקיית המוזיקה.</string>
+    <string name="settings_choose_music_folder_scan">בחרו תחילה את תיקיית המוזיקה (%1$s).</string>
+    <string name="settings_not_available">%1$s: עדיין לא זמין ב-SlopBox.</string>
+    <string name="settings_not_editable">%1$s: סוג הגדרה זה עדיין אינו ניתן לעריכה ב-SlopBox.</string>
+    <string name="settings_not_used_yet">עדיין לא בשימוש ב-SlopBox; נשמר עם ההגדרות שלכם.</string>
+    <string name="settings_phone_language">שפת הטלפון</string>
+    <string name="settings_language_not_in_rockbox">אין ב-Rockbox: אנגלית</string>
+    <string name="settings_other_theme_file">קובץ ערכת נושא אחר…</string>
+    <string name="settings_info_title">מידע על SlopBox</string>
+    <string name="settings_about_title">אודות SlopBox</string>
+    <string name="settings_about_version">SlopBox %1$s</string>
+    <string name="settings_about_what">נגן מוזיקה ל-Android שנבנה על הקודקים, עיבוד הצליל וההגדרות של Rockbox עצמו.</string>
+    <string name="settings_about_derivative">SlopBox הוא יצירה נגזרת (פורק) של Rockbox, הקושחה בקוד פתוח לנגני שמע דיגיטליים (www.rockbox.org). הוא לא נוצר, לא אושר ולא נתמך על ידי פרויקט Rockbox; נא לא לדווח להם על בעיות ב-SlopBox.</string>
+    <string name="settings_about_maintainer">מתחזק: %1$s\nקוד מקור: %2$s</string>
+    <string name="settings_about_built_on">נבנה על גרסת קוד המקור %1$s של Rockbox. זכויות היוצרים ב-Rockbox שייכות לתורמים הרבים שלו (ראו %2$s); הודעות זכויות היוצרים שלהם נשמרות בקוד המקור.</string>
+    <string name="settings_about_look">מראה: על פי ערכת הנושא cabbiev2 של Johannes Voggenthaler, Apoo Maha, Marc Guay, Alex Vanderpol, Jerry Lange, Keith Perri, Mark Fawcus ו-Marianne Arnold, המבוססת על Cabbie של Yohann Misquitta; סמלים על פי ערכת הסמלים Tango.</string>
+    <string name="settings_file_missing">(%1$s חסר)</string>
+    <string name="settings_battery_charging">סוללה: בטעינה (%1$d%%)</string>
+    <string name="settings_battery">סוללה: %1$d%%</string>
+    <string name="settings_battery_na">סוללה לא זמינה</string>
+    <string name="settings_min_stars_plus">★%1$d+</string>
+    <string name="settings_min_stars_and_unrated">★%1$d+ וגם לא מדורג</string>
+    <string name="settings_unknown_file">לא ידוע</string>
+</resources>

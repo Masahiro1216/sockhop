@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_settings.xml. -->
+<resources>
+    <string name="settings_off">Ανενεργό</string>
+    <string name="settings_on">Ενεργό</string>
+    <string name="settings_swipe_tracks">Σύρσιμο εξώφυλλου για αλλαγή κομματιού</string>
+    <string name="settings_swipe_playlist">Σύρσιμο προς τα πάνω για λίστα αναπαραγωγής</string>
+    <string name="settings_double_tap">Διπλό πάτημα για αναπαραγωγή/παύση</string>
+    <string name="settings_long_press">Παρατεταμένο πάτημα για υπομενού</string>
+    <string name="settings_edge_volume">Ένταση από τη δεξιά άκρη</string>
+    <string name="settings_haptics">Απτική ανάδραση</string>
+    <string name="settings_art_accent">Χρώματα εξώφυλλου στην οθόνη αναπαραγωγής</string>
+    <string name="settings_flat">Επίπεδο στιλ</string>
+    <string name="settings_text_size">Μέγεθος κειμένου</string>
+    <string name="settings_size_small">Μικρό</string>
+    <string name="settings_size_normal">Κανονικό</string>
+    <string name="settings_size_large">Μεγάλο</string>
+    <string name="settings_size_huge">Τεράστιο</string>
+    <string name="settings_bottom_nav">Πλοήγηση στο κάτω μέρος</string>
+    <string name="settings_rater_skip_rated">Βαθμολόγηση: παράλειψη κομματιών με βαθμολογία</string>
+    <string name="settings_rater_next">Βαθμολόγηση: επόμενο κομμάτι μετά τη βαθμολόγηση</string>
+    <string name="settings_min_stars">Ελάχιστα αστέρια</string>
+    <string name="settings_stars_1">★1</string>
+    <string name="settings_stars_2">★2</string>
+    <string name="settings_stars_3">★3</string>
+    <string name="settings_stars_4">★4</string>
+    <string name="settings_stars_5">★5</string>
+    <string name="settings_play_unrated">Αναπαραγωγή κομματιών χωρίς βαθμολογία</string>
+    <string name="settings_now_playing_gestures">Χειρονομίες στην οθόνη «Τώρα παίζει»</string>
+    <string name="settings_ok">OK</string>
+    <string name="settings_cant_save">Αδυναμία αποθήκευσης</string>
+    <string name="settings_cant_read">Αδυναμία ανάγνωσης αυτού του αρχείου</string>
+    <string name="settings_choose_music_folder">Επιλέξτε πρώτα τον φάκελο μουσικής.</string>
+    <string name="settings_choose_music_folder_scan">Επιλέξτε πρώτα τον φάκελο μουσικής (%1$s).</string>
+    <string name="settings_not_available">%1$s: δεν είναι ακόμη διαθέσιμο στο SlopBox.</string>
+    <string name="settings_not_editable">%1$s: αυτό το είδος ρύθμισης δεν μπορεί ακόμη να επεξεργαστεί στο SlopBox.</string>
+    <string name="settings_not_used_yet">Δεν χρησιμοποιείται ακόμη από το SlopBox· αποθηκεύεται με τις ρυθμίσεις σας.</string>
+    <string name="settings_phone_language">Γλώσσα τηλεφώνου</string>
+    <string name="settings_language_not_in_rockbox">Δεν υπάρχει στο Rockbox: Αγγλικά</string>
+    <string name="settings_other_theme_file">Άλλο αρχείο θέματος…</string>
+    <string name="settings_info_title">Πληροφορίες SlopBox</string>
+    <string name="settings_about_title">Σχετικά με το SlopBox</string>
+    <string name="settings_about_version">SlopBox %1$s</string>
+    <string name="settings_about_what">Ένα πρόγραμμα αναπαραγωγής μουσικής για Android, χτισμένο πάνω στους κωδικοποιητές, την επεξεργασία ήχου και τις ρυθμίσεις του ίδιου του Rockbox.</string>
+    <string name="settings_about_derivative">Το SlopBox είναι παράγωγο έργο (fork) του Rockbox, του λογισμικού ανοιχτού κώδικα για ψηφιακούς αναπαραγωγείς ήχου (www.rockbox.org). Δεν δημιουργείται, δεν εγκρίνεται και δεν υποστηρίζεται από το έργο Rockbox· παρακαλούμε μην αναφέρετε σε αυτούς προβλήματα του SlopBox.</string>
+    <string name="settings_about_maintainer">Συντηρητής: %1$s\nΠηγαίος κώδικας: %2$s</string>
+    <string name="settings_about_built_on">Χτισμένο πάνω στην αναθεώρηση %1$s του πηγαίου κώδικα του Rockbox. Τα πνευματικά δικαιώματα του Rockbox ανήκουν στους πολλούς συντελεστές του (βλ. %2$s)· οι σημειώσεις πνευματικών δικαιωμάτων τους διατηρούνται στον πηγαίο κώδικα.</string>
+    <string name="settings_about_look">Εμφάνιση: βασισμένη στο θέμα cabbiev2 των Johannes Voggenthaler, Apoo Maha, Marc Guay, Alex Vanderpol, Jerry Lange, Keith Perri, Mark Fawcus και Marianne Arnold, το οποίο βασίζεται στο Cabbie του Yohann Misquitta· εικονίδια βασισμένα στο σετ εικονιδίων Tango.</string>
+    <string name="settings_file_missing">(λείπει το %1$s)</string>
+    <string name="settings_battery_charging">Μπαταρία: φόρτιση (%1$d%%)</string>
+    <string name="settings_battery">Μπαταρία: %1$d%%</string>
+    <string name="settings_battery_na">Μπαταρία μη διαθέσιμη</string>
+    <string name="settings_min_stars_plus">★%1$d+</string>
+    <string name="settings_min_stars_and_unrated">★%1$d+ &amp; χωρίς βαθμολογία</string>
+    <string name="settings_unknown_file">άγνωστο</string>
+</resources>

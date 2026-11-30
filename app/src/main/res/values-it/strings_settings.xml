@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_settings.xml. -->
+<resources>
+    <string name="settings_off">Disattivato</string>
+    <string name="settings_on">Attivato</string>
+    <string name="settings_swipe_tracks">Scorri la Copertina per Cambiare Traccia</string>
+    <string name="settings_swipe_playlist">Scorri in Alto per la Playlist</string>
+    <string name="settings_double_tap">Doppio Tocco per Riproduci/Pausa</string>
+    <string name="settings_long_press">Pressione Lunga per il Menu Contestuale</string>
+    <string name="settings_edge_volume">Volume sul Bordo Destro</string>
+    <string name="settings_haptics">Feedback Aptico</string>
+    <string name="settings_art_accent">Colori della Copertina nella Schermata di Riproduzione</string>
+    <string name="settings_flat">Stile Piatto</string>
+    <string name="settings_text_size">Dimensione del Testo</string>
+    <string name="settings_size_small">Piccolo</string>
+    <string name="settings_size_normal">Normale</string>
+    <string name="settings_size_large">Grande</string>
+    <string name="settings_size_huge">Enorme</string>
+    <string name="settings_bottom_nav">Navigazione in Basso</string>
+    <string name="settings_rater_skip_rated">Valutatore: Salta le Tracce Valutate</string>
+    <string name="settings_rater_next">Valutatore: Traccia Successiva dopo la Valutazione</string>
+    <string name="settings_min_stars">Stelle Minime</string>
+    <string name="settings_stars_1">★1</string>
+    <string name="settings_stars_2">★2</string>
+    <string name="settings_stars_3">★3</string>
+    <string name="settings_stars_4">★4</string>
+    <string name="settings_stars_5">★5</string>
+    <string name="settings_play_unrated">Riproduci le Tracce Non Valutate</string>
+    <string name="settings_now_playing_gestures">Gesti di Riproduzione</string>
+    <string name="settings_ok">OK</string>
+    <string name="settings_cant_save">Impossibile salvare</string>
+    <string name="settings_cant_read">Impossibile leggere quel file</string>
+    <string name="settings_choose_music_folder">Scegli prima la cartella della musica.</string>
+    <string name="settings_choose_music_folder_scan">Scegli prima la cartella della musica (%1$s).</string>
+    <string name="settings_not_available">%1$s: non ancora disponibile in SlopBox.</string>
+    <string name="settings_not_editable">%1$s: questo tipo di impostazione non è ancora modificabile in SlopBox.</string>
+    <string name="settings_not_used_yet">Non ancora usato da SlopBox; salvato con le tue impostazioni.</string>
+    <string name="settings_phone_language">Lingua del telefono</string>
+    <string name="settings_language_not_in_rockbox">Non presente in Rockbox: inglese</string>
+    <string name="settings_other_theme_file">Altro file tema…</string>
+    <string name="settings_info_title">Info su SlopBox</string>
+    <string name="settings_about_title">Informazioni su SlopBox</string>
+    <string name="settings_about_version">SlopBox %1$s</string>
+    <string name="settings_about_what">Un lettore musicale per Android costruito sui codec, sull\'elaborazione del suono e sulle impostazioni di Rockbox.</string>
+    <string name="settings_about_derivative">SlopBox è un\'opera derivata (un fork) di Rockbox, il firmware open source per lettori audio digitali (www.rockbox.org). Non è creato, approvato o supportato dal progetto Rockbox; per favore non segnalare loro i problemi di SlopBox.</string>
+    <string name="settings_about_maintainer">Manutentore: %1$s\nCodice sorgente: %2$s</string>
+    <string name="settings_about_built_on">Basato sulla revisione %1$s del codice sorgente di Rockbox. Il copyright di Rockbox appartiene ai suoi numerosi collaboratori (vedi %2$s); le loro note di copyright sono conservate nel codice sorgente.</string>
+    <string name="settings_about_look">Aspetto: dal tema cabbiev2 di Johannes Voggenthaler, Apoo Maha, Marc Guay, Alex Vanderpol, Jerry Lange, Keith Perri, Mark Fawcus e Marianne Arnold, basato su Cabbie di Yohann Misquitta; icone dal set di icone Tango.</string>
+    <string name="settings_file_missing">(%1$s mancante)</string>
+    <string name="settings_battery_charging">Batteria: in carica (%1$d%%)</string>
+    <string name="settings_battery">Batteria: %1$d%%</string>
+    <string name="settings_battery_na">Batteria n/d</string>
+    <string name="settings_min_stars_plus">★%1$d+</string>
+    <string name="settings_min_stars_and_unrated">★%1$d+ &amp; non valutate</string>
+    <string name="settings_unknown_file">sconosciuto</string>
+</resources>

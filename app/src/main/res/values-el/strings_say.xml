@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_say.xml. -->
+<resources>
+    <string name="say_volume">Ένταση</string>
+    <string name="say_quick_screen">Γρήγορη οθόνη</string>
+    <string name="say_progress">Θέση</string>
+    <string name="say_set_a">Ορισμός Α</string>
+    <string name="say_set_b">Ορισμός Β</string>
+    <string name="say_clear_a_b">Εκκαθάριση Α-Β</string>
+    <string name="say_decrease">Μείωση</string>
+    <string name="say_increase">Αύξηση</string>
+    <string name="say_big_decrease">Μεγάλο βήμα προς τα κάτω</string>
+    <string name="say_big_increase">Μεγάλο βήμα προς τα πάνω</string>
+    <string name="say_change_mode">Αλλαγή λειτουργίας</string>
+    <string name="say_reset">Επαναφορά</string>
+    <string name="say_menu">Μενού</string>
+    <string name="say_previous_or_restart">Προηγούμενο κομμάτι ή επανεκκίνηση</string>
+    <string name="say_scroll_back">Κύλιση πίσω</string>
+    <string name="say_scroll_ahead">Κύλιση μπροστά</string>
+    <string name="say_volume_up">Αύξηση έντασης</string>
+    <string name="say_volume_down">Μείωση έντασης</string>
+    <string name="say_hours_or_minutes">Εναλλαγή ωρών και λεπτών</string>
+    <string name="say_set_alarm">Ορισμός ξυπνητηριού</string>
+    <string name="say_not_used">δεν χρησιμοποιείται ακόμη</string>
+    <string name="say_type_folder">φάκελος</string>
+    <string name="say_type_audio">ήχος</string>
+    <string name="say_type_playlist">λίστα αναπαραγωγής</string>
+    <string name="say_red">Κόκκινο</string>
+    <string name="say_green">Πράσινο</string>
+    <string name="say_blue">Μπλε</string>
+    <string name="say_of">%1$s από %2$s</string>
+    <plurals name="say_stars">
+        <item quantity="one">%d αστέρι</item>
+        <item quantity="other">%d αστέρια</item>
+    </plurals>
+</resources>

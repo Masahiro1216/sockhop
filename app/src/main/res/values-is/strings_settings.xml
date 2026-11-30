@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_settings.xml. -->
+<resources>
+    <string name="settings_off">Af</string>
+    <string name="settings_on">Á</string>
+    <string name="settings_swipe_tracks">Strjúka umslag til að skipta um lag</string>
+    <string name="settings_swipe_playlist">Strjúka upp fyrir lagalista</string>
+    <string name="settings_double_tap">Tvísmella til að spila/gera hlé</string>
+    <string name="settings_long_press">Halda inni fyrir samhengisvalmynd</string>
+    <string name="settings_edge_volume">Hljóðstyrkur á hægri brún</string>
+    <string name="settings_haptics">Snertisvörun</string>
+    <string name="settings_art_accent">Litir plötuumslags á spilunarskjá</string>
+    <string name="settings_flat">Flatur stíll</string>
+    <string name="settings_text_size">Textastærð</string>
+    <string name="settings_size_small">Lítill</string>
+    <string name="settings_size_normal">Venjulegur</string>
+    <string name="settings_size_large">Stór</string>
+    <string name="settings_size_huge">Mjög stór</string>
+    <string name="settings_bottom_nav">Yfirlitsstika neðst</string>
+    <string name="settings_rater_skip_rated">Mat: sleppa metnum lögum</string>
+    <string name="settings_rater_next">Mat: næsta lag eftir mat</string>
+    <string name="settings_min_stars">Lágmarksstjörnur</string>
+    <string name="settings_stars_1">★1</string>
+    <string name="settings_stars_2">★2</string>
+    <string name="settings_stars_3">★3</string>
+    <string name="settings_stars_4">★4</string>
+    <string name="settings_stars_5">★5</string>
+    <string name="settings_play_unrated">Spila ómetin lög</string>
+    <string name="settings_now_playing_gestures">Bendingar á spilunarskjá</string>
+    <string name="settings_ok">Í lagi</string>
+    <string name="settings_cant_save">Gat ekki vistað</string>
+    <string name="settings_cant_read">Gat ekki lesið þessa skrá</string>
+    <string name="settings_choose_music_folder">Veldu tónlistarmöppuna fyrst.</string>
+    <string name="settings_choose_music_folder_scan">Veldu tónlistarmöppuna fyrst (%1$s).</string>
+    <string name="settings_not_available">%1$s: ekki enn í boði í SlopBox.</string>
+    <string name="settings_not_editable">%1$s: ekki er enn hægt að breyta þessari gerð stillingar í SlopBox.</string>
+    <string name="settings_not_used_yet">SlopBox notar þetta ekki enn; vistað með stillingunum þínum.</string>
+    <string name="settings_phone_language">Tungumál símans</string>
+    <string name="settings_language_not_in_rockbox">Ekki í Rockbox: enska</string>
+    <string name="settings_other_theme_file">Önnur þemaskrá…</string>
+    <string name="settings_info_title">Upplýsingar um SlopBox</string>
+    <string name="settings_about_title">Um SlopBox</string>
+    <string name="settings_about_version">SlopBox %1$s</string>
+    <string name="settings_about_what">Tónlistarspilari fyrir Android, byggður á eigin afkóðurum, hljóðvinnslu og stillingum Rockbox.</string>
+    <string name="settings_about_derivative">SlopBox er afleitt verk (fork) af Rockbox, opnum hugbúnaði fyrir stafræna hljóðspilara (www.rockbox.org). Rockbox-verkefnið gerði það ekki, mælir ekki með því og styður það ekki; vinsamlegast ekki tilkynna vandamál í SlopBox til þeirra.</string>
+    <string name="settings_about_maintainer">Umsjónarmaður: %1$s\nFrumkóði: %2$s</string>
+    <string name="settings_about_built_on">Byggt á útgáfu %1$s af frumkóða Rockbox. Rockbox er höfundarréttarvarið af fjölmörgum þátttakendum sínum (sjá %2$s); höfundarréttartilkynningar þeirra eru varðveittar í frumkóðanum.</string>
+    <string name="settings_about_look">Útlit: eftir cabbiev2-þemanu eftir Johannes Voggenthaler, Apoo Maha, Marc Guay, Alex Vanderpol, Jerry Lange, Keith Perri, Mark Fawcus og Marianne Arnold, byggðu á Cabbie eftir Yohann Misquitta; táknmyndir eftir Tango-táknmyndasafninu.</string>
+    <string name="settings_file_missing">(%1$s vantar)</string>
+    <string name="settings_battery_charging">Rafhlaða: í hleðslu (%1$d%%)</string>
+    <string name="settings_battery">Rafhlaða: %1$d%%</string>
+    <string name="settings_battery_na">Rafhlaða ekki tiltæk</string>
+    <string name="settings_min_stars_plus">★%1$d+</string>
+    <string name="settings_min_stars_and_unrated">★%1$d+ &amp; ómetin</string>
+    <string name="settings_unknown_file">óþekkt</string>
+</resources>

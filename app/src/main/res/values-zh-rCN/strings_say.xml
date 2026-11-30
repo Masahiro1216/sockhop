@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_say.xml. -->
+<resources>
+    <string name="say_volume">音量</string>
+    <string name="say_quick_screen">快速设置</string>
+    <string name="say_progress">播放位置</string>
+    <string name="say_set_a">设置 A 点</string>
+    <string name="say_set_b">设置 B 点</string>
+    <string name="say_clear_a_b">清除 A-B</string>
+    <string name="say_decrease">减小</string>
+    <string name="say_increase">增大</string>
+    <string name="say_big_decrease">大幅减小</string>
+    <string name="say_big_increase">大幅增大</string>
+    <string name="say_change_mode">切换模式</string>
+    <string name="say_reset">重置</string>
+    <string name="say_menu">菜单</string>
+    <string name="say_previous_or_restart">上一曲或从头播放</string>
+    <string name="say_scroll_back">向后滚动</string>
+    <string name="say_scroll_ahead">向前滚动</string>
+    <string name="say_volume_up">调高音量</string>
+    <string name="say_volume_down">调低音量</string>
+    <string name="say_hours_or_minutes">切换小时和分钟</string>
+    <string name="say_set_alarm">设置闹钟</string>
+    <string name="say_not_used">暂未使用</string>
+    <string name="say_type_folder">文件夹</string>
+    <string name="say_type_audio">音频</string>
+    <string name="say_type_playlist">播放列表</string>
+    <string name="say_red">红</string>
+    <string name="say_green">绿</string>
+    <string name="say_blue">蓝</string>
+    <string name="say_of">%1$s / %2$s</string>
+    <plurals name="say_stars">
+        <item quantity="other">%d 星</item>
+    </plurals>
+</resources>

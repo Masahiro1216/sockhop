@@ -82,7 +82,7 @@ private fun AboutScreen(onBack: () -> Unit) {
         tr(R.string.settings_about_what),
         tr(R.string.settings_about_derivative),
         tr(R.string.settings_about_maintainer, MAINTAINER, SOURCE_URL),
-        tr(R.string.settings_about_built_on, rev),
+        tr(R.string.settings_about_built_on, rev, llm.slop.slopbox.SettingsStore.get(ctx).catalog.str("LANG_CREDITS")),
         tr(R.string.settings_about_look),
         tr(R.string.settings_about_licence),
     )

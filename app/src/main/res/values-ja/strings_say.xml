@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_say.xml. -->
+<resources>
+    <string name="say_volume">音量</string>
+    <string name="say_quick_screen">クイックスクリーン</string>
+    <string name="say_progress">再生位置</string>
+    <string name="say_set_a">A を設定</string>
+    <string name="say_set_b">B を設定</string>
+    <string name="say_clear_a_b">A-B を解除</string>
+    <string name="say_decrease">減らす</string>
+    <string name="say_increase">増やす</string>
+    <string name="say_big_decrease">大きく下げる</string>
+    <string name="say_big_increase">大きく上げる</string>
+    <string name="say_change_mode">モードを変更</string>
+    <string name="say_reset">リセット</string>
+    <string name="say_menu">メニュー</string>
+    <string name="say_previous_or_restart">前のトラックまたは最初から</string>
+    <string name="say_scroll_back">戻る</string>
+    <string name="say_scroll_ahead">進む</string>
+    <string name="say_volume_up">音量を上げる</string>
+    <string name="say_volume_down">音量を下げる</string>
+    <string name="say_hours_or_minutes">時と分を切り替え</string>
+    <string name="say_set_alarm">アラームを設定</string>
+    <string name="say_not_used">未使用</string>
+    <string name="say_type_folder">フォルダ</string>
+    <string name="say_type_audio">オーディオ</string>
+    <string name="say_type_playlist">プレイリスト</string>
+    <string name="say_red">赤</string>
+    <string name="say_green">緑</string>
+    <string name="say_blue">青</string>
+    <string name="say_of">%1$s / %2$s</string>
+    <plurals name="say_stars">
+        <item quantity="other">星%d</item>
+    </plurals>
+</resources>

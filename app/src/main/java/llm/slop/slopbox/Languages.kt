@@ -109,3 +109,6 @@ object SlopText {
 
 /** SlopBox's own text in the language in use: [SlopText.str]. */
 fun tr(@androidx.annotation.StringRes id: Int, vararg args: Any): String = SlopText.str(id, *args)
+
+/** A Rockbox menu path ("Database › Update Now") in the language in use, for SlopBox's messages that point to it. */
+fun menuPath(cat: RbCatalog, vararg ids: String): String = ids.joinToString(" › ") { cat.str(it) }

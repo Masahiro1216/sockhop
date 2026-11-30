@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_say.xml. -->
+<resources>
+    <string name="say_volume">ความดัง</string>
+    <string name="say_quick_screen">หน้าจอด่วน</string>
+    <string name="say_progress">ตำแหน่ง</string>
+    <string name="say_set_a">ตั้งจุด A</string>
+    <string name="say_set_b">ตั้งจุด B</string>
+    <string name="say_clear_a_b">ล้าง A-B</string>
+    <string name="say_decrease">ลด</string>
+    <string name="say_increase">เพิ่ม</string>
+    <string name="say_big_decrease">ลดทีละมาก</string>
+    <string name="say_big_increase">เพิ่มทีละมาก</string>
+    <string name="say_change_mode">เปลี่ยนโหมด</string>
+    <string name="say_reset">รีเซ็ต</string>
+    <string name="say_menu">เมนู</string>
+    <string name="say_previous_or_restart">เพลงก่อนหน้าหรือเริ่มใหม่</string>
+    <string name="say_scroll_back">เลื่อนย้อนกลับ</string>
+    <string name="say_scroll_ahead">เลื่อนไปข้างหน้า</string>
+    <string name="say_volume_up">เพิ่มความดัง</string>
+    <string name="say_volume_down">ลดความดัง</string>
+    <string name="say_hours_or_minutes">สลับชั่วโมงและนาที</string>
+    <string name="say_set_alarm">ตั้งปลุก</string>
+    <string name="say_not_used">ยังไม่ได้ใช้</string>
+    <string name="say_type_folder">โฟลเดอร์</string>
+    <string name="say_type_audio">เสียง</string>
+    <string name="say_type_playlist">รายการเพลง</string>
+    <string name="say_red">แดง</string>
+    <string name="say_green">เขียว</string>
+    <string name="say_blue">น้ำเงิน</string>
+    <string name="say_of">%1$s จาก %2$s</string>
+    <plurals name="say_stars">
+        <item quantity="other">%d ดาว</item>
+    </plurals>
+</resources>

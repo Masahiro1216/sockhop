@@ -79,8 +79,10 @@ Anything new goes here in the same change that introduces it.
   SlopBox's own text (its settings, notes and messages, and TalkBack words
   Rockbox has no string for) is in Android string resources
   (`app/src/main/res/values/strings*.xml`), looked up in the language
-  Rockbox's strings are in rather than the phone's; it has no translations
-  yet, so it shows in English. Right-to-left languages
+  Rockbox's strings are in rather than the phone's. Its translations
+  (`values-<language>/`) are unreviewed machine-translation drafts that use
+  each language's Rockbox terms; the licence notice in About SlopBox stays
+  in English. Right-to-left languages
   show their text right to left, but lists aren't mirrored as Rockbox
   mirrors them.
   Browse .cfg Files and Browse EQ Presets open Android's file picker. There is

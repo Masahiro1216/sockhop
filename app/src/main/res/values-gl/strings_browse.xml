@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation draft (unreviewed). English source: values/strings_browse.xml. -->
+<resources>
+    <string name="browse_database">Base de datos</string>
+    <string name="browse_loading">Cargando…</string>
+    <string name="browse_no_db_menus">Non se atoparon menús da base de datos.</string>
+    <string name="browse_no_tracks">Sen pistas.</string>
+    <string name="browse_all_tracks">[Todas as pistas]</string>
+    <string name="browse_random">[Aleatorio]</string>
+    <string name="browse_op_contains">contén</string>
+    <string name="browse_op_begins">comeza por</string>
+    <string name="browse_op_ends">remata en</string>
+    <string name="browse_op_greater">maior que</string>
+    <string name="browse_op_from">desde</string>
+    <string name="browse_op_less">menor que</string>
+    <string name="browse_op_up_to">ata</string>
+    <string name="browse_op_is">é</string>
+    <string name="browse_ask_prompt">%1$s %2$s:</string>
+    <string name="browse_ok">Aceptar</string>
+    <string name="browse_db_empty">A base de datos está baleira.</string>
+    <string name="browse_choose_folder_first">Escolle primeiro o cartafol de música</string>
+    <string name="browse_initialize_now">Inicializar agora</string>
+    <string name="browse_initialize_sub">Ler de novo todos os ficheiros</string>
+    <string name="browse_update_sub">Ler os ficheiros novos e os modificados</string>
+    <string name="browse_min_stars">Estrelas mínimas</string>
+    <string name="browse_skip_rated">Saltar as pistas puntuadas</string>
+    <string name="browse_next_after_rating">Pista seguinte tras puntuar</string>
+    <string name="browse_album_art">Portada do álbum</string>
+    <string name="browse_cue_track_performer">%1$02d. %2$s</string>
+    <string name="browse_sort_playlists">Ordenar as listas de reprodución</string>
+    <string name="browse_choose_folder_first_dot">Escolle primeiro o cartafol de música.</string>
+    <string name="browse_playlists_need_folder">Para gardar listas de reprodución, escolle de novo o cartafol de música (%1$s).</string>
+    <string name="browse_cant_save">Non se pode gardar: escolle de novo o cartafol de música para permitir a escritura.</string>
+    <string name="browse_cant_write">Non se pode escribir a lista de reprodución: escolle de novo o cartafol de música para permitir a escritura.</string>
+    <string name="browse_sort_playlist">Ordenar a lista de reprodución</string>
+    <string name="browse_sort_changed">A lista de reprodución cambiou durante a ordenación; téntao de novo.</string>
+    <string name="browse_sorting">Ordenando…</string>
+    <string name="browse_elapsed">Transcorrido: %1$s / %2$s</string>
+    <string name="browse_remaining">Restante: %s</string>
+    <string name="browse_track_of">Pista %1$d de %2$d</string>
+    <string name="browse_files">Ficheiros</string>
+    <string name="browse_pick_folder">Escolle o cartafol onde tes a música.</string>
+    <string name="browse_choose_folder">Escoller o cartafol de música</string>
+    <string name="browse_change_folder">Cambiar o cartafol de música</string>
+    <string name="browse_music">Música</string>
+    <string name="browse_cue_title">Título: %s</string>
+    <string name="browse_cue_artist">Artista: %s</string>
+    <string name="browse_cue_track">%1$02d. %2$s - %3$s</string>
+    <string name="browse_playlist_title">Lista de reprodución (%d)</string>
+    <string name="browse_playlist_empty">A lista de reprodución está baleira.</string>
+    <string name="browse_removed">Eliminouse %s</string>
+    <string name="browse_undo">DESFACER</string>
+    <string name="browse_quick_screen">Pantalla rápida</string>
+    <plurals name="browse_tracks_in_db">
+        <item quantity="one">%d pista na base de datos.</item>
+        <item quantity="many">%d de pistas na base de datos.</item>
+        <item quantity="other">%d pistas na base de datos.</item>
+    </plurals>
+    <string name="browse_building_database">Construíndo a base de datos... %1$d atopadas</string>
+</resources>
