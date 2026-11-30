@@ -135,9 +135,13 @@ class RbCatalog(
     /** The Rockbox language these texts are in ([Languages]), and whether it's right-to-left. */
     val language: String = Languages.ENGLISH,
     val rtl: Boolean = false,
+    /** Rockbox's <voice> text for what SlopBox speaks (Talk), English where the language has none. */
+    val voiceText: Map<String, String> = emptyMap(),
 ) {
     val byCfg: Map<String, RbSetting> = settings.filter { it.cfg != null }.associateBy { it.cfg!! }
     fun str(id: String): String = lang[id] ?: id
+    /** What Rockbox's voice says for [id]: its <voice> string, else its text. */
+    fun voice(id: String): String = voiceText[id] ?: lang[id] ?: id
 
     companion object {
         /**
@@ -162,8 +166,12 @@ class RbCatalog(
             val limit = rockbox.firstOrNull { it.cfg == "volume limit" }?.index ?: -1
             val menu = SlopBoxSettings.addMenu(
                 withoutSetting(tr.parseMenu(json.getJSONObject("menu"), settings), limit), lang, rockbox.size)
+            val voice = HashMap<String, String>()
+            val english = runCatching { JSONObject(context.assets.open("langs/english.json").bufferedReader().readText()) }.getOrNull()
+            for (o in listOfNotNull(english?.optJSONObject("voice"), over?.optJSONObject("voice")))
+                for (k in o.keys()) voice[k] = o.getString(k)
             return RbCatalog(settings, menu, lang, json.optString("rockbox_revision"),
-                if (over != null) language else Languages.ENGLISH, over?.optInt("rtl") == 1)
+                if (over != null) language else Languages.ENGLISH, over?.optInt("rtl") == 1, voice)
         }
 
         /**
@@ -520,8 +528,12 @@ class SettingsStore private constructor(private val context: Context, initial: R
             "crossfade fade out delay", "crossfade fade out duration", "crossfade fade out mode",
         ).withIndex().associate { (i, name) -> name to i }
 
-        /** Voice settings SlopBox acts on: Say File Type, through TalkBack. */
-        val VOICE_SETTINGS = setOf("talk filetype")
+        /**
+         * Voice settings SlopBox acts on: Say File Type (through TalkBack), Voice
+         * Menus (the "talk" shortcut), Announce Battery Level and Voice Prompt
+         * Volume (Talk, Android's text-to-speech).
+         */
+        val VOICE_SETTINGS = setOf("talk filetype", "talk menu", "Announce Battery Level", "talk mixer level")
 
         /** Playback Settings that SlopPlayer acts on. */
         val PLAYER_SETTINGS = setOf(

@@ -151,8 +151,12 @@ played: about a quarter of a second, or longer with crossfade on.
   stay in English.
 - **Voice**: SlopBox works with TalkBack, Android's screen reader, rather
   than speaking its own menus. *Say File Type* has TalkBack say "folder",
-  "playlist" or "audio" after each name in the file browser. The other
-  voice settings aren't used yet. The menus, lists, While Playing Screen,
+  "playlist" or "audio" after each name in the file browser. SlopBox's
+  own announcements use Android's text-to-speech: *Announce Battery Level*
+  says the battery level as it falls past 50, 30, 15 and 5% while music is
+  playing, a "talk" shortcut says the time and date when tapped (with
+  *Voice Menus* on), and *Voice Prompt Volume* sets how loud they are over
+  the music. The other voice settings aren't used. The menus, lists, While Playing Screen,
   equalizer, colour picker, pitch screen, Alarm Clock and Lrcplayer work
   with TalkBack; where a screen takes taps by position, its choices are
   TalkBack actions.

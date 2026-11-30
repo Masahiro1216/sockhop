@@ -396,8 +396,19 @@ Anything new goes here in the same change that introduces it.
 - **Voice settings.** Say File Type works through TalkBack: the file
   browser says "folder", "playlist" or "audio" after the name. Rockbox
   says the type for files only and "folder" only when spelling names.
-  Voice Menus, Voice Directories, Voice Filenames, the .talk clip settings,
-  Announce Battery Level and Voice Prompt Volume aren't used yet.
+  Voice Directories, Voice Filenames and the .talk clip settings aren't
+  used: TalkBack reads names.
+- **Spoken announcements.** Rockbox speaks with prerecorded `.voice` clips;
+  SlopBox uses Android's text-to-speech, saying Rockbox's `<voice>` words in
+  the language in use (in English when the phone has no voice for it) and
+  leaving numbers, times and dates to the speech engine. It is mixed over the
+  music at Voice Prompt Volume without pausing it, as Rockbox's voice is.
+  Announce Battery Level says the level as it falls past 50, 30, 15 and 5%,
+  none while charging, as Rockbox does, but only while SlopBox's player is
+  running, and again each time it starts. A "talk" shortcut says the time and
+  date (Voice Menus on): Rockbox says them when the line is voiced, SlopBox
+  when it's tapped, and TalkBack reads them as the line's state. The time is
+  12- or 24-hour as the phone is set (SlopBox has no Time Format setting).
 
 - **Theme engine.** There is none. SlopBox has a native cabbiev2-style
   interface instead of Rockbox's skins.
@@ -532,6 +543,6 @@ Anything new goes here in the same change that introduces it.
 - **Shortcuts.** `shortcuts.txt` is kept in SlopBox's own storage, not
   `/.rockbox/`. Its format is Rockbox's. "debug" shortcuts and "reboot" only
   say they aren't available, "shutdown" closes SlopBox as Idle Poweroff does,
-  "talk" time shortcuts do nothing (no voice), and the `icon:` number is kept
+"talk" time shortcuts say the time (see Spoken announcements), and the `icon:` number is kept
   but SlopBox picks the icon by type. A "browse" shortcut to a file opens its
   folder with the file selected; a "file" shortcut plays it.

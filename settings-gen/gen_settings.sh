@@ -36,4 +36,5 @@ python3 -I "$ROOT/settings-gen/gen_settings.py" "$B/settings_dump" "$B/settings_
 LNGS=$(for l in $(sed -n 's/\.lang$//p' "$RB/apps/lang/SOURCES"); do echo "$B/apps/lang/$(basename "$l").lng"; done)
 make -C "$B" -s $LNGS >/dev/null
 python3 -I "$ROOT/settings-gen/gen_langs.py" "$B/settings_dump" "$B/apps/lang" \
-    "$ROOT/app/src/main/assets/rockbox_settings.json" "$RB" "$ROOT/app/src/main/assets/langs"
+    "$ROOT/app/src/main/assets/rockbox_settings.json" "$RB" "$ROOT/app/src/main/assets/langs" \
+    "sdlapp:$(cat "$B/apps/genlang-features")"

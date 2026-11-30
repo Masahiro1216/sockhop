@@ -19,7 +19,7 @@ def strings(block_start):
             if depth == 0: return set(re.findall(r'"([^"]+)"', src[j:k]))
     return set()
 
-live = strings("val ENGINE_IDS = listOf") | strings("val PLAYER_SETTINGS = setOf")
+live = strings("val ENGINE_IDS = listOf") | strings("val PLAYER_SETTINGS = setOf") | strings("val VOICE_SETTINGS = setOf")
 consts = dict(re.findall(r'const val (\w+) = "([^"]+)"', src))
 live |= {consts[n] for n in re.findall(r"SlopBoxSettings\.(\w+)", src[src.index("val PLAYER_SETTINGS"):]) if n in consts}
 settings = d["settings"]
@@ -54,15 +54,22 @@ def walk(m, depth):
         else:
             line += f"{t} →"
         out.append(line)
-        if it["type"] == 0: walk(it, depth + 1)
+        if it["type"] == 0:
+            walk(it, depth + 1)
+            if t == d["lang"]["LANG_PLAYBACK"] and depth == 0:
+                out.extend("  " * (depth + 1) + "- " + title for c, title in items if c in RATING)
 
+# SlopBox's own settings (their titles are string resources, res/values/strings_settings.xml):
+# the rating filter ends Playback Settings, the rest make the SlopBox menu.
+res = dict(re.findall(r'<string name="(\w+)">([^<]*)</string>',
+                      open(os.path.join(root, "app/src/main/res/values/strings_settings.xml")).read()))
+items = [(c, res[r].replace("\\'", "'")) for c, r in re.findall(r'(?:Bool|Choice)\((\w+), R\.string\.(\w+)', src)]
+RATING = {"MIN_STARS", "PLAY_UNRATED"}
 walk(d["menu"], 0)
 # SlopBox's own menu, added under Theme Settings in the app.
 out += ["", "SlopBox adds a **SlopBox** menu at the end of Theme Settings:", "",
         "- **SlopBox**", "  - **Now Playing Gestures**"]
-names = re.findall(r'Bool\((\w+), "([^"]+)"|Choice\((\w+), "([^"]+)"', src)
-items = [(a or c, b or e) for a, b, c, e in names]
-for n, (c, t) in enumerate(items):
+for n, (c, t) in enumerate(c_t for c_t in items if c_t[0] not in RATING):
     out.append(("    - " if n < 5 else "  - ") + t)
 open(os.path.join(root, "docs/manual/menu-tree.md"), "w").write("\n".join(out) + "\n")
 print("wrote docs/manual/menu-tree.md")

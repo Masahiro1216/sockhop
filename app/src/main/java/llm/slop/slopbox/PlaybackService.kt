@@ -31,11 +31,14 @@ import com.google.common.util.concurrent.ListenableFuture
 class PlaybackService : MediaSessionService() {
     private var session: MediaSession? = null
     private var power: PowerMgmt.Target? = null
+    /** Rockbox's battery announcements, while SlopBox is playing (Announce Battery Level). */
+    private var battery: Talk.BatteryWatch? = null
 
     override fun onCreate() {
         super.onCreate()
         SettingsStore.get(this) // the user's Rockbox settings, applied to the engine
         Pitch.init(this)        // global_status resume_pitch / resume_speed
+        battery = Talk.BatteryWatch(this).also { it.start() }
         llm.slop.slopbox.ui.db.TagDb.load(this) // for the runtime database
         val player = SlopPlayer(this)
         player.onAbChanged = { a, b ->
@@ -165,6 +168,9 @@ class PlaybackService : MediaSessionService() {
     }
 
     override fun onDestroy() {
+        battery?.stop()
+        battery = null
+        Talk.shutdown()
         power?.let { PowerMgmt.detach(it) }
         session?.run {
             player.release()

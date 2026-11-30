@@ -3,14 +3,40 @@
 # For every .lng Rockbox built, settings_dump runs with it loaded (Rockbox's
 # own lang_core_load()), and this keeps the strings and the settings' value
 # labels that differ from English:
-#   langs/<file>.json  {"rtl": 0|1, "strings": {LANG_*: text}, "labels": {index: [[value, text]...]}}
+#   langs/<file>.json  {"rtl": 0|1, "strings": {LANG_*: text}, "labels": {index: [[value, text]...]},
+#                       "voice": {id: text}}
+#   "voice" is the <voice> text (genlang -o, after updatelang as Rockbox's build
+#   does) of the ids SlopBox speaks with Android's text-to-speech (VOICE_IDS).
 #   langs/index.json   [{"file", "locale", "name"}], Rockbox Utility's language table
 #                      (utils/rbutilqt/rbutil.ini [languages]) for the languages there are files for.
 #
 # SPDX-License-Identifier: GPL-2.0-or-later
-import json, os, re, subprocess, sys
+import json, os, re, subprocess, sys, tempfile
 
-exe, lngdir, english_json, rb, outdir = sys.argv[1:6]
+exe, lngdir, english_json, rb, outdir, target = sys.argv[1:7]
+
+# What SlopBox says: misc.c's battery announcement and talk_timedate().
+VOICE_IDS = {"LANG_BATTERY_TIME", "VOICE_PERCENT", "LANG_CURRENT_TIME", "LANG_UNKNOWN"}
+
+
+def voice_strings(lang):
+    """The <voice> text of VOICE_IDS for one language, as Rockbox's voice build reads it."""
+    english = os.path.join(rb, "apps/lang/english.lang")
+    with tempfile.NamedTemporaryFile(suffix=".lang") as tmp:
+        subprocess.run([os.path.join(rb, "tools/updatelang"), english,
+                        os.path.join(rb, "apps/lang", lang + ".lang"), tmp.name], check=True, capture_output=True)
+        out = subprocess.run([os.path.join(rb, "tools/genlang"), "-e=" + english, "-t=" + target, "-o", tmp.name],
+                             check=True, capture_output=True, text=True).stdout
+    voice, cur = {}, None
+    for line in out.splitlines():
+        if line.startswith("id: "):
+            cur = line[4:].strip()
+        elif line.startswith("voice: ") and cur in VOICE_IDS:
+            t = line[7:].strip().strip('"').strip()
+            if t:
+                voice[cur] = t
+    return voice
+
 en = json.load(open(english_json))
 names = en["lang_names"]
 en_labels = {s["index"]: s.get("labels") for s in en["settings"]}
@@ -26,7 +52,8 @@ for f in files:
     labels = {str(s["index"]): s["labels"] for s in d["settings"]
               if s.get("labels") and s["labels"] != en_labels.get(s["index"])}
     with open(os.path.join(outdir, f + ".json"), "w") as o:
-        json.dump({"rtl": d["rtl"], "strings": strings, "labels": labels}, o, ensure_ascii=False, separators=(",", ":"))
+        json.dump({"rtl": d["rtl"], "strings": strings, "labels": labels, "voice": voice_strings(f)}, o,
+                  ensure_ascii=False, separators=(",", ":"))
 
 # Rockbox Utility's table: locale=file,native name.
 index, inlangs = [], False

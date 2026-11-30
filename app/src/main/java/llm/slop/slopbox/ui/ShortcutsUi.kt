@@ -194,7 +194,8 @@ fun ShortcutsScreen(controller: MediaController?, nav: Nav, browser: BrowserStat
             Type.SHUTDOWN -> PowerMgmt.powerOffNow()
             Type.REBOOT -> toast(ctx, tr(R.string.playback_cant_reboot))
             Type.TIME -> when {
-                sc.sleepTimeout == null -> {}       // "talk": SlopBox has no voice
+                // "talk": Rockbox says the time and date when the line is voiced; a tap here says it.
+                sc.sleepTimeout == null -> llm.slop.slopbox.Talk.timeDate(ctx)
                 sc.sleepTimeout < 0 -> PowerMgmt.toggleSleepTimer()
                 else -> {
                     PowerMgmt.setSleepTimer(sc.sleepTimeout)
@@ -212,6 +213,8 @@ fun ShortcutsScreen(controller: MediaController?, nav: Nav, browser: BrowserStat
         RockList(Modifier.fillMaxSize()) {
             itemsIndexed(list) { _, (index, sc) ->
                 RockRow(shortcutName(ctx, sc), icon = shortcutIcon(sc),
+                    // TalkBack reads a "talk" shortcut as Rockbox's voice does: the time and date.
+                    state = if (sc.type == Type.TIME && sc.sleepTimeout == null) llm.slop.slopbox.Talk.timeDateText(ctx) else null,
                     onLongClick = { confirmDelete = index }) { run(sc) }
             }
         }
