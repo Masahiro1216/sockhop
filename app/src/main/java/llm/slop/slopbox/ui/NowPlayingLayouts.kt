@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.annotation.StringRes
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
@@ -41,6 +42,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import llm.slop.slopbox.R
+import llm.slop.slopbox.tr
 import llm.slop.slopbox.SettingsStore
 
 /**
@@ -48,13 +51,16 @@ import llm.slop.slopbox.SettingsStore
  * (Theme Settings › While Playing Screen). SlopBox draws them itself rather
  * than reading .wps skins; [skin] is the name saved in config.cfg.
  */
-enum class WpsLayout(val skin: String, val title: String, val about: String) {
-    CABBIE("cabbiev2", "Cabbie", "cabbiev2's screen: art, track lines, all the controls"),
-    BIG_ART("slop-bigart", "Big Art", "Art across the screen with the track over it, on a blurred backdrop"),
-    LARGE("slop-large", "Large", "No art; big type and big buttons, for the car or the gym"),
-    MINIMAL("slop-minimal", "Minimal", "No art; the track, the bar, skip and play"),
-    RATER("slop-rater", "Rater", "Minimal, with keys to give the track 1 to 5 stars"),
+enum class WpsLayout(val skin: String, @StringRes private val titleId: Int, @StringRes private val aboutId: Int) {
+    CABBIE("cabbiev2", R.string.playback_layout_cabbie, R.string.playback_layout_cabbie_about),
+    BIG_ART("slop-bigart", R.string.playback_layout_big_art, R.string.playback_layout_big_art_about),
+    LARGE("slop-large", R.string.playback_layout_large, R.string.playback_layout_large_about),
+    MINIMAL("slop-minimal", R.string.playback_layout_minimal, R.string.playback_layout_minimal_about),
+    RATER("slop-rater", R.string.playback_layout_rater, R.string.playback_layout_rater_about),
     ;
+
+    val title: String get() = tr(titleId)
+    val about: String get() = tr(aboutId)
 
     companion object {
         fun of(store: SettingsStore): WpsLayout {
@@ -84,7 +90,7 @@ internal fun AltMiddle(
                 Spacer(Modifier.height(8.dp))
                 Box(Modifier.size(side - 8.dp)
                     .clip(RoundedCornerShape(8.dp)).then(gestures)) {
-                    Image(art, contentDescription = "Album art", Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                    Image(art, contentDescription = tr(R.string.playback_album_art), Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                     Column(
                         Modifier.align(Alignment.BottomCenter).fillMaxWidth()
                             .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.8f))))

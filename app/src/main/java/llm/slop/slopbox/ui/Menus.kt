@@ -16,6 +16,8 @@
  */
 package llm.slop.slopbox.ui
 
+import llm.slop.slopbox.tr
+import llm.slop.slopbox.R
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -121,9 +123,9 @@ fun PlaylistScreen(controller: MediaController?, nav: Nav) {
     val say = rememberSay()
     Box(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize()) {
-        TitleBar(if (moving != null) store.catalog.str("LANG_MOVE") else "Playlist (${items.size})",
+        TitleBar(if (moving != null) store.catalog.str("LANG_MOVE") else tr(R.string.browse_playlist_title, items.size),
             onBack = { if (moving != null) moving = null else nav.pop() })
-        if (items.isEmpty()) ListNote("The playlist is empty.")
+        if (items.isEmpty()) ListNote(tr(R.string.browse_playlist_empty))
         RockList(Modifier.fillMaxSize(), state = listState) {
             itemsIndexed(items, key = { i, it -> "${it.mediaId}#$i#$version" }) { i, item ->
                 var dx by remember { mutableStateOf(0f) }
@@ -220,9 +222,9 @@ fun PlaylistScreen(controller: MediaController?, nav: Nav) {
                 .semantics { liveRegion = LiveRegionMode.Polite },
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            BasicText("Removed ${name(item)}", Modifier.weight(1f), style = Cabbie.body, maxLines = 1,
+            BasicText(tr(R.string.browse_removed, name(item)), Modifier.weight(1f), style = Cabbie.body, maxLines = 1,
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-            BasicText("UNDO", Modifier.clickable(role = Role.Button) {
+            BasicText(tr(R.string.browse_undo), Modifier.clickable(role = Role.Button) {
                 controller?.addMediaItem(at.coerceAtMost(controller.mediaItemCount), item)
                 undo = null
                 version++
@@ -282,7 +284,7 @@ fun QuickScreen(@Suppress("UNUSED_PARAMETER") controller: MediaController?, nav:
     }
 
     Column(Modifier.fillMaxSize()) {
-        TitleBar("Quick Screen", onBack = { nav.pop() })
+        TitleBar(tr(R.string.browse_quick_screen), onBack = { nav.pop() })
         androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()
             .pointerInput(top, left, right, bottom) {
                 detectTapGestures { o ->

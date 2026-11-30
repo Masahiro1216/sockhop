@@ -16,6 +16,8 @@
  */
 package llm.slop.slopbox.ui
 
+import llm.slop.slopbox.R
+import llm.slop.slopbox.tr
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -48,7 +50,8 @@ import llm.slop.slopbox.ui.db.TagDb
  * Rockbox: menus are lists of names; a setting opens a list of its values with
  * the current one selected.
  *
- * [startAt] opens a submenu directly, by its Rockbox title (e.g. "Sound Settings").
+ * [startAt] opens a submenu directly, by its Rockbox title's string id (e.g.
+ * "LANG_SOUND_SETTINGS"), so it finds it in any language.
  */
 @Composable
 fun SettingsTreeScreen(nav: Nav, pickRoot: () -> Unit, startAt: String? = null) {
@@ -65,7 +68,7 @@ fun SettingsTreeScreen(nav: Nav, pickRoot: () -> Unit, startAt: String? = null) 
             }
             return null
         }
-        val path = startAt?.let { find(root, it) }
+        val path = startAt?.let { find(root, cat.str(it)) }
         if (path == null) mutableStateListOf<Page>(Page.Menu(root))
         else mutableStateListOf<Page>(Page.Menu(path.last()))
     }
@@ -106,23 +109,23 @@ fun SettingsTreeScreen(nav: Nav, pickRoot: () -> Unit, startAt: String? = null) 
         val ok = runCatching {
             ctx.contentResolver.openOutputStream(uri, "wt")!!.use { it.write(store.toCfg(saveMode).toByteArray()) }
         }.isSuccess
-        toast(if (ok) cat.str("LANG_SETTINGS_SAVED") else "Couldn't save")
+        toast(if (ok) cat.str("LANG_SETTINGS_SAVED") else tr(R.string.settings_cant_save))
     }
     val loader = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         val text = runCatching { ctx.contentResolver.openInputStream(uri)!!.bufferedReader().readText() }.getOrNull()
-        if (text == null) toast("Couldn't read that file")
+        if (text == null) toast(tr(R.string.settings_cant_read))
         else { store.loadCfg(text); toast(cat.str("LANG_SETTINGS_LOADED")) }
     }
 
     fun exportChangelog() {
-        if (MusicTree.root(ctx) == null) { message = "Choose the music folder first."; return }
+        if (MusicTree.root(ctx) == null) { message = tr(R.string.settings_choose_music_folder); return }
         toast(cat.str("LANG_CREATING"))
         if (!TagDb.exportChangelog(ctx)) toast(cat.str("LANG_FAILED"))
     }
 
     fun importChangelog() {
-        val tree = MusicTree.root(ctx) ?: run { message = "Choose the music folder first."; return }
+        val tree = MusicTree.root(ctx) ?: run { message = tr(R.string.settings_choose_music_folder); return }
         val f = llm.slop.slopbox.FileOps.children(ctx, tree, MusicTree.rootId(tree)).firstOrNull { it.name == CHANGELOG }
         val text = f?.let { runCatching {
             ctx.contentResolver.openInputStream(MusicTree.docUri(tree, it.id))!!.bufferedReader().readText()
@@ -161,11 +164,11 @@ fun SettingsTreeScreen(nav: Nav, pickRoot: () -> Unit, startAt: String? = null) 
                 "themes" -> stack += Page.Themes(item.text)
                 "wps" -> stack += Page.Layouts(item.text)
                 "langs" -> stack += Page.Languages(item.text)
-                else -> message = "${item.text}: not available in SlopBox yet."
+                else -> message = tr(R.string.settings_not_available, item.text)
             }
             // General Settings › Database
             "tagcache_rebuild_with_splash", "tagcache_update_with_splash" ->
-                if (tree == null) message = "Choose the music folder first (Select directories to scan)."
+                if (tree == null) message = tr(R.string.settings_choose_music_folder_scan)
                 else {
                     TagDb.scan(ctx, tree, full = item.function == "tagcache_rebuild_with_splash")
                     toast(cat.str("LANG_TAGCACHE_FORCE_UPDATE_SPLASH"))
@@ -176,7 +179,7 @@ fun SettingsTreeScreen(nav: Nav, pickRoot: () -> Unit, startAt: String? = null) 
                 // Rockbox's database_changelog.txt, kept in the music folder.
                 cat.str("LANG_TAGCACHE_EXPORT") -> exportChangelog()
                 cat.str("LANG_TAGCACHE_IMPORT") -> importChangelog()
-                else -> message = "${item.text}: not available in SlopBox yet."
+                else -> message = tr(R.string.settings_not_available, item.text)
             }
             "toggle_sleeptimer" -> llm.slop.slopbox.PowerMgmt.toggleSleepTimer()
             // General Settings › While Playing Screen
@@ -186,7 +189,7 @@ fun SettingsTreeScreen(nav: Nav, pickRoot: () -> Unit, startAt: String? = null) 
                 cat.byCfg["start directory"]?.let { store.setText(it, "/") }
                 toast(cat.str("LANG_RESET_DONE_CLEAR"))
             }
-            else -> message = "${item.text}: not available in SlopBox yet."
+            else -> message = tr(R.string.settings_not_available, item.text)
         }
     }
 
@@ -196,9 +199,9 @@ fun SettingsTreeScreen(nav: Nav, pickRoot: () -> Unit, startAt: String? = null) 
 
     fun openSetting(item: RbMenuItem) {
         val s = cat.settings.getOrNull(item.setting) ?: return
-        val note = if (store.isLive(s)) null else "Not used by SlopBox yet; saved with your settings."
+        val note = if (store.isLive(s)) null else tr(R.string.settings_not_used_yet)
         if (s.labels.isEmpty()) {
-            message = "${item.text}: this kind of setting isn't editable in SlopBox yet."
+            message = tr(R.string.settings_not_editable, item.text)
             return
         }
         stack += Page.Value(item.text, s.labels, { store.int(s) }, { v ->
@@ -369,8 +372,8 @@ fun SettingsTreeScreen(nav: Nav, pickRoot: () -> Unit, startAt: String? = null) 
                 RockList(Modifier.fillMaxSize()) {
                     item {
                         val phone = llm.slop.slopbox.Languages.system(ctx)
-                        RockRow("Phone's language", sub = phone?.let { f -> langs.firstOrNull { it.file == f }?.name }
-                            ?: "Not one Rockbox has: English", selected = chosen == null) {
+                        RockRow(tr(R.string.settings_phone_language), sub = phone?.let { f -> langs.firstOrNull { it.file == f }?.name }
+                            ?: tr(R.string.settings_language_not_in_rockbox), selected = chosen == null) {
                             setting?.let { store.setText(it, "") }
                         }
                     }
@@ -392,7 +395,7 @@ fun SettingsTreeScreen(nav: Nav, pickRoot: () -> Unit, startAt: String? = null) 
                         }
                     }
                     // Theme files of your own, as saved by Save Theme Settings.
-                    item { RockRow("Other theme file…", icon = G.TangoFolder) { loader.launch(arrayOf("*/*")) } }
+                    item { RockRow(tr(R.string.settings_other_theme_file), icon = G.TangoFolder) { loader.launch(arrayOf("*/*")) } }
                 }
             }
             is Page.MainMenuCfg -> MainMenuConfig { stack.removeAt(stack.lastIndex) }
@@ -450,7 +453,7 @@ fun SettingsTreeScreen(nav: Nav, pickRoot: () -> Unit, startAt: String? = null) 
         Dialog(text, listOf(cat.str("LANG_SET_BOOL_YES") to { action(); confirm = null },
             cat.str("LANG_SET_BOOL_NO") to { confirm = null }))
     }
-    message?.let { Dialog(it, listOf("OK" to { message = null })) }
+    message?.let { Dialog(it, listOf(tr(R.string.settings_ok) to { message = null })) }
 }
 
 /** Rockbox string_sleeptimer(): "Start Sleep Timer (0:30)" / "Cancel Sleep Timer (0:12)". */

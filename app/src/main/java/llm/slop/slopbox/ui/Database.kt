@@ -15,6 +15,9 @@
  */
 package llm.slop.slopbox.ui
 
+import llm.slop.slopbox.tr
+import llm.slop.slopbox.R
+import llm.slop.slopbox.SlopText
 import android.content.Context
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -175,7 +178,7 @@ fun DatabaseScreen(controller: MediaController?, nav: Nav, state: DatabaseState,
         is DatabaseState.Node.InMenu -> node.menu.title
         is DatabaseState.Node.InLevel -> node.level.title
         is DatabaseState.Node.Ask -> node.entry.label
-        null -> "Database"
+        null -> tr(R.string.browse_database)
     }
     Column(Modifier.fillMaxSize()) {
         TitleBar(title, onBack = { if (state.stack.size > 1) state.stack.removeAt(state.stack.lastIndex) else nav.pop() }) {
@@ -184,8 +187,8 @@ fun DatabaseScreen(controller: MediaController?, nav: Nav, state: DatabaseState,
         }
         TagDb.progress?.let { ListNote(it) }
         when {
-            navi == null || !TagDb.loaded -> ListNote("Loading…")
-            node == null -> ListNote("No database menus found.")
+            navi == null || !TagDb.loaded -> ListNote(tr(R.string.browse_loading))
+            node == null -> ListNote(tr(R.string.browse_no_db_menus))
             TagDb.tracks.isEmpty() && !TagDb.scanning -> EmptyDatabase(nav)
             node is DatabaseState.Node.Ask -> AskScreen(node) { answers ->
                 state.stack.removeAt(state.stack.lastIndex)
@@ -255,8 +258,8 @@ private fun LevelList(
         }
         val l = lines
         when {
-            l == null -> ListNote("Loading…")
-            l.isEmpty() -> ListNote("No tracks.")
+            l == null -> ListNote(tr(R.string.browse_loading))
+            l.isEmpty() -> ListNote(tr(R.string.browse_no_tracks))
             else -> RockList(Modifier.fillMaxSize()) {
                 itemsIndexed(l) { i, (label, t) ->
                     RockRow(
@@ -279,7 +282,7 @@ private fun LevelList(
     val values by produceState<List<String>?>(null, query, key) {
         value = withContext(Dispatchers.Default) { query.values(level) }
     }
-    val v = values ?: run { ListNote("Loading…"); return }
+    val v = values ?: run { ListNote(tr(R.string.browse_loading)); return }
     fun next(value: String?) = Level(
         level.entry, level.step + 1, level.picks + value, level.inputs, value ?: level.title,
     )
@@ -287,7 +290,7 @@ private fun LevelList(
     RockList(Modifier.fillMaxSize(), label = { i -> v.getOrNull((i - 2).coerceAtLeast(0))?.let(::initial) }) {
         // tagtree.c puts these first in every non-track list.
         item {
-            RockRow("[All tracks]", icon = G.TangoNote, selected = state.cursor[key] == -1,
+            RockRow(tr(R.string.browse_all_tracks), icon = G.TangoNote, selected = state.cursor[key] == -1,
                 onLongClick = { onMenu(level.title, query.allTracks(next(null))) }) {
                 state.cursor[key] = -1
                 val last = level.entry.steps.lastIndex
@@ -297,7 +300,7 @@ private fun LevelList(
             }
         }
         item {
-            RockRow("[Random]", icon = G.TangoNote, selected = state.cursor[key] == -2) {
+            RockRow(tr(R.string.browse_random), icon = G.TangoNote, selected = state.cursor[key] == -2) {
                 state.cursor[key] = -2
                 v.randomOrNull()?.let { state.stack += DatabaseState.Node.InLevel(next(it)) }
             }
@@ -322,16 +325,16 @@ private fun AskScreen(node: DatabaseState.Node.Ask, onDone: (Map<TagNavi.Clause,
     val focus = remember { FocusRequester() }
     LaunchedEffect(current) { runCatching { focus.requestFocus() } }
     val opWord = when (current.op) {
-        "~" -> "contains"; "^" -> "begins with"; "$" -> "ends with"
-        ">" -> "greater than"; ">=" -> "from"; "<" -> "less than"; "<=" -> "up to"
-        else -> "is"
+        "~" -> tr(R.string.browse_op_contains); "^" -> tr(R.string.browse_op_begins); "$" -> tr(R.string.browse_op_ends)
+        ">" -> tr(R.string.browse_op_greater); ">=" -> tr(R.string.browse_op_from); "<" -> tr(R.string.browse_op_less); "<=" -> tr(R.string.browse_op_up_to)
+        else -> tr(R.string.browse_op_is)
     }
     fun submit() {
         val next = answers + (current to text.trim())
         if (node.clauses.all { it in next }) onDone(next) else answers = next
     }
     Column(Modifier.fillMaxSize().padding(12.dp)) {
-        BasicText("${current.tag.replaceFirstChar { it.uppercase() }} $opWord:", style = Cabbie.body)
+        BasicText(tr(R.string.browse_ask_prompt, current.tag.replaceFirstChar { it.uppercase() }, opWord), style = Cabbie.body)
         BasicTextField(
             text, { text = it },
             Modifier.fillMaxWidth().padding(vertical = 10.dp)
@@ -345,19 +348,19 @@ private fun AskScreen(node: DatabaseState.Node.Ask, onDone: (Map<TagNavi.Clause,
             ),
             keyboardActions = KeyboardActions(onDone = { submit() }),
         )
-        RockRow("OK", icon = G.Cursor, selected = true) { submit() }
+        RockRow(tr(R.string.browse_ok), icon = G.Cursor, selected = true) { submit() }
     }
 }
 
 @Composable
 private fun EmptyDatabase(nav: Nav) {
     val ctx = LocalContext.current
-    ListNote("The database is empty.")
+    ListNote(tr(R.string.browse_db_empty))
     val tree = MusicTree.root(ctx)
     if (tree == null) {
-        RockRow("Choose music folder first", icon = G.TangoFolder) { nav.toFiles() }
+        RockRow(tr(R.string.browse_choose_folder_first), icon = G.TangoFolder) { nav.toFiles() }
     } else {
-        RockRow("Initialize Now", icon = G.Cursor, selected = true) { TagDb.scan(ctx, tree, full = true) }
+        RockRow(tr(R.string.browse_initialize_now), icon = G.Cursor, selected = true) { TagDb.scan(ctx, tree, full = true) }
     }
 }
 
@@ -367,18 +370,18 @@ fun DatabaseSettings(onBack: () -> Unit, nav: Nav) {
     val ctx = LocalContext.current
     val tree = MusicTree.root(ctx)
     Column(Modifier.fillMaxSize()) {
-        TitleBar("Database", onBack = onBack)
+        TitleBar(tr(R.string.browse_database), onBack = onBack)
         TagDb.progress?.let { ListNote(it) }
         if (tree == null) {
-            RockRow("Choose music folder first", icon = G.TangoFolder) { nav.toFiles() }
+            RockRow(tr(R.string.browse_choose_folder_first), icon = G.TangoFolder) { nav.toFiles() }
         } else {
-            RockRow("Initialize Now", sub = "Re-read every file", icon = G.Cursor, enabled = !TagDb.scanning) {
+            RockRow(tr(R.string.browse_initialize_now), sub = tr(R.string.browse_initialize_sub), icon = G.Cursor, enabled = !TagDb.scanning) {
                 TagDb.scan(ctx, tree, full = true)
             }
-            RockRow("Update Now", sub = "Read new and changed files", icon = G.Cursor, enabled = !TagDb.scanning) {
+            RockRow(tr(R.string.browse_update_now), sub = tr(R.string.browse_update_sub), icon = G.Cursor, enabled = !TagDb.scanning) {
                 TagDb.scan(ctx, tree, full = false)
             }
         }
-        ListNote("${TagDb.tracks.size} tracks in the database.")
+        ListNote(SlopText.plural(R.plurals.browse_tracks_in_db, TagDb.tracks.size))
     }
 }

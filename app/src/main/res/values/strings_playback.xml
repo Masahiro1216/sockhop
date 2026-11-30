@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Now Playing screen -->
+    <string name="playback_now_playing_header">NOW PLAYING</string>
+    <string name="playback_nothing_playing">Nothing is playing.\nTap to browse your music.</string>
+    <!-- %1$s: artist and title of the next track -->
+    <string name="playback_next_line">Next: %1$s</string>
+    <string name="playback_next_track">Next Track:</string>
+    <string name="playback_album_art">Album art</string>
+    <!-- %1$d: position in the playlist, %2$d: playlist length -->
+    <string name="playback_track_of">%1$d of %2$d</string>
+    <!-- %1$d: current volume step, %2$d: maximum -->
+    <string name="playback_volume_of">Volume %1$d / %2$d</string>
+    <!-- %1$s: bitrate number, %2$s: codec name -->
+    <string name="playback_codec_line">%1$s kbit/s %2$s</string>
+
+    <!-- While Playing Screen layouts (Theme Settings) -->
+    <string name="playback_layout_cabbie">Cabbie</string>
+    <string name="playback_layout_cabbie_about">cabbiev2\'s screen: art, track lines, all the controls</string>
+    <string name="playback_layout_big_art">Big Art</string>
+    <string name="playback_layout_big_art_about">Art across the screen with the track over it, on a blurred backdrop</string>
+    <string name="playback_layout_large">Large</string>
+    <string name="playback_layout_large_about">No art; big type and big buttons, for the car or the gym</string>
+    <string name="playback_layout_minimal">Minimal</string>
+    <string name="playback_layout_minimal_about">No art; the track, the bar, skip and play</string>
+    <string name="playback_layout_rater">Rater</string>
+    <string name="playback_layout_rater_about">Minimal, with keys to give the track 1 to 5 stars</string>
+
+    <!-- Sort Playlist orders -->
+    <string name="playback_sort_artist">Artist</string>
+    <string name="playback_sort_album_artist">Album Artist</string>
+    <string name="playback_sort_album">Album</string>
+    <string name="playback_sort_title">Title</string>
+    <string name="playback_sort_year">Year</string>
+    <string name="playback_sort_file_path">File Path</string>
+
+    <!-- Toasts from shortcuts -->
+    <string name="playback_no_debug_screens">SlopBox has no debug screens.</string>
+    <string name="playback_cant_reboot">SlopBox can\'t reboot the phone.</string>
+</resources>

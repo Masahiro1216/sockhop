@@ -52,6 +52,8 @@ import kotlinx.coroutines.launch
 import llm.slop.slopbox.SettingsStore
 import llm.slop.slopbox.SlopBoxSettings
 import llm.slop.slopbox.ui.db.TagDb
+import llm.slop.slopbox.R
+import llm.slop.slopbox.tr
 
 /**
  * The Rater While Playing Screen (SlopBox's own; Rockbox skins can show a
@@ -73,7 +75,7 @@ object Rater {
     fun rated(mediaId: String) = TagDb.statsOf(mediaId).rating > 0
 
     /** A note under the track (not in the database, last one rated...); cleared on a track change. */
-    var message by mutableStateOf<String?>(null)
+    var message by mutableStateOf<Int?>(null)
     var exportFailed by mutableStateOf(false)
         private set
 
@@ -92,26 +94,26 @@ object Rater {
     fun next(ctx: Context, c: MediaController) {
         val store = SettingsStore.get(ctx)
         val j = nextIndex(store, c, c.currentMediaItemIndex)
-        if (j < 0) { message = if (skipRated(store)) "No unrated tracks after this one" else "End of the playlist"; return }
+        if (j < 0) { message = if (skipRated(store)) R.string.plugins_rater_no_unrated_after else R.string.plugins_rater_end_of_playlist; return }
         c.seekTo(j, 0); c.play()
     }
 
     fun previous(c: MediaController) {
-        if (c.currentMediaItemIndex <= 0) { message = "Start of the playlist"; return }
+        if (c.currentMediaItemIndex <= 0) { message = R.string.plugins_rater_start_of_playlist; return }
         c.seekTo(c.currentMediaItemIndex - 1, 0); c.play()
     }
 
     fun rate(ctx: Context, c: MediaController, stars: Int) {
         val store = SettingsStore.get(ctx)
         val mid = c.currentMediaItem?.mediaId ?: return
-        if (TagDb.track(mid) == null) { message = "Not in the database: Database › Update Now"; return }
+        if (TagDb.track(mid) == null) { message = R.string.plugins_rater_not_in_db; return }
         undo.addLast(mid to TagDb.statsOf(mid).rating); if (undo.size > 50) undo.removeFirst(); undoCount = undo.size
         TagDb.setRating(ctx, mid, stars * 2)
         scheduleExport(ctx)
         if (!advance(store)) return
         // By queue index, not seekToNext(): that would hop by Skip Length.
         val j = nextIndex(store, c, c.currentMediaItemIndex)
-        if (j < 0) { c.pause(); message = "That was the last one to rate in this playlist" }
+        if (j < 0) { c.pause(); message = R.string.plugins_rater_last_to_rate }
         else { c.seekTo(j, 0); c.play() }
     }
 
@@ -138,7 +140,8 @@ object Rater {
 
     fun stars(rating: Int) = (rating + 1) / 2
     val StarColors = listOf(Color(0xFFC62828), Color(0xFFE65100), Color(0xFFF9A825), Color(0xFF7CB342), Color(0xFF2E7D32))
-    val StarWords = listOf("remove", "", "revisit", "", "keep")
+    /** The small word under each star key, as a string resource (0: none). */
+    val StarWords = listOf(R.string.plugins_rater_remove, 0, R.string.plugins_rater_revisit, 0, R.string.plugins_rater_keep)
 }
 
 /** The Rater layout's lines under the track: the stars, and a note when there is one. */
@@ -150,13 +153,13 @@ internal fun RaterStatus(mediaId: String?) {
     val s = Rater.stars(rating)
     val c = Cabbie.body.copy(textAlign = TextAlign.Center)
     val say = rememberSay()
-    BasicText(if (rating > 0) "★".repeat(s) + "☆".repeat(5 - s) else "unrated", Modifier.fillMaxWidth().padding(top = 8.dp)
+    BasicText(if (rating > 0) "★".repeat(s) + "☆".repeat(5 - s) else tr(R.string.plugins_rater_unrated), Modifier.fillMaxWidth().padding(top = 8.dp)
         .then(if (rating > 0) Modifier.semantics { contentDescription = say.stars(s) } else Modifier),
         style = c.copy(color = if (rating > 0) Cabbie.Gold else Cabbie.Dim, fontSize = 26.sp))
     val note = when {
-        Rater.exportFailed -> "Couldn't write ${TagDb.CHANGELOG} to the music folder"
-        mediaId != null && !inDb -> "Not in the database, so it can't be rated: Database › Update Now"
-        else -> Rater.message
+        Rater.exportFailed -> tr(R.string.plugins_rater_export_failed, TagDb.CHANGELOG)
+        mediaId != null && !inDb -> tr(R.string.plugins_rater_cant_rate)
+        else -> Rater.message?.let { tr(it) }
     }
     note?.let { BasicText(it, Modifier.fillMaxWidth().padding(top = 4.dp), style = Cabbie.small.copy(color = Cabbie.Gold, textAlign = TextAlign.Center)) }
 }
@@ -171,12 +174,12 @@ internal fun RaterKeys(controller: MediaController?, mediaId: String?) {
     Column(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
             for (n in 1..5) {
-                RaterKey("$n", Rater.StarColors[n - 1], Rater.StarWords[n - 1], enabled = inDb,
+                RaterKey("$n", Rater.StarColors[n - 1], Rater.StarWords[n - 1].let { if (it == 0) "" else tr(it) }, enabled = inDb,
                     selected = Rater.stars(rating) == n) { controller?.let { Rater.rate(ctx, it, n) } }
             }
         }
         Row(Modifier.fillMaxWidth()) {
-            RaterKey("Undo", null, "", enabled = Rater.undoCount > 0, height = 40) { controller?.let { Rater.undoLast(ctx, it) } }
+            RaterKey(tr(R.string.plugins_rater_undo), null, "", enabled = Rater.undoCount > 0, height = 40) { controller?.let { Rater.undoLast(ctx, it) } }
         }
     }
 }

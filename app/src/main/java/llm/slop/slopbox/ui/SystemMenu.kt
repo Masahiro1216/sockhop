@@ -15,6 +15,8 @@
  */
 package llm.slop.slopbox.ui
 
+import llm.slop.slopbox.tr
+import llm.slop.slopbox.R
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -56,11 +58,11 @@ fun SystemMenu(nav: Nav) {
     // Time, Legal Notices; plus About SlopBox. No debug screens.
     Column(Modifier.fillMaxSize()) {
         TitleBar(cat.str("LANG_SYSTEM"), onBack = { nav.pop() })
-        RockRow("SlopBox Info", icon = G.Cursor) { page = "info" }
+        RockRow(tr(R.string.settings_info_title), icon = G.Cursor) { page = "info" }
         RockRow(cat.str("LANG_CREDITS"), icon = G.Cursor) { page = "credits" }
         RockRow(cat.str("LANG_RUNNING_TIME"), icon = G.Cursor) { page = "runtime" }
         RockRow(cat.str("LANG_LEGAL_NOTICES"), icon = G.Cursor) { page = "legal" }
-        RockRow("About SlopBox", icon = G.Cursor) { page = "about" }
+        RockRow(tr(R.string.settings_about_title), icon = G.Cursor) { page = "about" }
     }
 }
 
@@ -76,24 +78,16 @@ private fun AboutScreen(onBack: () -> Unit) {
     }
     val rev = remember { SettingsStore.get(ctx).catalog.rockboxRevision }
     val paragraphs = listOf(
-        "SlopBox $version",
-        "An Android music player built on Rockbox's own codecs, sound processing and settings.",
-        "SlopBox is a derivative work (a fork) of Rockbox, the open source firmware for digital " +
-            "audio players (www.rockbox.org). It is not made, endorsed or supported by the Rockbox " +
-            "project; please don't report SlopBox problems to them.",
-        "Maintainer: $MAINTAINER\nSource code: $SOURCE_URL",
-        "Built on Rockbox source revision $rev. Rockbox is copyright its many contributors " +
-            "(see Credits); their copyright notices are kept in the source code.",
-        "Look: after the cabbiev2 theme by Johannes Voggenthaler, Apoo Maha, Marc Guay, Alex " +
-            "Vanderpol, Jerry Lange, Keith Perri, Mark Fawcus and Marianne Arnold, based on Cabbie " +
-            "by Yohann Misquitta; icons after the Tango icon set.",
-        "SlopBox is free software: you can redistribute it and/or modify it under the terms of the " +
-            "GNU General Public License as published by the Free Software Foundation, either " +
-            "version 2 of the License, or (at your option) any later version. It comes with " +
-            "ABSOLUTELY NO WARRANTY. See Legal Notices.",
+        tr(R.string.settings_about_version, version),
+        tr(R.string.settings_about_what),
+        tr(R.string.settings_about_derivative),
+        tr(R.string.settings_about_maintainer, MAINTAINER, SOURCE_URL),
+        tr(R.string.settings_about_built_on, rev),
+        tr(R.string.settings_about_look),
+        tr(R.string.settings_about_licence),
     )
     Column(Modifier.fillMaxSize()) {
-        TitleBar("About SlopBox", onBack = onBack)
+        TitleBar(tr(R.string.settings_about_title), onBack = onBack)
         RockList(Modifier.fillMaxSize()) {
             items(paragraphs) { p ->
                 BasicText(p, Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp), style = Cabbie.body)
@@ -108,7 +102,7 @@ private fun TextFileScreen(title: String, assets: List<String>, onBack: () -> Un
     val ctx = LocalContext.current
     val lines = remember(assets) {
         assets.flatMap { a ->
-            runCatching { ctx.assets.open(a).bufferedReader().readLines() }.getOrDefault(listOf("($a is missing)")) + ""
+            runCatching { ctx.assets.open(a).bufferedReader().readLines() }.getOrDefault(listOf(tr(R.string.settings_file_missing, a))) + ""
         }
     }
     Column(Modifier.fillMaxSize()) {
@@ -137,9 +131,9 @@ private fun InfoScreen(onBack: () -> Unit) {
         val bm = ctx.getSystemService(android.os.BatteryManager::class.java)
         val level = bm?.getIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_CAPACITY) ?: -1
         out += when {
-            bm?.isCharging == true -> "Battery: charging ($level%)"
-            level >= 0 -> "Battery: $level%"
-            else -> "Battery n/a"
+            bm?.isCharging == true -> tr(R.string.settings_battery_charging, level)
+            level >= 0 -> tr(R.string.settings_battery, level)
+            else -> tr(R.string.settings_battery_na)
         }
         // INFO_ROOT_DIR
         out += cat.str("LANG_DISPLAY_FULL_PATH")
@@ -172,7 +166,7 @@ private fun InfoScreen(onBack: () -> Unit) {
         out
     }
     Column(Modifier.fillMaxSize()) {
-        TitleBar("SlopBox Info", onBack = onBack)
+        TitleBar(tr(R.string.settings_info_title), onBack = onBack)
         RockList(Modifier.fillMaxSize()) {
             items(lines) { l -> RockRow(l) { tick++ } }
         }

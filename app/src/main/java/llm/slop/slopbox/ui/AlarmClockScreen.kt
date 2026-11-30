@@ -48,6 +48,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.media3.session.MediaController
 import kotlinx.coroutines.delay
 import java.util.Calendar
+import llm.slop.slopbox.R
+import llm.slop.slopbox.tr
 
 /**
  * Rockbox's alarmclock plugin: pause now, resume playback at a set time.
@@ -71,7 +73,7 @@ fun AlarmClockScreen(controller: MediaController?, nav: Nav) {
     val c = controller
     LaunchedEffect(Unit) {
         if (c == null || c.mediaItemCount == 0) {
-            Toast.makeText(ctx, "No track to resume! Play or pause one first.", Toast.LENGTH_LONG).show()
+            Toast.makeText(ctx, tr(R.string.plugins_alarm_no_track), Toast.LENGTH_LONG).show()
             nav.pop()
         } else c.pause()
     }
@@ -104,9 +106,9 @@ fun AlarmClockScreen(controller: MediaController?, nav: Nav) {
     @Suppress("UNUSED_EXPRESSION") tick
     val info = if (waiting) {
         val s = remSeconds()
-        "Next alarm in %02dh, %02dmn, and %02ds.".format(s / 3600, (s / 60) % 60, s % 60)
-    } else if (current == 0) "Set alarm at [%02d]:%02d.".format(hours, minutes)
-    else "Set alarm at %02d:[%02d].".format(hours, minutes)
+        tr(R.string.plugins_alarm_next_in, s / 3600, (s / 60) % 60, s % 60)
+    } else if (current == 0) tr(R.string.plugins_alarm_set_hours, hours, minutes)
+    else tr(R.string.plugins_alarm_set_minutes, hours, minutes)
 
     val say = rememberSay()
     fun step(d: Int) {
@@ -115,7 +117,7 @@ fun AlarmClockScreen(controller: MediaController?, nav: Nav) {
     }
     fun start() { if (remSeconds() < 0) tomorrow = true; waiting = true }
     Column(Modifier.fillMaxSize()) {
-        TitleBar("Alarm Clock", onBack = { nav.pop() })
+        TitleBar(tr(R.string.plugins_alarm_clock), onBack = { nav.pop() })
         // TalkBack: the grid's taps as actions on the message, which is read again as it changes
         // (not while counting down, when it changes every second).
         Box(Modifier.fillMaxSize().semantics(mergeDescendants = true) {

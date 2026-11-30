@@ -38,6 +38,8 @@ import kotlinx.coroutines.launch
 import llm.slop.slopbox.FileOps
 import llm.slop.slopbox.PlaylistFiles
 import llm.slop.slopbox.PowerMgmt
+import llm.slop.slopbox.R
+import llm.slop.slopbox.tr
 import llm.slop.slopbox.SettingsStore
 import llm.slop.slopbox.Shortcuts
 import llm.slop.slopbox.Shortcuts.Type
@@ -188,9 +190,9 @@ fun ShortcutsScreen(controller: MediaController?, nav: Nav, browser: BrowserStat
             }
             Type.SETTING_APPLY -> store.loadCfg("${sc.data}: ${sc.value}")
             Type.SETTING -> { ShortcutView.setting = sc.data; nav.push(Screen.SettingsAt) }
-            Type.DEBUGITEM -> toast(ctx, "SlopBox has no debug screens.")
+            Type.DEBUGITEM -> toast(ctx, tr(R.string.playback_no_debug_screens))
             Type.SHUTDOWN -> PowerMgmt.powerOffNow()
-            Type.REBOOT -> toast(ctx, "SlopBox can't reboot the phone.")
+            Type.REBOOT -> toast(ctx, tr(R.string.playback_cant_reboot))
             Type.TIME -> when {
                 sc.sleepTimeout == null -> {}       // "talk": SlopBox has no voice
                 sc.sleepTimeout < 0 -> PowerMgmt.toggleSleepTimer()

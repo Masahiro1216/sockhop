@@ -55,6 +55,8 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
 import kotlinx.coroutines.delay
+import llm.slop.slopbox.R
+import llm.slop.slopbox.tr
 import llm.slop.slopbox.SettingsStore
 
 /** Screens that already show what's playing, so they get no mini-player. */
@@ -152,7 +154,7 @@ fun MiniPlayer(controller: MediaController?, nav: Nav, atTop: Boolean) {
         ) {
             val art = tags.art
             if (art != null) {
-                Image(art, contentDescription = "Album art", Modifier.size(44.dp).clip(RoundedCornerShape(3.dp)),
+                Image(art, contentDescription = tr(R.string.playback_album_art), Modifier.size(44.dp).clip(RoundedCornerShape(3.dp)),
                     contentScale = ContentScale.Crop)
             } else {
                 Glyph(G.TangoNote, Modifier.size(36.dp))

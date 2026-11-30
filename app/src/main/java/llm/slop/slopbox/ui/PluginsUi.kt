@@ -40,6 +40,9 @@ import llm.slop.slopbox.PlaylistFiles
 import llm.slop.slopbox.SettingsStore
 import llm.slop.slopbox.SlopPlayer
 import llm.slop.slopbox.plugins.RandomFolderAdvance
+import llm.slop.slopbox.R
+import llm.slop.slopbox.tr
+import llm.slop.slopbox.SlopText
 
 private fun str(ctx: Context, id: String) = SettingsStore.get(ctx).catalog.str(id)
 private fun toast(ctx: Context, text: String) = Toast.makeText(ctx, text, Toast.LENGTH_SHORT).show()
@@ -146,7 +149,7 @@ fun RandomFolderAdvanceScreen(controller: MediaController?, nav: Nav) {
     suspend fun ensureList(): List<String>? {
         if (tree == null) return null
         if (!RandomFolderAdvance.exists(ctx)) withContext(Dispatchers.IO) {
-            RandomFolderAdvance.scan(ctx, tree) { n -> busy = "Folders: $n" }
+            RandomFolderAdvance.scan(ctx, tree) { n -> busy = tr(R.string.plugins_rfa_folders_found, n) }
         }
         return RandomFolderAdvance.load(ctx)
     }
@@ -154,9 +157,9 @@ fun RandomFolderAdvanceScreen(controller: MediaController?, nav: Nav) {
     /** play_shuffled(): every listed folder's tracks, folders in random order, from the top. */
     fun playShuffled() = scope.launch {
         val t = tree ?: return@launch
-        busy = "Scanning..."
+        busy = tr(R.string.plugins_rfa_scanning)
         val dirs = ensureList()
-        if (dirs.isNullOrEmpty()) { busy = null; toast(ctx, "No dirs in list file: ${RandomFolderAdvance.LIST_DAT}"); return@launch }
+        if (dirs.isNullOrEmpty()) { busy = null; toast(ctx, tr(R.string.plugins_rfa_no_dirs, RandomFolderAdvance.LIST_DAT)); return@launch }
         val order = dirs.indices.toMutableList()
         for (i in order.indices.reversed()) {
             val c = kotlin.random.Random.nextInt(i + 1)
@@ -179,7 +182,7 @@ fun RandomFolderAdvanceScreen(controller: MediaController?, nav: Nav) {
     }
 
     if (busy != null) {
-        Column(Modifier.fillMaxSize()) { TitleBar("Random Folder Advance", onBack = null); ListNote(busy!!) }
+        Column(Modifier.fillMaxSize()) { TitleBar(tr(R.string.plugins_rfa), onBack = null); ListNote(busy!!) }
         return
     }
     if (confirmErase) {
@@ -192,42 +195,42 @@ fun RandomFolderAdvanceScreen(controller: MediaController?, nav: Nav) {
         return
     }
     Column(Modifier.fillMaxSize()) {
-        TitleBar("Random Folder Advance", onBack = { nav.pop() })
-        if (tree == null) { ListNote("Choose the music folder first."); return@Column }
-        RockRow("Play Shuffled", icon = G.Cursor) {
+        TitleBar(tr(R.string.plugins_rfa), onBack = { nav.pop() })
+        if (tree == null) { ListNote(tr(R.string.plugins_choose_music_folder)); return@Column }
+        RockRow(tr(R.string.plugins_rfa_play_shuffled), icon = G.Cursor) {
             val p = SlopPlayer.current
             if (p != null && p.playlistModified && store.int("warn when erasing dynamic playlist") != 0) confirmErase = true
             else playShuffled()
         }
-        RockRow("Scan Folders", icon = G.Cursor) {
+        RockRow(tr(R.string.plugins_rfa_scan_folders), icon = G.Cursor) {
             scope.launch {
-                busy = "Scanning..."
-                withContext(Dispatchers.IO) { RandomFolderAdvance.scan(ctx, tree) { n -> busy = "Folders: $n" } }
+                busy = tr(R.string.plugins_rfa_scanning)
+                withContext(Dispatchers.IO) { RandomFolderAdvance.scan(ctx, tree) { n -> busy = tr(R.string.plugins_rfa_folders_found, n) } }
                 busy = null
-                toast(ctx, "Done")
+                toast(ctx, tr(R.string.plugins_done))
             }
         }
-        RockRow("Edit", icon = G.Cursor) {
+        RockRow(tr(R.string.plugins_rfa_edit), icon = G.Cursor) {
             scope.launch {
-                busy = "Scanning..."
+                busy = tr(R.string.plugins_rfa_scanning)
                 ensureList()
                 busy = null
                 editing = true
             }
         }
-        RockRow("Export to Text File", icon = G.Cursor) {
+        RockRow(tr(R.string.plugins_rfa_export), icon = G.Cursor) {
             scope.launch {
                 val ok = withContext(Dispatchers.IO) { RandomFolderAdvance.export(ctx, tree) }
-                toast(ctx, if (ok) "Done" else "No dirs in list file: ${RandomFolderAdvance.LIST_DAT}")
+                toast(ctx, if (ok) tr(R.string.plugins_done) else tr(R.string.plugins_rfa_no_dirs, RandomFolderAdvance.LIST_DAT))
             }
         }
-        RockRow("Import from Text File", icon = G.Cursor) {
+        RockRow(tr(R.string.plugins_rfa_import), icon = G.Cursor) {
             scope.launch {
                 val n = withContext(Dispatchers.IO) { RandomFolderAdvance.import(ctx, tree) }
-                toast(ctx, if (n >= 0) "Done" else "failed to open: ${RandomFolderAdvance.LIST_TXT}")
+                toast(ctx, if (n >= 0) tr(R.string.plugins_done) else tr(R.string.plugins_rfa_failed_to_open, RandomFolderAdvance.LIST_TXT))
             }
         }
-        RockRow("Quit", icon = G.Cursor) { nav.pop() }
+        RockRow(tr(R.string.plugins_quit), icon = G.Cursor) { nav.pop() }
     }
 }
 
@@ -249,20 +252,20 @@ private fun RfaEdit(onDone: () -> Unit) {
 
     if (askSave) {
         Column(Modifier.fillMaxSize()) {
-            TitleBar("Save Changes?", onBack = { askSave = false })
-            RockRow("Save", icon = G.Cursor, selected = true) {
+            TitleBar(tr(R.string.plugins_rfa_save_changes), onBack = { askSave = false })
+            RockRow(tr(R.string.plugins_rfa_save), icon = G.Cursor, selected = true) {
                 RandomFolderAdvance.save(ctx, dirs.filterIndexed { i, _ -> !removed[i] })
                 onDone()
             }
-            RockRow("Ignore Changes", icon = G.Cursor) { onDone() }
+            RockRow(tr(R.string.plugins_rfa_ignore_changes), icon = G.Cursor) { onDone() }
         }
         return
     }
     menuFor?.let { i ->
         Column(Modifier.fillMaxSize()) {
-            TitleBar("Remove", onBack = { menuFor = null })
-            RockRow("Remove Folder", icon = G.Cursor) { disable(i); menuFor = null }
-            RockRow("Remove Folder Tree", icon = G.Cursor) {
+            TitleBar(tr(R.string.plugins_rfa_remove), onBack = { menuFor = null })
+            RockRow(tr(R.string.plugins_rfa_remove_folder), icon = G.Cursor) { disable(i); menuFor = null }
+            RockRow(tr(R.string.plugins_rfa_remove_folder_tree), icon = G.Cursor) {
                 val p = dirs[i]
                 for (j in dirs.indices) if (dirs[j].startsWith(p)) disable(j)
                 menuFor = null
@@ -272,7 +275,7 @@ private fun RfaEdit(onDone: () -> Unit) {
     }
     val count = removed.count { !it }
     Column(Modifier.fillMaxSize()) {
-        TitleBar(if (count == 1) "1 Folder" else "$count Folders", onBack = { if (dirty) askSave = true else onDone() })
+        TitleBar(SlopText.plural(R.plurals.plugins_rfa_folder_count, count), onBack = { if (dirty) askSave = true else onDone() })
         RockList(Modifier.fillMaxSize()) {
             itemsIndexed(dirs) { i, d ->
                 // A removed folder shows as a blank line, as in the plugin.

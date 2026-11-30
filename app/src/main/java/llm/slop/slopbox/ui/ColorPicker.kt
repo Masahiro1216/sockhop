@@ -73,6 +73,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import llm.slop.slopbox.SettingsStore
+import llm.slop.slopbox.R
+import llm.slop.slopbox.tr
 
 /**
  * Rockbox theme_menu.c colors[]: the colour settings, in its COLOR_* order,
@@ -156,8 +158,8 @@ fun ColorPicker(store: SettingsStore, which: Int, onDone: () -> Unit) {
         }
         Spacer(Modifier.weight(1f))
         Row(Modifier.fillMaxWidth().height(52.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            PickerButton("Cancel", Modifier.weight(1f)) { onDone() }
-            PickerButton("OK", Modifier.weight(1f)) {
+            PickerButton(tr(R.string.plugins_color_cancel), Modifier.weight(1f)) { onDone() }
+            PickerButton(tr(R.string.plugins_color_ok), Modifier.weight(1f)) {
                 if (ThemeColours.banned(store, which) == rgb) {
                     Toast.makeText(ctx, cat.str("LANG_COLOR_UNACCEPTABLE"), Toast.LENGTH_SHORT).show()
                 } else {
@@ -206,13 +208,13 @@ private fun Preview(which: Int, rgb: Int) {
             }
             Box(Modifier.fillMaxWidth().height(if (which == ThemeColours.SEP) 2.dp else 1.dp).background(p.separator))
         }
-        line("Files", false)
-        line("Database", true)
-        line("Playlists", false)
+        line(tr(R.string.plugins_color_sample_files), false)
+        line(tr(R.string.plugins_color_sample_database), true)
+        line(tr(R.string.plugins_color_sample_playlists), false)
     }
     // SlopBox: say when text would be hard to read (the colour screens then fall back to cabbiev2's).
     if (!p.readable) BasicText(
-        "Hard to read: text and background are too close.",
+        tr(R.string.plugins_color_hard_to_read),
         Modifier.fillMaxWidth(),
         style = Cabbie.small.copy(color = Cabbie.Text, textAlign = TextAlign.Center),
     )

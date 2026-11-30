@@ -18,6 +18,8 @@
  */
 package llm.slop.slopbox.ui
 
+import llm.slop.slopbox.tr
+import llm.slop.slopbox.R
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
@@ -109,8 +111,8 @@ fun CatalogList(
             onBack = { if (path.isNotEmpty()) path.removeAt(path.lastIndex) else onBack() }, actions = actions)
         val l = list
         when {
-            tree == null -> ListNote("Choose the music folder first.")
-            l == null -> ListNote("Loading…")
+            tree == null -> ListNote(tr(R.string.browse_choose_folder_first_dot))
+            l == null -> ListNote(tr(R.string.browse_loading))
             l.isEmpty() -> empty()
             else -> RockList(Modifier.fillMaxSize(), label = { i -> l.getOrNull(i)?.let { initial(it.name) } }) {
                 items(l) { d ->
@@ -190,7 +192,7 @@ fun CatalogScreen(controller: MediaController?, nav: Nav) {
         actions = { BarButton(G.ListC, rememberSay().contextMenu) { options = true } },
         empty = {
             ListNote(str(ctx, "LANG_CATALOG_NO_PLAYLISTS"))
-            if (tree != null && !PlaylistFiles.writable(ctx, tree)) ListNote("To save playlists, choose the music folder again (Settings › General Settings › Database › Select directories to scan).")
+            if (tree != null && !PlaylistFiles.writable(ctx, tree)) ListNote(tr(R.string.browse_playlists_need_folder))
         },
         onLongClick = { dir, d -> menuFor = dir to d },
     ) { _, d -> viewing = d }
@@ -270,7 +272,7 @@ private fun PlaylistFileScreen(controller: MediaController?, nav: Nav, tree: Uri
         TitleBar(if (moving != null) str(ctx, "LANG_MOVE") else doc.name.substringBeforeLast('.'),
             onBack = { if (moving != null) moving = null else leave() })
         val l = items
-        if (l == null) ListNote("Loading…") else RockList(Modifier.fillMaxSize()) {
+        if (l == null) ListNote(tr(R.string.browse_loading)) else RockList(Modifier.fillMaxSize()) {
             // Play it all, checking for a bookmark unless it has unsaved edits.
             if (l.isNotEmpty() && moving == null) item {
                 RockRow(str(ctx, "LANG_PLAY"), icon = G.Cursor) {
@@ -339,7 +341,7 @@ fun SavePlaylistScreen(onDone: () -> Unit) {
             val existing = PlaylistFiles.catalog(ctx, tree).firstOrNull { it.first.name.substringBeforeLast('.') == name.trim() }?.first
             val target = existing?.let { MusicTree.docUri(tree, it.id) to it.id } ?: PlaylistFiles.create(ctx, tree, name.trim())
             if (target == null) {
-                toast(ctx, "Can't save: choose the music folder again to allow writing.")
+                toast(ctx, tr(R.string.browse_cant_save))
             } else {
                 val fileName = existing?.name ?: "${name.trim()}.m3u8"
                 val paths = player.playlistPaths()
@@ -376,7 +378,7 @@ private fun CreatePlaylistScreen(onDone: () -> Unit) {
             val t = withContext(Dispatchers.IO) { PlaylistFiles.create(ctx, tree, name) }
             val ok = t != null && withContext(Dispatchers.IO) { PlaylistFiles.write(ctx, t.first, "$name.m3u8", paths) }
             toast(ctx, if (ok) str(ctx, "LANG_PLAYLIST_INSERT_COUNT").replace("%d", paths.size.toString()).replace("%s", "")
-                else "Can't write the playlist: choose the music folder again to allow writing.")
+                else tr(R.string.browse_cant_write))
             onDone()
         }
     }
@@ -396,12 +398,12 @@ fun AddToPlaylistScreen(nav: Nav) {
     val paths = PlaylistsView.addPaths
     fun done(ok: Boolean) {
         toast(ctx, if (ok) str(ctx, "LANG_PLAYLIST_INSERT_COUNT").replace("%d", paths.size.toString()).replace("%s", "")
-            else "Can't write the playlist: choose the music folder again to allow writing.")
+            else tr(R.string.browse_cant_write))
         nav.pop()
     }
     Column(Modifier.fillMaxSize()) {
         when {
-            tree == null -> { TitleBar(str(ctx, "LANG_ADD_TO_PL"), onBack = { nav.pop() }); ListNote("Choose the music folder first.") }
+            tree == null -> { TitleBar(str(ctx, "LANG_ADD_TO_PL"), onBack = { nav.pop() }); ListNote(tr(R.string.browse_choose_folder_first_dot)) }
             picking -> CatalogList(str(ctx, "LANG_ADD_TO_EXISTING_PL"), pickPath, onBack = { picking = false }) { _, d ->
                 scope.launch { done(PlaylistFiles.append(ctx, tree, d.id, d.name, paths)) }
             }
@@ -456,7 +458,7 @@ fun CurrentPlaylistMenu(controller: MediaController?, nav: Nav) {
     }
 }
 
-const val SORT_PLAYLIST = "Sort Playlist"
+val SORT_PLAYLIST: String get() = tr(R.string.browse_sort_playlist)
 
 /**
  * SlopBox: Sort Playlist (not in Rockbox). Pick an order, confirm, then wait
@@ -477,7 +479,7 @@ fun SortPlaylistScreen(onBack: () -> Unit, onDone: () -> Unit) {
             if (!yes || player == null) { pick = null; return@YesNo }
             sorting = true
             player.sortPlaylist(p) { ok ->
-                if (!ok) toast(ctx, "The playlist changed while sorting; try again.")
+                if (!ok) toast(ctx, tr(R.string.browse_sort_changed))
                 if (alive[0]) onDone()
             }
         }
@@ -486,7 +488,7 @@ fun SortPlaylistScreen(onBack: () -> Unit, onDone: () -> Unit) {
     BackHandler { onBack() }
     Column(Modifier.fillMaxSize()) {
         TitleBar(SORT_PLAYLIST, onBack = onBack)
-        if (sorting) ListNote("Sorting…")
+        if (sorting) ListNote(tr(R.string.browse_sorting))
         else RockList(Modifier.fillMaxSize()) {
             items(SlopPlayer.SortOrder.entries) { o -> RockRow(o.label, icon = G.Cursor) { pick = o } }
         }
@@ -548,14 +550,14 @@ private fun PlayingTimeScreen(controller: MediaController?, onBack: () -> Unit) 
         val elapsed = lengths.take(cur).sum() + pos
         fun t(ms: Long): String { val s = ms / 1000; return "%d:%02d:%02d".format(s / 3600, (s / 60) % 60, s % 60) }
         lines = listOf(
-            "Elapsed: ${t(elapsed)} / ${t(total)}",
-            "Remaining: ${t((total - elapsed).coerceAtLeast(0))}",
-            "Track ${cur + 1} of ${uris.size}",
+            tr(R.string.browse_elapsed, t(elapsed), t(total)),
+            tr(R.string.browse_remaining, t((total - elapsed).coerceAtLeast(0))),
+            tr(R.string.browse_track_of, cur + 1, uris.size),
         )
     }
     Column(Modifier.fillMaxSize()) {
         TitleBar(str(ctx, "LANG_PLAYING_TIME"), onBack = onBack)
         val l = lines
-        if (l == null) ListNote("Loading…") else l.forEach { ListNote(it) }
+        if (l == null) ListNote(tr(R.string.browse_loading)) else l.forEach { ListNote(it) }
     }
 }

@@ -17,6 +17,8 @@
  */
 package llm.slop.slopbox.ui
 
+import llm.slop.slopbox.tr
+import llm.slop.slopbox.R
 import android.content.Context
 import android.net.Uri
 import android.provider.DocumentsContract
@@ -130,7 +132,7 @@ class BrowserState {
         ctx.contentResolver.query(
             MusicTree.docUri(tree, id), arrayOf(DocumentsContract.Document.COLUMN_DISPLAY_NAME), null, null, null,
         )?.use { c -> if (c.moveToFirst()) c.getString(0) else null }
-    }.getOrNull() ?: "Music"
+    }.getOrNull() ?: tr(R.string.browse_music)
 }
 
 private sealed interface BrowserMenu {
@@ -158,9 +160,9 @@ fun BrowserScreen(controller: MediaController?, nav: Nav, state: BrowserState, p
 
     if (tree == null || state.path.isEmpty()) {
         Column(Modifier.fillMaxSize()) {
-            TitleBar("Files", onBack = { nav.pop() }) { NowPlayingButton(nav) }
-            ListNote("Pick the folder that holds your music.")
-            RockRow("Choose music folder", icon = G.TangoFolder, selected = true, onClick = pickRoot)
+            TitleBar(tr(R.string.browse_files), onBack = { nav.pop() }) { NowPlayingButton(nav) }
+            ListNote(tr(R.string.browse_pick_folder))
+            RockRow(tr(R.string.browse_choose_folder), icon = G.TangoFolder, selected = true, onClick = pickRoot)
         }
         return
     }
@@ -278,7 +280,7 @@ fun BrowserScreen(controller: MediaController?, nav: Nav, state: BrowserState, p
         }
         val list = entries
         when {
-            list == null -> ListNote("Loading…")
+            list == null -> ListNote(tr(R.string.browse_loading))
             list.isEmpty() -> ListNote(fv.catalog.str("LANG_NO_FILES"))
             else -> RockList(Modifier.fillMaxSize(), state = listState, label = { i -> list.getOrNull(i)?.let { initial(FileView.displayName(it, fv)) } }) {
                 items(list, key = { it.id }) { e ->
@@ -385,7 +387,7 @@ private fun BrowserMenuScreen(
             }
         }
         RockRow(cat.str("LANG_CREATE_DIR"), icon = G.Cursor) { naming = true }
-        RockRow("Change music folder", icon = G.TangoFolder, onClick = onChangeRoot)
+        RockRow(tr(R.string.browse_change_folder), icon = G.TangoFolder, onClick = onChangeRoot)
     }
 }
 
@@ -425,11 +427,11 @@ private fun FileViewer(tree: Uri, doc: Doc, nav: Nav, onBack: () -> Unit) {
                 TitleBar(doc.name, onBack = onBack)
                 if (cue == null) { ListNote(st.catalog.str("LANG_FAILED")); return@Column }
                 RockList(Modifier.fillMaxSize()) {
-                    item { RockRow("Title: ${cue.title}") {} }
-                    item { RockRow("Artist: ${cue.performer}") {} }
+                    item { RockRow(tr(R.string.browse_cue_title, cue.title)) {} }
+                    item { RockRow(tr(R.string.browse_cue_artist, cue.performer)) {} }
                     items(cue.tracks.size) { i ->
                         val t = cue.tracks[i]
-                        RockRow("%02d. %s - %s".format(i + 1, t.performer, t.title)) {}
+                        RockRow(tr(R.string.browse_cue_track, i + 1, t.performer, t.title)) {}
                     }
                 }
             }

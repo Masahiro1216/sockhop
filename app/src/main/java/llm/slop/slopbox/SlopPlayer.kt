@@ -1359,9 +1359,13 @@ class SlopPlayer(private val context: Context) : SimpleBasePlayer(Looper.getMain
     // ---- SlopBox: Sort Playlist --------------------------------------------------
 
     /** Orders Sort Playlist offers (a SlopBox addition: Rockbox can only unshuffle). */
-    enum class SortOrder(val label: String) {
-        ARTIST("Artist"), ALBUM_ARTIST("Album Artist"), ALBUM("Album"),
-        TITLE("Title"), YEAR("Year"), PATH("File Path"),
+    enum class SortOrder(@androidx.annotation.StringRes private val labelId: Int) {
+        ARTIST(R.string.playback_sort_artist), ALBUM_ARTIST(R.string.playback_sort_album_artist),
+        ALBUM(R.string.playback_sort_album), TITLE(R.string.playback_sort_title),
+        YEAR(R.string.playback_sort_year), PATH(R.string.playback_sort_file_path),
+        ;
+
+        val label: String get() = tr(labelId)
     }
 
     private class SortKey(

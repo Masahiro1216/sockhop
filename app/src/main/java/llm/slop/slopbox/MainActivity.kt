@@ -242,5 +242,5 @@ class MainActivity : ComponentActivity() {
         if (uri.scheme == "file") File(uri.path!!).name
         else contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
             ?.use { c -> if (c.moveToFirst()) c.getString(0) else null }
-            ?: uri.lastPathSegment ?: "unknown"
+            ?: uri.lastPathSegment ?: tr(R.string.settings_unknown_file)
 }

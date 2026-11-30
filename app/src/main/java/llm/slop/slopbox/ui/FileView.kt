@@ -40,6 +40,8 @@
  */
 package llm.slop.slopbox.ui
 
+import llm.slop.slopbox.tr
+import llm.slop.slopbox.R
 import llm.slop.slopbox.SettingsStore
 
 /**
@@ -179,7 +181,7 @@ object FileView {
 
     /** Show Path: 0 Off ("Files"), 1 the folder's name, 2 the full path. */
     fun title(path: List<Doc>, store: SettingsStore): String {
-        val dir = path.lastOrNull() ?: return "Files"
+        val dir = path.lastOrNull() ?: return llm.slop.slopbox.tr(llm.slop.slopbox.R.string.browse_files)
         return when (store.int("show path in browser")) {
             0 -> store.catalog.str("LANG_DIR_BROWSER")
             2 -> llm.slop.slopbox.PlaylistFiles.pathOf(dir.id)

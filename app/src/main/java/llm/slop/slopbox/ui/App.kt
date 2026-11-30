@@ -138,7 +138,7 @@ fun SlopApp(
                 Screen.QuickScreen -> QuickScreen(controller, nav)
                 Screen.ContextMenu -> WpsContextMenu(controller, nav, browser)
                 Screen.TrackInfo -> TrackInfoScreen(controller, nav)
-                Screen.Sound -> SettingsTreeScreen(nav, pickRoot, startAt = "Sound Settings")
+                Screen.Sound -> SettingsTreeScreen(nav, pickRoot, startAt = "LANG_SOUND_SETTINGS")
                 Screen.Bookmarks -> BookmarksMenu(controller, nav)
                 Screen.BookmarkList -> BookmarkListScreen(controller, nav)
                 Screen.Playlists -> CatalogScreen(controller, nav)

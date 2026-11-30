@@ -96,6 +96,8 @@ import androidx.media3.common.Player
 import androidx.media3.session.MediaController
 import kotlinx.coroutines.delay
 import llm.slop.slopbox.Engine
+import llm.slop.slopbox.R
+import llm.slop.slopbox.tr
 
 /** What the WPS shows, polled from the controller (the session has no push for position). */
 private data class Snap(
@@ -154,7 +156,7 @@ private fun snap(c: MediaController, ctx: Context): Snap {
         canShuffle = c.isCommandAvailable(Player.COMMAND_SET_SHUFFLE_MODE),
         canRepeat = c.isCommandAvailable(Player.COMMAND_SET_REPEAT_MODE),
         // %?fv<(vbr) |>%fb kbit/s %fc
-        codecLine = if (info.codec.isNotEmpty()) "${info.bitrate} kbit/s ${info.codec}" else "",
+        codecLine = if (info.codec.isNotEmpty()) tr(R.string.playback_codec_line, info.bitrate, info.codec) else "",
         volume = am.getStreamVolume(AudioManager.STREAM_MUSIC).toFloat() / max,
         rbRepeat = store.int("repeat"),
         abA = llm.slop.slopbox.SlopPlayer.current?.abMarkers?.first ?: -1,
@@ -248,7 +250,7 @@ fun NowPlayingScreen(controller: MediaController?, nav: Nav) {
         if (layout == WpsLayout.CABBIE) Box(
             Modifier.fillMaxWidth().height(30.dp).glossyPill(Cabbie.gold, Cabbie.GoldDark),
             contentAlignment = Alignment.Center,
-        ) { BasicText("NOW PLAYING", style = Cabbie.header) }
+        ) { BasicText(tr(R.string.playback_now_playing_header), style = Cabbie.header) }
 
         if (s.count == 0) {
             Box(
@@ -256,7 +258,7 @@ fun NowPlayingScreen(controller: MediaController?, nav: Nav) {
                 contentAlignment = Alignment.Center,
             ) {
                 BasicText(
-                    "Nothing is playing.\nTap to browse your music.",
+                    tr(R.string.playback_nothing_playing),
                     style = Cabbie.body.copy(color = Cabbie.Dim, textAlign = TextAlign.Center),
                 )
             }
@@ -281,7 +283,7 @@ fun NowPlayingScreen(controller: MediaController?, nav: Nav) {
                 },
         ) {
             val toPlaylistAlt = Modifier.artGestures(controller, nav, ctx, haptics)
-            val nextLine = if (s.next != null) "Next: ${listOf(nextArtist, nextTitle).filter { it.isNotEmpty() }.joinToString(" - ")}" else ""
+            val nextLine = if (s.next != null) tr(R.string.playback_next_line, listOf(nextArtist, nextTitle).filter { it.isNotEmpty() }.joinToString(" - ")) else ""
             if (layout != WpsLayout.CABBIE) {
                 AltMiddle(layout, art, album, title, artist, s.codecLine, nextLine, toPlaylistAlt, overlay, s.item?.mediaId)
             } else {
@@ -293,7 +295,7 @@ fun NowPlayingScreen(controller: MediaController?, nav: Nav) {
                 val toPlaylist = Modifier.artGestures(controller, nav, ctx, haptics)
                 if (art != null) {
                     Image(
-                        art, contentDescription = "Album art",
+                        art, contentDescription = tr(R.string.playback_album_art),
                         modifier = Modifier.align(Alignment.CenterHorizontally).size(artSize)
                             .clip(RoundedCornerShape(4.dp)).then(toPlaylist),
                         contentScale = ContentScale.Crop,
@@ -320,7 +322,7 @@ fun NowPlayingScreen(controller: MediaController?, nav: Nav) {
                             Line(s.codecLine, dim = true)
                             Spacer(Modifier.weight(1f))
                             Line(
-                                if (s.next != null) "Next: ${listOf(nextArtist, nextTitle).filter { it.isNotEmpty() }.joinToString(" - ")}" else "",
+                                if (s.next != null) tr(R.string.playback_next_line, listOf(nextArtist, nextTitle).filter { it.isNotEmpty() }.joinToString(" - ")) else "",
                                 scroll = true, dim = true,
                             )
                         }
@@ -330,7 +332,7 @@ fun NowPlayingScreen(controller: MediaController?, nav: Nav) {
                             Spacer(Modifier.weight(1f))
                             if (s.next != null) {
                                 Line(nextArtist, dim = true)
-                                Line("Next Track:", dim = true)
+                                Line(tr(R.string.playback_next_track), dim = true)
                                 Line(nextTitle, dim = true)
                             }
                         }
@@ -370,7 +372,7 @@ fun NowPlayingScreen(controller: MediaController?, nav: Nav) {
         Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             BasicText(fmt(shown), Modifier.weight(1f), style = Cabbie.small)
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                BasicText("${s.index + 1} of ${s.count}", style = Cabbie.small.copy(textAlign = TextAlign.Center))
+                BasicText(tr(R.string.playback_track_of, s.index + 1, s.count), style = Cabbie.small.copy(textAlign = TextAlign.Center))
                 // SlopBox: Minimum Stars is passing over tracks.
                 s.filter?.let { BasicText(it, style = Cabbie.small.copy(color = Cabbie.Dim, textAlign = TextAlign.Center), maxLines = 1) }
             }
@@ -568,7 +570,7 @@ internal fun VolumeBar(ctx: Context, volume: Float, onTouch: () -> Unit) {
     val max = remember { am.getStreamMaxVolume(AudioManager.STREAM_MUSIC) }
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center) {
         BasicText(
-            "Volume ${(volume * max).toInt()} / $max",
+            tr(R.string.playback_volume_of, (volume * max).toInt(), max),
             Modifier.fillMaxWidth().padding(bottom = 10.dp),
             style = Cabbie.body.copy(textAlign = TextAlign.Center),
         )

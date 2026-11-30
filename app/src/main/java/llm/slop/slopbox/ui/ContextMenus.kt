@@ -20,6 +20,8 @@
  */
 package llm.slop.slopbox.ui
 
+import llm.slop.slopbox.tr
+import llm.slop.slopbox.R
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -98,7 +100,7 @@ fun NameEntry(title: String, initial: String, onDone: (String?) -> Unit) {
         TitleBar(title, onBack = { onDone(null) })
         BasicTextField(name, { name = it }, singleLine = true, textStyle = Cabbie.body,
             cursorBrush = SolidColor(Cabbie.Text), modifier = Modifier.fillMaxWidth().padding(16.dp))
-        RockRow("OK", icon = G.Cursor, selected = true) { onDone(name.trim().ifEmpty { null }) }
+        RockRow(tr(R.string.browse_ok), icon = G.Cursor, selected = true) { onDone(name.trim().ifEmpty { null }) }
     }
 }
 
@@ -342,12 +344,12 @@ fun WpsContextMenu(controller: MediaController?, nav: Nav, browser: BrowserState
                     nav.pop(); nav.push(Screen.AddToPlaylist)
                 }
             }
-            item { RockRow(str(ctx, "LANG_SOUND_SETTINGS"), icon = G.Config) { nav.pop(); SettingsView.open(nav, "Sound Settings") } }
-            item { RockRow(str(ctx, "LANG_PLAYBACK"), icon = G.Config) { nav.pop(); SettingsView.open(nav, "Playback Settings") } }
+            item { RockRow(str(ctx, "LANG_SOUND_SETTINGS"), icon = G.Config) { nav.pop(); SettingsView.open(nav, "LANG_SOUND_SETTINGS") } }
+            item { RockRow(str(ctx, "LANG_PLAYBACK"), icon = G.Config) { nav.pop(); SettingsView.open(nav, "LANG_PLAYBACK") } }
             // SlopBox: Minimum Stars, straight to its choices (Playback Settings has it too).
             item {
                 val min = RatingFilter.minStars(store)
-                RockRow("Minimum Stars", icon = G.Config, trailing = if (min == 0) "Off" else "★$min") {
+                RockRow(tr(R.string.browse_min_stars), icon = G.Config, trailing = if (min == 0) str(ctx, "LANG_OFF") else "★$min") {
                     ShortcutView.setting = llm.slop.slopbox.SlopBoxSettings.MIN_STARS
                     nav.pop(); nav.push(Screen.SettingsAt)
                 }
@@ -358,10 +360,10 @@ fun WpsContextMenu(controller: MediaController?, nav: Nav, browser: BrowserState
             }
             // SlopBox: the Rater layout's settings, while it's the While Playing Screen.
             if (Rater.active(store)) {
-                for ((cfg, label) in listOf(llm.slop.slopbox.SlopBoxSettings.RATER_SKIP_RATED to "Skip Rated Tracks",
-                    llm.slop.slopbox.SlopBoxSettings.RATER_NEXT to "Next Track After Rating")) item {
+                for ((cfg, label) in listOf(llm.slop.slopbox.SlopBoxSettings.RATER_SKIP_RATED to tr(R.string.browse_skip_rated),
+                    llm.slop.slopbox.SlopBoxSettings.RATER_NEXT to tr(R.string.browse_next_after_rating))) item {
                     var on by remember { mutableStateOf(store.int(cfg) != 0) }
-                    RockRow(label, icon = G.Config, trailing = if (on) "On" else "Off") {
+                    RockRow(label, icon = G.Config, trailing = if (on) str(ctx, "LANG_ON") else str(ctx, "LANG_OFF")) {
                         store.catalog.byCfg[cfg]?.let { store.set(it, if (on) 0 else 1) }
                         on = store.int(cfg) != 0
                     }
@@ -468,7 +470,7 @@ fun TrackInfoScreen(controller: MediaController?, nav: Nav) {
         TitleBar(str(ctx, "LANG_MENU_SHOW_ID3_INFO"), onBack = { TrackInfoView.item = null; nav.pop() })
         val r = rows
         when {
-            r == null -> ListNote("Loading…")
+            r == null -> ListNote(tr(R.string.browse_loading))
             r.isEmpty() -> ListNote(str(ctx, "LANG_ID3_NO_INFO"))
             else -> RockList(Modifier.fillMaxSize()) {
                 items(r) { (label, value) ->
@@ -499,7 +501,7 @@ fun AlbumArtScreen(controller: MediaController?, nav: Nav) {
         TitleBar(str(ctx, "LANG_VIEW_ALBUMART"), onBack = { nav.pop() })
         val a = art
         if (a != null) Box(Modifier.fillMaxSize().padding(8.dp), contentAlignment = Alignment.Center) {
-            Image(a, contentDescription = "Album art", contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize())
+            Image(a, contentDescription = tr(R.string.browse_album_art), contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize())
         } else if (loaded) ListNote(str(ctx, "LANG_NO_ALBUMART_FOUND"))
     }
 }
@@ -516,7 +518,7 @@ fun CuesheetScreen(controller: MediaController?, nav: Nav) {
         TitleBar("${cue.performer}: ${cue.title}", onBack = { nav.pop() })
         RockList(Modifier.fillMaxSize(), state = state) {
             itemsIndexed(cue.tracks) { i, t ->
-                RockRow("%02d. %s".format(i + 1, t.performer), selected = i == current) {
+                RockRow(tr(R.string.browse_cue_track_performer, i + 1, t.performer), selected = i == current) {
                     p.seekToCue(t.offsetMs); nav.pop()
                 }
                 RockRow(t.title, selected = i == current) { p.seekToCue(t.offsetMs); nav.pop() }
@@ -676,10 +678,10 @@ fun TreeContextMenu(
                 }
             }
             if (doc.isDir) item { RockRow(str(ctx, "LANG_SET_AS"), icon = G.Config) { page = "setas" } }
-            item { RockRow(str(ctx, "LANG_FILE"), icon = G.Config) { onClose(false); SettingsView.open(nav, "File View") } }
+            item { RockRow(str(ctx, "LANG_FILE"), icon = G.Config) { onClose(false); SettingsView.open(nav, "LANG_FILE") } }
             if (catalog) item {
-                RockRow(store.catalog.byCfg["sort playlists"]?.title ?: "Sort Playlists", icon = G.Config) {
-                    onClose(false); SettingsView.open(nav, "Playlists")
+                RockRow(store.catalog.byCfg["sort playlists"]?.title ?: tr(R.string.browse_sort_playlists), icon = G.Config) {
+                    onClose(false); SettingsView.open(nav, "LANG_PLAYLISTS")
                 }
             }
         }
@@ -804,7 +806,7 @@ fun ViewerTrackMenu(
             item {
                 RockRow(str(ctx, "LANG_PLAYLISTVIEWER_SETTINGS"), icon = G.Config) {
                     onBack()
-                    SettingsView.open(nav, "Playlist Viewer Settings")
+                    SettingsView.open(nav, "LANG_PLAYLISTVIEWER_SETTINGS")
                 }
             }
         }

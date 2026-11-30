@@ -11,6 +11,8 @@
  */
 package llm.slop.slopbox.ui
 
+import llm.slop.slopbox.tr
+import llm.slop.slopbox.R
 import llm.slop.slopbox.SettingsStore
 import llm.slop.slopbox.SlopBoxSettings
 import llm.slop.slopbox.ui.db.TagDb
@@ -44,6 +46,6 @@ object RatingFilter {
     fun label(store: SettingsStore): String? {
         if (Rater.skipping(store)) return null   // the Rater layout says so itself
         val min = minStars(store).takeIf { it > 0 } ?: return null
-        return "★$min+" + if (playUnrated(store)) " & unrated" else ""
+        return tr(if (playUnrated(store)) R.string.settings_min_stars_and_unrated else R.string.settings_min_stars_plus, min)
     }
 }

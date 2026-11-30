@@ -40,6 +40,8 @@ import llm.slop.slopbox.RockboxTagFile
 import llm.slop.slopbox.SettingsStore
 import llm.slop.slopbox.plugins.Scrobbler
 import java.io.File
+import llm.slop.slopbox.R
+import llm.slop.slopbox.tr
 
 private fun str(ctx: Context, id: String) = SettingsStore.get(ctx).catalog.str(id)
 private fun toast(ctx: Context, text: String) = Toast.makeText(ctx, text, Toast.LENGTH_LONG).show()
@@ -59,7 +61,7 @@ private fun playbackLogs(ctx: Context): List<File> {
 
 /** sbl_export(): playback logs -> .scrobbler.log (appended) in the music folder. */
 private fun export(ctx: Context, cfg: Scrobbler.Config): String {
-    val tree = MusicTree.root(ctx) ?: return "Choose the music folder first."
+    val tree = MusicTree.root(ctx) ?: return tr(R.string.plugins_choose_music_folder)
     val logs = playbackLogs(ctx)
     val parsed = Scrobbler.parse(logs.map { runCatching { it.readText() }.getOrDefault("") }, cfg)
     // playback_old.log: what the plugin parsed, kept for reference as Rockbox does.
@@ -92,7 +94,7 @@ private fun export(ctx: Context, cfg: Scrobbler.Config): String {
             ?: DocumentsContract.createDocument(ctx.contentResolver, MusicTree.docUri(tree, root), "application/octet-stream", SCROBBLER_LOG)!!
         ctx.contentResolver.openOutputStream(uri, if (existing == null) "w" else "wa")!!.use { it.write(text.toByteArray()) }
     }.isSuccess
-    if (!ok) return "Scrobbler Error opening: $SCROBBLER_LOG"
+    if (!ok) return tr(R.string.plugins_scrobbler_error_opening, SCROBBLER_LOG)
     val what = "$missing " + str(ctx, if (cfg.tracknfo == 1) "LANG_ID3_NO_INFO" else "LANG_DISPLAY_TRACK_NAME_ONLY")
     return str(ctx, "LANG_PLAYLIST_SAVE_COUNT").replace("%d", saved.toString()).replace("%s", what)
 }
@@ -127,9 +129,9 @@ fun ScrobblerScreen(nav: Nav) {
     BackHandler(enabled = page != "menu") { page = "menu" }
 
     if (askLog) {
-        YesNo("LastFm", listOf("Playback logging required", "Enable?")) { yes ->
+        YesNo(tr(R.string.plugins_scrobbler_lastfm), listOf(tr(R.string.plugins_scrobbler_logging_required), tr(R.string.plugins_scrobbler_enable))) { yes ->
             if (yes) store.catalog.byCfg["play log"]?.let { store.set(it, 1) }
-            toast(ctx, "Playback Settings: Logging: " + if (yes) "Enabled" else "Disabled")
+            toast(ctx, if (yes) tr(R.string.plugins_scrobbler_logging_enabled) else tr(R.string.plugins_scrobbler_logging_disabled))
             askLog = false
         }
         return
@@ -192,16 +194,16 @@ fun ScrobblerScreen(nav: Nav) {
     Column(Modifier.fillMaxSize()) {
         TitleBar(str(ctx, "LANG_AUDIOSCROBBLER"), onBack = { if (cfg != saved) page = "confirmSave" else nav.pop() })
         RockList(Modifier.fillMaxSize()) {
-            item { RockRow("Remove duplicates", trailing = listOf(str(ctx, "LANG_OFF"), str(ctx, "LANG_RESUME_PLAYBACK"), str(ctx, "LANG_ALL"))[cfg.removeDup]) {
-                options("Remove log duplicates", listOf(str(ctx, "LANG_OFF"), str(ctx, "LANG_RESUME_PLAYBACK"), str(ctx, "LANG_ALL")), cfg.removeDup) { cfg.removeDup = it } } }
-            item { RockRow("Delete playback log", trailing = if (cfg.deleteLog) "Yes" else "No") { cfg.deleteLog = !cfg.deleteLog; rev++ } }
+            item { RockRow(tr(R.string.plugins_scrobbler_remove_duplicates), trailing = listOf(str(ctx, "LANG_OFF"), str(ctx, "LANG_RESUME_PLAYBACK"), str(ctx, "LANG_ALL"))[cfg.removeDup]) {
+                options(tr(R.string.plugins_scrobbler_remove_log_duplicates), listOf(str(ctx, "LANG_OFF"), str(ctx, "LANG_RESUME_PLAYBACK"), str(ctx, "LANG_ALL")), cfg.removeDup) { cfg.removeDup = it } } }
+            item { RockRow(tr(R.string.plugins_scrobbler_delete_log), trailing = if (cfg.deleteLog) tr(R.string.plugins_yes) else tr(R.string.plugins_no)) { cfg.deleteLog = !cfg.deleteLog; rev++ } }
             item { RockRow(str(ctx, "LANG_COMPRESSOR_THRESHOLD"), trailing = "${cfg.savepct}%") {
                 options(str(ctx, "LANG_COMPRESSOR_THRESHOLD"), (0..100 step 10).map { "$it%" }, cfg.savepct / 10) { cfg.savepct = it * 10 } } }
-            item { RockRow("Minimum elapsed", trailing = "${cfg.minms} ms") {
+            item { RockRow(tr(R.string.plugins_scrobbler_min_elapsed), trailing = "${cfg.minms} ms") {
                 val values = (Scrobbler.MIN_ELAPSED_MS..10000 step 100).toList()
-                options("Minimum Elapsed", values.map { "$it ms" }, values.indexOf(cfg.minms).coerceAtLeast(0)) { cfg.minms = values[it] } } }
-            item { RockRow(str(ctx, "LANG_TRACK_INFO"), trailing = listOf(str(ctx, "LANG_ALL"), "Skip if Missing", str(ctx, "LANG_DISPLAY_TRACK_NAME_ONLY"))[cfg.tracknfo]) {
-                options(str(ctx, "LANG_TRACK_INFO"), listOf(str(ctx, "LANG_ALL"), "Skip if Missing", str(ctx, "LANG_DISPLAY_TRACK_NAME_ONLY")), cfg.tracknfo) { cfg.tracknfo = it } } }
+                options(tr(R.string.plugins_scrobbler_min_elapsed_title), values.map { "$it ms" }, values.indexOf(cfg.minms).coerceAtLeast(0)) { cfg.minms = values[it] } } }
+            item { RockRow(str(ctx, "LANG_TRACK_INFO"), trailing = listOf(str(ctx, "LANG_ALL"), tr(R.string.plugins_scrobbler_skip_if_missing), str(ctx, "LANG_DISPLAY_TRACK_NAME_ONLY"))[cfg.tracknfo]) {
+                options(str(ctx, "LANG_TRACK_INFO"), listOf(str(ctx, "LANG_ALL"), tr(R.string.plugins_scrobbler_skip_if_missing), str(ctx, "LANG_DISPLAY_TRACK_NAME_ONLY")), cfg.tracknfo) { cfg.tracknfo = it } } }
             item { RockRow(str(ctx, "LANG_VIEWLOG"), icon = G.Cursor) { if (cfg != saved) page = "confirmView" else page = "log" } }
             item { RockRow(str(ctx, "LANG_REVERT_TO_DEFAULT_SETTINGS"), icon = G.Cursor) { page = "revert" } }
             item { RockRow(str(ctx, "LANG_CANCEL_0"), icon = G.Cursor) { if (cfg != saved) page = "confirmSave" else nav.pop() } }

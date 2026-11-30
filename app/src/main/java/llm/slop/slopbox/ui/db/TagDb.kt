@@ -124,7 +124,7 @@ object TagDb {
     }
 
     /** Rockbox LANG_BUILDING_DATABASE, without the button hint. */
-    private fun building(n: Int) = "Building database... $n found"
+    private fun building(n: Int) = llm.slop.slopbox.tr(llm.slop.slopbox.R.string.browse_building_database, n)
 
     /** Non-null while a scan runs: "Building database... 120 found". */
     var progress by mutableStateOf<String?>(null)

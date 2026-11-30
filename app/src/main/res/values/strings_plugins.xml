@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Plugin screens (ui/LrcPlayerScreen.kt, PluginsUi.kt, ScrobblerScreen.kt, AlarmClockScreen.kt,
+         ColorPicker.kt, Rater.kt). Rockbox plugin text is not in the settings catalog, so it is here. -->
+
+    <!-- Shared -->
+    <string name="plugins_yes">Yes</string>
+    <string name="plugins_no">No</string>
+    <string name="plugins_quit">Quit</string>
+    <string name="plugins_done">Done</string>
+    <string name="plugins_choose_music_folder">Choose the music folder first.</string>
+
+    <!-- Lrcplayer -->
+    <string name="plugins_lrcplayer">Lrcplayer</string>
+    <string name="plugins_lrc_no_info">(no info)</string>
+    <string name="plugins_lrc_audio_stopped">Audio Stopped</string>
+    <string name="plugins_lrc_loading">Loading lrc</string>
+    <string name="plugins_lrc_no_lyrics">No lyrics</string>
+    <!-- Drawn after the last lyric line -->
+    <string name="plugins_lrc_end">[end]</string>
+    <string name="plugins_lrc_theme_settings">Theme Settings</string>
+    <string name="plugins_lrc_display_settings">Display Settings</string>
+    <string name="plugins_lrc_lyrics_settings">Lyrics Settings</string>
+    <string name="plugins_lrc_time_offset">Time Offset</string>
+    <string name="plugins_lrc_display_title">Display Title</string>
+    <string name="plugins_lrc_display_time">Display Time</string>
+    <string name="plugins_lrc_backlight_always_on">Backlight Always On</string>
+    <string name="plugins_lrc_wrap">Wrap</string>
+    <string name="plugins_lrc_wipe">Wipe</string>
+    <string name="plugins_lrc_alignment">Alignment</string>
+    <string name="plugins_lrc_align_left">Left</string>
+    <string name="plugins_lrc_align_centre">Centre</string>
+    <string name="plugins_lrc_align_right">Right</string>
+    <string name="plugins_lrc_active_only_current">Activate Only Current Line</string>
+    <string name="plugins_lrc_automatic_scrolling">Automatic Scrolling</string>
+    <string name="plugins_lrc_encoding">Encoding</string>
+    <string name="plugins_lrc_use_default_codepage">Use default codepage</string>
+    <string name="plugins_lrc_read_id3">Read ID3 tag</string>
+    <!-- Rockbox's own spelling of the plugin's setting name -->
+    <string name="plugins_lrc_directory">Lrc Directry</string>
+    <!-- The time offset shown, in seconds, e.g. "+0.50 sec" -->
+    <string name="plugins_lrc_offset_value">%1$+.2f sec</string>
+    <string name="plugins_lrc_offset_plus_1">+1 sec</string>
+    <string name="plugins_lrc_offset_plus_01">+0.1 sec</string>
+    <string name="plugins_lrc_offset_minus_01">-0.1 sec</string>
+    <string name="plugins_lrc_offset_minus_1">-1 sec</string>
+
+    <!-- Random Folder Advance -->
+    <string name="plugins_rfa">Random Folder Advance</string>
+    <string name="plugins_rfa_play_shuffled">Play Shuffled</string>
+    <string name="plugins_rfa_scan_folders">Scan Folders</string>
+    <string name="plugins_rfa_edit">Edit</string>
+    <string name="plugins_rfa_export">Export to Text File</string>
+    <string name="plugins_rfa_import">Import from Text File</string>
+    <string name="plugins_rfa_scanning">Scanning...</string>
+    <!-- %1$d: folders found so far -->
+    <string name="plugins_rfa_folders_found">Folders: %1$d</string>
+    <!-- %1$s: the list file's name -->
+    <string name="plugins_rfa_no_dirs">No dirs in list file: %1$s</string>
+    <!-- %1$s: a file name -->
+    <string name="plugins_rfa_failed_to_open">failed to open: %1$s</string>
+    <string name="plugins_rfa_save_changes">Save Changes?</string>
+    <string name="plugins_rfa_save">Save</string>
+    <string name="plugins_rfa_ignore_changes">Ignore Changes</string>
+    <string name="plugins_rfa_remove">Remove</string>
+    <string name="plugins_rfa_remove_folder">Remove Folder</string>
+    <string name="plugins_rfa_remove_folder_tree">Remove Folder Tree</string>
+    <!-- Title of the folder list: how many folders it has -->
+    <plurals name="plugins_rfa_folder_count">
+        <item quantity="one">%d Folder</item>
+        <item quantity="other">%d Folders</item>
+    </plurals>
+
+    <!-- Last.fm Logger -->
+    <string name="plugins_scrobbler_lastfm">LastFm</string>
+    <string name="plugins_scrobbler_logging_required">Playback logging required</string>
+    <string name="plugins_scrobbler_enable">Enable?</string>
+    <string name="plugins_scrobbler_logging_enabled">Playback Settings: Logging: Enabled</string>
+    <string name="plugins_scrobbler_logging_disabled">Playback Settings: Logging: Disabled</string>
+    <!-- %1$s: the log file's name -->
+    <string name="plugins_scrobbler_error_opening">Scrobbler Error opening: %1$s</string>
+    <string name="plugins_scrobbler_remove_duplicates">Remove duplicates</string>
+    <string name="plugins_scrobbler_remove_log_duplicates">Remove log duplicates</string>
+    <string name="plugins_scrobbler_delete_log">Delete playback log</string>
+    <string name="plugins_scrobbler_min_elapsed">Minimum elapsed</string>
+    <string name="plugins_scrobbler_min_elapsed_title">Minimum Elapsed</string>
+    <string name="plugins_scrobbler_skip_if_missing">Skip if Missing</string>
+
+    <!-- Alarm Clock -->
+    <string name="plugins_alarm_clock">Alarm Clock</string>
+    <string name="plugins_alarm_no_track">No track to resume! Play or pause one first.</string>
+    <!-- Hours, minutes, seconds left -->
+    <string name="plugins_alarm_next_in">Next alarm in %1$02dh, %2$02dmn, and %3$02ds.</string>
+    <!-- The brackets mark the part being set: hours -->
+    <string name="plugins_alarm_set_hours">Set alarm at [%1$02d]:%2$02d.</string>
+    <!-- The brackets mark the part being set: minutes -->
+    <string name="plugins_alarm_set_minutes">Set alarm at %1$02d:[%2$02d].</string>
+
+    <!-- Colour picker -->
+    <string name="plugins_color_cancel">Cancel</string>
+    <string name="plugins_color_ok">OK</string>
+    <!-- Sample list lines in the colour preview -->
+    <string name="plugins_color_sample_files">Files</string>
+    <string name="plugins_color_sample_database">Database</string>
+    <string name="plugins_color_sample_playlists">Playlists</string>
+    <string name="plugins_color_hard_to_read">Hard to read: text and background are too close.</string>
+
+    <!-- Rater -->
+    <string name="plugins_rater_unrated">unrated</string>
+    <string name="plugins_rater_undo">Undo</string>
+    <!-- Small words under the 1, 3 and 5 star keys -->
+    <string name="plugins_rater_remove">remove</string>
+    <string name="plugins_rater_revisit">revisit</string>
+    <string name="plugins_rater_keep">keep</string>
+    <string name="plugins_rater_no_unrated_after">No unrated tracks after this one</string>
+    <string name="plugins_rater_end_of_playlist">End of the playlist</string>
+    <string name="plugins_rater_start_of_playlist">Start of the playlist</string>
+    <!-- "Database › Update Now" is Rockbox's menu path -->
+    <string name="plugins_rater_not_in_db">Not in the database: Database › Update Now</string>
+    <string name="plugins_rater_last_to_rate">That was the last one to rate in this playlist</string>
+    <!-- %1$s: the changelog file's name -->
+    <string name="plugins_rater_export_failed">Couldn\'t write %1$s to the music folder</string>
+    <string name="plugins_rater_cant_rate">Not in the database, so it can\'t be rated: Database › Update Now</string>
+</resources>

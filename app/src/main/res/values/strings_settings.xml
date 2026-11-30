@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings SlopBox adds (RockboxSettings.kt SlopBoxSettings), in Theme Settings and Playback Settings. -->
+    <string name="settings_off">Off</string>
+    <string name="settings_on">On</string>
+    <string name="settings_swipe_tracks">Swipe Art to Change Track</string>
+    <string name="settings_swipe_playlist">Swipe Up for Playlist</string>
+    <string name="settings_double_tap">Double-Tap to Play/Pause</string>
+    <string name="settings_long_press">Long-Press for Context Menu</string>
+    <string name="settings_edge_volume">Right Edge Volume</string>
+    <string name="settings_haptics">Haptic Feedback</string>
+    <string name="settings_art_accent">Album Art Colours on While Playing Screen</string>
+    <string name="settings_flat">Flat Style</string>
+    <string name="settings_text_size">Text Size</string>
+    <string name="settings_size_small">Small</string>
+    <string name="settings_size_normal">Normal</string>
+    <string name="settings_size_large">Large</string>
+    <string name="settings_size_huge">Huge</string>
+    <string name="settings_bottom_nav">Navigation at Bottom</string>
+    <string name="settings_rater_skip_rated">Rater: Skip Rated Tracks</string>
+    <string name="settings_rater_next">Rater: Next Track After Rating</string>
+    <string name="settings_min_stars">Minimum Stars</string>
+    <string name="settings_stars_1">★1</string>
+    <string name="settings_stars_2">★2</string>
+    <string name="settings_stars_3">★3</string>
+    <string name="settings_stars_4">★4</string>
+    <string name="settings_stars_5">★5</string>
+    <string name="settings_play_unrated">Play Unrated Tracks</string>
+    <string name="settings_now_playing_gestures">Now Playing Gestures</string>
+
+    <!-- Messages, notes and rows in the settings screens (ui/SettingsTree.kt). -->
+    <string name="settings_ok">OK</string>
+    <string name="settings_cant_save">Couldn\'t save</string>
+    <string name="settings_cant_read">Couldn\'t read that file</string>
+    <string name="settings_choose_music_folder">Choose the music folder first.</string>
+    <string name="settings_choose_music_folder_scan">Choose the music folder first (Select directories to scan).</string>
+    <!-- %1$s is a menu or setting title -->
+    <string name="settings_not_available">%1$s: not available in SlopBox yet.</string>
+    <string name="settings_not_editable">%1$s: this kind of setting isn\'t editable in SlopBox yet.</string>
+    <string name="settings_not_used_yet">Not used by SlopBox yet; saved with your settings.</string>
+    <string name="settings_phone_language">Phone\'s language</string>
+    <string name="settings_language_not_in_rockbox">Not one Rockbox has: English</string>
+    <string name="settings_other_theme_file">Other theme file…</string>
+
+    <!-- System menu: SlopBox Info and About screens (ui/SystemMenu.kt). -->
+    <string name="settings_info_title">SlopBox Info</string>
+    <string name="settings_about_title">About SlopBox</string>
+    <!-- %1$s is the version number -->
+    <string name="settings_about_version">SlopBox %1$s</string>
+    <string name="settings_about_what">An Android music player built on Rockbox\'s own codecs, sound processing and settings.</string>
+    <string name="settings_about_derivative">SlopBox is a derivative work (a fork) of Rockbox, the open source firmware for digital audio players (www.rockbox.org). It is not made, endorsed or supported by the Rockbox project; please don\'t report SlopBox problems to them.</string>
+    <!-- %1$s is the maintainer name, %2$s the source code URL; keep the line break -->
+    <string name="settings_about_maintainer">Maintainer: %1$s\nSource code: %2$s</string>
+    <!-- %1$s is the Rockbox source revision -->
+    <string name="settings_about_built_on">Built on Rockbox source revision %1$s. Rockbox is copyright its many contributors (see Credits); their copyright notices are kept in the source code.</string>
+    <string name="settings_about_look">Look: after the cabbiev2 theme by Johannes Voggenthaler, Apoo Maha, Marc Guay, Alex Vanderpol, Jerry Lange, Keith Perri, Mark Fawcus and Marianne Arnold, based on Cabbie by Yohann Misquitta; icons after the Tango icon set.</string>
+    <string name="settings_about_licence">SlopBox is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 2 of the License, or (at your option) any later version. It comes with ABSOLUTELY NO WARRANTY. See Legal Notices.</string>
+    <!-- %1$s is an asset file name -->
+    <string name="settings_file_missing">(%1$s is missing)</string>
+    <!-- %1$d is a percentage; the %% is a literal percent sign -->
+    <string name="settings_battery_charging">Battery: charging (%1$d%%)</string>
+    <string name="settings_battery">Battery: %1$d%%</string>
+    <string name="settings_battery_na">Battery n/a</string>
+
+    <!-- The While Playing Screen note while tracks are passed over (ui/RatingFilter.kt). %1$d is the minimum stars -->
+    <string name="settings_min_stars_plus">★%1$d+</string>
+    <string name="settings_min_stars_and_unrated">★%1$d+ &amp; unrated</string>
+
+    <!-- Shown for a file opened from another app when it has no name (MainActivity.kt) -->
+    <string name="settings_unknown_file">unknown</string>
+</resources>

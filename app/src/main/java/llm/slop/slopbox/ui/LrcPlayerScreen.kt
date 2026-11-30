@@ -70,6 +70,8 @@ import llm.slop.slopbox.PlaylistFiles
 import llm.slop.slopbox.SettingsStore
 import llm.slop.slopbox.plugins.Lrc
 import java.io.File
+import llm.slop.slopbox.R
+import llm.slop.slopbox.tr
 
 /** lrcplayer's preferences, kept in lrcplayer.cfg in Rockbox's configfile format. */
 class LrcPrefs(private val file: File) {
@@ -311,7 +313,7 @@ fun LrcPlayerScreen(controller: MediaController?, nav: Nav) {
         }
     }.semantics {
         // TalkBack: the screen is one item named for the plugin, with the grid's taps as actions.
-        contentDescription = "Lrcplayer"
+        contentDescription = tr(R.string.plugins_lrcplayer)
         customActions = listOfNotNull(
             CustomAccessibilityAction(if (playing) say.pause else say.play) { gridTap(1, 1); true },
             CustomAccessibilityAction(say.previousOrRestart) { gridTap(1, 0); true },
@@ -332,7 +334,7 @@ fun LrcPlayerScreen(controller: MediaController?, nav: Nav) {
                 title != null && artist != null -> "$title/$artist"
                 title != null -> title
                 uri != null -> PlaybackMemory.pathOf(uri).substringAfterLast('/')
-                else -> "(no info)"
+                else -> tr(R.string.plugins_lrc_no_info)
             }, Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), style = Cabbie.body, maxLines = 1,
                 overflow = TextOverflow.Ellipsis)
         }
@@ -344,9 +346,9 @@ fun LrcPlayerScreen(controller: MediaController?, nav: Nav) {
             }
         }
         val state = when {
-            !playing -> "Audio Stopped"
-            loading -> "Loading lrc"
-            lrc != null && lrc.lines.isEmpty() -> "No lyrics"
+            !playing -> tr(R.string.plugins_lrc_audio_stopped)
+            loading -> tr(R.string.plugins_lrc_loading)
+            lrc != null && lrc.lines.isEmpty() -> tr(R.string.plugins_lrc_no_lyrics)
             else -> null
         }
         val align = when (prefs.align) { 0 -> TextAlign.Start; 2 -> TextAlign.End; else -> TextAlign.Center }
@@ -374,7 +376,7 @@ fun LrcPlayerScreen(controller: MediaController?, nav: Nav) {
                                 maxLines = if (prefs.wrap) Int.MAX_VALUE else 1, overflow = TextOverflow.Clip)
                         }
                     }
-                    if (prefs.autoscroll) item { BasicText("[end]", style = Cabbie.body) }
+                    if (prefs.autoscroll) item { BasicText(tr(R.string.plugins_lrc_end), style = Cabbie.body) }
                 }
             }
         }
@@ -389,59 +391,59 @@ private fun LrcMenu(prefs: LrcPrefs, onOffset: (Long) -> Unit, offset: Long, onQ
     var rev by remember { mutableStateOf(0) }
     BackHandler(enabled = page != "main") { page = if (page == "align" || page == "encoding") (if (page == "align") "display" else "lyrics") else "main" }
     @Suppress("UNUSED_EXPRESSION") rev
-    fun yn(b: Boolean) = if (b) "Yes" else "No"
+    fun yn(b: Boolean) = if (b) tr(R.string.plugins_yes) else tr(R.string.plugins_no)
     fun toggle(f: () -> Unit) { f(); rev++ }
     Column(Modifier.fillMaxSize()) {
         when (page) {
             "main" -> {
-                TitleBar("Lrcplayer", onBack = onBack)
-                RockRow("Theme Settings", icon = G.Config) { page = "theme" }
-                RockRow("Display Settings", icon = G.Config) { page = "display" }
-                RockRow("Lyrics Settings", icon = G.Config) { page = "lyrics" }
-                RockRow("Time Offset", icon = G.Cursor) { page = "offset" }
-                RockRow("Quit", icon = G.Cursor, onClick = onQuit)
+                TitleBar(tr(R.string.plugins_lrcplayer), onBack = onBack)
+                RockRow(tr(R.string.plugins_lrc_theme_settings), icon = G.Config) { page = "theme" }
+                RockRow(tr(R.string.plugins_lrc_display_settings), icon = G.Config) { page = "display" }
+                RockRow(tr(R.string.plugins_lrc_lyrics_settings), icon = G.Config) { page = "lyrics" }
+                RockRow(tr(R.string.plugins_lrc_time_offset), icon = G.Cursor) { page = "offset" }
+                RockRow(tr(R.string.plugins_quit), icon = G.Cursor, onClick = onQuit)
             }
             "theme" -> {
-                TitleBar("Theme Settings", onBack = { page = "main" })
-                RockRow("Display Title", trailing = yn(prefs.displayTitle)) { toggle { prefs.displayTitle = !prefs.displayTitle } }
-                RockRow("Display Time", trailing = yn(prefs.displayTime)) { toggle { prefs.displayTime = !prefs.displayTime } }
-                RockRow("Backlight Always On", trailing = yn(prefs.backlightOn)) { toggle { prefs.backlightOn = !prefs.backlightOn } }
+                TitleBar(tr(R.string.plugins_lrc_theme_settings), onBack = { page = "main" })
+                RockRow(tr(R.string.plugins_lrc_display_title), trailing = yn(prefs.displayTitle)) { toggle { prefs.displayTitle = !prefs.displayTitle } }
+                RockRow(tr(R.string.plugins_lrc_display_time), trailing = yn(prefs.displayTime)) { toggle { prefs.displayTime = !prefs.displayTime } }
+                RockRow(tr(R.string.plugins_lrc_backlight_always_on), trailing = yn(prefs.backlightOn)) { toggle { prefs.backlightOn = !prefs.backlightOn } }
             }
             "display" -> {
-                TitleBar("Display Settings", onBack = { page = "main" })
-                RockRow("Wrap", trailing = yn(prefs.wrap)) { toggle { prefs.wrap = !prefs.wrap } }
-                RockRow("Wipe", trailing = yn(prefs.wipe)) { toggle { prefs.wipe = !prefs.wipe } }
-                RockRow("Alignment", trailing = listOf("Left", "Centre", "Right")[prefs.align]) { page = "align" }
-                RockRow("Activate Only Current Line", trailing = yn(prefs.activeOneLine)) { toggle { prefs.activeOneLine = !prefs.activeOneLine } }
-                RockRow("Automatic Scrolling", trailing = yn(prefs.autoscroll)) { toggle { prefs.autoscroll = !prefs.autoscroll } }
+                TitleBar(tr(R.string.plugins_lrc_display_settings), onBack = { page = "main" })
+                RockRow(tr(R.string.plugins_lrc_wrap), trailing = yn(prefs.wrap)) { toggle { prefs.wrap = !prefs.wrap } }
+                RockRow(tr(R.string.plugins_lrc_wipe), trailing = yn(prefs.wipe)) { toggle { prefs.wipe = !prefs.wipe } }
+                RockRow(tr(R.string.plugins_lrc_alignment), trailing = listOf(tr(R.string.plugins_lrc_align_left), tr(R.string.plugins_lrc_align_centre), tr(R.string.plugins_lrc_align_right))[prefs.align]) { page = "align" }
+                RockRow(tr(R.string.plugins_lrc_active_only_current), trailing = yn(prefs.activeOneLine)) { toggle { prefs.activeOneLine = !prefs.activeOneLine } }
+                RockRow(tr(R.string.plugins_lrc_automatic_scrolling), trailing = yn(prefs.autoscroll)) { toggle { prefs.autoscroll = !prefs.autoscroll } }
             }
             "align" -> {
-                TitleBar("Alignment", onBack = { page = "display" })
-                listOf("Left", "Centre", "Right").forEachIndexed { i, n ->
+                TitleBar(tr(R.string.plugins_lrc_alignment), onBack = { page = "display" })
+                listOf(tr(R.string.plugins_lrc_align_left), tr(R.string.plugins_lrc_align_centre), tr(R.string.plugins_lrc_align_right)).forEachIndexed { i, n ->
                     RockRow(n, selected = prefs.align == i) { prefs.align = i; page = "display" }
                 }
             }
             "lyrics" -> {
-                TitleBar("Lyrics Settings", onBack = { page = "main" })
+                TitleBar(tr(R.string.plugins_lrc_lyrics_settings), onBack = { page = "main" })
                 val names = SettingsStore.get(ctx).catalog.byCfg["default codepage"]?.labels?.map { it.second } ?: emptyList()
-                RockRow("Encoding", trailing = if (prefs.encoding < 0) "Use default codepage" else names.getOrNull(prefs.encoding)) { page = "encoding" }
-                RockRow("Read ID3 tag", trailing = yn(prefs.readId3)) { toggle { prefs.readId3 = !prefs.readId3 } }
-                RockRow("Lrc Directry", trailing = prefs.lrcDirectory) { page = "dir" }
+                RockRow(tr(R.string.plugins_lrc_encoding), trailing = if (prefs.encoding < 0) tr(R.string.plugins_lrc_use_default_codepage) else names.getOrNull(prefs.encoding)) { page = "encoding" }
+                RockRow(tr(R.string.plugins_lrc_read_id3), trailing = yn(prefs.readId3)) { toggle { prefs.readId3 = !prefs.readId3 } }
+                RockRow(tr(R.string.plugins_lrc_directory), trailing = prefs.lrcDirectory) { page = "dir" }
             }
             "encoding" -> {
-                TitleBar("Encoding", onBack = { page = "lyrics" })
-                val names = listOf("Use default codepage") +
+                TitleBar(tr(R.string.plugins_lrc_encoding), onBack = { page = "lyrics" })
+                val names = listOf(tr(R.string.plugins_lrc_use_default_codepage)) +
                     (SettingsStore.get(ctx).catalog.byCfg["default codepage"]?.labels?.map { it.second } ?: emptyList())
                 RockList(Modifier.fillMaxSize()) {
                     itemsIndexed(names) { i, n -> RockRow(n, selected = prefs.encoding + 1 == i) { prefs.encoding = i - 1; page = "lyrics" } }
                 }
             }
-            "dir" -> NameEntry("Lrc Directry", prefs.lrcDirectory) { v -> if (v != null) prefs.lrcDirectory = v; page = "lyrics" }
+            "dir" -> NameEntry(tr(R.string.plugins_lrc_directory), prefs.lrcDirectory) { v -> if (v != null) prefs.lrcDirectory = v; page = "lyrics" }
             "offset" -> {
                 // lrc_set_time("Time Offset"): the offset in seconds, to 0.01 s.
-                TitleBar("Time Offset", onBack = { page = "main" })
-                ListNote("%+.2f sec".format(offset / 1000.0))
-                for ((label, d) in listOf("+1 sec" to 1000L, "+0.1 sec" to 100L, "-0.1 sec" to -100L, "-1 sec" to -1000L)) {
+                TitleBar(tr(R.string.plugins_lrc_time_offset), onBack = { page = "main" })
+                ListNote(tr(R.string.plugins_lrc_offset_value, offset / 1000.0))
+                for ((label, d) in listOf(tr(R.string.plugins_lrc_offset_plus_1) to 1000L, tr(R.string.plugins_lrc_offset_plus_01) to 100L, tr(R.string.plugins_lrc_offset_minus_01) to -100L, tr(R.string.plugins_lrc_offset_minus_1) to -1000L)) {
                     RockRow(label, icon = G.Cursor) { onOffset(d) }
                 }
             }

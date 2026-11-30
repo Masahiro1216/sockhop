@@ -14,13 +14,16 @@ package llm.slop.slopbox.ui
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+import llm.slop.slopbox.R
 import llm.slop.slopbox.RbCatalog
+import llm.slop.slopbox.SlopText
+import llm.slop.slopbox.tr
 import llm.slop.slopbox.SettingsStore
 
 /**
  * Words TalkBack says that aren't drawn on screen: labels for glyph buttons,
- * action names, states. Rockbox's lang strings where it has one; SlopBox's
- * own words are kept here, in one place, for when languages are loaded.
+ * action names, states. Rockbox's lang strings where it has one, else
+ * SlopBox's own (res/values/strings_say.xml).
  */
 class Say(private val cat: RbCatalog) {
     val back get() = cat.str("LANG_BACK")
@@ -47,40 +50,40 @@ class Say(private val cat: RbCatalog) {
     /** Repeat's current value as the setting names it (Off, All, One, Shuffle, A-B). */
     fun repeatMode(v: Int) = cat.byCfg["repeat"]?.label(v)?.trim() ?: v.toString()
 
-    // SlopBox's own words (no Rockbox string, or not in the catalog).
-    val volume get() = cat.lang["LANG_VOLUME"] ?: "Volume"
-    val quickScreen get() = "Quick Screen"
-    val progress get() = "Position"
-    val setA get() = "Set A"
-    val setB get() = "Set B"
-    val clearAB get() = "Clear A-B"
+    // SlopBox's own words (no Rockbox string, or not in the catalog): res/values/strings_say.xml.
+    val volume get() = cat.lang["LANG_VOLUME"] ?: tr(R.string.say_volume)
+    val quickScreen get() = tr(R.string.say_quick_screen)
+    val progress get() = tr(R.string.say_progress)
+    val setA get() = tr(R.string.say_set_a)
+    val setB get() = tr(R.string.say_set_b)
+    val clearAB get() = tr(R.string.say_clear_a_b)
     val quit get() = cat.str("LANG_MENU_QUIT")
-    val decrease get() = "Decrease"
-    val increase get() = "Increase"
-    val bigDecrease get() = "Big step down"
-    val bigIncrease get() = "Big step up"
-    val colourNames get() = listOf("Red", "Green", "Blue")
-    val changeMode get() = "Change mode"
-    val reset get() = "Reset"
-    val menu get() = "Menu"
-    val previousOrRestart get() = "Previous track or restart"
-    val scrollBack get() = "Scroll back"
-    val scrollAhead get() = "Scroll ahead"
-    val volumeUp get() = "Volume up"
-    val volumeDown get() = "Volume down"
-    val hoursOrMinutes get() = "Switch hours and minutes"
-    val setAlarm get() = "Set alarm"
-    fun of(a: String, b: String) = "$a of $b"
-    fun stars(n: Int) = if (n == 1) "1 star" else "$n stars"
+    val decrease get() = tr(R.string.say_decrease)
+    val increase get() = tr(R.string.say_increase)
+    val bigDecrease get() = tr(R.string.say_big_decrease)
+    val bigIncrease get() = tr(R.string.say_big_increase)
+    val colourNames get() = listOf(tr(R.string.say_red), tr(R.string.say_green), tr(R.string.say_blue))
+    val changeMode get() = tr(R.string.say_change_mode)
+    val reset get() = tr(R.string.say_reset)
+    val menu get() = tr(R.string.say_menu)
+    val previousOrRestart get() = tr(R.string.say_previous_or_restart)
+    val scrollBack get() = tr(R.string.say_scroll_back)
+    val scrollAhead get() = tr(R.string.say_scroll_ahead)
+    val volumeUp get() = tr(R.string.say_volume_up)
+    val volumeDown get() = tr(R.string.say_volume_down)
+    val hoursOrMinutes get() = tr(R.string.say_hours_or_minutes)
+    val setAlarm get() = tr(R.string.say_set_alarm)
+    fun of(a: String, b: String) = tr(R.string.say_of, a, b)
+    fun stars(n: Int) = SlopText.plural(R.plurals.say_stars, n)
 
     /** A setting SlopBox shows but doesn't act on yet (a dimmed line). */
-    val notUsed get() = "not used yet"
+    val notUsed get() = tr(R.string.say_not_used)
 
     // Rockbox's Say File Type words. They are <voice> strings in english.lang
-    // (VOICE_DIR, VOICE_EXT_MPA), which the catalog doesn't carry yet.
-    val typeFolder get() = "folder"
-    val typeAudio get() = "audio"
-    val typePlaylist get() = "playlist"
+    // (VOICE_DIR, VOICE_EXT_MPA), which the catalog doesn't carry.
+    val typeFolder get() = tr(R.string.say_type_folder)
+    val typeAudio get() = tr(R.string.say_type_audio)
+    val typePlaylist get() = tr(R.string.say_type_playlist)
 
     companion object {
         fun get(ctx: android.content.Context) = Say(SettingsStore.get(ctx).catalog)

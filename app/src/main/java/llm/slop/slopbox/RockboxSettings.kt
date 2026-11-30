@@ -157,7 +157,7 @@ class RbCatalog(
             val tr = Texts(lang, names, over?.optJSONObject("labels"))
             val rockbox = json.getJSONArray("settings").objects().map { tr.parseSetting(it) }
                 .map { if (it.cfg == "volume") mediaVolume(context, it) else it }
-            val extra = SlopBoxSettings.ALL.mapIndexed { i, x -> x.setting(rockbox.size + i) }
+            val extra = SlopBoxSettings.ALL.mapIndexed { i, x -> x.setting(rockbox.size + i, lang) }
             val settings = rockbox + extra
             val limit = rockbox.firstOrNull { it.cfg == "volume limit" }?.index ?: -1
             val menu = SlopBoxSettings.addMenu(
@@ -442,6 +442,7 @@ class SettingsStore private constructor(private val context: Context, initial: R
     fun applyLanguage() {
         val l = Languages.effective(context, texts["lang"] ?: "")
         if (l != catalog.language) {
+            SlopText.use(context, l)
             catalog = RbCatalog.load(context, l)
             listeners.toList().forEach { it() }
         }
@@ -559,7 +560,9 @@ class SettingsStore private constructor(private val context: Context, initial: R
                 // The language comes first: config.cfg is read with the catalog it picks.
                 val lang = File(app.filesDir, "config.cfg").takeIf { it.exists() }?.readLines()
                     ?.firstOrNull { it.trimStart().startsWith("lang:") }?.substringAfter(':')?.trim() ?: ""
-                SettingsStore(app, RbCatalog.load(app, Languages.effective(app, lang)))
+                val language = Languages.effective(app, lang)
+                SlopText.use(app, language)
+                SettingsStore(app, RbCatalog.load(app, language))
             }.also { instance = it; it.applyAllToEngine() }
         }
     }
@@ -571,15 +574,18 @@ class SettingsStore private constructor(private val context: Context, initial: R
  * They live in config.cfg under "slopbox ..." names, which Rockbox ignores.
  */
 object SlopBoxSettings {
-    sealed class Extra(val cfg: String, val title: String) { abstract fun setting(index: Int): RbSetting }
-    class Bool(cfg: String, title: String, val default: Boolean) : Extra(cfg, title) {
-        override fun setting(index: Int) = RbSetting(index, cfg, RbFlags.F_T_BOOL, title, "bool", if (default) 1 else 0,
-            null, listOf(0 to "Off", 1 to "On"), listOf("off", "on"), null)
+    /** [title] is a string resource, resolved when the settings are loaded (the language can change). */
+    sealed class Extra(val cfg: String, @androidx.annotation.StringRes val title: Int) { abstract fun setting(index: Int, lang: Map<String, String>): RbSetting }
+    class Bool(cfg: String, title: Int, val default: Boolean) : Extra(cfg, title) {
+        // Rockbox's own Off and On (OFFON_SETTING), in the language in use.
+        override fun setting(index: Int, lang: Map<String, String>) = RbSetting(index, cfg, RbFlags.F_T_BOOL, tr(title), "bool",
+            if (default) 1 else 0, null, listOf(0 to (lang["LANG_OFF"] ?: tr(R.string.settings_off)),
+                1 to (lang["LANG_ON"] ?: tr(R.string.settings_on))), listOf("off", "on"), null)
     }
-    /** A choice: [labels] shown, [cfgVals] written to config.cfg. */
-    class Choice(cfg: String, title: String, val labels: List<String>, val cfgVals: List<String>, val default: Int) : Extra(cfg, title) {
-        override fun setting(index: Int) = RbSetting(index, cfg, 1L, title, "choice", default,
-            null, labels.mapIndexed { i, l -> i to l }, cfgVals, null)
+    /** A choice: [labels] (string resources) shown, [cfgVals] written to config.cfg. */
+    class Choice(cfg: String, title: Int, val labels: List<Int>, val cfgVals: List<String>, val default: Int) : Extra(cfg, title) {
+        override fun setting(index: Int, lang: Map<String, String>) = RbSetting(index, cfg, 1L, tr(title), "choice", default,
+            null, labels.mapIndexed { i, l -> i to tr(l) }, cfgVals, null)
     }
 
     const val SWIPE_TRACKS = "slopbox swipe tracks"
@@ -598,23 +604,25 @@ object SlopBoxSettings {
     const val PLAY_UNRATED = "slopbox play unrated"
 
     val ALL: List<Extra> = listOf(
-        Bool(SWIPE_TRACKS, "Swipe Art to Change Track", true),
-        Bool(SWIPE_PLAYLIST, "Swipe Up for Playlist", true),
-        Bool(DOUBLE_TAP, "Double-Tap to Play/Pause", true),
-        Bool(LONG_PRESS, "Long-Press for Context Menu", true),
-        Bool(EDGE_VOLUME, "Right Edge Volume", true),
-        Bool(HAPTICS, "Haptic Feedback", true),
-        Bool(ART_ACCENT, "Album Art Colours on While Playing Screen", false),
-        Bool(FLAT, "Flat Style", false),
-        Choice(TEXT_SIZE, "Text Size", listOf("Small", "Normal", "Large", "Huge"), listOf("small", "normal", "large", "huge"), 1),
-        Bool(BOTTOM_NAV, "Navigation at Bottom", false),
+        Bool(SWIPE_TRACKS, R.string.settings_swipe_tracks, true),
+        Bool(SWIPE_PLAYLIST, R.string.settings_swipe_playlist, true),
+        Bool(DOUBLE_TAP, R.string.settings_double_tap, true),
+        Bool(LONG_PRESS, R.string.settings_long_press, true),
+        Bool(EDGE_VOLUME, R.string.settings_edge_volume, true),
+        Bool(HAPTICS, R.string.settings_haptics, true),
+        Bool(ART_ACCENT, R.string.settings_art_accent, false),
+        Bool(FLAT, R.string.settings_flat, false),
+        Choice(TEXT_SIZE, R.string.settings_text_size,
+            listOf(R.string.settings_size_small, R.string.settings_size_normal, R.string.settings_size_large, R.string.settings_size_huge), listOf("small", "normal", "large", "huge"), 1),
+        Bool(BOTTOM_NAV, R.string.settings_bottom_nav, false),
         // The Rater While Playing Screen's two settings (also in its context menu).
-        Bool(RATER_SKIP_RATED, "Rater: Skip Rated Tracks", true),
-        Bool(RATER_NEXT, "Rater: Next Track After Rating", true),
+        Bool(RATER_SKIP_RATED, R.string.settings_rater_skip_rated, true),
+        Bool(RATER_NEXT, R.string.settings_rater_next, true),
         // In Playback Settings, not the SlopBox menu (see [PLAYBACK]).
-        Choice(MIN_STARS, "Minimum Stars", listOf("Off", "★1", "★2", "★3", "★4", "★5"),
+        Choice(MIN_STARS, R.string.settings_min_stars,
+            listOf(R.string.settings_off, R.string.settings_stars_1, R.string.settings_stars_2, R.string.settings_stars_3, R.string.settings_stars_4, R.string.settings_stars_5),
             listOf("off", "1", "2", "3", "4", "5"), 0),
-        Bool(PLAY_UNRATED, "Play Unrated Tracks", true),
+        Bool(PLAY_UNRATED, R.string.settings_play_unrated, true),
     )
 
     /** Text Size as a scale for type and line heights. */
@@ -627,8 +635,8 @@ object SlopBoxSettings {
     /** Theme Settings gets a SlopBox menu holding a Now Playing Gestures menu; Playback Settings gets the rating filter. */
     fun addMenu(root: RbMenuItem, lang: Map<String, String>, first: Int): RbMenuItem {
         val theme = lang["LANG_THEME_MENU"] ?: "Theme Settings"
-        fun item(i: Int) = RbMenuItem(RbMenuItem.MT_SETTING, ALL[i].title, first + i, null, null, emptyList())
-        val gestures = RbMenuItem(RbMenuItem.MT_MENU, "Now Playing Gestures", -1, null, null,
+        fun item(i: Int) = RbMenuItem(RbMenuItem.MT_SETTING, tr(ALL[i].title), first + i, null, null, emptyList())
+        val gestures = RbMenuItem(RbMenuItem.MT_MENU, tr(R.string.settings_now_playing_gestures), -1, null, null,
             (0 until GESTURES).map(::item))
         val slopbox = RbMenuItem(RbMenuItem.MT_MENU, "SlopBox", -1, null, null,
             listOf(gestures) + (GESTURES until ALL.size - PLAYBACK).map(::item))

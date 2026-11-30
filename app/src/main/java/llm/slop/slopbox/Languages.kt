@@ -75,3 +75,37 @@ object Languages {
             ?: all.firstOrNull { it.locale == lang }?.file
     }
 }
+
+/**
+ * SlopBox's own text (res/values/strings*.xml), in the language SlopBox is
+ * showing Rockbox's strings in, not necessarily the phone's: the resources
+ * are looked up with that language's locale. A language without SlopBox
+ * translations falls back to English, as Rockbox's strings do.
+ */
+object SlopText {
+    @Volatile private var res: android.content.res.Resources? = null
+    @Volatile private var app: Context? = null
+
+    /** Called when the catalog's language is set (SettingsStore). */
+    fun use(context: Context, language: String) {
+        val app = context.applicationContext.also { this.app = it }
+        val tag = Languages.all(app).firstOrNull { it.file == language }?.locale?.replace('_', '-')
+            ?.takeIf { it.isNotEmpty() } ?: "en"
+        val conf = android.content.res.Configuration(app.resources.configuration)
+        conf.setLocale(Locale.forLanguageTag(tag))
+        res = app.createConfigurationContext(conf).resources
+    }
+
+    fun str(@androidx.annotation.StringRes id: Int, vararg args: Any): String {
+        val r = res ?: app?.resources ?: error("SlopText used before SettingsStore")
+        return if (args.isEmpty()) r.getString(id) else r.getString(id, *args)
+    }
+
+    fun plural(@androidx.annotation.PluralsRes id: Int, n: Int, vararg args: Any): String {
+        val r = res ?: app?.resources ?: error("SlopText used before SettingsStore")
+        return r.getQuantityString(id, n, *(if (args.isEmpty()) arrayOf<Any>(n) else args))
+    }
+}
+
+/** SlopBox's own text in the language in use: [SlopText.str]. */
+fun tr(@androidx.annotation.StringRes id: Int, vararg args: Any): String = SlopText.str(id, *args)

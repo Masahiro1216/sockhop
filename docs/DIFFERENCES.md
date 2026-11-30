@@ -77,7 +77,10 @@ Anything new goes here in the same change that introduces it.
   and the list's first line, Phone's language, goes back to that. Picking
   a language redraws every screen and returns to the top of Settings.
   SlopBox's own text (its settings, notes and messages, and TalkBack words
-  Rockbox has no string for) is still English. Right-to-left languages
+  Rockbox has no string for) is in Android string resources
+  (`app/src/main/res/values/strings*.xml`), looked up in the language
+  Rockbox's strings are in rather than the phone's; it has no translations
+  yet, so it shows in English. Right-to-left languages
   show their text right to left, but lists aren't mirrored as Rockbox
   mirrors them.
   Browse .cfg Files and Browse EQ Presets open Android's file picker. There is
