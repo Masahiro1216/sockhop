@@ -17,8 +17,10 @@
 
 ## 1.2
 
-- Voice menus (Rockbox's talk support).
-- Languages other than English (Rockbox's `.lang` files).
+- ~~Voice (Rockbox's talk support): TalkBack for the screens, Android's
+  text-to-speech for announcements~~ (1.3.0).
+- ~~Languages other than English (Rockbox's `.lang` files)~~ (1.3.0).
+- Reviewed translations of SlopBox's own text (1.3.0 has machine drafts).
 - Faster database scans (5,648 tracks scan acceptably for 1.0).
 - More music plugins: metronome, VU meter / oscilloscope / FFT, pitch
   detector, cue_playlist, vbrfix.
