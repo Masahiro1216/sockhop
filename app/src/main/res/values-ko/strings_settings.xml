@@ -26,6 +26,8 @@
     <string name="settings_stars_4">★4</string>
     <string name="settings_stars_5">★5</string>
     <string name="settings_play_unrated">미평가 트랙 재생</string>
+    <string name="settings_headset_multi_press">헤드셋 여러 번 누르기 간격</string>
+    <string name="settings_ms">%1$dms</string>
     <string name="settings_now_playing_gestures">재생 중 제스처</string>
     <string name="settings_ok">확인</string>
     <string name="settings_cant_save">저장할 수 없습니다</string>

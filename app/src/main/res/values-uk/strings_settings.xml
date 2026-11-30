@@ -26,6 +26,8 @@
     <string name="settings_stars_4">★4</string>
     <string name="settings_stars_5">★5</string>
     <string name="settings_play_unrated">Відтворювати неоцінені треки</string>
+    <string name="settings_headset_multi_press">Інтервал багаторазового натискання гарнітури</string>
+    <string name="settings_ms">%1$d мс</string>
     <string name="settings_now_playing_gestures">Жести на екрані відтворення</string>
     <string name="settings_ok">OK</string>
     <string name="settings_cant_save">Не вдалося зберегти</string>

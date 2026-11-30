@@ -26,6 +26,8 @@
     <string name="settings_stars_4">★4</string>
     <string name="settings_stars_5">★5</string>
     <string name="settings_play_unrated">Пускане на неоценени записи</string>
+    <string name="settings_headset_multi_press">Време за многократно натискане на слушалките</string>
+    <string name="settings_ms">%1$d мс</string>
     <string name="settings_now_playing_gestures">Жестове на екрана за възпроизвеждане</string>
     <string name="settings_ok">OK</string>
     <string name="settings_cant_save">Не можа да се запише</string>

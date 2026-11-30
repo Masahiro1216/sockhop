@@ -26,6 +26,8 @@
     <string name="settings_stars_4">★4</string>
     <string name="settings_stars_5">★5</string>
     <string name="settings_play_unrated">Reproduzir Faixas Sem Classificação</string>
+    <string name="settings_headset_multi_press">Tempo de Pressão Múltipla do Fone</string>
+    <string name="settings_ms">%1$d ms</string>
     <string name="settings_now_playing_gestures">Gestos em Reprodução</string>
     <string name="settings_ok">OK</string>
     <string name="settings_cant_save">Não foi possível salvar</string>

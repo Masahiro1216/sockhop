@@ -107,6 +107,13 @@ played: about a quarter of a second, or longer with crossfade on.
 - **Play Unrated Tracks** (SlopBox): with Minimum Stars on, whether tracks
   without a rating play too. On by default, so ★4 plays your four- and
   five-star tracks mixed with ones you haven't rated yet.
+- **Headset Multi-Press Time** (SlopBox): Off, or 300 to 800 ms (450 ms
+  by default). The button on a wired or Bluetooth headset plays or pauses
+  with one press, goes to the next track with two and the previous track
+  with three. Presses count together while each comes within this time of
+  the last; make it longer if two presses come out as pause and play, or
+  shorter if one press takes too long to pause. A single press waits this
+  long before it acts. Off makes every press play/pause straight away.
 
 ## General Settings
 

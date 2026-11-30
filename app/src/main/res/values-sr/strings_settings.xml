@@ -26,6 +26,8 @@
     <string name="settings_stars_4">★4</string>
     <string name="settings_stars_5">★5</string>
     <string name="settings_play_unrated">Пуштај неоцењене нумере</string>
+    <string name="settings_headset_multi_press">Време вишеструког притиска слушалица</string>
+    <string name="settings_ms">%1$d мс</string>
     <string name="settings_now_playing_gestures">Покрети на екрану репродукције</string>
     <string name="settings_ok">У реду</string>
     <string name="settings_cant_save">Није могуће сачувати</string>

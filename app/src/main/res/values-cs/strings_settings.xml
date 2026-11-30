@@ -26,6 +26,8 @@
     <string name="settings_stars_4">★4</string>
     <string name="settings_stars_5">★5</string>
     <string name="settings_play_unrated">Přehrávat nehodnocené skladby</string>
+    <string name="settings_headset_multi_press">Doba vícenásobného stisku sluchátek</string>
+    <string name="settings_ms">%1$d ms</string>
     <string name="settings_now_playing_gestures">Gesta při přehrávání</string>
     <string name="settings_ok">OK</string>
     <string name="settings_cant_save">Nelze uložit</string>

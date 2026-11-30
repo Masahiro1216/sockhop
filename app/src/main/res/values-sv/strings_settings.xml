@@ -26,6 +26,8 @@
     <string name="settings_stars_4">★4</string>
     <string name="settings_stars_5">★5</string>
     <string name="settings_play_unrated">Spela obetygsatta spår</string>
+    <string name="settings_headset_multi_press">Tid för flera tryck på headset</string>
+    <string name="settings_ms">%1$d ms</string>
     <string name="settings_now_playing_gestures">Gester vid uppspelning</string>
     <string name="settings_ok">OK</string>
     <string name="settings_cant_save">Kunde inte spara</string>

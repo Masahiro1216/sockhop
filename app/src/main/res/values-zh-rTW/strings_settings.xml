@@ -26,6 +26,8 @@
     <string name="settings_stars_4">★4</string>
     <string name="settings_stars_5">★5</string>
     <string name="settings_play_unrated">播放未評分曲目</string>
+    <string name="settings_headset_multi_press">耳機多次按鍵間隔</string>
+    <string name="settings_ms">%1$d 毫秒</string>
     <string name="settings_now_playing_gestures">播放畫面手勢</string>
     <string name="settings_ok">確定</string>
     <string name="settings_cant_save">無法儲存</string>

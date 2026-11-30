@@ -26,6 +26,8 @@
     <string name="settings_stars_4">★4</string>
     <string name="settings_stars_5">★5</string>
     <string name="settings_play_unrated">बिना रेटिंग वाले ट्रैक चलाएँ</string>
+    <string name="settings_headset_multi_press">हेडसेट बटन बहु-दबाव समय</string>
+    <string name="settings_ms">%1$d ms</string>
     <string name="settings_now_playing_gestures">अभी चल रहे का जेस्चर</string>
     <string name="settings_ok">ठीक है</string>
     <string name="settings_cant_save">सहेज नहीं सके</string>

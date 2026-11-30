@@ -26,6 +26,8 @@
     <string name="settings_stars_4">★4</string>
     <string name="settings_stars_5">★5</string>
     <string name="settings_play_unrated">未評価トラックを再生</string>
+    <string name="settings_headset_multi_press">ヘッドセットの複数回押し間隔</string>
+    <string name="settings_ms">%1$d ミリ秒</string>
     <string name="settings_now_playing_gestures">再生中画面のジェスチャー</string>
     <string name="settings_ok">OK</string>
     <string name="settings_cant_save">保存できませんでした</string>

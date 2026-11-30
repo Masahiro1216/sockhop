@@ -562,7 +562,7 @@ class SettingsStore private constructor(private val context: Context, initial: R
             SlopBoxSettings.LONG_PRESS, SlopBoxSettings.EDGE_VOLUME, SlopBoxSettings.HAPTICS,
             SlopBoxSettings.ART_ACCENT, "wps", SlopBoxSettings.FLAT, SlopBoxSettings.TEXT_SIZE, SlopBoxSettings.BOTTOM_NAV,
             SlopBoxSettings.RATER_SKIP_RATED, SlopBoxSettings.RATER_NEXT,
-            SlopBoxSettings.MIN_STARS, SlopBoxSettings.PLAY_UNRATED,
+            SlopBoxSettings.MIN_STARS, SlopBoxSettings.PLAY_UNRATED, SlopBoxSettings.HEADSET_MULTI_PRESS,
         )
 
         @Volatile private var instance: SettingsStore? = null
@@ -582,7 +582,7 @@ class SettingsStore private constructor(private val context: Context, initial: R
 
 /**
  * Settings SlopBox has and Rockbox doesn't, in Theme Settings › SlopBox
- * (and the rating filter, at the end of Playback Settings).
+ * (and the rating filter and Headset Multi-Press Time, at the end of Playback Settings).
  * They live in config.cfg under "slopbox ..." names, which Rockbox ignores.
  */
 object SlopBoxSettings {
@@ -599,6 +599,12 @@ object SlopBoxSettings {
         override fun setting(index: Int, lang: Map<String, String>) = RbSetting(index, cfg, 1L, tr(title), "choice", default,
             null, labels.mapIndexed { i, l -> i to tr(l) }, cfgVals, null)
     }
+    /** A time in milliseconds from [millis]; 0 is Off. */
+    class Millis(cfg: String, title: Int, val millis: List<Int>, val default: Int) : Extra(cfg, title) {
+        override fun setting(index: Int, lang: Map<String, String>) = RbSetting(index, cfg, 1L, tr(title), "choice", default,
+            null, millis.mapIndexed { i, ms -> i to if (ms == 0) (lang["LANG_OFF"] ?: tr(R.string.settings_off)) else tr(R.string.settings_ms, ms) },
+            millis.map { if (it == 0) "off" else it.toString() }, null)
+    }
 
     const val SWIPE_TRACKS = "slopbox swipe tracks"
     const val SWIPE_PLAYLIST = "slopbox swipe playlist"
@@ -614,6 +620,7 @@ object SlopBoxSettings {
     const val RATER_NEXT = "slopbox rater next after rating"
     const val MIN_STARS = "slopbox minimum stars"
     const val PLAY_UNRATED = "slopbox play unrated"
+    const val HEADSET_MULTI_PRESS = "slopbox headset multi-press time"
 
     val ALL: List<Extra> = listOf(
         Bool(SWIPE_TRACKS, R.string.settings_swipe_tracks, true),
@@ -635,6 +642,7 @@ object SlopBoxSettings {
             listOf(R.string.settings_off, R.string.settings_stars_1, R.string.settings_stars_2, R.string.settings_stars_3, R.string.settings_stars_4, R.string.settings_stars_5),
             listOf("off", "1", "2", "3", "4", "5"), 0),
         Bool(PLAY_UNRATED, R.string.settings_play_unrated, true),
+        Millis(HEADSET_MULTI_PRESS, R.string.settings_headset_multi_press, HeadsetButton.WINDOWS_MS, HeadsetButton.DEFAULT_INDEX),
     )
 
     /** Text Size as a scale for type and line heights. */
@@ -642,9 +650,9 @@ object SlopBoxSettings {
     /** How many of [ALL] are Now Playing gestures (the rest sit directly in the SlopBox menu). */
     private const val GESTURES = 5
     /** The last [PLAYBACK] of [ALL] go at the end of Playback Settings. */
-    private const val PLAYBACK = 2
+    private const val PLAYBACK = 3
 
-    /** Theme Settings gets a SlopBox menu holding a Now Playing Gestures menu; Playback Settings gets the rating filter. */
+    /** Theme Settings gets a SlopBox menu holding a Now Playing Gestures menu; Playback Settings gets the rating filter and Headset Multi-Press Time. */
     fun addMenu(root: RbMenuItem, lang: Map<String, String>, first: Int): RbMenuItem {
         val theme = lang["LANG_THEME_MENU"] ?: "Theme Settings"
         fun item(i: Int) = RbMenuItem(RbMenuItem.MT_SETTING, tr(ALL[i].title), first + i, null, null, emptyList())

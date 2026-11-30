@@ -26,6 +26,8 @@
     <string name="settings_stars_4">★4</string>
     <string name="settings_stars_5">★5</string>
     <string name="settings_play_unrated">Ludi netaksitajn kantojn</string>
+    <string name="settings_headset_multi_press">Tempo por pluraj premoj de kapaŭskultilo</string>
+    <string name="settings_ms">%1$d ms</string>
     <string name="settings_now_playing_gestures">Gestoj sur la ludata ekrano</string>
     <string name="settings_ok">Bone</string>
     <string name="settings_cant_save">Ne eblis konservi</string>

@@ -60,11 +60,11 @@ def walk(m, depth):
                 out.extend("  " * (depth + 1) + "- " + title for c, title in items if c in RATING)
 
 # SlopBox's own settings (their titles are string resources, res/values/strings_settings.xml):
-# the rating filter ends Playback Settings, the rest make the SlopBox menu.
+# the rating filter and Headset Multi-Press Time end Playback Settings, the rest make the SlopBox menu.
 res = dict(re.findall(r'<string name="(\w+)">([^<]*)</string>',
                       open(os.path.join(root, "app/src/main/res/values/strings_settings.xml")).read()))
-items = [(c, res[r].replace("\\'", "'")) for c, r in re.findall(r'(?:Bool|Choice)\((\w+), R\.string\.(\w+)', src)]
-RATING = {"MIN_STARS", "PLAY_UNRATED"}
+items = [(c, res[r].replace("\\'", "'")) for c, r in re.findall(r'(?:Bool|Choice|Millis)\((\w+), R\.string\.(\w+)', src)]
+RATING = {"MIN_STARS", "PLAY_UNRATED", "HEADSET_MULTI_PRESS"}
 walk(d["menu"], 0)
 # SlopBox's own menu, added under Theme Settings in the app.
 out += ["", "SlopBox adds a **SlopBox** menu at the end of Theme Settings:", "",

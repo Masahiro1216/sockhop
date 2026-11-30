@@ -26,6 +26,8 @@
     <string name="settings_stars_4">★4</string>
     <string name="settings_stars_5">★5</string>
     <string name="settings_play_unrated">Sviraj neocijenjene pjesme</string>
+    <string name="settings_headset_multi_press">Vrijeme višestrukog pritiska slušalica</string>
+    <string name="settings_ms">%1$d ms</string>
     <string name="settings_now_playing_gestures">Geste tijekom sviranja</string>
     <string name="settings_ok">U redu</string>
     <string name="settings_cant_save">Spremanje nije uspjelo</string>

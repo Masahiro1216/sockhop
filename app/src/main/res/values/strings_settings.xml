@@ -26,6 +26,9 @@
     <string name="settings_stars_4">★4</string>
     <string name="settings_stars_5">★5</string>
     <string name="settings_play_unrated">Play Unrated Tracks</string>
+    <string name="settings_headset_multi_press">Headset Multi-Press Time</string>
+    <!-- %1$d is a time in milliseconds -->
+    <string name="settings_ms">%1$d ms</string>
     <string name="settings_now_playing_gestures">Now Playing Gestures</string>
 
     <!-- Messages, notes and rows in the settings screens (ui/SettingsTree.kt). -->

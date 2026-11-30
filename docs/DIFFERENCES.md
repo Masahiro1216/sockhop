@@ -163,6 +163,14 @@ Anything new goes here in the same change that introduces it.
   under "3 of 12", and its *Next:* line skips filtered tracks. The Rater
   layout's Skip Rated Tracks takes precedence while it's on (previous then
   isn't filtered, so you can go back and rate a track again).
+- **Headset Multi-Press Time.** A SlopBox addition at the end of Playback
+  Settings. The headset button (KEYCODE_HEADSETHOOK or MEDIA_PLAY_PAUSE)
+  plays/pauses with one press, skips to the next track with two and the
+  previous track with three, using Rockbox's skip rules like the ⏮/⏭
+  buttons. Presses group while each follows the last within the set time
+  (450 ms by default, instead of Android's fixed 300 ms double-press);
+  Off makes every press play/pause at once. Separate Play and Pause keys
+  aren't counted.
 - **Playback log.** The log is the app's `files/playback.log`, not
   `/.rockbox/playback.log`. Paths are storage paths ("/Music/…") for library
   files, and full paths for app-local files.

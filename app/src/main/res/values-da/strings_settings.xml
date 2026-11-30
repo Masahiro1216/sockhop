@@ -26,6 +26,8 @@
     <string name="settings_stars_4">★4</string>
     <string name="settings_stars_5">★5</string>
     <string name="settings_play_unrated">Afspil ubedømte numre</string>
+    <string name="settings_headset_multi_press">Tid for flere tryk på headset</string>
+    <string name="settings_ms">%1$d ms</string>
     <string name="settings_now_playing_gestures">Bevægelser under afspilning</string>
     <string name="settings_ok">OK</string>
     <string name="settings_cant_save">Kunne ikke gemme</string>

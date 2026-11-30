@@ -26,6 +26,8 @@
     <string name="settings_stars_4">★4</string>
     <string name="settings_stars_5">★5</string>
     <string name="settings_play_unrated">Jo Baloratu Gabeko Pistak</string>
+    <string name="settings_headset_multi_press">Entzungailuen sakatze anitzeko denbora</string>
+    <string name="settings_ms">%1$d ms</string>
     <string name="settings_now_playing_gestures">Orain Jotzen Keinuak</string>
     <string name="settings_ok">Ados</string>
     <string name="settings_cant_save">Ezin izan da gorde</string>

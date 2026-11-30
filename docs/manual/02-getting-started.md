@@ -68,7 +68,10 @@ of about 5,600 tracks on an SD card takes a few minutes. After that, use
 Music keeps playing when you leave the app or turn the screen off. Android
 shows a notification with the track and its controls, and the same controls
 appear on the lock screen. Headset buttons, Bluetooth controls and car
-stereos work through Android's media controls. Playback pauses when
+stereos work through Android's media controls. On a headset with one
+button, press once to play or pause, twice for the next track and three
+times for the previous one (see Headset Multi-Press Time in
+[Settings](07-settings.md)). Playback pauses when
 headphones are unplugged, and pauses or ducks for calls and other apps'
 sounds.
 

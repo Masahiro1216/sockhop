@@ -26,6 +26,8 @@
     <string name="settings_stars_4">★4</string>
     <string name="settings_stars_5">★5</string>
     <string name="settings_play_unrated">Reproducir pistas sin valorar</string>
+    <string name="settings_headset_multi_press">Tiempo de pulsación múltiple de auriculares</string>
+    <string name="settings_ms">%1$d ms</string>
     <string name="settings_now_playing_gestures">Gestos de reproducción</string>
     <string name="settings_ok">OK</string>
     <string name="settings_cant_save">No se pudo guardar</string>

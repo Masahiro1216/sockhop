@@ -33,6 +33,8 @@ class PlaybackService : MediaSessionService() {
     private var power: PowerMgmt.Target? = null
     /** Rockbox's battery announcements, while SlopBox is playing (Announce Battery Level). */
     private var battery: Talk.BatteryWatch? = null
+    /** One, two or three presses of a headset button: play/pause, next, previous. */
+    private val headset = HeadsetButton { SettingsStore.get(this) }
 
     override fun onCreate() {
         super.onCreate()
@@ -104,6 +106,12 @@ class PlaybackService : MediaSessionService() {
                     return super.onPlayerCommandRequest(session, controller, playerCommand)
                 }
 
+                override fun onMediaButtonEvent(
+                    session: MediaSession,
+                    controllerInfo: MediaSession.ControllerInfo,
+                    intent: Intent,
+                ): Boolean = headset.onMediaButton(session, controllerInfo, intent)
+
                 // Rockbox's WPS A-B actions (ACTION_WPS_ABSETA_PREVDIR etc.).
                 override fun onCustomCommand(
                     session: MediaSession,
@@ -168,6 +176,7 @@ class PlaybackService : MediaSessionService() {
     }
 
     override fun onDestroy() {
+        headset.release()
         battery?.stop()
         battery = null
         Talk.shutdown()
