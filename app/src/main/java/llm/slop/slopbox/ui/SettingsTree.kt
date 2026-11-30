@@ -160,6 +160,7 @@ fun SettingsTreeScreen(nav: Nav, pickRoot: () -> Unit, startAt: String? = null) 
                 "config", "eqs" -> loader.launch(arrayOf("*/*"))
                 "themes" -> stack += Page.Themes(item.text)
                 "wps" -> stack += Page.Layouts(item.text)
+                "langs" -> stack += Page.Languages(item.text)
                 else -> message = "${item.text}: not available in SlopBox yet."
             }
             // General Settings › Database
@@ -358,6 +359,28 @@ fun SettingsTreeScreen(nav: Nav, pickRoot: () -> Unit, startAt: String? = null) 
                     }
                 }
             }
+            is Page.Languages -> {
+                // Rockbox lists the .lng files in /.rockbox/langs; SlopBox has them built in,
+                // and first offers the phone's language (what an empty "lang" means here).
+                @Suppress("UNUSED_EXPRESSION") revision
+                val langs = remember { llm.slop.slopbox.Languages.all(ctx) }
+                val setting = cat.byCfg["lang"]
+                val chosen = setting?.let { llm.slop.slopbox.Languages.fileOf(store.text(it)) }
+                RockList(Modifier.fillMaxSize()) {
+                    item {
+                        val phone = llm.slop.slopbox.Languages.system(ctx)
+                        RockRow("Phone's language", sub = phone?.let { f -> langs.firstOrNull { it.file == f }?.name }
+                            ?: "Not one Rockbox has: English", selected = chosen == null) {
+                            setting?.let { store.setText(it, "") }
+                        }
+                    }
+                    items(langs) { l ->
+                        RockRow(l.file, sub = l.name, selected = chosen == l.file) {
+                            setting?.let { store.setText(it, llm.slop.slopbox.Languages.cfgValue(l.file)) }
+                        }
+                    }
+                }
+            }
             is Page.Themes -> {
                 val themes = remember { BundledThemes.list(ctx) }
                 val current = remember(revision) { themes.map { it.matches(store) } }
@@ -457,6 +480,7 @@ private sealed interface Page {
     data class Colour(override val title: String, val which: Int) : Page
     data class Themes(override val title: String) : Page
     data class Layouts(override val title: String) : Page
+    data class Languages(override val title: String) : Page
     data class MainMenuCfg(override val title: String) : Page
     /** db_folder_select for a path-list setting; [revert] restores [revertTo] if nothing is saved. */
     data class FolderSel(override val title: String, val cfg: String, val revert: llm.slop.slopbox.RbSetting, val revertTo: Int) : Page

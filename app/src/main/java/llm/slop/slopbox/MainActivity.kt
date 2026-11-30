@@ -82,7 +82,8 @@ class MainActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
         )
         super.onCreate(savedInstanceState)
-        SettingsStore.get(this) // load the user's Rockbox settings into the engine
+        val store = SettingsStore.get(this) // load the user's Rockbox settings into the engine
+        store.applyLanguage() // the phone's language may have changed
         browser.open(this, MusicTree.root(this))
         TagDb.load(this)
         if (savedInstanceState == null) {
@@ -90,8 +91,17 @@ class MainActivity : ComponentActivity() {
             handleIntent(intent)
         }
         setContent {
+            // A new language (Rockbox's lang_core_load()) redraws every screen with its strings.
+            var catalog by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(store.catalog) }
+            androidx.compose.runtime.DisposableEffect(store) {
+                val l: () -> Unit = { catalog = store.catalog }
+                store.addListener(l)
+                onDispose { store.removeListener(l) }
+            }
             androidx.compose.foundation.layout.Box {
-                SlopApp(controller, nav, browser, database, pickRoot = { pickRoot.launch(null) })
+                androidx.compose.runtime.key(catalog) {
+                    SlopApp(controller, nav, browser, database, pickRoot = { pickRoot.launch(null) })
+                }
                 ask?.let { llm.slop.slopbox.ui.AskOverlay(it) }
                 askInitialize?.let { tree ->
                     val cat = SettingsStore.get(this@MainActivity).catalog

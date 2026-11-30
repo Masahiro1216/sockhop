@@ -31,3 +31,9 @@ gcc $CFLAGS -no-pie -o "$B/settings_dump" "$ROOT/settings-gen/settings_dump.c" \
 "$B/settings_dump" > "$B/settings_raw.json"
 python3 -I "$ROOT/settings-gen/gen_settings.py" "$B/settings_dump" "$B/settings_raw.json" \
     "$RB" "$ROOT/app/src/main/assets/rockbox_settings.json"
+
+# Every language Rockbox has, as Rockbox builds its .lng files.
+LNGS=$(for l in $(sed -n 's/\.lang$//p' "$RB/apps/lang/SOURCES"); do echo "$B/apps/lang/$(basename "$l").lng"; done)
+make -C "$B" -s $LNGS >/dev/null
+python3 -I "$ROOT/settings-gen/gen_langs.py" "$B/settings_dump" "$B/apps/lang" \
+    "$ROOT/app/src/main/assets/rockbox_settings.json" "$RB" "$ROOT/app/src/main/assets/langs"

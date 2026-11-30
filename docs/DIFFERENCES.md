@@ -65,7 +65,21 @@ Anything new goes here in the same change that introduces it.
 - **Automatic Resume custom folders.** "In custom directories only" opens a
   port of Rockbox's db_folder_select plugin over the music folder, and the
   list is matched as Rockbox's autoresumable() does.
-- **Browse actions.** Fonts, skins and languages aren't available.
+- **Browse actions.** Fonts and skins aren't available.
+- **Language.** Rockbox's 48 languages are built in, made from its own
+  `.lang` files the way Rockbox builds `.lng` files, so strings a language
+  doesn't translate stay English as in Rockbox. General Settings ›
+  Language lists them by file name with each one's own name (from Rockbox
+  Utility's table) instead of browsing `/.rockbox/langs`; the setting is
+  saved as Rockbox saves it (`lang: /.rockbox/langs/deutsch.lng`). With no
+  language chosen Rockbox uses English; SlopBox uses the phone's language
+  when Rockbox has it (matched on Rockbox Utility's locales), else English,
+  and the list's first line, Phone's language, goes back to that. Picking
+  a language redraws every screen and returns to the top of Settings.
+  SlopBox's own text (its settings, notes and messages, and TalkBack words
+  Rockbox has no string for) is still English. Right-to-left languages
+  show their text right to left, but lists aren't mirrored as Rockbox
+  mirrors them.
   Browse .cfg Files and Browse EQ Presets open Android's file picker. There is
   no bundled EQ preset folder. Browse Theme Files lists SlopBox's own themes
   (Cabbie, Ocean, OLED Black, Light, High Contrast; colours, Line Selector

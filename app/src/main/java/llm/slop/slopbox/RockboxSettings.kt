@@ -132,22 +132,38 @@ class RbCatalog(
     val menu: RbMenuItem,
     val lang: Map<String, String>,
     val rockboxRevision: String,
+    /** The Rockbox language these texts are in ([Languages]), and whether it's right-to-left. */
+    val language: String = Languages.ENGLISH,
+    val rtl: Boolean = false,
 ) {
     val byCfg: Map<String, RbSetting> = settings.filter { it.cfg != null }.associateBy { it.cfg!! }
     fun str(id: String): String = lang[id] ?: id
 
     companion object {
-        fun load(context: Context): RbCatalog {
+        /**
+         * Rockbox's settings and menus in [language]: English, with what that
+         * language's .lng changes (Rockbox lang_core_load(): strings it doesn't
+         * translate stay English), from assets/langs/<language>.json.
+         */
+        fun load(context: Context, language: String = Languages.ENGLISH): RbCatalog {
             val json = JSONObject(context.assets.open("rockbox_settings.json").bufferedReader().readText())
-            val lang = json.getJSONObject("lang").let { o -> o.keys().asSequence().associateWith { o.getString(it) } }
-            val rockbox = json.getJSONArray("settings").objects().map { parseSetting(it) }
+            val over = language.takeIf { it != Languages.ENGLISH }?.let {
+                runCatching { JSONObject(context.assets.open("langs/$it.json").bufferedReader().readText()) }.getOrNull()
+            }
+            val lang = HashMap<String, String>()
+            for (o in listOfNotNull(json.getJSONObject("lang"), over?.optJSONObject("strings")))
+                for (k in o.keys()) lang[k] = o.getString(k)
+            val names = json.optJSONArray("lang_names")
+            val tr = Texts(lang, names, over?.optJSONObject("labels"))
+            val rockbox = json.getJSONArray("settings").objects().map { tr.parseSetting(it) }
                 .map { if (it.cfg == "volume") mediaVolume(context, it) else it }
             val extra = SlopBoxSettings.ALL.mapIndexed { i, x -> x.setting(rockbox.size + i) }
             val settings = rockbox + extra
             val limit = rockbox.firstOrNull { it.cfg == "volume limit" }?.index ?: -1
             val menu = SlopBoxSettings.addMenu(
-                withoutSetting(parseMenu(json.getJSONObject("menu"), settings, lang), limit), lang, rockbox.size)
-            return RbCatalog(settings, menu, lang, json.optString("rockbox_revision"))
+                withoutSetting(tr.parseMenu(json.getJSONObject("menu"), settings), limit), lang, rockbox.size)
+            return RbCatalog(settings, menu, lang, json.optString("rockbox_revision"),
+                if (over != null) language else Languages.ENGLISH, over?.optInt("rtl") == 1)
         }
 
         /**
@@ -167,11 +183,6 @@ class RbCatalog(
             else RbMenuItem(m.type, m.text, m.setting, m.function, m.param,
                 m.items.filter { it.setting != setting || !it.isSetting }.map { withoutSetting(it, setting) }, m.textFn)
 
-        private fun text(v: Any?): String? = when (v) {
-            is JSONObject -> v.optString("text")
-            is String -> v
-            else -> null
-        }
 
         /**
          * Defaults SlopBox changes from Rockbox's (each listed in DIFFERENCES.md).
@@ -189,64 +200,74 @@ class RbCatalog(
             "list separator height" to -1,
         )
 
-        private fun parseSetting(o: JSONObject): RbSetting {
-            val kind = o.getString("kind")
-            val sub = o.optJSONObject(kind)
-            val labels = o.optJSONArray("labels")?.let { a ->
-                (0 until a.length()).map { a.getJSONArray(it).let { p -> p.getInt(0) to p.getString(1) } }
-            } ?: when (kind) {
-                "bool" -> listOf(
-                    0 to (text(sub?.opt("no")) ?: "Off"),
-                    1 to (text(sub?.opt("yes")) ?: "On"),
-                )
-                "choice" -> sub!!.getJSONArray("options").let { a ->
-                    (0 until a.length()).map { it to (text(a.get(it)) ?: it.toString()) }
-                }
-                else -> emptyList()
+        /** Texts in the catalog's language: {"lang": id} by its LANG_* name, labels from the language's own. */
+        private class Texts(val lang: Map<String, String>, val names: JSONArray?, val labels: JSONObject?) {
+            fun text(v: Any?): String? = when (v) {
+                is JSONObject -> v.optInt("lang", -1).takeIf { it >= 0 }?.let { names?.optString(it) }?.let { lang[it] }
+                    ?: v.optString("text")
+                is String -> v
+                else -> null
             }
-            val cfgVals = (sub?.optString("cfg_vals")?.takeIf { it.isNotEmpty() && it != "null" }
-                ?: o.optString("cfg_vals").takeIf { it.isNotEmpty() && it != "null" })
-                ?.split(',')
-            val def = SLOPBOX_DEFAULTS[o.optString("cfg")] ?: o.opt("default")
-            return RbSetting(
-                index = o.getInt("index"),
-                cfg = o.optString("cfg").takeIf { !o.isNull("cfg") },
-                flags = o.getLong("flags"),
-                title = text(o.opt("title")) ?: o.optString("cfg"),
-                kind = kind,
-                defaultInt = when (def) {
-                    is Boolean -> if (def) 1 else 0
-                    is Int -> def
-                    else -> 0
-                },
-                defaultText = o.optString("default_cfg").takeIf { o.has("default_cfg") }
-                    ?: (def as? String)?.takeIf { !it.startsWith("?") && kind != "custom" },
-                labels = labels,
-                cfgVals = cfgVals,
-                tableValues = sub?.optJSONArray("values")?.let { a -> (0 until a.length()).map { a.getInt(it) } },
-            )
-        }
 
-        private fun parseMenu(o: JSONObject, settings: List<RbSetting>, lang: Map<String, String>): RbMenuItem {
-            val type = o.getInt("type")
-            val setting = o.optInt("setting", -1)
-            val text = text(o.opt("text"))
-                ?: settings.getOrNull(setting)?.title
-                ?: when (o.optString("text_fn")) {
-                    "sleeptimer_getname" -> lang["LANG_SLEEP_TIMER"]
-                    else -> null
+            fun parseSetting(o: JSONObject): RbSetting {
+                val kind = o.getString("kind")
+                val sub = o.optJSONObject(kind)
+                val labels = (labels?.optJSONArray(o.getInt("index").toString()) ?: o.optJSONArray("labels"))?.let { a ->
+                    (0 until a.length()).map { a.getJSONArray(it).let { p -> p.getInt(0) to p.getString(1) } }
+                } ?: when (kind) {
+                    "bool" -> listOf(
+                        0 to (text(sub?.opt("no")) ?: "Off"),
+                        1 to (text(sub?.opt("yes")) ?: "On"),
+                    )
+                    "choice" -> sub!!.getJSONArray("options").let { a ->
+                        (0 until a.length()).map { it to (text(a.get(it)) ?: it.toString()) }
+                    }
+                    else -> emptyList()
                 }
-                ?: "?"
-            val items = o.optJSONArray("items")?.objects()?.map { parseMenu(it, settings, lang) } ?: emptyList()
-            return RbMenuItem(
-                type = type,
-                text = text,
-                setting = setting,
-                function = o.optString("function").takeIf { o.has("function") && !o.isNull("function") },
-                param = o.optString("param").takeIf { o.has("param") },
-                items = items,
-                textFn = o.optString("text_fn").takeIf { o.has("text_fn") && !o.isNull("text_fn") },
-            )
+                val cfgVals = (sub?.optString("cfg_vals")?.takeIf { it.isNotEmpty() && it != "null" }
+                    ?: o.optString("cfg_vals").takeIf { it.isNotEmpty() && it != "null" })
+                    ?.split(',')
+                val def = SLOPBOX_DEFAULTS[o.optString("cfg")] ?: o.opt("default")
+                return RbSetting(
+                    index = o.getInt("index"),
+                    cfg = o.optString("cfg").takeIf { !o.isNull("cfg") },
+                    flags = o.getLong("flags"),
+                    title = text(o.opt("title")) ?: o.optString("cfg"),
+                    kind = kind,
+                    defaultInt = when (def) {
+                        is Boolean -> if (def) 1 else 0
+                        is Int -> def
+                        else -> 0
+                    },
+                    defaultText = o.optString("default_cfg").takeIf { o.has("default_cfg") }
+                        ?: (def as? String)?.takeIf { !it.startsWith("?") && kind != "custom" },
+                    labels = labels,
+                    cfgVals = cfgVals,
+                    tableValues = sub?.optJSONArray("values")?.let { a -> (0 until a.length()).map { a.getInt(it) } },
+                )
+            }
+
+            fun parseMenu(o: JSONObject, settings: List<RbSetting>): RbMenuItem {
+                val type = o.getInt("type")
+                val setting = o.optInt("setting", -1)
+                val text = text(o.opt("text"))
+                    ?: settings.getOrNull(setting)?.title
+                    ?: when (o.optString("text_fn")) {
+                        "sleeptimer_getname" -> lang["LANG_SLEEP_TIMER"]
+                        else -> null
+                    }
+                    ?: "?"
+                val items = o.optJSONArray("items")?.objects()?.map { parseMenu(it, settings) } ?: emptyList()
+                return RbMenuItem(
+                    type = type,
+                    text = text,
+                    setting = setting,
+                    function = o.optString("function").takeIf { o.has("function") && !o.isNull("function") },
+                    param = o.optString("param").takeIf { o.has("param") },
+                    items = items,
+                    textFn = o.optString("text_fn").takeIf { o.has("text_fn") && !o.isNull("text_fn") },
+                )
+            }
         }
 
         private fun JSONArray.objects() = (0 until length()).map { getJSONObject(it) }
@@ -277,7 +298,10 @@ data class EqBand(val type: Int, val cutoff: Int, val q: Int, val gain: Int) {
  * filesDir/config.cfg in Rockbox's format (changed settings only, like
  * Rockbox's own config.cfg), and pushed to the engine.
  */
-class SettingsStore private constructor(private val context: Context, val catalog: RbCatalog) {
+class SettingsStore private constructor(private val context: Context, initial: RbCatalog) {
+    /** Rockbox's settings and menus, in the language in use ([applyLanguage]). */
+    var catalog: RbCatalog = initial
+        private set
     private val ints = HashMap<String, Int>()
     private val texts = HashMap<String, String>()
     private val file = File(context.filesDir, "config.cfg")
@@ -321,6 +345,7 @@ class SettingsStore private constructor(private val context: Context, val catalo
         if (value == s.defaultText) texts.remove(cfg) else texts[cfg] = value
         applyToEngine(s)
         changed()
+        if (cfg == "lang") applyLanguage()
     }
 
     /** Rockbox reset_setting(): back to the default. */
@@ -404,8 +429,22 @@ class SettingsStore private constructor(private val context: Context, val catalo
         if (save) {
             applyAllToEngine()
             changed()
+            applyLanguage()
         }
         return n
+    }
+
+    /**
+     * Rockbox settings_apply() loading "lang": switch the catalog to the
+     * language now chosen (or the phone's, when none is). Screens that kept
+     * the old catalog see it on their next start; MainActivity restarts them.
+     */
+    fun applyLanguage() {
+        val l = Languages.effective(context, texts["lang"] ?: "")
+        if (l != catalog.language) {
+            catalog = RbCatalog.load(context, l)
+            listeners.toList().forEach { it() }
+        }
     }
 
     private fun changed() {
@@ -516,8 +555,12 @@ class SettingsStore private constructor(private val context: Context, val catalo
         @Volatile private var instance: SettingsStore? = null
 
         fun get(context: Context): SettingsStore = instance ?: synchronized(this) {
-            instance ?: SettingsStore(context.applicationContext, RbCatalog.load(context.applicationContext))
-                .also { instance = it; it.applyAllToEngine() }
+            instance ?: context.applicationContext.let { app ->
+                // The language comes first: config.cfg is read with the catalog it picks.
+                val lang = File(app.filesDir, "config.cfg").takeIf { it.exists() }?.readLines()
+                    ?.firstOrNull { it.trimStart().startsWith("lang:") }?.substringAfter(':')?.trim() ?: ""
+                SettingsStore(app, RbCatalog.load(app, Languages.effective(app, lang)))
+            }.also { instance = it; it.applyAllToEngine() }
         }
     }
 }

@@ -1,0 +1,242 @@
+[
+{
+"file": "arabic",
+"locale": "ar",
+"name": "الْعَرَبيّة"
+},
+{
+"file": "bulgarian",
+"locale": "bg",
+"name": "Български"
+},
+{
+"file": "catala",
+"locale": "ca",
+"name": "Català"
+},
+{
+"file": "czech",
+"locale": "cs",
+"name": "Čeština"
+},
+{
+"file": "dansk",
+"locale": "da",
+"name": "Dansk"
+},
+{
+"file": "deutsch",
+"locale": "de",
+"name": "Deutsch"
+},
+{
+"file": "greek",
+"locale": "el",
+"name": "Ελληνικά"
+},
+{
+"file": "english",
+"locale": "en",
+"name": "English (UK)"
+},
+{
+"file": "english-us",
+"locale": "en_US",
+"name": "English (US)"
+},
+{
+"file": "esperanto",
+"locale": "eo",
+"name": "Esperanto"
+},
+{
+"file": "espanol",
+"locale": "es",
+"name": "Español"
+},
+{
+"file": "eesti",
+"locale": "et",
+"name": "Eesti"
+},
+{
+"file": "basque",
+"locale": "eu",
+"name": "Basque"
+},
+{
+"file": "finnish",
+"locale": "fi",
+"name": "Suomi"
+},
+{
+"file": "francais",
+"locale": "fr",
+"name": "Français"
+},
+{
+"file": "galego",
+"locale": "gl",
+"name": "Galego"
+},
+{
+"file": "hebrew",
+"locale": "he",
+"name": "עברית"
+},
+{
+"file": "hindi",
+"locale": "hi",
+"name": "हिन्दी"
+},
+{
+"file": "magyar",
+"locale": "hu",
+"name": "Magyar"
+},
+{
+"file": "hrvatski",
+"locale": "hr",
+"name": "Hrvatski"
+},
+{
+"file": "islenska",
+"locale": "is",
+"name": "Íslenska"
+},
+{
+"file": "italiano",
+"locale": "it",
+"name": "Italiano"
+},
+{
+"file": "japanese",
+"locale": "ja",
+"name": "日本語"
+},
+{
+"file": "korean",
+"locale": "ko",
+"name": "한국어"
+},
+{
+"file": "lietuviu",
+"locale": "lt",
+"name": "Lietuvių"
+},
+{
+"file": "latviesu",
+"locale": "lv",
+"name": "Latviešu"
+},
+{
+"file": "norsk",
+"locale": "nb",
+"name": "Norsk"
+},
+{
+"file": "nederlands",
+"locale": "nl",
+"name": "Netherlands"
+},
+{
+"file": "vlaams",
+"locale": "nl_NLD",
+"name": "Vlaams"
+},
+{
+"file": "norsk-nynorsk",
+"locale": "nn",
+"name": "Norsk (Nyorsk)"
+},
+{
+"file": "polski",
+"locale": "pl",
+"name": "Polski"
+},
+{
+"file": "portugues",
+"locale": "pt",
+"name": "Português"
+},
+{
+"file": "portugues-brasileiro",
+"locale": "pt_BR",
+"name": "Português (Brasileiro)"
+},
+{
+"file": "romaneste",
+"locale": "ro",
+"name": "Română"
+},
+{
+"file": "moldoveneste",
+"locale": "ro_MD",
+"name": "Moldovenească"
+},
+{
+"file": "russian",
+"locale": "ru",
+"name": "Русский"
+},
+{
+"file": "slovak",
+"locale": "sk",
+"name": "Slovenčina"
+},
+{
+"file": "slovenscina",
+"locale": "sl",
+"name": "Slovenščina"
+},
+{
+"file": "srpski",
+"locale": "sr",
+"name": "српски"
+},
+{
+"file": "svenska",
+"locale": "sv",
+"name": "Svenska"
+},
+{
+"file": "thai",
+"locale": "th",
+"name": "ภาษาไทย"
+},
+{
+"file": "tagalog",
+"locale": "tl",
+"name": "Tagalog"
+},
+{
+"file": "turkce",
+"locale": "tr",
+"name": "Türkçe"
+},
+{
+"file": "ukrainian",
+"locale": "uk",
+"name": "украї́нська"
+},
+{
+"file": "vietnamese",
+"locale": "vi",
+"name": "Tiếng Việt"
+},
+{
+"file": "walon",
+"locale": "wa",
+"name": "Wallon"
+},
+{
+"file": "chinese-simp",
+"locale": "zh_CN",
+"name": "简体中文"
+},
+{
+"file": "chinese-trad",
+"locale": "zh_TW",
+"name": "正體中文"
+}
+]

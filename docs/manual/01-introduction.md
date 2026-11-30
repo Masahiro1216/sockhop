@@ -34,7 +34,7 @@ headset and Bluetooth buttons.
 
 ## What it isn't
 
-SlopBox doesn't load Rockbox skins (`.wps`, `.sbs`), fonts or languages,
+SlopBox doesn't load Rockbox skins (`.wps`, `.sbs`) or fonts,
 and it doesn't speak its own menus: it works with TalkBack, Android's
 screen reader, instead. It has no recording, radio or games. Its own
 layouts and themes take the place of skins (see

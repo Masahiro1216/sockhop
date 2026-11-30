@@ -18,6 +18,9 @@
 #include "menu.h"
 #include "sound.h"
 #include "lang.h"
+#include "language.h"
+#include <sys/syscall.h>
+#include <unistd.h>
 #include "option_select.h"
 
 /* global_settings comes from Rockbox's settings.c, linked in. */
@@ -283,10 +286,26 @@ static void dump_menu(const struct menu_item_ex *m, int depth)
     putchar('}');
 }
 
-int main(void)
+/* Rockbox's hosted open() (language.c calls it); the plain system call here. */
+int app_open(const char *path, int oflag, ...)
+{
+    return (int)syscall(SYS_openat, -100 /* AT_FDCWD */, path, oflag, 0);
+}
+
+/* With a .lng file as the argument, everything is dumped in that language,
+ * as Rockbox's lang_core_load() would show it. */
+int main(int argc, char **argv)
 {
     init_lang();
-    printf("{\"lang_count\":%d,\"settings\":[", LANG_LAST_INDEX_IN_ARRAY);
+    int rtl = 0;
+    if (argc > 1) {
+        if (lang_core_load(argv[1]) != 0) {
+            fprintf(stderr, "can't load %s\n", argv[1]);
+            return 1;
+        }
+        rtl = lang_is_rtl();
+    }
+    printf("{\"lang_count\":%d,\"rtl\":%d,\"settings\":[", LANG_LAST_INDEX_IN_ARRAY, rtl);
     for (int i = 0; i < nb_settings; i++) {
         if (i) fputs(",\n", stdout);
         dump_setting(i);

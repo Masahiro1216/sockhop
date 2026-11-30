@@ -28,6 +28,8 @@ for line in open(os.path.join(build, "lang_enum.h")):
         names.append(m.group(1))
 strings = data.pop("lang_strings")
 data["lang"] = {n: strings[i] for i, n in enumerate(names) if i < len(strings) and strings[i]}
+# The LANG_* name of each id, for the {"lang": id} texts in settings and menus.
+data["lang_names"] = names[:len(strings)]
 
 rev = subprocess.run(["git", "-C", rb, "rev-parse", "--short", "HEAD"],
                      capture_output=True, text=True).stdout.strip()
