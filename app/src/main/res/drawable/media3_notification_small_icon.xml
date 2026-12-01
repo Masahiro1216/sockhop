@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Status-bar icon for the playback notification. Media3's default
+     notification provider uses this resource name, so defining it here
+     replaces its stock icon. Same shape as the themed launcher icon,
+     cropped to the wheel; Android paints it white in the status bar. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="72"
+    android:viewportHeight="72">
+    <group android:translateX="-18" android:translateY="-18">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M54,21a33,33 0,1 1,0 66a33,33 0,1 1,0 -66z M68.5,46.5L79.3,54L68.5,61.5z M79.3,46.5h3.9v15h-3.9z M39.5,46.5L28.7,54L39.5,61.5z M28.7,46.5h-3.9v15h3.9z M54,42a12,12 0,1 1,0 24a12,12 0,1 1,0 -24z M49.1,46L63.5,54L49.1,62z" />
+    </group>
+</vector>

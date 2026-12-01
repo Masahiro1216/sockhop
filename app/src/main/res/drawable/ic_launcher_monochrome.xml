@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Themed-icon layer (Android 13+): one shape, tinted by the launcher.
+     The wheel is solid with the marks and centre button cut out; the play
+     triangle sits solid inside the centre button. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M54,21a33,33 0,1 1,0 66a33,33 0,1 1,0 -66z M68.5,46.5L79.3,54L68.5,61.5z M79.3,46.5h3.9v15h-3.9z M39.5,46.5L28.7,54L39.5,61.5z M28.7,46.5h-3.9v15h3.9z M54,42a12,12 0,1 1,0 24a12,12 0,1 1,0 -24z M49.1,46L63.5,54L49.1,62z" />
+</vector>

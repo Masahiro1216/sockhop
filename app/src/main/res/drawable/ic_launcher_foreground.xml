@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launcher icon foreground: a click wheel with previous/next marks and an
+     amber play triangle on the centre button. 108dp adaptive-icon canvas;
+     everything stays inside the 66dp safe zone (radius 33 around 54,54). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Wheel -->
+    <path
+        android:fillColor="#EEF1F4"
+        android:pathData="M54,21a33,33 0,1 1,0 66a33,33 0,1 1,0 -66z" />
+    <!-- Next (right) and previous (left) marks -->
+    <path
+        android:fillColor="#22303F"
+        android:pathData="M68.5,46.5L79.3,54L68.5,61.5z M79.3,46.5h3.9v15h-3.9z M39.5,46.5L28.7,54L39.5,61.5z M28.7,46.5h-3.9v15h3.9z" />
+    <!-- Centre button -->
+    <path
+        android:fillColor="#22303F"
+        android:pathData="M54,42a12,12 0,1 1,0 24a12,12 0,1 1,0 -24z" />
+    <!-- Play -->
+    <path
+        android:fillColor="#F2B233"
+        android:pathData="M49.1,46L63.5,54L49.1,62z" />
+</vector>
