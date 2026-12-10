@@ -41,6 +41,8 @@ target_compile_definitions(slopbox PRIVATE
 )
 target_compile_options(slopbox PRIVATE
     -std=gnu11 -O2 -include ${RBBUILD}/autoconf.h
+    # No checkout path in __FILE__: the same bytes from any build directory.
+    -ffile-prefix-map=${ROOT}/=
     -Wno-pointer-sign -Wno-override-init -Wno-unknown-warning-option
 )
 target_include_directories(slopbox PRIVATE
@@ -57,7 +59,9 @@ target_link_libraries(slopbox
     ${RBBUILD}/lib/libtlsf.a
     aaudio log dl m
 )
-target_link_options(slopbox PRIVATE "-Wl,-z,max-page-size=16384")
+# No build ID: the NDK hashes it over the unstripped library, whose debug info holds this
+# machine's NDK and build paths, so it would differ in F-Droid's build (docs/fdroid/README.md).
+target_link_options(slopbox PRIVATE "-Wl,-z,max-page-size=16384" "-Wl,--build-id=none")
 
 # Rockbox's unicode.c reads its codepage tables from ROCKBOX_DIR "/codepages"
 # with open(); point that at the app's own storage (sb_rb_open() in

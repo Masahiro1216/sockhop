@@ -1,0 +1,28 @@
+SlopBox is a music player for your own music files, built on the codecs, sound processing and settings of Rockbox, the open-source firmware for portable music players. Its idea is Rockbox's "more is more": every setting is there, nothing is hidden for your own good.
+
+SlopBox is a derivative work (a fork) of Rockbox. It is not made, endorsed or supported by the Rockbox project; please report SlopBox problems on SlopBox's issue tracker, not to them.
+
+<b>Playback</b>
+<ul>
+<li>MP3, FLAC, Vorbis, Opus, AAC/ALAC, WavPack, Musepack, APE, WMA, tracker modules, game-console music and many more formats</li>
+<li>Gapless playback and crossfade</li>
+<li>Equalizer, bass/treble, crossfeed, ReplayGain, compressor, surround, pitch and tempo</li>
+</ul>
+
+<b>Library</b>
+<ul>
+<li>File browser and a tag database (Artist, Album, Genre, Year…) with play counts and ratings</li>
+<li>Playlists (.m3u/.m3u8), a playlist catalogue, bookmarks, cuesheets and A-B repeat</li>
+<li>Rater layout for rating tracks a tap at a time; minimum-stars filter</li>
+</ul>
+
+<b>Extras</b>
+<ul>
+<li>Sleep timer, alarm clock, random folder advance, lyrics (.lrc) and a Last.fm scrobbler log file</li>
+<li>Settings saved in a plain config.cfg file</li>
+<li>Menus in 48 languages; works with TalkBack</li>
+</ul>
+
+Playback runs as an Android media service: it keeps playing with the screen off, shows a notification and lock-screen controls, and answers headset and Bluetooth buttons (two presses for next, three for previous).
+
+SlopBox has no network access, no ads and no tracking. Much of it was written with AI help, hence the name. It is GPL-2.0-or-later, like Rockbox; Rockbox's full credits list is in the app (System › Credits).

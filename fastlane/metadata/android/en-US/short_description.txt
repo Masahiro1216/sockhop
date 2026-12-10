@@ -1,0 +1,1 @@
+Music player with a setting for everything: gapless, EQ, crossfeed, database.

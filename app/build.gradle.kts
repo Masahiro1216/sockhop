@@ -63,7 +63,8 @@ android {
 
     buildTypes {
         release {
-            signingConfig = signingConfigs.getByName("release").takeIf { it.storeFile != null }
+            // findByName: F-Droid strips the signingConfigs block and builds unsigned.
+            signingConfig = signingConfigs.findByName("release")?.takeIf { it.storeFile != null }
         }
     }
 
@@ -75,6 +76,12 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    // F-Droid: no Google-encrypted dependency blob in the APK.
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
     }
 
     packaging {
@@ -109,6 +116,10 @@ val makeCodepages by tasks.registering(Exec::class) {
 }
 android.sourceSets["main"].assets.srcDir(codepageAssets)
 tasks.named("preBuild") { dependsOn(makeCodepages) }
+
+// No ART baseline profile (assets/dexopt): its bytes vary from machine to machine, and F-Droid
+// ships our signed APK only if its own build is byte-identical (docs/fdroid/README.md).
+tasks.matching { it.name.contains("ArtProfile") }.configureEach { enabled = false }
 
 kotlin {
     compilerOptions {

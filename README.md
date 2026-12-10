@@ -21,11 +21,20 @@ Cabbie by Yohann Misquitta).
 
 Much of it is written with AI help, hence the name.
 
+<p>
+<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="19%" alt="Now Playing, Cabbie layout">
+<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="19%" alt="Now Playing, Big Art layout">
+<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" width="19%" alt="An album in the database, with the mini-player">
+<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" width="19%" alt="Sound Settings">
+<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5.png" width="19%" alt="Graphical EQ">
+</p>
+
 ## Status
 
-Version 1.1.0. Download the APK from
-[Releases](https://github.com/greenjon/slopbox/releases) (Android 9 or later,
-arm64 or x86_64).
+Get it on [F-Droid](https://f-droid.org/packages/llm.slop.slopbox/) or download
+the APK from [Releases](https://github.com/greenjon/slopbox/releases) (Android 9
+or later, arm64 or x86_64). Both are the same APK signed with the same key, so
+either one updates the other.
 
 What's in it: Rockbox's codecs and DSP, gapless playback and crossfade;
 Rockbox's whole Settings menu, saved as `config.cfg`; a file browser, the

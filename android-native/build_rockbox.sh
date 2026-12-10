@@ -58,8 +58,10 @@ for ABI in "$@"; do
             --lcdwidth=320 --lcdheight=240 >configure.log
         # lld has no --no-warn-rwx-segments; Android also wants 16 KB pages,
         # and the static libraries end up inside libslopbox.so, so -fPIC.
+        # -ffile-prefix-map keeps the checkout path out of __FILE__, so a build
+        # in another directory (F-Droid's) gives the same bytes.
         sed -i -e 's/ -Wl,--no-warn-rwx-segments//g' \
-               -e 's/^export GCCOPTS=\(.*\)/export GCCOPTS=\1 -fPIC/' \
+               -e "s|^export GCCOPTS=\\(.*\\)|export GCCOPTS=\\1 -fPIC -ffile-prefix-map=$ROOT/=|" \
                -e 's/^export GLOBAL_LDOPTS=\(.*\)/export GLOBAL_LDOPTS=\1 -Wl,-z,max-page-size=16384/' \
             Makefile
         # Codecs and libraries only: warble itself is a host program.
@@ -77,4 +79,5 @@ for ABI in "$@"; do
     done
     # Known gap: sid (cRSID) uses GCC nested functions, which clang rejects.
     echo "$ABI: $n codecs -> $JNILIBS/$ABI (log: $OUT/make.log)"
+    [ "$n" -gt 0 ] || { echo "$ABI: no codecs built" >&2; tail -20 "$OUT/make.log" >&2; exit 1; }
 done
