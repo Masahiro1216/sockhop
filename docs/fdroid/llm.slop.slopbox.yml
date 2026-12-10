@@ -15,7 +15,7 @@ Binaries: https://github.com/greenjon/slopbox/releases/download/v%v/slopbox-v%v.
 Builds:
   - versionName: 1.3.3
     versionCode: 10
-    commit: v1.3.3
+    commit: d66e073aeff692d4d84915ac46b25dddf3c58834
     subdir: app
     submodules: true
     sudo:
