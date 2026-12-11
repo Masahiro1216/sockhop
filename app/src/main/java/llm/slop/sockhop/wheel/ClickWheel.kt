@@ -1,0 +1,232 @@
+/*
+ * WheelPlayer (Sockhop fork) - https://github.com/Masahiro1216/sockhop
+ * Copyright (C) 2026 Masahiro1216
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the Free
+ * Software Foundation; either version 2 of the License, or (at your option)
+ * any later version.
+ *
+ * SPDX-License-Identifier: GPL-2.0-or-later
+ */
+package llm.slop.sockhop.wheel
+
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.hypot
+import kotlin.math.sin
+
+/** ホイールを何度回したら1刻みか */
+private const val STEP_RAD = (PI / 12).toFloat() // 15°
+
+/** 真ん中のボタンの直径（ホイールの直径に対する割合） */
+private const val CENTER = 0.373f
+
+/** 中心付近（ホイールの幅の12%以内）は角度が暴れるので無視する */
+private const val DEAD_ZONE = 0.12f
+
+/** MENU を長押しして管理役を開くまでの時間 */
+private const val MENU_HOLD_MS = 5000L
+
+/**
+ * 加速: 回す速さ（rad/秒）に応じて、1刻みで進む行数を増やす。一覧画面だけに効かせる（呼ぶ側で決める）。
+ * 1周 = 2π rad ≒ 6.28 rad/秒
+ */
+fun accelFor(radPerSec: Float): Int = when {
+    radPerSec < 7f -> 1   // 〜1.1周/秒
+    radPerSec < 13f -> 2  // 〜2周/秒
+    radPerSec < 20f -> 4  // 〜3周/秒
+    else -> 8             // それより速い
+}
+
+/**
+ * クリックホイール。
+ * [onScroll] は (向き ±1, 加速の倍率) を受け取る。時計回りが正。
+ */
+@Composable
+fun ClickWheel(
+    onScroll: (dir: Int, accel: Int) -> Unit,
+    onSelect: () -> Unit,
+    onMenu: () -> Unit,
+    onMenuHold: () -> Unit,
+    onPrev: () -> Unit,
+    onNext: () -> Unit,
+    onPlayPause: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val scroll by rememberUpdatedState(onScroll)
+    val select by rememberUpdatedState(onSelect)
+    val menu by rememberUpdatedState(onMenu)
+    val menuHold by rememberUpdatedState(onMenuHold)
+    val prev by rememberUpdatedState(onPrev)
+    val next by rememberUpdatedState(onNext)
+    val playPause by rememberUpdatedState(onPlayPause)
+    val theme = ThemeStore.current
+
+    // 指の位置の目印（離すと 350ms で消える）
+    var touchAngle by remember { mutableStateOf<Float?>(null) }
+    var shownAngle by remember { mutableStateOf(0f) }
+    val markAlpha by animateFloatAsState(
+        if (touchAngle != null) 1f else 0f,
+        tween(if (touchAngle != null) 80 else 350),
+        label = "mark",
+    )
+    val markColor = theme.accent
+
+    Box(
+        modifier
+            .aspectRatio(1f)
+            .clip(CircleShape)
+            .background(theme.wheel)
+            .pointerInput(Unit) {
+                fun zone(p: Offset): Int {
+                    val dx = p.x - size.width / 2f
+                    val dy = p.y - size.height / 2f
+                    if (hypot(dx, dy) < size.width / 2f * CENTER) return 0 // 真ん中
+                    val deg = Math.toDegrees(atan2(dy, dx).toDouble())
+                    return when {
+                        deg in -135.0..-45.0 -> 1 // MENU（上）
+                        deg in -45.0..45.0 -> 2   // 次（右）
+                        deg in 45.0..135.0 -> 3   // 再生と一時停止（下）
+                        else -> 4                 // 前（左）
+                    }
+                }
+                var held = false
+                detectTapGestures(
+                    onPress = { p ->
+                        held = false
+                        if (zone(p) == 1) {
+                            val released = withTimeoutOrNull(MENU_HOLD_MS) { tryAwaitRelease() }
+                            if (released == null) {
+                                held = true
+                                menuHold()
+                            }
+                        }
+                    },
+                    onTap = { p ->
+                        if (held) return@detectTapGestures
+                        when (zone(p)) {
+                            0 -> select()
+                            1 -> menu()
+                            2 -> next()
+                            3 -> playPause()
+                            else -> prev()
+                        }
+                    },
+                )
+            }
+            .pointerInput(Unit) {
+                var last: Float? = null
+                var acc = 0f
+                var lastTime = 0L
+                var speed = 0f // rad/秒（EMA でなめらかにした値）
+                fun angleOf(p: Offset): Float? {
+                    val dx = p.x - size.width / 2f
+                    val dy = p.y - size.height / 2f
+                    return if (hypot(dx, dy) < size.width * DEAD_ZONE) null else atan2(dy, dx)
+                }
+                detectDragGestures(
+                    onDragStart = { p ->
+                        last = angleOf(p); acc = 0f; speed = 0f; lastTime = 0L
+                        last?.let { touchAngle = it; shownAngle = it }
+                    },
+                    onDragEnd = { touchAngle = null },
+                    onDragCancel = { touchAngle = null },
+                    onDrag = { change, _ ->
+                        val a = angleOf(change.position)
+                        val l = last
+                        val now = change.uptimeMillis
+                        if (a != null && l != null) {
+                            var d = a - l
+                            if (d > PI) d -= (2 * PI).toFloat()
+                            if (d < -PI) d += (2 * PI).toFloat()
+                            if (lastTime != 0L) {
+                                val dt = (now - lastTime).coerceAtLeast(1L)
+                                val inst = abs(d) / dt * 1000f
+                                speed = speed * 0.7f + inst * 0.3f
+                            }
+                            val n = accelFor(speed)
+                            acc += d // 画面座標では時計回りが正
+                            while (acc >= STEP_RAD) { acc -= STEP_RAD; scroll(1, n) }
+                            while (acc <= -STEP_RAD) { acc += STEP_RAD; scroll(-1, n) }
+                        }
+                        last = a
+                        lastTime = now
+                        if (a != null) { touchAngle = a; shownAngle = a }
+                    },
+                )
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        Canvas(Modifier.matchParentSize()) {
+            if (markAlpha <= 0f) return@Canvas
+            val w = size.width
+            val outer = w / 2f
+            val inner = w * CENTER / 2f
+            val mid = (outer + inner) / 2f
+            val band = (outer - inner) * 0.8f
+            val deg = Math.toDegrees(shownAngle.toDouble()).toFloat()
+            drawArc(
+                color = markColor.copy(alpha = 0.22f * markAlpha),
+                startAngle = deg - 22f, sweepAngle = 44f, useCenter = false,
+                topLeft = Offset(w / 2f - mid, w / 2f - mid),
+                size = Size(mid * 2, mid * 2),
+                style = Stroke(width = band, cap = StrokeCap.Round),
+            )
+            drawCircle(
+                color = markColor.copy(alpha = markAlpha),
+                radius = 7.dp.toPx(),
+                center = Offset(w / 2f + mid * cos(shownAngle), w / 2f + mid * sin(shownAngle)),
+            )
+        }
+        Text("MENU", Modifier.align(Alignment.TopCenter).padding(top = 22.dp),
+            color = theme.wheelLabel, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+        Text("◀◀", Modifier.align(Alignment.CenterStart).padding(start = 20.dp),
+            color = theme.wheelLabel, fontSize = 15.sp)
+        Text("▶▶", Modifier.align(Alignment.CenterEnd).padding(end = 20.dp),
+            color = theme.wheelLabel, fontSize = 15.sp)
+        Text("▶❚❚", Modifier.align(Alignment.BottomCenter).padding(bottom = 22.dp),
+            color = theme.wheelLabel, fontSize = 15.sp)
+        Box(
+            Modifier
+                .fillMaxWidth(CENTER)
+                .aspectRatio(1f)
+                .clip(CircleShape)
+                .background(theme.center)
+                .border(1.dp, theme.centerBorder, CircleShape)
+        )
+    }
+}
