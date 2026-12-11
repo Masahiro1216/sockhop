@@ -174,6 +174,25 @@ class WheelActivity : ComponentActivity() {
         runCatching { pickRoot.launch(MusicTree.root(this)) }
     }
 
+    // ロックダウン中（ロックタスク）は、画面下のナビゲーションバー（戻るボタン）を隠す。
+    // ロックタスクでもホームと履歴は消えるが、戻るは残るため。下端から上にスワイプすると数秒だけ出る（Android の仕様）。
+    // ロックタスクに入るのは起動の少しあとなので、前に出るたびに確かめ直す
+    private fun applySystemBars() {
+        WindowCompat.getInsetsController(window, window.decorView).run {
+            if (inLockTask(this@WheelActivity)) {
+                systemBarsBehavior = androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                hide(androidx.core.view.WindowInsetsCompat.Type.navigationBars())
+            } else {
+                show(androidx.core.view.WindowInsetsCompat.Type.navigationBars())
+            }
+        }
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) applySystemBars()
+    }
+
     override fun onStart() {
         super.onStart()
         val token = SessionToken(this, ComponentName(this, PlaybackService::class.java))
