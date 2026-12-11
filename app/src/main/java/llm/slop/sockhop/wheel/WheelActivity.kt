@@ -1,0 +1,783 @@
+/*
+ * WheelPlayer (Sockhop fork) - https://github.com/Masahiro1216/sockhop
+ * Copyright (C) 2026 Masahiro1216
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the Free
+ * Software Foundation; either version 2 of the License, or (at your option)
+ * any later version.
+ *
+ * SPDX-License-Identifier: GPL-2.0-or-later
+ */
+package llm.slop.sockhop.wheel
+
+import android.content.BroadcastReceiver
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.graphics.Color as AColor
+import android.media.AudioManager
+import android.net.Uri
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.min
+import androidx.compose.ui.unit.sp
+import androidx.core.view.WindowCompat
+import androidx.media3.common.Player
+import androidx.media3.session.MediaController
+import androidx.media3.session.SessionToken
+import com.google.common.util.concurrent.ListenableFuture
+import com.google.common.util.concurrent.MoreExecutors
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import llm.slop.sockhop.PlaybackService
+import llm.slop.sockhop.PowerMgmt
+import llm.slop.sockhop.SettingsStore
+import llm.slop.sockhop.ui.Doc
+import llm.slop.sockhop.ui.MusicTree
+import llm.slop.sockhop.ui.Queue
+import llm.slop.sockhop.ui.TagReader
+import llm.slop.sockhop.ui.db.TagDb
+
+/** 管理役アプリの PIN 画面（MENU を5秒長押しで開く） */
+private const val ADMIN_PACKAGE = "io.github.masahiro1216.wheeladmin"
+private const val ADMIN_PIN_ACTIVITY = "$ADMIN_PACKAGE.PinActivity"
+
+/**
+ * iPod 風の画面。プレーヤーの入口。
+ * 再生は Sockhop の PlaybackService（MediaController 経由）、フォルダの読み込みは Sockhop の MusicTree を使う。
+ * Sockhop 本来の画面（MainActivity）は消さずに残してある。
+ */
+class WheelActivity : ComponentActivity() {
+    private var controllerFuture: ListenableFuture<MediaController>? = null
+    private var controller by mutableStateOf<MediaController?>(null)
+    /** 音楽フォルダが変わった、またはカードが抜き差しされた時刻。画面側が見張って読み直す */
+    private var treeChangedAt by mutableLongStateOf(0L)
+    /** カードが抜かれた（読み直しを待たずに、そのカードの曲を止めるため） */
+    private var cardRemovedAt by mutableLongStateOf(0L)
+
+    private val pickRoot = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { tree ->
+        if (tree == null) return@registerForActivityResult
+        runCatching {
+            contentResolver.takePersistableUriPermission(tree,
+                Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+        }
+        val changed = MusicTree.root(this) != tree
+        MusicTree.setRoot(this, tree)
+        if (changed) TagDb.scan(this, tree, full = true) // Sockhop のデータベースも作り直す
+        treeChangedAt = System.currentTimeMillis()
+    }
+
+    /** microSD の抜き差し。Android がカードを付け外ししたときに届く */
+    private val cardReceiver = object : BroadcastReceiver() {
+        override fun onReceive(c: Context, i: Intent) {
+            if (i.action != Intent.ACTION_MEDIA_MOUNTED) cardRemovedAt = System.currentTimeMillis()
+            treeChangedAt = System.currentTimeMillis()
+        }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.auto(AColor.TRANSPARENT, AColor.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.auto(AColor.TRANSPARENT, AColor.TRANSPARENT),
+        )
+        super.onCreate(savedInstanceState)
+        SettingsStore.get(this) // Rockbox の設定を読み、エンジンに渡す
+        TagDb.load(this)
+        ThemeStore.load(this)
+        FeedbackSettings.load(this)
+        EqState.load(this)
+        EqState.apply(SettingsStore.get(this), EqPresets[EqState.index.intValue])
+        setContent {
+            WheelApp(
+                controller = controller,
+                treeChangedAt = treeChangedAt,
+                cardRemovedAt = cardRemovedAt,
+                pickRoot = { runCatching { pickRoot.launch(null) }.isSuccess },
+                openAdmin = ::openAdmin,
+            )
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        val token = SessionToken(this, ComponentName(this, PlaybackService::class.java))
+        val future = MediaController.Builder(this, token).buildAsync()
+        controllerFuture = future
+        future.addListener({ controller = runCatching { future.get() }.getOrNull() }, MoreExecutors.directExecutor())
+        val f = IntentFilter().apply {
+            addAction(Intent.ACTION_MEDIA_MOUNTED)
+            addAction(Intent.ACTION_MEDIA_UNMOUNTED)
+            addAction(Intent.ACTION_MEDIA_EJECT)
+            addAction(Intent.ACTION_MEDIA_REMOVED)
+            addAction(Intent.ACTION_MEDIA_BAD_REMOVAL)
+            addDataScheme("file")
+        }
+        if (android.os.Build.VERSION.SDK_INT >= 33) registerReceiver(cardReceiver, f, Context.RECEIVER_EXPORTED)
+        else registerReceiver(cardReceiver, f)
+        // 止まっている間にカードが替わったかもしれない
+        treeChangedAt = System.currentTimeMillis()
+    }
+
+    override fun onStop() {
+        runCatching { unregisterReceiver(cardReceiver) }
+        controllerFuture?.let { MediaController.releaseFuture(it) }
+        controllerFuture = null
+        controller = null
+        super.onStop()
+    }
+
+    /** 画面に触ったら、スリープタイマーなどの「操作した」に数える（Sockhop と同じ） */
+    override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
+        if (ev.actionMasked == android.view.MotionEvent.ACTION_DOWN) PowerMgmt.userActivity()
+        return super.dispatchTouchEvent(ev)
+    }
+
+    /** 管理役の PIN 画面を明示的インテントで開く。入っていなければ false */
+    private fun openAdmin(): Boolean = runCatching {
+        startActivity(Intent().setComponent(ComponentName(ADMIN_PACKAGE, ADMIN_PIN_ACTIVITY)))
+    }.isSuccess
+}
+
+// ---------- 画面の積み重ね ----------
+
+private sealed interface Page
+
+private class BrowsePage(val listing: Listing, val isRoot: Boolean) : Page {
+    var selected by mutableIntStateOf(0)
+    /** 入口で「再生中」の行を出しているか（出し入れで選択がずれないように合わせる） */
+    var showsQueue = false
+    val listState = LazyListState()
+}
+
+private object NowPlayingPage : Page
+private object SetupPage : Page
+
+private class SettingsPage : Page {
+    var selected by mutableIntStateOf(0)
+}
+private const val SETTINGS_COUNT = 4
+
+/** テーマ選び。回すとその場で切り替わり、真ん中で決定、MENU で元に戻す */
+private class ThemePage(val original: Int) : Page {
+    var selected by mutableIntStateOf(original)
+}
+
+/** イコライザー選び。回すとその場で音が変わり、真ん中で決定、MENU で元に戻す */
+private class EqPage(val original: Int) : Page {
+    var selected by mutableIntStateOf(original)
+}
+
+private sealed interface Entry
+private object NowPlayingEntry : Entry
+private object SettingsEntry : Entry
+private class FolderEntry(val doc: Doc) : Entry
+private class TrackEntry(val index: Int, val doc: Doc) : Entry
+
+private fun entriesFor(page: BrowsePage, hasQueue: Boolean): List<Entry> = buildList {
+    if (page.isRoot && hasQueue) add(NowPlayingEntry)
+    page.listing.folders.forEach { add(FolderEntry(it)) }
+    page.listing.tracks.forEachIndexed { i, d -> add(TrackEntry(i, d)) }
+    if (page.isRoot) add(SettingsEntry)
+}
+
+// ---------- 再生状態を Compose から読める形にする ----------
+
+private class PlayerState(private val c: MediaController) : Player.Listener {
+    var isPlaying by mutableStateOf(false)
+    var title by mutableStateOf("")
+    var artist by mutableStateOf("")
+    var album by mutableStateOf("")
+    var currentId by mutableStateOf<String?>(null)
+    var currentItem by mutableStateOf<androidx.media3.common.MediaItem?>(null)
+    var index by mutableIntStateOf(0)
+    var count by mutableIntStateOf(0)
+    var position by mutableLongStateOf(0L)
+    var duration by mutableLongStateOf(0L)
+
+    init {
+        c.addListener(this)
+        refresh()
+    }
+
+    override fun onEvents(player: Player, events: Player.Events) = refresh()
+
+    fun refresh() {
+        isPlaying = c.isPlaying
+        val md = c.mediaMetadata
+        title = md.title?.toString() ?: ""
+        artist = md.artist?.toString() ?: ""
+        album = md.albumTitle?.toString() ?: ""
+        currentId = c.currentMediaItem?.mediaId
+        currentItem = c.currentMediaItem
+        index = c.currentMediaItemIndex
+        count = c.mediaItemCount
+        tick()
+    }
+
+    fun tick() {
+        position = c.currentPosition.coerceAtLeast(0)
+        duration = c.duration.coerceAtLeast(0) // 不明なときは負の値が来る
+    }
+
+    fun release() = c.removeListener(this)
+}
+
+// ---------- アプリ全体 ----------
+
+@Composable
+private fun WheelApp(
+    controller: MediaController?,
+    treeChangedAt: Long,
+    cardRemovedAt: Long,
+    pickRoot: () -> Boolean,
+    openAdmin: () -> Boolean,
+) {
+    val context = LocalContext.current
+    val view = LocalView.current
+    val scope = rememberCoroutineScope()
+    val audio = remember { context.getSystemService(AudioManager::class.java) }
+    val theme = ThemeStore.current
+
+    var tree by remember { mutableStateOf<Uri?>(null) }
+    var loaded by remember { mutableStateOf(false) }
+    val stack = remember { mutableStateListOf<Page>() }
+    var signature by remember { mutableStateOf<Int?>(null) }
+
+    var notice by remember { mutableStateOf("") }
+    var noticeAt by remember { mutableLongStateOf(0L) }
+    fun show(text: String) { notice = text; noticeAt = System.currentTimeMillis() }
+    LaunchedEffect(noticeAt) {
+        if (noticeAt == 0L) return@LaunchedEffect
+        delay(4000)
+        notice = ""
+    }
+
+    val state = remember(controller) { controller?.let(::PlayerState) }
+    DisposableEffect(state) { onDispose { state?.release() } }
+    LaunchedEffect(state) {
+        while (state != null) {
+            state.tick()
+            delay(500)
+        }
+    }
+
+    // 抜かれたカードの曲を再生中なら、すぐに止める
+    LaunchedEffect(cardRemovedAt, controller) {
+        if (cardRemovedAt == 0L) return@LaunchedEffect
+        controller?.run {
+            val uri = currentMediaItem?.requestMetadata?.mediaUri ?: return@run
+            val readable = runCatching {
+                context.contentResolver.openFileDescriptor(uri, "r")?.use { true } ?: false
+            }.getOrDefault(false)
+            if (!readable) { stop(); clearMediaItems() }
+        }
+    }
+
+    // 起動時と、フォルダの選び直し・カードの抜き差しのたびに読み直す。
+    // 中身が変わっていたら一覧を作り直し、「曲を更新した（N曲）」を出す。
+    LaunchedEffect(treeChangedAt) {
+        delay(if (loaded) 1500 else 0) // カードの付け外しが落ち着くのを待つ（その間に次の変化が来たらやり直し）
+        val t = WheelLibrary.tree(context)
+        if (t == null) {
+            tree = null
+            stack.clear()
+            stack.add(SetupPage)
+            signature = null
+            loaded = true
+            return@LaunchedEffect
+        }
+        val (sig, count) = runCatching { WheelLibrary.signature(context, t) }.getOrDefault(0 to 0)
+        val first = !loaded || tree != t || signature == null
+        if (!first && sig == signature) return@LaunchedEffect
+        val root = WheelLibrary.root(context, t)
+        val wasLoaded = loaded && signature != null
+        tree = t
+        signature = sig
+        stack.clear()
+        stack.add(BrowsePage(root, isRoot = true))
+        loaded = true
+        when {
+            // カードが抜かれた・読めないときはデータベースに触らない（再生回数や評価を消さないため）
+            count == 0 -> if (wasLoaded) show("microSD に曲が見つかりません")
+            wasLoaded -> {
+                TagDb.scan(context, t, full = false) // Sockhop のデータベースも更新する（統計は残る）
+                show("曲を更新した（${count}曲）")
+            }
+        }
+    }
+
+    var volumeShownAt by remember { mutableLongStateOf(0L) }
+    val page = stack.lastOrNull()
+    val hasQueue = (state?.count ?: 0) > 0
+    // 入口の「再生中」の行が増えたり消えたりしても、同じ行を選んだままにする
+    stack.forEach { p ->
+        if (p is BrowsePage && p.isRoot && p.showsQueue != hasQueue) {
+            p.selected = (p.selected + if (hasQueue) 1 else -1).coerceAtLeast(0)
+            p.showsQueue = hasQueue
+        }
+    }
+    val entries = (page as? BrowsePage)?.let { entriesFor(it, hasQueue) }.orEmpty()
+
+    val feedback = remember { Feedback(context) }
+    DisposableEffect(Unit) { onDispose { feedback.release() } }
+
+    fun open(entry: Entry) {
+        val t = tree ?: return
+        val p = page as? BrowsePage ?: return
+        when (entry) {
+            NowPlayingEntry -> stack.add(NowPlayingPage)
+            SettingsEntry -> stack.add(SettingsPage())
+            is FolderEntry -> scope.launch {
+                stack.add(BrowsePage(WheelLibrary.list(context, t, entry.doc), isRoot = false))
+            }
+            is TrackEntry -> controller?.let { c ->
+                if (c.currentMediaItem?.mediaId == entry.doc.id) {
+                    if (!c.isPlaying) c.play()
+                } else {
+                    Queue.play(c, p.listing.items(t), entry.index)
+                }
+                stack.add(NowPlayingPage)
+            }
+        }
+    }
+
+    fun step(selected: Int, delta: Int, size: Int): Int = (selected + delta).coerceIn(0, (size - 1).coerceAtLeast(0))
+
+    val onScroll: (Int, Int) -> Unit = { dir, accel ->
+        when (page) {
+            is BrowsePage -> {
+                // 加速が効くのは一覧だけ
+                val next = step(page.selected, dir * accel, entries.size)
+                if (next != page.selected) { page.selected = next; feedback.tick() }
+            }
+            NowPlayingPage -> {
+                audio.adjustStreamVolume(AudioManager.STREAM_MUSIC,
+                    if (dir > 0) AudioManager.ADJUST_RAISE else AudioManager.ADJUST_LOWER, 0)
+                volumeShownAt = System.currentTimeMillis()
+                feedback.tick()
+            }
+            is SettingsPage -> {
+                val next = step(page.selected, dir, SETTINGS_COUNT)
+                if (next != page.selected) { page.selected = next; feedback.tick() }
+            }
+            is ThemePage -> {
+                val next = step(page.selected, dir, Themes.size)
+                if (next != page.selected) {
+                    page.selected = next
+                    ThemeStore.index.intValue = next // その場で見た目を切り替える
+                    feedback.tick()
+                }
+            }
+            is EqPage -> {
+                val next = step(page.selected, dir, EqPresets.size)
+                if (next != page.selected) {
+                    page.selected = next
+                    EqState.select(context, next) // その場で音を変える
+                    feedback.tick()
+                }
+            }
+            SetupPage, null -> Unit
+        }
+    }
+
+    val onSelect: () -> Unit = {
+        when (page) {
+            SetupPage -> if (!pickRoot()) show("ここではフォルダを選べない（ロックダウン中）")
+            is BrowsePage -> entries.getOrNull(page.selected)?.let(::open)
+            is SettingsPage -> when (page.selected) {
+                0 -> stack.add(ThemePage(ThemeStore.index.intValue))
+                1 -> stack.add(EqPage(EqState.index.intValue))
+                2 -> {
+                    FeedbackSettings.sound.value = !FeedbackSettings.sound.value
+                    FeedbackSettings.save(context)
+                    feedback.tick()
+                }
+                else -> {
+                    FeedbackSettings.vibration.value = !FeedbackSettings.vibration.value
+                    FeedbackSettings.save(context)
+                    feedback.tick()
+                }
+            }
+            is ThemePage -> { ThemeStore.save(context); stack.removeAt(stack.lastIndex) }
+            is EqPage -> { EqState.save(context); stack.removeAt(stack.lastIndex) }
+            else -> Unit
+        }
+    }
+
+    val onMenu: () -> Unit = {
+        when (val top = stack.lastOrNull()) {
+            is ThemePage -> ThemeStore.index.intValue = top.original // 決定せずに戻ったら元のテーマ
+            is EqPage -> EqState.select(context, top.original)
+            else -> Unit
+        }
+        if (stack.size > 1) stack.removeAt(stack.lastIndex)
+    }
+
+    val onPlayPause: () -> Unit = {
+        controller?.run {
+            when {
+                mediaItemCount == 0 -> Unit
+                isPlaying -> pause()
+                playbackState == Player.STATE_ENDED -> { seekTo(0, 0L); play() }
+                else -> play()
+            }
+        }
+    }
+
+    BackHandler(enabled = stack.size > 1) { onMenu() }
+
+    // 本体の色が暗いテーマでは、上端の時計や電池のアイコンを白くする
+    val bodyIsLight = theme.body.luminance() > 0.5f
+    LaunchedEffect(bodyIsLight) {
+        val window = (context as? android.app.Activity)?.window ?: return@LaunchedEffect
+        WindowCompat.getInsetsController(window, view).run {
+            isAppearanceLightStatusBars = bodyIsLight
+            isAppearanceLightNavigationBars = bodyIsLight
+        }
+    }
+
+    BoxWithConstraints(
+        Modifier.fillMaxSize().background(theme.body).safeDrawingPadding()
+            .padding(horizontal = 20.dp, vertical = 24.dp)
+    ) {
+        // ホイールの直径: 画面幅の78%。正方形に近い画面では高さの40%で抑える
+        val wheelSize = min(maxWidth * 0.78f, maxHeight * 0.40f)
+        Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .clip(RoundedCornerShape(16.dp))
+                    .border(6.dp, theme.bezel, RoundedCornerShape(16.dp))
+                    .background(theme.screen)
+                    .padding(6.dp)
+            ) {
+                when {
+                    !loaded -> Message("読み込み中…")
+                    page == SetupPage -> Message("音楽フォルダが選ばれていません\n\n親の人が、真ん中のボタンで\nmicroSD の Music フォルダを選んでください")
+                    page is BrowsePage -> BrowseScreen(page, entries, state, ::open)
+                    page == NowPlayingPage && state != null -> NowPlayingScreen(state, audio, volumeShownAt)
+                    page == NowPlayingPage -> Message("接続中…")
+                    page is SettingsPage -> SettingsScreen(page)
+                    page is ThemePage -> ThemeScreen(page)
+                    page is EqPage -> EqScreen(page)
+                }
+                if (notice.isNotEmpty()) {
+                    Box(
+                        Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+                            .background(theme.bezel.copy(alpha = 0.85f)).padding(12.dp),
+                        contentAlignment = Alignment.Center,
+                    ) { Text(notice, color = Color.White, fontSize = 15.sp) }
+                }
+            }
+            Spacer(Modifier.height(28.dp))
+            ClickWheel(
+                onScroll = onScroll,
+                onSelect = onSelect,
+                onMenu = onMenu,
+                onMenuHold = {
+                    view.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
+                    if (!openAdmin()) show("管理アプリが入っていません")
+                },
+                onPrev = { controller?.seekToPrevious() },
+                onNext = { controller?.seekToNext() },
+                onPlayPause = onPlayPause,
+                modifier = Modifier.width(wheelSize),
+            )
+        }
+    }
+}
+
+// ---------- 画面の部品 ----------
+
+@Composable
+private fun TitleBar(title: String, right: String, playing: Boolean) {
+    val theme = ThemeStore.current
+    Row(
+        Modifier.fillMaxWidth().height(44.dp).background(theme.titleBar).padding(horizontal = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(if (playing) "▶" else "", color = theme.accent, fontSize = 14.sp, modifier = Modifier.size(20.dp))
+        Text(
+            title, Modifier.weight(1f), fontSize = 17.sp, fontWeight = FontWeight.Bold, color = theme.ink,
+            textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis,
+        )
+        Text(right, color = theme.subText, fontSize = 14.sp, textAlign = TextAlign.End,
+            modifier = Modifier.size(width = 56.dp, height = 20.dp))
+    }
+}
+
+@Composable
+private fun Message(text: String) {
+    Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
+        Text(text, textAlign = TextAlign.Center, fontSize = 17.sp, color = ThemeStore.current.subText)
+    }
+}
+
+@Composable
+private fun ListRow(label: String, trailing: String, selected: Boolean, height: Int = 52, onClick: (() -> Unit)? = null) {
+    val theme = ThemeStore.current
+    Row(
+        Modifier.fillMaxWidth().height(height.dp)
+            .background(if (selected) theme.accent else theme.screen)
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .padding(horizontal = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(label, Modifier.weight(1f), color = if (selected) theme.onAccent else theme.ink,
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+            fontSize = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(trailing, color = if (selected) theme.onAccent else theme.subText, fontSize = 17.sp)
+    }
+    Box(Modifier.fillMaxWidth().height(1.dp).background(theme.divider))
+}
+
+/** 選択行が画面外に出たら、はみ出したぶんだけスクロールする */
+@Composable
+private fun FollowSelection(ls: LazyListState, selected: Int) {
+    LaunchedEffect(ls, selected) {
+        val info = ls.layoutInfo
+        val first = ls.firstVisibleItemIndex
+        val fully = info.visibleItemsInfo.count { it.offset >= 0 && it.offset + it.size <= info.viewportEndOffset }
+        when {
+            fully == 0 || selected < first -> ls.scrollToItem(selected)
+            selected >= first + fully -> ls.scrollToItem(selected - fully + 1)
+        }
+    }
+}
+
+@Composable
+private fun BrowseScreen(page: BrowsePage, entries: List<Entry>, state: PlayerState?, onOpen: (Entry) -> Unit) {
+    FollowSelection(page.listState, page.selected)
+    Column(Modifier.fillMaxSize()) {
+        TitleBar(
+            title = if (page.isRoot) "ミュージック" else page.listing.dir.name,
+            right = page.listing.size.toString(),
+            playing = state?.isPlaying == true,
+        )
+        if (page.listing.size == 0 && !page.isRoot) {
+            Message("曲がありません\nmicroSD の Music フォルダに入れてください")
+            return@Column
+        }
+        LazyColumn(Modifier.fillMaxSize(), state = page.listState) {
+            itemsIndexed(entries) { i, entry ->
+                val label = when (entry) {
+                    SettingsEntry -> "設定"
+                    NowPlayingEntry -> "再生中"
+                    is FolderEntry -> entry.doc.name
+                    is TrackEntry -> entry.doc.name.substringBeforeLast('.')
+                }
+                val trailing = when (entry) {
+                    NowPlayingEntry, SettingsEntry, is FolderEntry -> "›"
+                    is TrackEntry -> if (entry.doc.id == state?.currentId) "♪" else ""
+                }
+                ListRow(label, trailing, i == page.selected) { page.selected = i; onOpen(entry) }
+            }
+        }
+    }
+}
+
+private fun fmt(ms: Long): String {
+    val s = ms / 1000
+    return "%d:%02d".format(s / 60, s % 60)
+}
+
+@Composable
+private fun NowPlayingScreen(state: PlayerState, audio: AudioManager, volumeShownAt: Long) {
+    val theme = ThemeStore.current
+    val context = LocalContext.current
+    // ジャケットと曲情報は Sockhop の TagReader（Rockbox のタグ読み取り、cover.jpg も探す）で読む
+    var art by remember { mutableStateOf<ImageBitmap?>(null) }
+    LaunchedEffect(state.currentId) {
+        art = null
+        val item = state.currentItem ?: return@LaunchedEffect
+        art = runCatching { TagReader.read(context, item, withArt = true).art }.getOrNull()
+    }
+    Column(Modifier.fillMaxSize()) {
+        TitleBar("再生中", if (state.count > 0) "${state.index + 1} / ${state.count}" else "", state.isPlaying)
+        Column(
+            Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            Box(
+                Modifier.size(150.dp).clip(RoundedCornerShape(6.dp)).background(theme.art),
+                contentAlignment = Alignment.Center,
+            ) {
+                val a = art
+                if (a != null) Image(a, "ジャケット", Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                else Text("♪", fontSize = 56.sp, color = theme.artNote)
+            }
+            Spacer(Modifier.height(18.dp))
+            Text(state.title, fontSize = 20.sp, fontWeight = FontWeight.Bold, maxLines = 2, color = theme.ink,
+                textAlign = TextAlign.Center, overflow = TextOverflow.Ellipsis)
+            Text(state.artist, fontSize = 15.sp, color = theme.subText, maxLines = 1)
+            Text(state.album, fontSize = 15.sp, color = theme.subText, maxLines = 1)
+            Spacer(Modifier.height(20.dp))
+
+            val showVolume = System.currentTimeMillis() - volumeShownAt < 1500
+            val fraction = if (showVolume) {
+                val max = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1)
+                audio.getStreamVolume(AudioManager.STREAM_MUSIC).toFloat() / max
+            } else if (state.duration > 0) {
+                state.position.toFloat() / state.duration
+            } else 0f
+            Box(Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)).background(theme.divider)) {
+                Box(Modifier.fillMaxHeight().fillMaxWidth(fraction.coerceIn(0f, 1f)).background(theme.accent))
+            }
+            Row(Modifier.fillMaxWidth().padding(top = 6.dp)) {
+                if (showVolume) {
+                    Text("音量", fontSize = 13.sp, color = theme.subText)
+                } else {
+                    Text(fmt(state.position), fontSize = 13.sp, color = theme.subText)
+                    Spacer(Modifier.weight(1f))
+                    Text("-" + fmt((state.duration - state.position).coerceAtLeast(0)), fontSize = 13.sp, color = theme.subText)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SettingsScreen(page: SettingsPage) {
+    val onOff = { b: Boolean -> if (b) "オン" else "オフ" }
+    val rows = listOf(
+        "テーマ" to "›",
+        "イコライザー" to EqPresets[EqState.index.intValue].name,
+        "クリック音" to onOff(FeedbackSettings.sound.value),
+        "振動" to onOff(FeedbackSettings.vibration.value),
+    )
+    Column(Modifier.fillMaxSize()) {
+        TitleBar("設定", "", false)
+        rows.forEachIndexed { i, (label, value) -> ListRow(label, value, i == page.selected) }
+    }
+}
+
+@Composable
+private fun ThemeScreen(page: ThemePage) {
+    val theme = ThemeStore.current
+    Column(Modifier.fillMaxSize()) {
+        TitleBar("テーマ", "${page.selected + 1} / ${Themes.size}", false)
+        Themes.forEachIndexed { i, t ->
+            val selected = i == page.selected
+            Row(
+                Modifier.fillMaxWidth().height(52.dp)
+                    .background(if (selected) theme.accent else theme.screen)
+                    .padding(horizontal = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                // 色見本: 本体・選択色
+                Box(Modifier.size(22.dp).clip(CircleShape).background(t.body).border(1.dp, theme.divider, CircleShape))
+                Spacer(Modifier.size(6.dp))
+                Box(Modifier.size(22.dp).clip(CircleShape).background(t.accent).border(1.dp, theme.divider, CircleShape))
+                Spacer(Modifier.size(12.dp))
+                Text(t.name, color = if (selected) theme.onAccent else theme.ink,
+                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal, fontSize = 18.sp)
+            }
+            Box(Modifier.fillMaxWidth().height(1.dp).background(theme.divider))
+        }
+        Spacer(Modifier.height(10.dp))
+        Text("真ん中で決定、MENUでやめる", Modifier.padding(horizontal = 14.dp), fontSize = 14.sp, color = theme.subText)
+    }
+}
+
+@Composable
+private fun EqScreen(page: EqPage) {
+    val theme = ThemeStore.current
+    val preset = EqPresets[page.selected]
+    Column(Modifier.fillMaxSize()) {
+        TitleBar("イコライザー", "${page.selected + 1} / ${EqPresets.size}", false)
+        // 効き方のグラフ（横: 20Hz〜20kHz、縦: ±12dB）
+        val curveColor = theme.accent
+        val gridColor = theme.divider
+        Canvas(Modifier.fillMaxWidth().height(96.dp).padding(horizontal = 14.dp, vertical = 10.dp)) {
+            val w = size.width
+            val h = size.height
+            drawLine(gridColor, Offset(0f, h / 2), Offset(w, h / 2), 2f)
+            listOf(100.0, 1000.0, 10000.0).forEach { f ->
+                val x = (kotlin.math.log10(f / 20.0) / 3.0).toFloat() * w
+                drawLine(gridColor, Offset(x, 0f), Offset(x, h), 1f)
+            }
+            val path = Path()
+            val steps = 120
+            for (i in 0..steps) {
+                val f = 20.0 * Math.pow(1000.0, i / steps.toDouble())
+                val db = responseDb(preset, f).coerceIn(-12.0, 12.0)
+                val x = w * i / steps
+                val y = (h / 2 - db / 12.0 * (h / 2)).toFloat()
+                if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+            }
+            drawPath(path, curveColor, style = Stroke(width = 3.dp.toPx()))
+        }
+        Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp)) {
+            Text("低音", fontSize = 12.sp, color = theme.subText)
+            Spacer(Modifier.weight(1f))
+            Text("高音", fontSize = 12.sp, color = theme.subText)
+        }
+        Box(Modifier.fillMaxWidth().height(1.dp).background(theme.divider))
+        val listState = remember { LazyListState(page.selected) }
+        FollowSelection(listState, page.selected)
+        LazyColumn(Modifier.fillMaxSize(), state = listState) {
+            itemsIndexed(EqPresets) { i, p -> ListRow(p.name, "", i == page.selected, height = 48) }
+        }
+    }
+}

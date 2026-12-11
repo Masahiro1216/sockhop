@@ -7,6 +7,8 @@
     <!-- Android 13+: the media notification itself is exempt, but other
          notifications we may add later are not. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- WheelPlayer: ホイールを回したときの振動 -->
+    <uses-permission android:name="android.permission.VIBRATE" />
 
     <application
         android:allowBackup="true"
@@ -20,16 +22,26 @@
             android:exported="true"
             android:launchMode="singleTop"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
+            <!-- WheelPlayer: the launcher entry is WheelActivity (the iPod-style screen). -->
             <!-- "Open with Sockhop" from file managers. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:scheme="content" />
                 <data android:mimeType="audio/*" />
+            </intent-filter>
+        </activity>
+
+        <!-- WheelPlayer: iPod 風の画面。プレーヤーの入口 -->
+        <activity
+            android:name=".wheel.WheelActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:screenOrientation="portrait"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
 
