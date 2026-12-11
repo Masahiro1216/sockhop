@@ -1,5 +1,18 @@
 # Sockhop
 
+> **このリポジトリについて（Masahiro1216/sockhop）**
+> [greenjon/sockhop](https://github.com/greenjon/sockhop) のフォークで、息子用の iPod 風音楽プレーヤー（WheelPlayer）のプレーヤー側。作業は `wheelplayer` ブランチで行う。GPL-2.0-or-later のまま。
+>
+> - applicationId: `io.github.masahiro1216.wheelplayer`、アプリ名「ミュージック」。本家の Sockhop と並べて入る
+> - リリース署名: 鍵は `~/keys/wheelplayer/`（リポジトリ外）。`key.properties` はそこへのシンボリックリンク。証明書の SHA-256 は `~/keys/wheelplayer/cert-sha256.txt`
+> - 本家の取り込み: `git fetch upstream && git merge upstream/main`
+> - macOS でのビルド: `android-native/build_rockbox.sh` は macOS でも動く（NDK 29.0.14206865、JDK 17）。そのあと `./gradlew assembleRelease`
+>
+> | マイルストーン | 状態 |
+> |---|---|
+> | M0 環境 | エミュレータで再生を確認。実機は未確認 |
+> | M1 フォークを整える | applicationId・アプリ名・リリース署名。エミュレータで本家と並べて入ることを確認 |
+
 An Android music player with Rockbox's "more is more" approach: every
 setting exposed, nothing hidden for your own good.
 
