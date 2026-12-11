@@ -37,8 +37,76 @@ object WheelLibrary {
 
     fun rootDoc(tree: Uri) = Doc(MusicTree.rootId(tree), "Music", isDir = true)
 
+    /**
+     * フォルダの木を丸ごと読んだもの（フォルダの id → 中身）。
+     * 起動したときと、カードの抜き差し・フォルダの選び直しのときに [scan] で作り直す。
+     * 一覧はここから出すので、フォルダを開くたびにカードを読みに行かない。
+     */
+    class Index(val tree: Uri, val dirs: Map<String, List<Doc>>, val signature: Int, val count: Int)
+
+    @Volatile var index: Index? = null
+        private set
+
+    /** 木を丸ごと読んで [index] を作り直す。戻り値は作ったもの */
+    suspend fun scan(ctx: Context, tree: Uri): Index {
+        val dirs = HashMap<String, List<Doc>>()
+        var h = 17
+        var n = 0
+        suspend fun go(id: String, depth: Int) {
+            if (depth > 32 || id in dirs) return // 念のため、深すぎる木や輪になった木で止まる
+            val all = MusicTree.list(ctx, tree, id)
+            dirs[id] = all
+            for (e in all) {
+                if (e.isDir) go(e.id, depth + 1)
+                else if (e.isTrack) { h = h * 31 + (id + "/" + e.name + ":" + e.modified).hashCode(); n++ }
+            }
+        }
+        go(MusicTree.rootId(tree), 0)
+        val idx = Index(tree, dirs, h, n)
+        index = idx
+        if (n > 0) save(ctx, idx) // カードが抜かれているとき（0曲）は前のを残す
+        return idx
+    }
+
+    /*
+     * 起動をすぐにするため、読んだ木をファイルにも置く（files/library-index）。
+     * 起動したらまずこれで一覧を出し、裏で scan して、違っていたら差し替える。
+     */
+    private const val SEP = '\u0001'
+    private fun file(ctx: Context) = java.io.File(ctx.filesDir, "library-index")
+
+    private fun save(ctx: Context, idx: Index) = runCatching {
+        val tmp = java.io.File(ctx.filesDir, "library-index.tmp")
+        tmp.bufferedWriter().use { w ->
+            w.write("1$SEP${idx.tree}$SEP${idx.signature}$SEP${idx.count}\n")
+            for ((dir, docs) in idx.dirs) for (d in docs)
+                w.write("$dir$SEP${d.id}$SEP${d.name}$SEP${if (d.isDir) 1 else 0}$SEP${d.modified}$SEP${if (d.audioMime) 1 else 0}\n")
+            w.write("end\n")
+        }
+        tmp.renameTo(file(ctx))
+    }
+
+    /** 保存した木を読む。[tree] と違う・壊れているときは null */
+    suspend fun load(ctx: Context, tree: Uri): Index? = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+        runCatching {
+            val lines = file(ctx).readLines()
+            if (lines.lastOrNull() != "end") return@runCatching null
+            val head = lines.first().split(SEP)
+            if (head[0] != "1" || head[1] != tree.toString()) return@runCatching null
+            val dirs = HashMap<String, MutableList<Doc>>()
+            dirs[MusicTree.rootId(tree)] = mutableListOf()
+            for (l in lines.subList(1, lines.size - 1)) {
+                val f = l.split(SEP)
+                val d = Doc(f[1], f[2], f[3] == "1", f[4].toLong(), f[5] == "1")
+                dirs.getOrPut(f[0]) { mutableListOf() } += d
+                if (d.isDir) dirs.getOrPut(d.id) { mutableListOf() }
+            }
+            Index(tree, dirs, head[2].toInt(), head[3].toInt())
+        }.getOrNull()?.also { index = it }
+    }
+
     suspend fun list(ctx: Context, tree: Uri, dir: Doc): Listing {
-        val all = MusicTree.list(ctx, tree, dir.id)
+        val all = index?.takeIf { it.tree == tree }?.dirs?.get(dir.id) ?: MusicTree.list(ctx, tree, dir.id)
         return Listing(
             dir,
             all.filter { it.isDir }.sortedWith(compareBy(NaturalOrder) { it.name }),
@@ -52,14 +120,6 @@ object WheelLibrary {
         var guard = 0
         while (l.tracks.isEmpty() && l.folders.size == 1 && guard++ < 8) l = list(ctx, tree, l.folders[0])
         return Listing(l.dir.copy(name = "Music"), l.folders, l.tracks)
-    }
-
-    /** カードの中身が変わったかを見るための指紋と曲数（フォルダの木をたどる） */
-    suspend fun signature(ctx: Context, tree: Uri): Pair<Int, Int> {
-        val all = MusicTree.walk(ctx, tree, rootDoc(tree), limit = Int.MAX_VALUE)
-        var h = 17
-        for ((f, d) in all) h = h * 31 + (d.id + "/" + f.name + ":" + f.modified).hashCode()
-        return h to all.size
     }
 }
 
