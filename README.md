@@ -3,7 +3,7 @@
 > **このリポジトリについて（Masahiro1216/sockhop）**
 > [greenjon/sockhop](https://github.com/greenjon/sockhop) のフォークで、息子用の iPod 風音楽プレーヤー（WheelPlayer）のプレーヤー側。作業は `wheelplayer` ブランチで行う。GPL-2.0-or-later のまま。
 >
-> - applicationId: `io.github.masahiro1216.wheelplayer`、アプリ名「ミュージック」。本家の Sockhop と並べて入る
+> - applicationId: `io.github.masahiro1216.wheelplayer`、アプリ名「Music」（画面の文字は英語）。本家の Sockhop と並べて入る
 > - リリース署名: 鍵は `~/keys/wheelplayer/`（リポジトリ外）。`key.properties` はそこへのシンボリックリンク。証明書の SHA-256 は `~/keys/wheelplayer/cert-sha256.txt`
 > - 本家の取り込み: `git fetch upstream && git merge upstream/main`
 > - macOS でのビルド: `android-native/build_rockbox.sh` は macOS でも動く（NDK 29.0.14206865、JDK 17）。そのあと `./gradlew assembleRelease`
@@ -15,12 +15,13 @@
 > | M2 iPod 風の画面 | `app/src/main/java/llm/slop/sockhop/wheel/` に実装。エミュレータと実機（nubia S2、Android 15、1.0.1_U）で確認済み。回し心地・振動・音は Masahiro が触って調整する |
 >
 > | M3 ロックダウン | 管理役は [wheelplayer-admin](https://github.com/Masahiro1216/wheelplayer-admin)。エミュレータと実機（nubia S2、debug ビルドの管理役）で確認済み。プレーヤー側は、ロックタスクへの参加（`lockTaskMode="if_whitelisted"`）、ロックダウン中は入口で「戻る」を無視、管理メニューからの「音楽フォルダを選び直す」を受ける |
+> | M4 更新とロールバック | 中身は管理役（README の「M4」）。プレーヤー側は `wheel/AdminLink.kt`: MediaController がつながったら管理役に `PLAYER_READY` を送る（ヘルスチェック）、管理役だけが呼べる `SettingsBackupProvider`（wheel の設定と `config.cfg` を JSON で出し入れ）、フォルダを選び終わったら `FOLDER_DONE` を送る。試験用に `-PwheelVersionCode=N`（版を上げる）と `-PwheelNoReady`（PLAYER_READY を送らない版）。エミュレータで一通り、実機で更新まで確認済み |
 >
 > **M2 の中身**（入口は `wheel/WheelActivity`。Sockhop の画面 `MainActivity` は残し、ランチャーからは外した）
 > - 再生は Sockhop の `PlaybackService`、フォルダの読み込みは `MusicTree`（SAF）。フォルダが先、曲が後、自然順。入口の1階層だけのフォルダは飛ばす
 > - ホイール: 15° で1刻み、加速 ×1/×2/×4/×8（一覧だけ）、中心12%は無視、MENU 5秒長押しで管理役の `PinActivity` を開く
 > - イコライザー: 8種類のプリセットを Rockbox の EQ（`eq filter N`、`eq precut`、`eq enabled`）に書く
-> - microSD の抜き差し: 一覧を作り直し「曲を更新した（N曲）」。抜かれたカードの曲は止める。カードが空のときはデータベースを更新しない（統計を消さないため）
+> - microSD の抜き差し: 一覧を作り直し「Library updated (N songs)」。抜かれたカードの曲は止める。カードが空のときはデータベースを更新しない（統計を消さないため）
 > - エミュレータで確認したこと: ホイールで一覧をたどって再生、音量、テーマの切り替えと取り消し、EQ が Rockbox の設定に入ること、仮想 SD の抜き差し、MENU 長押し
 
 An Android music player with Rockbox's "more is more" approach: every
