@@ -12,9 +12,9 @@
 > |---|---|
 > | M0 環境 | エミュレータで再生を確認。実機は未確認 |
 > | M1 フォークを整える | applicationId・アプリ名・リリース署名。エミュレータで本家と並べて入ることを確認 |
-> | M2 iPod 風の画面 | `app/src/main/java/llm/slop/sockhop/wheel/` に実装。エミュレータで確認済み（下記）。実機での回し心地・振動・音の確認が残り |
+> | M2 iPod 風の画面 | `app/src/main/java/llm/slop/sockhop/wheel/` に実装。エミュレータと実機（nubia S2、Android 15、1.0.1_U）で確認済み。回し心地・振動・音は Masahiro が触って調整する |
 >
-> | M3 ロックダウン | 管理役は [wheelplayer-admin](https://github.com/Masahiro1216/wheelplayer-admin)。エミュレータで確認済み、実機は未確認。プレーヤー側は、ロックタスクへの参加（`lockTaskMode="if_whitelisted"`）、ロックダウン中は入口で「戻る」を無視、管理メニューからの「音楽フォルダを選び直す」を受ける |
+> | M3 ロックダウン | 管理役は [wheelplayer-admin](https://github.com/Masahiro1216/wheelplayer-admin)。エミュレータと実機（nubia S2、debug ビルドの管理役）で確認済み。プレーヤー側は、ロックタスクへの参加（`lockTaskMode="if_whitelisted"`）、ロックダウン中は入口で「戻る」を無視、管理メニューからの「音楽フォルダを選び直す」を受ける |
 >
 > **M2 の中身**（入口は `wheel/WheelActivity`。Sockhop の画面 `MainActivity` は残し、ランチャーからは外した）
 > - 再生は Sockhop の `PlaybackService`、フォルダの読み込みは `MusicTree`（SAF）。フォルダが先、曲が後、自然順。入口の1階層だけのフォルダは飛ばす
