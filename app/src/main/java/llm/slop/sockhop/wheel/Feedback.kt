@@ -69,6 +69,12 @@ class Feedback(context: Context) {
     fun centerDown() = click(volume = 0.6f, rate = 0.75f, ms = 22L, amp = 255, predefined = VibrationEffect.EFFECT_HEAVY_CLICK)
     fun centerUp() = click(volume = 0.25f, rate = 1.1f, ms = 8L, amp = 120, predefined = VibrationEffect.EFFECT_TICK)
 
+    /** MENU・前・次・再生のボタン。押した瞬間に1回、真ん中よりは軽い「カチッ」 */
+    fun buttonDown() = click(volume = 0.45f, rate = 0.9f, ms = 16L, amp = 220, predefined = VibrationEffect.EFFECT_CLICK)
+
+    /** 画面の行をタップしたとき */
+    fun tap() = click(volume = 0.35f, rate = 1f, ms = 12L, amp = 180, predefined = VibrationEffect.EFFECT_TICK)
+
     private fun click(volume: Float, rate: Float, ms: Long, amp: Int, predefined: Int) {
         if (FeedbackSettings.sound.value) pool.play(clickId, volume, volume, 2, 0, rate)
         if (FeedbackSettings.vibration.value && vibrator.hasVibrator()) {
