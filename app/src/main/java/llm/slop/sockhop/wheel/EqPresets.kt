@@ -37,33 +37,33 @@ data class EqPreset(val name: String, val bands: List<Band>)
  * 「ハーマン風」は特定のイヤホン用ではない近似（低音の棚 +6.4dB/105Hz、高音の棚 -1.4dB/2.5kHz）。
  */
 val EqPresets = listOf(
-    EqPreset("オフ", emptyList()),
-    EqPreset("ハーマン風（簡易）", listOf(
+    EqPreset("Off", emptyList()),
+    EqPreset("Harman (Simple)", listOf(
         Band(FilterType.LowShelf, 105.0, 6.4, 0.71),
         Band(FilterType.HighShelf, 2500.0, -1.4, 0.4),
     )),
-    EqPreset("低音強め", listOf(
+    EqPreset("Bass Booster", listOf(
         Band(FilterType.LowShelf, 100.0, 6.0),
     )),
-    EqPreset("高音強め", listOf(
+    EqPreset("Treble Booster", listOf(
         Band(FilterType.HighShelf, 4000.0, 5.0),
     )),
-    EqPreset("ロック", listOf(
+    EqPreset("Rock", listOf(
         Band(FilterType.LowShelf, 90.0, 4.0),
         Band(FilterType.Peak, 1000.0, -2.0, 0.8),
         Band(FilterType.HighShelf, 5000.0, 3.5),
     )),
-    EqPreset("ポップ", listOf(
+    EqPreset("Pop", listOf(
         Band(FilterType.Peak, 120.0, 2.0, 0.9),
         Band(FilterType.Peak, 2500.0, 2.5, 1.0),
         Band(FilterType.HighShelf, 8000.0, 1.5),
     )),
-    EqPreset("ボーカル", listOf(
+    EqPreset("Vocal Booster", listOf(
         Band(FilterType.LowShelf, 120.0, -2.0),
         Band(FilterType.Peak, 1800.0, 3.0, 0.9),
         Band(FilterType.Peak, 3500.0, 2.0, 1.2),
     )),
-    EqPreset("小さい音量向け", listOf(
+    EqPreset("Low Volume", listOf(
         Band(FilterType.LowShelf, 100.0, 5.0),
         Band(FilterType.HighShelf, 6000.0, 3.0),
     )),
