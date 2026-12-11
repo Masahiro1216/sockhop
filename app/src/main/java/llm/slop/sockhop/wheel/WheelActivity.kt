@@ -158,6 +158,7 @@ class WheelActivity : ComponentActivity() {
         // 起動したときと出力先が変わったときに、大きすぎる音量を下げる（SafeVolume）
         if (savedInstanceState == null) SafeVolume.clamp(this)
         volumeWatch = SafeVolume.watch(this)
+        registerCardReceiver() // 画面が消えている間の抜き差しも受け取る（onDestroy まで）
         setContent { WithAppFont {
             WheelApp(
                 controller = controller,
@@ -174,6 +175,7 @@ class WheelActivity : ComponentActivity() {
 
     override fun onDestroy() {
         volumeWatch?.let { SafeVolume.unwatch(this, it) }
+        runCatching { unregisterReceiver(cardReceiver) }
         super.onDestroy()
     }
 
@@ -225,6 +227,22 @@ class WheelActivity : ComponentActivity() {
             // 再生の準備ができた → 管理役に「正常」と知らせる（更新後のヘルスチェック）
             if (controller != null) AdminLink.ready(this)
         }, MoreExecutors.directExecutor())
+        // 画面を点けるたびに木を読み直すのはやめた（曲が多いと重い）。カードの抜き差しは cardReceiver が
+        // 画面が消えている間も受け取る。念のため、ストレージの顔ぶれや状態が前と違うときだけ読み直す
+        val v = volumes()
+        if (lastVolumes != null && v != lastVolumes) treeChangedAt = System.currentTimeMillis()
+        lastVolumes = v
+    }
+
+    private var lastVolumes: String? = null
+
+    /** つながっているストレージ（microSD など）の顔ぶれと状態 */
+    private fun volumes(): String = runCatching {
+        getSystemService(android.os.storage.StorageManager::class.java).storageVolumes
+            .map { "${it.uuid}:${it.state}" }.sorted().joinToString()
+    }.getOrDefault("")
+
+    private fun registerCardReceiver() {
         val f = IntentFilter().apply {
             addAction(Intent.ACTION_MEDIA_MOUNTED)
             addAction(Intent.ACTION_MEDIA_UNMOUNTED)
@@ -235,12 +253,9 @@ class WheelActivity : ComponentActivity() {
         }
         if (android.os.Build.VERSION.SDK_INT >= 33) registerReceiver(cardReceiver, f, Context.RECEIVER_EXPORTED)
         else registerReceiver(cardReceiver, f)
-        // 止まっている間にカードが替わったかもしれない
-        treeChangedAt = System.currentTimeMillis()
     }
 
     override fun onStop() {
-        runCatching { unregisterReceiver(cardReceiver) }
         controllerFuture?.let { MediaController.releaseFuture(it) }
         controllerFuture = null
         controller = null
@@ -407,7 +422,21 @@ private fun WheelApp(
             loaded = true
             return@LaunchedEffect
         }
-        val (sig, count) = runCatching { WheelLibrary.signature(context, t) }.getOrDefault(0 to 0)
+        // 起動したときは、前に保存した木ですぐに一覧を出す（読み直しは下で裏で行い、違えば差し替える）
+        if (!loaded) WheelLibrary.load(context, t)?.let { saved ->
+            tree = t
+            signature = saved.signature
+            stack.clear()
+            stack.add(BrowsePage(WheelLibrary.root(context, t), isRoot = true))
+            loaded = true
+            android.util.Log.i("WheelLibrary", "showed saved list: ${saved.count} songs")
+        }
+        // 木を丸ごと読んでメモリに持つ（WheelLibrary.index）。一覧はここから出す
+        val started = android.os.SystemClock.uptimeMillis()
+        val idx = runCatching { WheelLibrary.scan(context, t) }.getOrNull()
+        android.util.Log.i("WheelLibrary", "scanned ${idx?.count} songs in ${idx?.dirs?.size} folders, ${android.os.SystemClock.uptimeMillis() - started} ms")
+        val sig = idx?.signature ?: 0
+        val count = idx?.count ?: 0
         val first = !loaded || tree != t || signature == null
         if (!first && sig == signature) return@LaunchedEffect
         val root = WheelLibrary.root(context, t)
