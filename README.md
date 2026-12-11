@@ -12,6 +12,14 @@
 > |---|---|
 > | M0 環境 | エミュレータで再生を確認。実機は未確認 |
 > | M1 フォークを整える | applicationId・アプリ名・リリース署名。エミュレータで本家と並べて入ることを確認 |
+> | M2 iPod 風の画面 | `app/src/main/java/llm/slop/sockhop/wheel/` に実装。エミュレータで確認済み（下記）。実機での回し心地・振動・音の確認が残り |
+>
+> **M2 の中身**（入口は `wheel/WheelActivity`。Sockhop の画面 `MainActivity` は残し、ランチャーからは外した）
+> - 再生は Sockhop の `PlaybackService`、フォルダの読み込みは `MusicTree`（SAF）。フォルダが先、曲が後、自然順。入口の1階層だけのフォルダは飛ばす
+> - ホイール: 15° で1刻み、加速 ×1/×2/×4/×8（一覧だけ）、中心12%は無視、MENU 5秒長押しで管理役の `PinActivity` を開く
+> - イコライザー: 8種類のプリセットを Rockbox の EQ（`eq filter N`、`eq precut`、`eq enabled`）に書く
+> - microSD の抜き差し: 一覧を作り直し「曲を更新した（N曲）」。抜かれたカードの曲は止める。カードが空のときはデータベースを更新しない（統計を消さないため）
+> - エミュレータで確認したこと: ホイールで一覧をたどって再生、音量、テーマの切り替えと取り消し、EQ が Rockbox の設定に入ること、仮想 SD の抜き差し、MENU 長押し
 
 An Android music player with Rockbox's "more is more" approach: every
 setting exposed, nothing hidden for your own good.
