@@ -16,7 +16,8 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.aspectRatio
@@ -51,6 +52,9 @@ import kotlin.math.sin
 
 /** ホイールを何度回したら1刻みか */
 private const val STEP_RAD = (PI / 12).toFloat() // 15°
+
+/** これだけ回したら「回している」と判断する（タップと区別するため。回した角度は最初から数える） */
+private const val START_RAD = (PI / 45).toFloat() // 4°
 
 /** 真ん中のボタンの直径（ホイールの直径に対する割合） */
 private const val CENTER = 0.373f
@@ -149,23 +153,27 @@ fun ClickWheel(
                 )
             }
             .pointerInput(Unit) {
-                var last: Float? = null
-                var acc = 0f
-                var lastTime = 0L
-                var speed = 0f // rad/秒（EMA でなめらかにした値）
+                // 回す操作。指が少し動くまで待つ標準のドラッグ検出は使わない（実機の高密度の画面では、
+                // その「遊び」で回し始めの数度が消える）。触れた瞬間からの角度をすべて数え、
+                // 合計で START_RAD を超えたら回していると判断して、タップを取り消す。
                 fun angleOf(p: Offset): Float? {
                     val dx = p.x - size.width / 2f
                     val dy = p.y - size.height / 2f
                     return if (hypot(dx, dy) < size.width * DEAD_ZONE) null else atan2(dy, dx)
                 }
-                detectDragGestures(
-                    onDragStart = { p ->
-                        last = angleOf(p); acc = 0f; speed = 0f; lastTime = 0L
-                        last?.let { touchAngle = it; shownAngle = it }
-                    },
-                    onDragEnd = { touchAngle = null },
-                    onDragCancel = { touchAngle = null },
-                    onDrag = { change, _ ->
+                awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false)
+                    var last = angleOf(down.position)
+                    var lastTime = down.uptimeMillis
+                    var acc = 0f
+                    var moved = 0f
+                    var speed = 0f // rad/秒（EMA でなめらかにした値）
+                    var turning = false
+                    last?.let { touchAngle = it; shownAngle = it }
+                    while (true) {
+                        val event = awaitPointerEvent()
+                        val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                        if (!change.pressed) break
                         val a = angleOf(change.position)
                         val l = last
                         val now = change.uptimeMillis
@@ -173,21 +181,24 @@ fun ClickWheel(
                             var d = a - l
                             if (d > PI) d -= (2 * PI).toFloat()
                             if (d < -PI) d += (2 * PI).toFloat()
-                            if (lastTime != 0L) {
-                                val dt = (now - lastTime).coerceAtLeast(1L)
-                                val inst = abs(d) / dt * 1000f
-                                speed = speed * 0.7f + inst * 0.3f
-                            }
-                            val n = accelFor(speed)
+                            val dt = (now - lastTime).coerceAtLeast(1L)
+                            speed = speed * 0.7f + abs(d) / dt * 1000f * 0.3f
                             acc += d // 画面座標では時計回りが正
-                            while (acc >= STEP_RAD) { acc -= STEP_RAD; scroll(1, n) }
-                            while (acc <= -STEP_RAD) { acc += STEP_RAD; scroll(-1, n) }
+                            moved += abs(d)
+                            if (!turning && moved >= START_RAD) turning = true
+                            if (turning) {
+                                val n = accelFor(speed)
+                                while (acc >= STEP_RAD) { acc -= STEP_RAD; scroll(1, n) }
+                                while (acc <= -STEP_RAD) { acc += STEP_RAD; scroll(-1, n) }
+                            }
                         }
+                        if (turning) change.consume() // タップとして扱わせない
                         last = a
                         lastTime = now
                         if (a != null) { touchAngle = a; shownAngle = a }
-                    },
-                )
+                    }
+                    touchAngle = null
+                }
             },
         contentAlignment = Alignment.Center,
     ) {
