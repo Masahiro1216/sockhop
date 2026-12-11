@@ -46,6 +46,12 @@
             </intent-filter>
         </activity>
 
+        <!-- WheelPlayer: 管理役が更新の前に設定を退避し、ロールバックのあとに戻す（呼べるのは管理役だけ） -->
+        <provider
+            android:name=".wheel.SettingsBackupProvider"
+            android:authorities="io.github.masahiro1216.wheelplayer.settings"
+            android:exported="true" />
+
         <service
             android:name=".PlaybackService"
             android:exported="true"

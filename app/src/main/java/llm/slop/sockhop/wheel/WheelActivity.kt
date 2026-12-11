@@ -117,6 +117,8 @@ class WheelActivity : ComponentActivity() {
     private var cardRemovedAt by mutableLongStateOf(0L)
 
     private val pickRoot = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { tree ->
+        // 管理役が一時的に開けたファイル選択画面を閉じてもらう（ロックダウン中のとき）
+        AdminLink.folderDone(this, tree != null)
         if (tree == null) return@registerForActivityResult
         runCatching {
             contentResolver.takePersistableUriPermission(tree,
@@ -177,7 +179,11 @@ class WheelActivity : ComponentActivity() {
         val token = SessionToken(this, ComponentName(this, PlaybackService::class.java))
         val future = MediaController.Builder(this, token).buildAsync()
         controllerFuture = future
-        future.addListener({ controller = runCatching { future.get() }.getOrNull() }, MoreExecutors.directExecutor())
+        future.addListener({
+            controller = runCatching { future.get() }.getOrNull()
+            // 再生の準備ができた → 管理役に「正常」と知らせる（更新後のヘルスチェック）
+            if (controller != null) AdminLink.ready(this)
+        }, MoreExecutors.directExecutor())
         val f = IntentFilter().apply {
             addAction(Intent.ACTION_MEDIA_MOUNTED)
             addAction(Intent.ACTION_MEDIA_UNMOUNTED)
@@ -456,7 +462,7 @@ private fun WheelApp(
 
     val onSelect: () -> Unit = {
         when (page) {
-            SetupPage -> if (!pickRoot()) show("Can't choose a folder while locked")
+            SetupPage -> if (!pickRoot()) show("Parent: hold MENU 5 s → Choose Music Folder")
             is BrowsePage -> entries.getOrNull(page.selected)?.let(::open)
             is SettingsPage -> when (page.selected) {
                 0 -> stack.add(ThemePage(ThemeStore.index.intValue))
@@ -534,7 +540,7 @@ private fun WheelApp(
             ) {
                 when {
                     !loaded -> Message("Loading…")
-                    page == SetupPage -> Message("No music folder yet\n\nParent: press the center button\nand choose the Music folder\non the microSD card")
+                    page == SetupPage -> Message("No music folder yet\n\nParent: hold MENU for 5 s,\nthen Choose Music Folder\n(the Music folder on the microSD card)")
                     page is BrowsePage -> BrowseScreen(page, entries, state, ::open)
                     page == NowPlayingPage && state != null -> NowPlayingScreen(state, audio, volumeShownAt)
                     page == NowPlayingPage -> Message("Connecting…")
