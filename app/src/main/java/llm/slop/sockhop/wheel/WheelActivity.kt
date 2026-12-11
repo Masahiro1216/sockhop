@@ -150,6 +150,9 @@ class WheelActivity : ComponentActivity() {
         FeedbackSettings.load(this)
         EqState.load(this)
         EqState.apply(SettingsStore.get(this), EqPresets[EqState.index.intValue])
+        // 起動したときと出力先が変わったときに、大きすぎる音量を下げる（SafeVolume）
+        if (savedInstanceState == null) SafeVolume.clamp(this)
+        volumeWatch = SafeVolume.watch(this)
         setContent { WithAppFont {
             WheelApp(
                 controller = controller,
@@ -160,6 +163,13 @@ class WheelActivity : ComponentActivity() {
             )
         } }
         handlePickFolder(intent)
+    }
+
+    private var volumeWatch: android.media.AudioDeviceCallback? = null
+
+    override fun onDestroy() {
+        volumeWatch?.let { SafeVolume.unwatch(this, it) }
+        super.onDestroy()
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -503,6 +513,18 @@ private fun WheelApp(
         }
     }
 
+    /** 画面の行をタップ: その行に選択を移して（テーマと EQ はその場で切り替え）、真ん中を押したのと同じにする */
+    val onTapRow: (Int) -> Unit = { i ->
+        when (page) {
+            is SettingsPage -> page.selected = i
+            is ThemePage -> { page.selected = i; ThemeStore.index.intValue = i }
+            is EqPage -> { page.selected = i; EqState.select(context, i) }
+            else -> Unit
+        }
+        feedback.tap()
+        onSelect()
+    }
+
     val onMenu: () -> Unit = {
         when (val top = stack.lastOrNull()) {
             is ThemePage -> ThemeStore.index.intValue = top.original // 決定せずに戻ったら元のテーマ
@@ -560,12 +582,12 @@ private fun WheelApp(
                 when {
                     !loaded -> Message("Loading…")
                     page == SetupPage -> Message("No music folder yet\n\nParent: hold MENU for 5 s,\nthen Choose Music Folder\n(the Music folder on the microSD card)")
-                    page is BrowsePage -> BrowseScreen(page, entries, state, ::open)
+                    page is BrowsePage -> BrowseScreen(page, entries, state) { feedback.tap(); open(it) }
                     page == NowPlayingPage && state != null -> NowPlayingScreen(state, audio, volumeShownAt)
                     page == NowPlayingPage -> Message("Connecting…")
-                    page is SettingsPage -> SettingsScreen(page)
-                    page is ThemePage -> ThemeScreen(page)
-                    page is EqPage -> EqScreen(page)
+                    page is SettingsPage -> SettingsScreen(page, onTapRow)
+                    page is ThemePage -> ThemeScreen(page, onTapRow)
+                    page is EqPage -> EqScreen(page, onTapRow)
                 }
                 if (notice.isNotEmpty()) {
                     Box(
@@ -590,6 +612,7 @@ private fun WheelApp(
                 modifier = Modifier.width(wheelSize),
                 onCenterDown = { feedback.centerDown() },
                 onCenterUp = { feedback.centerUp() },
+                onButtonDown = { feedback.buttonDown() },
             )
         }
     }
@@ -746,7 +769,7 @@ private fun NowPlayingScreen(state: PlayerState, audio: AudioManager, volumeShow
 }
 
 @Composable
-private fun SettingsScreen(page: SettingsPage) {
+private fun SettingsScreen(page: SettingsPage, onTap: (Int) -> Unit) {
     val onOff = { b: Boolean -> if (b) "On" else "Off" }
     val rows = listOf(
         "Theme" to "›",
@@ -756,12 +779,12 @@ private fun SettingsScreen(page: SettingsPage) {
     )
     Column(Modifier.fillMaxSize()) {
         TitleBar("Settings", "", false)
-        rows.forEachIndexed { i, (label, value) -> ListRow(label, value, i == page.selected) }
+        rows.forEachIndexed { i, (label, value) -> ListRow(label, value, i == page.selected) { onTap(i) } }
     }
 }
 
 @Composable
-private fun ThemeScreen(page: ThemePage) {
+private fun ThemeScreen(page: ThemePage, onTap: (Int) -> Unit) {
     val theme = ThemeStore.current
     Column(Modifier.fillMaxSize()) {
         TitleBar("Theme", "${page.selected + 1} / ${Themes.size}", false)
@@ -771,6 +794,7 @@ private fun ThemeScreen(page: ThemePage) {
             Row(
                 Modifier.fillMaxWidth().height(48.dp)
                     .background(if (selected) theme.accent else theme.screen)
+                    .clickable { onTap(i) }
                     .padding(horizontal = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -785,12 +809,12 @@ private fun ThemeScreen(page: ThemePage) {
             Box(Modifier.fillMaxWidth().height(1.dp).background(theme.divider))
         }
         Spacer(Modifier.height(8.dp))
-        Text("Center: choose   MENU: cancel", Modifier.padding(horizontal = 14.dp), fontSize = 14.sp, color = theme.subText)
+        Text("Center or tap: choose   MENU: cancel", Modifier.padding(horizontal = 14.dp), fontSize = 14.sp, color = theme.subText)
     }
 }
 
 @Composable
-private fun EqScreen(page: EqPage) {
+private fun EqScreen(page: EqPage, onTap: (Int) -> Unit) {
     val theme = ThemeStore.current
     val preset = EqPresets[page.selected]
     Column(Modifier.fillMaxSize()) {
@@ -826,7 +850,7 @@ private fun EqScreen(page: EqPage) {
         val listState = remember { LazyListState(page.selected) }
         FollowSelection(listState, page.selected)
         LazyColumn(Modifier.fillMaxSize(), state = listState) {
-            itemsIndexed(EqPresets) { i, p -> ListRow(p.name, "", i == page.selected, height = 48) }
+            itemsIndexed(EqPresets) { i, p -> ListRow(p.name, "", i == page.selected, height = 48) { onTap(i) } }
         }
     }
 }

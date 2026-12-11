@@ -92,6 +92,7 @@ fun ClickWheel(
     modifier: Modifier = Modifier,
     onCenterDown: () -> Unit = {},
     onCenterUp: () -> Unit = {},
+    onButtonDown: () -> Unit = {},
 ) {
     val scroll by rememberUpdatedState(onScroll)
     val select by rememberUpdatedState(onSelect)
@@ -102,6 +103,7 @@ fun ClickWheel(
     val playPause by rememberUpdatedState(onPlayPause)
     val centerDown by rememberUpdatedState(onCenterDown)
     val centerUp by rememberUpdatedState(onCenterUp)
+    val buttonDown by rememberUpdatedState(onButtonDown)
     val theme = ThemeStore.current
 
     // 指の位置の目印（離すと 350ms で消える）
@@ -152,6 +154,9 @@ fun ClickWheel(
                     },
                     onTap = { p ->
                         if (held) return@detectTapGestures
+                        // MENU・前・次・再生の手ごたえ。押した瞬間ではなく、回さずに離したとき
+                        // （輪に触れた瞬間に鳴らすと、回し始めのたびに鳴ってしまう）
+                        if (zone(p) != 0) buttonDown()
                         when (zone(p)) {
                             0 -> select()
                             1 -> menu()
