@@ -100,6 +100,8 @@ import llm.slop.sockhop.ui.db.TagDb
 /** 管理役アプリの PIN 画面（MENU を5秒長押しで開く） */
 private const val ADMIN_PACKAGE = "io.github.masahiro1216.wheeladmin"
 private const val ADMIN_PIN_ACTIVITY = "$ADMIN_PACKAGE.PinActivity"
+/** 管理役から「音楽フォルダを選び直す」ときのアクション */
+const val ACTION_PICK_FOLDER = "io.github.masahiro1216.wheelplayer.action.PICK_FOLDER"
 
 /**
  * iPod 風の画面。プレーヤーの入口。
@@ -155,6 +157,19 @@ class WheelActivity : ComponentActivity() {
                 openAdmin = ::openAdmin,
             )
         }
+        handlePickFolder(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handlePickFolder(intent)
+    }
+
+    /** 管理役のメニュー「音楽フォルダを選び直す」から来たら、フォルダ選びの画面を開く */
+    private fun handlePickFolder(i: Intent?) {
+        if (i?.action != ACTION_PICK_FOLDER) return
+        setIntent(Intent(this, WheelActivity::class.java)) // 画面を回しても開き直さない
+        runCatching { pickRoot.launch(MusicTree.root(this)) }
     }
 
     override fun onStart() {
@@ -483,7 +498,13 @@ private fun WheelApp(
         }
     }
 
-    BackHandler(enabled = stack.size > 1) { onMenu() }
+    // 入口で戻るを押しても、ロックダウン中はプレーヤーを閉じない（閉じると管理役の HOME が数えてしまう）
+    BackHandler {
+        when {
+            stack.size > 1 -> onMenu()
+            !inLockTask(context) -> (context as? android.app.Activity)?.moveTaskToBack(true)
+        }
+    }
 
     // 本体の色が暗いテーマでは、上端の時計や電池のアイコンを白くする
     val bodyIsLight = theme.body.luminance() > 0.5f
@@ -781,3 +802,8 @@ private fun EqScreen(page: EqPage) {
         }
     }
 }
+
+/** ロックダウン（管理役のロックタスク）中か */
+private fun inLockTask(c: Context): Boolean =
+    c.getSystemService(android.app.ActivityManager::class.java).lockTaskModeState !=
+        android.app.ActivityManager.LOCK_TASK_MODE_NONE
