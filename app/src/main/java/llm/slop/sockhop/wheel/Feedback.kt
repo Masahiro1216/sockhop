@@ -62,5 +62,24 @@ class Feedback(context: Context) {
         }
     }
 
+    /**
+     * 真ん中のボタン。本物のスイッチのように、押した瞬間に強めの「カチッ」（低めの音と長めの振動）、
+     * 離したときに軽い「カチ」を返す
+     */
+    fun centerDown() = click(volume = 0.6f, rate = 0.75f, ms = 22L, amp = 255, predefined = VibrationEffect.EFFECT_HEAVY_CLICK)
+    fun centerUp() = click(volume = 0.25f, rate = 1.1f, ms = 8L, amp = 120, predefined = VibrationEffect.EFFECT_TICK)
+
+    private fun click(volume: Float, rate: Float, ms: Long, amp: Int, predefined: Int) {
+        if (FeedbackSettings.sound.value) pool.play(clickId, volume, volume, 2, 0, rate)
+        if (FeedbackSettings.vibration.value && vibrator.hasVibrator()) {
+            val effect = when {
+                vibrator.hasAmplitudeControl() -> VibrationEffect.createOneShot(ms, amp)
+                android.os.Build.VERSION.SDK_INT >= 29 -> VibrationEffect.createPredefined(predefined)
+                else -> VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE)
+            }
+            vibrator.vibrate(effect)
+        }
+    }
+
     fun release() = pool.release()
 }

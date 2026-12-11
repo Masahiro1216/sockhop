@@ -588,6 +588,8 @@ private fun WheelApp(
                 onNext = { controller?.seekToNext() },
                 onPlayPause = onPlayPause,
                 modifier = Modifier.width(wheelSize),
+                onCenterDown = { feedback.centerDown() },
+                onCenterUp = { feedback.centerUp() },
             )
         }
     }
