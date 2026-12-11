@@ -148,7 +148,7 @@ class WheelActivity : ComponentActivity() {
         FeedbackSettings.load(this)
         EqState.load(this)
         EqState.apply(SettingsStore.get(this), EqPresets[EqState.index.intValue])
-        setContent {
+        setContent { WithAppFont {
             WheelApp(
                 controller = controller,
                 treeChangedAt = treeChangedAt,
@@ -156,7 +156,7 @@ class WheelActivity : ComponentActivity() {
                 pickRoot = { runCatching { pickRoot.launch(null) }.isSuccess },
                 openAdmin = ::openAdmin,
             )
-        }
+        } }
         handlePickFolder(intent)
     }
 
