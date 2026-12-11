@@ -1,5 +1,5 @@
 /*
- * SlopBox: apply Rockbox settings to the DSP the way Rockbox does.
+ * Sockhop: apply Rockbox settings to the DSP the way Rockbox does.
  *
  * Values are Rockbox's own (the numbers stored in global_settings and
  * written to .cfg files). They are queued from any thread and applied on the

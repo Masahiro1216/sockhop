@@ -1,11 +1,11 @@
 # 3. The interface
 
 Rockbox players are driven with buttons: up, down, select, back, menu.
-SlopBox keeps Rockbox's screens and menus but drives them by touch.
+Sockhop keeps Rockbox's screens and menus but drives them by touch.
 
 ## Touch basics
 
-| Rockbox does this with a button | In SlopBox |
+| Rockbox does this with a button | In Sockhop |
 |---|---|
 | Move the cursor and select | Tap the line |
 | Open the context menu (*Context* button) | Hold the line |
@@ -16,12 +16,12 @@ SlopBox keeps Rockbox's screens and menus but drives them by touch.
 
 The line you last chose stays highlighted with the gold bar (the *line
 selector*). When *Haptic Feedback* is on (*Settings › Theme Settings ›
-SlopBox*), the phone gives a short buzz on long-presses, gestures and each
+Sockhop*), the phone gives a short buzz on long-presses, gestures and each
 step of a held button.
 
 ## The main menu
 
-SlopBox opens on Rockbox's main menu:
+Sockhop opens on Rockbox's main menu:
 
 - **Recent Bookmarks**: shown only when there are some (see
   [Bookmarks](05-playlists-and-bookmarks.md#bookmarks)).
@@ -32,8 +32,8 @@ SlopBox opens on Rockbox's main menu:
 - **Settings**: Rockbox's settings menu (see [Settings](07-settings.md)).
 - **Playlists**: the Playlist Catalogue.
 - **Plugins** (see [Plugins](08-plugins.md)).
-- **System**: SlopBox Info (version, music folder, storage and battery),
-  Credits, Running Time, Legal Notices and About SlopBox.
+- **System**: Sockhop Info (version, music folder, storage and battery),
+  Credits, Running Time, Legal Notices and About Sockhop.
 - **Shortcuts** (see [Shortcuts](#shortcuts)).
 
 The order of these, and which are shown, can be changed in *Settings › Main
@@ -52,7 +52,7 @@ Every menu and browser is a list.
   right or turns it off; *Scroll Bar Width* sets how thick it is.
 - **Icons.** *Theme Settings › Show Icons* turns the icons in front of each
   line on and off.
-- **Dimmed lines** in the Settings menu are settings SlopBox doesn't act on
+- **Dimmed lines** in the Settings menu are settings Sockhop doesn't act on
   yet. You can still change them and they're saved.
 
 ## The mini-player
@@ -72,7 +72,7 @@ Screen, the album art viewer and the LRC Player.
 ## The title bar
 
 Each screen has a title bar with ‹ (back), the title, and sometimes buttons
-on the right. *Theme Settings › SlopBox › Navigation at Bottom* moves it to
+on the right. *Theme Settings › Sockhop › Navigation at Bottom* moves it to
 the bottom of the screen, just above the mini-player, so it can be reached
 with one thumb.
 
@@ -106,7 +106,7 @@ What happens when you tap other files:
   back up to it.
 - **Off**: just "Files".
 
-**The menu button** in the title bar is SlopBox's own folder menu: Playing
+**The menu button** in the title bar is Sockhop's own folder menu: Playing
 Next on the whole folder, Paste, Create Directory, and Change Music Folder.
 
 The other *File View* settings work as in Rockbox: sorting (case, folders,

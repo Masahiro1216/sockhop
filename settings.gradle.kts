@@ -13,5 +13,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "slopbox"
+rootProject.name = "sockhop"
 include(":app")

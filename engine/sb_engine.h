@@ -1,5 +1,5 @@
 /*
- * SlopBox playback engine: runs Rockbox codecs and the Rockbox DSP chain.
+ * Sockhop playback engine: runs Rockbox codecs and the Rockbox DSP chain.
  *
  * SPDX-License-Identifier: GPL-2.0-or-later
  */

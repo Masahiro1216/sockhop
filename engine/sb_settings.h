@@ -1,5 +1,5 @@
 /*
- * SlopBox: Rockbox settings that reach the DSP. Values are Rockbox's own,
+ * Sockhop: Rockbox settings that reach the DSP. Values are Rockbox's own,
  * as stored in global_settings and .cfg files.
  *
  * SPDX-License-Identifier: GPL-2.0-or-later

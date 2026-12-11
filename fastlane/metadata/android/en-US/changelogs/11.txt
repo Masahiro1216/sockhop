@@ -1,0 +1,1 @@
+SlopBox is now Sockhop. The app ID changed to llm.slop.sockhop, so it installs as a new app beside SlopBox. To bring your settings across, use Settings › Manage Settings › Save .cfg File in SlopBox, then Browse .cfg Files in Sockhop. Old SlopBox .cfg files still load.
