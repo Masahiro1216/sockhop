@@ -40,51 +40,62 @@ class Feedback(context: Context) {
         else @Suppress("DEPRECATION") context.getSystemService(Vibrator::class.java)
     private var lastAt = 0L
 
-    /** 強さの調整はここ（振動の長さ ms と強さ 1〜255、音量 0〜1） */
-    private val vibMs = 12L
-    private val vibAmp = 180
+    /**
+     * 振動は iPhone のように「短く1発」。
+     * nubia S2 の振動モーターは強さを変えられず（hasAmplitudeControl = false）、用意された振動
+     * （TICK・CLICK・HEAVY_CLICK）はどれも 33〜60ms と長く、ブルッとした感じになる（実機の記録で確認）。
+     * そこで用意された振動は使わず、長さだけで差をつけたごく短いパルスにする。
+     * 部品ごとの「カチッ」（PRIMITIVE_CLICK など）が使える端末ではそちらを使う。
+     * 長さの調整はここ（ms）
+     */
+    private val tickMs = 7L
+    private val tapMs = 9L
+    private val buttonMs = 9L
+    private val centerMs = 12L
     private val clickVolume = 0.35f
+
+    private val primitives = android.os.Build.VERSION.SDK_INT >= 30 && vibrator.areAllPrimitivesSupported(
+        VibrationEffect.Composition.PRIMITIVE_CLICK, VibrationEffect.Composition.PRIMITIVE_TICK)
+
+    /** 短い1発。scale は部品の振動を使うときの強さ（0〜1） */
+    private fun pulse(ms: Long, amp: Int, primitive: Int, scale: Float) {
+        if (!FeedbackSettings.vibration.value || !vibrator.hasVibrator()) return
+        val effect = when {
+            primitives && android.os.Build.VERSION.SDK_INT >= 30 ->
+                VibrationEffect.startComposition().addPrimitive(primitive, scale).compose()
+            vibrator.hasAmplitudeControl() -> VibrationEffect.createOneShot(ms, amp)
+            else -> VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE)
+        }
+        vibrator.vibrate(effect)
+    }
 
     fun tick() {
         val now = SystemClock.uptimeMillis()
         if (now - lastAt < 12) return // 速く回しすぎたときに音が詰まらないように
         lastAt = now
-        if (FeedbackSettings.sound.value) {
-            pool.play(clickId, clickVolume, clickVolume, 1, 0, 1f)
-        }
-        if (FeedbackSettings.vibration.value && vibrator.hasVibrator()) {
-            val effect = when {
-                vibrator.hasAmplitudeControl() -> VibrationEffect.createOneShot(vibMs, vibAmp)
-                android.os.Build.VERSION.SDK_INT >= 29 -> VibrationEffect.createPredefined(VibrationEffect.EFFECT_TICK)
-                else -> VibrationEffect.createOneShot(vibMs, VibrationEffect.DEFAULT_AMPLITUDE)
-            }
-            vibrator.vibrate(effect)
-        }
+        if (FeedbackSettings.sound.value) pool.play(clickId, clickVolume, clickVolume, 1, 0, 1f)
+        pulse(tickMs, 120, VibrationEffect.Composition.PRIMITIVE_TICK, 0.6f)
     }
 
-    /**
-     * 真ん中のボタン。本物のスイッチのように、押した瞬間に強めの「カチッ」（低めの音と長めの振動）、
-     * 離したときに軽い「カチ」を返す
-     */
-    fun centerDown() = click(volume = 0.6f, rate = 0.75f, ms = 22L, amp = 255, predefined = VibrationEffect.EFFECT_HEAVY_CLICK)
-    fun centerUp() = click(volume = 0.25f, rate = 1.1f, ms = 8L, amp = 120, predefined = VibrationEffect.EFFECT_TICK)
+    /** 真ん中のボタン。押した瞬間に低めの音としっかりめの1発、離したときは音だけ（振動は1回にする） */
+    fun centerDown() {
+        if (FeedbackSettings.sound.value) pool.play(clickId, 0.6f, 0.6f, 2, 0, 0.75f)
+        pulse(centerMs, 255, VibrationEffect.Composition.PRIMITIVE_CLICK, 1f)
+    }
+    fun centerUp() {
+        if (FeedbackSettings.sound.value) pool.play(clickId, 0.25f, 0.25f, 2, 0, 1.1f)
+    }
 
-    /** MENU・前・次・再生のボタン。押した瞬間に1回、真ん中よりは軽い「カチッ」 */
-    fun buttonDown() = click(volume = 0.45f, rate = 0.9f, ms = 16L, amp = 220, predefined = VibrationEffect.EFFECT_CLICK)
+    /** MENU・前・次・再生のボタン */
+    fun buttonDown() {
+        if (FeedbackSettings.sound.value) pool.play(clickId, 0.45f, 0.45f, 2, 0, 0.9f)
+        pulse(buttonMs, 200, VibrationEffect.Composition.PRIMITIVE_CLICK, 0.7f)
+    }
 
     /** 画面の行をタップしたとき */
-    fun tap() = click(volume = 0.35f, rate = 1f, ms = 12L, amp = 180, predefined = VibrationEffect.EFFECT_TICK)
-
-    private fun click(volume: Float, rate: Float, ms: Long, amp: Int, predefined: Int) {
-        if (FeedbackSettings.sound.value) pool.play(clickId, volume, volume, 2, 0, rate)
-        if (FeedbackSettings.vibration.value && vibrator.hasVibrator()) {
-            val effect = when {
-                vibrator.hasAmplitudeControl() -> VibrationEffect.createOneShot(ms, amp)
-                android.os.Build.VERSION.SDK_INT >= 29 -> VibrationEffect.createPredefined(predefined)
-                else -> VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE)
-            }
-            vibrator.vibrate(effect)
-        }
+    fun tap() {
+        if (FeedbackSettings.sound.value) pool.play(clickId, 0.35f, 0.35f, 2, 0, 1f)
+        pulse(tapMs, 160, VibrationEffect.Composition.PRIMITIVE_TICK, 0.7f)
     }
 
     fun release() = pool.release()
