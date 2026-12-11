@@ -33,7 +33,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "llm.slop.sockhop"
+        applicationId = "io.github.masahiro1216.wheelplayer"
         // 28: AAudio with usage/content type (Android 9).
         minSdk = 28
         targetSdk = 36
