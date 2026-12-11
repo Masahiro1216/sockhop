@@ -43,6 +43,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -188,14 +193,21 @@ class WheelActivity : ComponentActivity() {
     // ロックタスクでもホームと履歴は消えるが、戻るは残るため。下端から上にスワイプすると数秒だけ出る（Android の仕様）。
     // ロックタスクに入るのは起動の少しあとなので、前に出るたびに確かめ直す
     private fun applySystemBars() {
+        val locked = inLockTask(this)
+        LockTaskState.locked.value = locked
         WindowCompat.getInsetsController(window, window.decorView).run {
-            if (inLockTask(this@WheelActivity)) {
+            if (locked) {
                 systemBarsBehavior = androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
                 hide(androidx.core.view.WindowInsetsCompat.Type.navigationBars())
             } else {
                 show(androidx.core.view.WindowInsetsCompat.Type.navigationBars())
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        applySystemBars() // 画面を戻したら、フォーカスが来るのを待たずにすぐ隠す
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -564,7 +576,12 @@ private fun WheelApp(
     }
 
     BoxWithConstraints(
-        Modifier.fillMaxSize().background(theme.body).safeDrawingPadding()
+        Modifier.fillMaxSize().background(theme.body)
+            // ロックダウン中は下のバーを隠しているので、その分の余白を取らない。
+            // 取ると、電源ボタンで画面を戻したときにバーが一瞬出て、画面が縮んで広がる（実機で確認）。
+            // 一瞬出たバーは、ホイールの下端に重なるだけ
+            .then(if (LockTaskState.locked.value) Modifier.windowInsetsPadding(WindowInsets.statusBars.union(WindowInsets.displayCutout))
+                  else Modifier.safeDrawingPadding())
             .padding(horizontal = 20.dp, vertical = 24.dp)
     ) {
         // ホイールの直径: 画面幅の78%。正方形に近い画面では高さの40%で抑える
@@ -853,6 +870,11 @@ private fun EqScreen(page: EqPage, onTap: (Int) -> Unit) {
             itemsIndexed(EqPresets) { i, p -> ListRow(p.name, "", i == page.selected, height = 48) { onTap(i) } }
         }
     }
+}
+
+/** ロックダウン中か（画面の余白の取り方を切り替えるため、Compose から見える形で持つ） */
+object LockTaskState {
+    val locked = androidx.compose.runtime.mutableStateOf(false)
 }
 
 /** ロックダウン（管理役のロックタスク）中か */
