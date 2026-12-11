@@ -15,7 +15,7 @@
 > | M2 iPod 風の画面 | `app/src/main/java/llm/slop/sockhop/wheel/` に実装。エミュレータと実機（nubia S2、Android 15、1.0.1_U）で確認済み。回し心地・振動・音は Masahiro が触って調整する |
 >
 > | M3 ロックダウン | 管理役は [wheelplayer-admin](https://github.com/Masahiro1216/wheelplayer-admin)。エミュレータと実機（nubia S2、debug ビルドの管理役）で確認済み。プレーヤー側は、ロックタスクへの参加（`lockTaskMode="if_whitelisted"`）、ロックダウン中は入口で「戻る」を無視、管理メニューからの「音楽フォルダを選び直す」を受ける |
-> | M4 更新とロールバック | 中身は管理役（README の「M4」）。プレーヤー側は `wheel/AdminLink.kt`: MediaController がつながったら管理役に `PLAYER_READY` を送る（ヘルスチェック）、管理役だけが呼べる `SettingsBackupProvider`（wheel の設定と `config.cfg` を JSON で出し入れ）、フォルダを選び終わったら `FOLDER_DONE` を送る。試験用に `-PwheelVersionCode=N`（版を上げる）と `-PwheelNoReady`（PLAYER_READY を送らない版）。エミュレータで一通り、実機で更新まで確認済み |
+> | M4 更新とロールバック | 中身は管理役（README の「M4」）。プレーヤー側は `wheel/AdminLink.kt`: MediaController がつながったら管理役に `PLAYER_READY` を送る（ヘルスチェック）、管理役だけが呼べる `SettingsBackupProvider`（wheel の設定と `config.cfg` を JSON で出し入れ）、フォルダを選び終わったら `FOLDER_DONE` を送る。試験用に `-PwheelVersionCode=N`（版を上げる）と `-PwheelNoReady`（PLAYER_READY を送らない版）。エミュレータで一通り、実機で更新まで確認済み。ロックダウン中（ロックタスク）は画面下のナビゲーションバー（戻るボタン）を隠す（下端からスワイプすると数秒だけ出る。実機で確認、2026-12-12） |
 >
 > **M2 の中身**（入口は `wheel/WheelActivity`。Sockhop の画面 `MainActivity` は残し、ランチャーからは外した）
 > - 再生は Sockhop の `PlaybackService`、フォルダの読み込みは `MusicTree`（SAF）。フォルダが先、曲が後、自然順。入口の1階層だけのフォルダは飛ばす
