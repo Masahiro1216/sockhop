@@ -740,8 +740,9 @@ private fun ThemeScreen(page: ThemePage) {
         TitleBar("テーマ", "${page.selected + 1} / ${Themes.size}", false)
         Themes.forEachIndexed { i, t ->
             val selected = i == page.selected
+            // 48dp: nubia S2（1080×2400、480dpi）の画面パネルに、6行と下の説明が収まる高さ
             Row(
-                Modifier.fillMaxWidth().height(52.dp)
+                Modifier.fillMaxWidth().height(48.dp)
                     .background(if (selected) theme.accent else theme.screen)
                     .padding(horizontal = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -756,7 +757,7 @@ private fun ThemeScreen(page: ThemePage) {
             }
             Box(Modifier.fillMaxWidth().height(1.dp).background(theme.divider))
         }
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(8.dp))
         Text("真ん中で決定、MENUでやめる", Modifier.padding(horizontal = 14.dp), fontSize = 14.sp, color = theme.subText)
     }
 }
