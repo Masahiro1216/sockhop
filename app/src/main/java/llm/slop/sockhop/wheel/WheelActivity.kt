@@ -372,10 +372,10 @@ private fun WheelApp(
         loaded = true
         when {
             // カードが抜かれた・読めないときはデータベースに触らない（再生回数や評価を消さないため）
-            count == 0 -> if (wasLoaded) show("microSD に曲が見つかりません")
+            count == 0 -> if (wasLoaded) show("No songs on the microSD card")
             wasLoaded -> {
                 TagDb.scan(context, t, full = false) // Sockhop のデータベースも更新する（統計は残る）
-                show("曲を更新した（${count}曲）")
+                show("Library updated ($count ${if (count == 1) "song" else "songs"})")
             }
         }
     }
@@ -456,7 +456,7 @@ private fun WheelApp(
 
     val onSelect: () -> Unit = {
         when (page) {
-            SetupPage -> if (!pickRoot()) show("ここではフォルダを選べない（ロックダウン中）")
+            SetupPage -> if (!pickRoot()) show("Can't choose a folder while locked")
             is BrowsePage -> entries.getOrNull(page.selected)?.let(::open)
             is SettingsPage -> when (page.selected) {
                 0 -> stack.add(ThemePage(ThemeStore.index.intValue))
@@ -533,11 +533,11 @@ private fun WheelApp(
                     .padding(6.dp)
             ) {
                 when {
-                    !loaded -> Message("読み込み中…")
-                    page == SetupPage -> Message("音楽フォルダが選ばれていません\n\n親の人が、真ん中のボタンで\nmicroSD の Music フォルダを選んでください")
+                    !loaded -> Message("Loading…")
+                    page == SetupPage -> Message("No music folder yet\n\nParent: press the center button\nand choose the Music folder\non the microSD card")
                     page is BrowsePage -> BrowseScreen(page, entries, state, ::open)
                     page == NowPlayingPage && state != null -> NowPlayingScreen(state, audio, volumeShownAt)
-                    page == NowPlayingPage -> Message("接続中…")
+                    page == NowPlayingPage -> Message("Connecting…")
                     page is SettingsPage -> SettingsScreen(page)
                     page is ThemePage -> ThemeScreen(page)
                     page is EqPage -> EqScreen(page)
@@ -557,7 +557,7 @@ private fun WheelApp(
                 onMenu = onMenu,
                 onMenuHold = {
                     view.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
-                    if (!openAdmin()) show("管理アプリが入っていません")
+                    if (!openAdmin()) show("Admin app not installed")
                 },
                 onPrev = { controller?.seekToPrevious() },
                 onNext = { controller?.seekToNext() },
@@ -631,19 +631,19 @@ private fun BrowseScreen(page: BrowsePage, entries: List<Entry>, state: PlayerSt
     FollowSelection(page.listState, page.selected)
     Column(Modifier.fillMaxSize()) {
         TitleBar(
-            title = if (page.isRoot) "ミュージック" else page.listing.dir.name,
+            title = if (page.isRoot) "Music" else page.listing.dir.name,
             right = page.listing.size.toString(),
             playing = state?.isPlaying == true,
         )
         if (page.listing.size == 0 && !page.isRoot) {
-            Message("曲がありません\nmicroSD の Music フォルダに入れてください")
+            Message("No songs\n\nPut music in the Music folder\non the microSD card")
             return@Column
         }
         LazyColumn(Modifier.fillMaxSize(), state = page.listState) {
             itemsIndexed(entries) { i, entry ->
                 val label = when (entry) {
-                    SettingsEntry -> "設定"
-                    NowPlayingEntry -> "再生中"
+                    SettingsEntry -> "Settings"
+                    NowPlayingEntry -> "Now Playing"
                     is FolderEntry -> entry.doc.name
                     is TrackEntry -> entry.doc.name.substringBeforeLast('.')
                 }
@@ -674,7 +674,7 @@ private fun NowPlayingScreen(state: PlayerState, audio: AudioManager, volumeShow
         art = runCatching { TagReader.read(context, item, withArt = true).art }.getOrNull()
     }
     Column(Modifier.fillMaxSize()) {
-        TitleBar("再生中", if (state.count > 0) "${state.index + 1} / ${state.count}" else "", state.isPlaying)
+        TitleBar("Now Playing", if (state.count > 0) "${state.index + 1} / ${state.count}" else "", state.isPlaying)
         Column(
             Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -685,7 +685,7 @@ private fun NowPlayingScreen(state: PlayerState, audio: AudioManager, volumeShow
                 contentAlignment = Alignment.Center,
             ) {
                 val a = art
-                if (a != null) Image(a, "ジャケット", Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                if (a != null) Image(a, "Album art", Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                 else Text("♪", fontSize = 56.sp, color = theme.artNote)
             }
             Spacer(Modifier.height(18.dp))
@@ -707,7 +707,7 @@ private fun NowPlayingScreen(state: PlayerState, audio: AudioManager, volumeShow
             }
             Row(Modifier.fillMaxWidth().padding(top = 6.dp)) {
                 if (showVolume) {
-                    Text("音量", fontSize = 13.sp, color = theme.subText)
+                    Text("Volume", fontSize = 13.sp, color = theme.subText)
                 } else {
                     Text(fmt(state.position), fontSize = 13.sp, color = theme.subText)
                     Spacer(Modifier.weight(1f))
@@ -720,15 +720,15 @@ private fun NowPlayingScreen(state: PlayerState, audio: AudioManager, volumeShow
 
 @Composable
 private fun SettingsScreen(page: SettingsPage) {
-    val onOff = { b: Boolean -> if (b) "オン" else "オフ" }
+    val onOff = { b: Boolean -> if (b) "On" else "Off" }
     val rows = listOf(
-        "テーマ" to "›",
-        "イコライザー" to EqPresets[EqState.index.intValue].name,
-        "クリック音" to onOff(FeedbackSettings.sound.value),
-        "振動" to onOff(FeedbackSettings.vibration.value),
+        "Theme" to "›",
+        "EQ" to EqPresets[EqState.index.intValue].name,
+        "Clicker" to onOff(FeedbackSettings.sound.value),
+        "Vibration" to onOff(FeedbackSettings.vibration.value),
     )
     Column(Modifier.fillMaxSize()) {
-        TitleBar("設定", "", false)
+        TitleBar("Settings", "", false)
         rows.forEachIndexed { i, (label, value) -> ListRow(label, value, i == page.selected) }
     }
 }
@@ -737,7 +737,7 @@ private fun SettingsScreen(page: SettingsPage) {
 private fun ThemeScreen(page: ThemePage) {
     val theme = ThemeStore.current
     Column(Modifier.fillMaxSize()) {
-        TitleBar("テーマ", "${page.selected + 1} / ${Themes.size}", false)
+        TitleBar("Theme", "${page.selected + 1} / ${Themes.size}", false)
         Themes.forEachIndexed { i, t ->
             val selected = i == page.selected
             // 48dp: nubia S2（1080×2400、480dpi）の画面パネルに、6行と下の説明が収まる高さ
@@ -758,7 +758,7 @@ private fun ThemeScreen(page: ThemePage) {
             Box(Modifier.fillMaxWidth().height(1.dp).background(theme.divider))
         }
         Spacer(Modifier.height(8.dp))
-        Text("真ん中で決定、MENUでやめる", Modifier.padding(horizontal = 14.dp), fontSize = 14.sp, color = theme.subText)
+        Text("Center: choose   MENU: cancel", Modifier.padding(horizontal = 14.dp), fontSize = 14.sp, color = theme.subText)
     }
 }
 
@@ -767,7 +767,7 @@ private fun EqScreen(page: EqPage) {
     val theme = ThemeStore.current
     val preset = EqPresets[page.selected]
     Column(Modifier.fillMaxSize()) {
-        TitleBar("イコライザー", "${page.selected + 1} / ${EqPresets.size}", false)
+        TitleBar("EQ", "${page.selected + 1} / ${EqPresets.size}", false)
         // 効き方のグラフ（横: 20Hz〜20kHz、縦: ±12dB）
         val curveColor = theme.accent
         val gridColor = theme.divider
@@ -791,9 +791,9 @@ private fun EqScreen(page: EqPage) {
             drawPath(path, curveColor, style = Stroke(width = 3.dp.toPx()))
         }
         Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp)) {
-            Text("低音", fontSize = 12.sp, color = theme.subText)
+            Text("Bass", fontSize = 12.sp, color = theme.subText)
             Spacer(Modifier.weight(1f))
-            Text("高音", fontSize = 12.sp, color = theme.subText)
+            Text("Treble", fontSize = 12.sp, color = theme.subText)
         }
         Box(Modifier.fillMaxWidth().height(1.dp).background(theme.divider))
         val listState = remember { LazyListState(page.selected) }

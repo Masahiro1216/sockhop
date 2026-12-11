@@ -35,7 +35,7 @@ object WheelLibrary {
     /** 親が選んだ音楽フォルダ（SAF の木）。未選択・許可切れ・カードが抜かれた場合は null */
     fun tree(ctx: Context): Uri? = MusicTree.root(ctx)
 
-    fun rootDoc(tree: Uri) = Doc(MusicTree.rootId(tree), "ミュージック", isDir = true)
+    fun rootDoc(tree: Uri) = Doc(MusicTree.rootId(tree), "Music", isDir = true)
 
     suspend fun list(ctx: Context, tree: Uri, dir: Doc): Listing {
         val all = MusicTree.list(ctx, tree, dir.id)
@@ -51,7 +51,7 @@ object WheelLibrary {
         var l = list(ctx, tree, rootDoc(tree))
         var guard = 0
         while (l.tracks.isEmpty() && l.folders.size == 1 && guard++ < 8) l = list(ctx, tree, l.folders[0])
-        return Listing(l.dir.copy(name = "ミュージック"), l.folders, l.tracks)
+        return Listing(l.dir.copy(name = "Music"), l.folders, l.tracks)
     }
 
     /** カードの中身が変わったかを見るための指紋と曲数（フォルダの木をたどる） */
