@@ -82,7 +82,9 @@ import androidx.compose.foundation.lazy.rememberLazyListState
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-internal fun NowPlayingScreen(state: PlayerState, audio: AudioManager, volumeShownAt: Long) {
+internal fun NowPlayingScreen(state: PlayerState, audio: AudioManager, volumeShownAt: Long, onHeart: () -> Unit = {}) {
+    llm.slop.sockhop.ui.db.TagDb.statsRevision // お気に入りが変わったら描き直す
+    val fav = state.currentId?.let { Favorites.isFavorite(it) } == true
     val theme = ThemeStore.current
     val context = LocalContext.current
     // ジャケットと曲情報は Sockhop の TagReader（Rockbox のタグ読み取り、cover.jpg も探す）で読む
@@ -117,10 +119,6 @@ internal fun NowPlayingScreen(state: PlayerState, audio: AudioManager, volumeSho
                 if (lyrics != null) Text(if (lyricsOn) "LYRICS ✓" else "LYRICS", fontSize = 11.sp, fontWeight = FontWeight.Bold,
                     color = if (lyricsOn) ink else sub,
                     modifier = Modifier.clip(RoundedCornerShape(4.dp)).background(track).padding(horizontal = 6.dp, vertical = 1.dp))
-                // お気に入りの印（真ん中の長押しで付け外し）
-                llm.slop.sockhop.ui.db.TagDb.statsRevision
-                if (state.currentId?.let { Favorites.isFavorite(it) } == true)
-                    Text("♥", fontSize = 13.sp, color = Color(0xFFFF6B81), modifier = Modifier.padding(start = 8.dp))
                 Spacer(Modifier.weight(1f))
                 if (state.count > 0) Text("${state.index + 1} of ${state.count}", fontSize = 12.sp, color = sub)
             }
@@ -153,12 +151,18 @@ internal fun NowPlayingScreen(state: PlayerState, audio: AudioManager, volumeSho
                     else Text("♪", fontSize = 64.sp, color = theme.artNote)
                 }
             }
-            Text(state.title, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = ink, maxLines = 1,
-                modifier = Modifier.fillMaxWidth().basicMarquee(initialDelayMillis = 2000))
-            // アーティストとアルバム（タグがなければ行ごと出さない）
-            val byline = listOf(state.artist, state.album).filter { it.isNotBlank() }.joinToString(" — ")
-            if (byline.isNotEmpty()) Text(byline, fontSize = 15.sp, color = sub, maxLines = 1,
-                overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth())
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(state.title, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = ink, maxLines = 1,
+                        modifier = Modifier.fillMaxWidth().basicMarquee(initialDelayMillis = 2000))
+                    // アーティストとアルバム（タグがなければ行ごと出さない）
+                    val byline = listOf(state.artist, state.album).filter { it.isNotBlank() }.joinToString(" — ")
+                    if (byline.isNotEmpty()) Text(byline, fontSize = 15.sp, color = sub, maxLines = 1,
+                        overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth())
+                }
+                // お気に入りのハート（タップか、真ん中の長押しで付け外し）
+                Heart(fav, ink, sub, onHeart)
+            }
             }
             Spacer(Modifier.height(14.dp))
 
@@ -278,3 +282,39 @@ private fun darken(c: Color, amount: Float = 0.3f): Color {
     while (x.luminance() > 0.18f) x = lerp(x, Color.Black, 0.15f)
     return x
 }
+
+/**
+ * お気に入りのハート（Apple Music のように、曲名の右）。入っていないときは線だけ、入っているとピンクで塗る。
+ * 付けたときはぽんと大きくなって戻る。
+ */
+@Composable
+private fun Heart(fav: Boolean, ink: Color, sub: Color, onClick: () -> Unit) {
+    val pop = remember { androidx.compose.animation.core.Animatable(1f) }
+    var last by remember { mutableStateOf(fav) }
+    LaunchedEffect(fav) {
+        if (fav && !last) {
+            pop.animateTo(1.35f, tween(110))
+            pop.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = 400f))
+        }
+        last = fav
+    }
+    val color by animateColorAsState(if (fav) Color(0xFFFF3B5C) else sub, tween(200), label = "heart")
+    Box(Modifier.size(48.dp).clip(androidx.compose.foundation.shape.CircleShape).clickable(onClick = onClick),
+        contentAlignment = Alignment.Center) {
+        androidx.compose.foundation.Canvas(Modifier.size(26.dp).scale(pop.value)) {
+            val w = size.width; val h = size.height
+            val path = androidx.compose.ui.graphics.Path().apply {
+                moveTo(w * 0.5f, h * 0.92f)
+                cubicTo(w * 0.1f, h * 0.62f, -w * 0.02f, h * 0.36f, w * 0.12f, h * 0.17f)
+                cubicTo(w * 0.27f, -h * 0.02f, w * 0.46f, h * 0.06f, w * 0.5f, h * 0.24f)
+                cubicTo(w * 0.54f, h * 0.06f, w * 0.73f, -h * 0.02f, w * 0.88f, h * 0.17f)
+                cubicTo(w * 1.02f, h * 0.36f, w * 0.9f, h * 0.62f, w * 0.5f, h * 0.92f)
+                close()
+            }
+            if (fav) drawPath(path, color)
+            else drawPath(path, color, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2.2.dp.toPx(),
+                join = androidx.compose.ui.graphics.StrokeJoin.Round))
+        }
+    }
+}
+
