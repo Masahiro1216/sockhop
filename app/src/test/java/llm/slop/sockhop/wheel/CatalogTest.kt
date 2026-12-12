@@ -58,4 +58,12 @@ class CatalogTest {
         assertEquals(listOf("Single", "瞬間的シックスセンス"), Catalog.recentAlbums(rows, 2).map { it.name })
         assertEquals(false, Catalog.recentAlbums(rows, 10).any { it.name == "Unknown Album" })
     }
+
+    @Test fun recentlyPlayedAndLast() {
+        fun r(name: String, album: String, played: Long) = Catalog.Row(name, name, "d", "D", "A", "", album, 0, 0, played = played)
+        val rs = listOf(r("1", "X", 5), r("2", "Y", 9), r("3", "X", 2), r("4", "Z", -1), r("5", "", 12))
+        assertEquals(listOf("Y", "X"), Catalog.recentlyPlayedAlbums(rs, 5).map { it.name }) // 曲名のないアルバムと聴いていない Z は出さない
+        assertEquals("5", Catalog.lastPlayed(rs)?.id)
+        assertEquals(null, Catalog.lastPlayed(listOf(r("4", "Z", -1))))
+    }
 }

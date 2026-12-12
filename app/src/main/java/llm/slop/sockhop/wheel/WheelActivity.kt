@@ -338,14 +338,16 @@ private fun menuLabel(e: Entry): String? = when (e) {
 private class FolderEntry(val doc: Doc) : Entry
 private class TrackEntry(val index: Int, val doc: Doc) : Entry
 
-private fun entriesFor(page: BrowsePage, hasQueue: Boolean, recent: List<Doc> = emptyList()): List<Entry> = buildList {
+private fun entriesFor(page: BrowsePage, hasQueue: Boolean, tiles: RootTiles = RootTiles()): List<Entry> = buildList {
     // トップはメニューだけ。並びは Apple Music のライブラリ（Playlists・Artists・Albums・Songs・Genres）に合わせ、
     // そのあとにカードのフォルダ（Folders）と設定
     if (page.isRoot) {
         if (hasQueue) add(NowPlayingEntry)
-        add(PlaylistsEntry); add(ArtistsEntry); add(AlbumsEntry); add(SongsEntry); add(GenresEntry); add(FoldersEntry)
+        add(PlaylistsEntry); add(ArtistsEntry); add(AlbumsEntry); add(SongsEntry); add(FoldersEntry)
         add(SettingsEntry)
-        recent.forEach { add(FolderEntry(it)) } // 下に「Recently Added」のジャケット（RootScreen）
+        // 下に「Recently Played」と「Recently Added」のジャケット（RootScreen）
+        tiles.played.forEach { add(FolderEntry(it)) }
+        tiles.added.forEach { add(FolderEntry(it)) }
         return@buildList
     }
     // プレイリスト: お気に入り・よく聴く25曲・最近入れた曲
@@ -513,13 +515,17 @@ private fun WheelApp(
             p.showsQueue = hasQueue
         }
     }
-    // トップの「Recently Added」に出すアルバム（新しく入ったものから）
-    val recentAlbums = remember(TagDb.tracks, signature, tree) {
+    // トップのジャケット（最近聴いたアルバム・最近入ったアルバム）と、下の帯に出す「最後に聴いた曲」
+    val libRows = remember(TagDb.tracks, TagDb.statsRevision, signature, tree) {
         val t = tree
-        if (t == null) emptyList() else Catalog.recentAlbums(
-            Catalog.rows(WheelLibrary.index?.takeIf { it.tree == t }?.dirs?.values?.flatten()?.map { it.id }?.toSet()), RECENT_TILES)
+        if (t == null) emptyList() else Catalog.rows(WheelLibrary.index?.takeIf { it.tree == t }?.dirs?.values?.flatten()?.map { it.id }?.toSet())
     }
-    val entries = (page as? BrowsePage)?.let { entriesFor(it, hasQueue, recentAlbums) }.orEmpty()
+    val rootTiles = remember(libRows) {
+        RootTiles(Catalog.recentlyPlayedAlbums(libRows, RECENT_TILES), Catalog.recentAlbums(libRows, RECENT_TILES))
+    }
+    val lastPlayed = remember(libRows) { Catalog.lastPlayed(libRows) }
+    val rowById = remember(libRows) { libRows.associateBy { it.id } }
+    val entries = (page as? BrowsePage)?.let { entriesFor(it, hasQueue, rootTiles) }.orEmpty()
 
     val feedback = remember { Feedback(context) }
     DisposableEffect(Unit) { onDispose { feedback.release() } }
@@ -696,6 +702,19 @@ private fun WheelApp(
         }
     }
 
+    /** 下の帯をタップ: 鳴らす曲があれば再生中の画面へ。なければ最後に聴いた曲を、そのフォルダの並びで鳴らす */
+    fun openMini(last: Catalog.Row?) {
+        val c = controller ?: return
+        if (c.mediaItemCount > 0) { stack.add(NowPlayingPage); return }
+        val t = tree ?: return
+        val row = last ?: return
+        scope.launch {
+            val l = WheelLibrary.list(context, t, Doc(row.dirId, row.dirName, isDir = true))
+            val i = l.tracks.indexOfFirst { it.id == row.id }
+            if (i >= 0) { Queue.play(c, l.items(t), i); stack.add(NowPlayingPage) }
+        }
+    }
+
     val onMenu: () -> Unit = {
         when (val top = stack.lastOrNull()) {
             is ThemePage -> ThemeStore.index.intValue = top.original // 決定せずに戻ったら元のテーマ
@@ -758,7 +777,14 @@ private fun WheelApp(
                 when {
                     !loaded -> Message("Loading…")
                     page == SetupPage -> Message("No music folder yet\n\nParent: hold MENU for 5 s,\nthen Choose Music Folder\n(the Music folder on the microSD card)")
-                    page is BrowsePage -> BrowseScreen(page, entries, state, fastAt, onHold = { e -> page.selected = entries.indexOf(e); toggleEntry(e) }) { feedback.tap(); open(it) }
+                    page is BrowsePage -> Column(Modifier.fillMaxSize()) {
+                        Box(Modifier.fillMaxWidth().weight(1f)) {
+                            BrowseScreen(page, entries, state, fastAt, rootTiles,
+                                onHold = { e -> page.selected = entries.indexOf(e); toggleEntry(e) }) { feedback.tap(); open(it) }
+                        }
+                        // 下の帯: 再生中の曲（なければ最後に聴いた曲）。タップで再生中の画面へ
+                        MiniPlayer(state, lastPlayed, state?.currentId?.let { rowById[it] }, onOpen = { feedback.tap(); openMini(lastPlayed) }, onPlayPause = onPlayPause)
+                    }
                     page == NowPlayingPage && state != null -> NowPlayingScreen(state, audio, volumeShownAt) { state.currentId?.let(::toggleFavorite) }
                     page == NowPlayingPage -> Message("Connecting…")
                     page is SettingsPage -> SettingsScreen(page, onTapRow)
@@ -876,9 +902,9 @@ private fun FollowSelection(ls: LazyListState, selected: Int) {
 }
 
 @Composable
-private fun BrowseScreen(page: BrowsePage, entries: List<Entry>, state: PlayerState?, fastAt: Long,
+private fun BrowseScreen(page: BrowsePage, entries: List<Entry>, state: PlayerState?, fastAt: Long, tiles: RootTiles,
                          onHold: (Entry) -> Unit = {}, onOpen: (Entry) -> Unit) {
-    if (page.isRoot) { RootScreen(page, entries, state, onHold, onOpen); return }
+    if (page.isRoot) { RootScreen(page, entries, state, tiles, onHold, onOpen); return }
     FollowSelection(page.listState, page.selected)
     // 速く回している間（と止めてから少し）は、選んでいる行の頭文字を大きく出す
     var showLetter by remember { mutableStateOf(false) }
@@ -952,37 +978,97 @@ private fun iconOf(e: Entry): MenuIcon? = when (e) {
  * 「Recently Added」として最近入ったアルバムのジャケットを2列で並べる。ホイールは行からジャケットへ続けて動く。
  */
 @Composable
-private fun RootScreen(page: BrowsePage, entries: List<Entry>, state: PlayerState?, onHold: (Entry) -> Unit, onOpen: (Entry) -> Unit) {
+private fun RootScreen(page: BrowsePage, entries: List<Entry>, state: PlayerState?, tiles: RootTiles,
+                       onHold: (Entry) -> Unit, onOpen: (Entry) -> Unit) {
     val theme = ThemeStore.current
-    val menuCount = entries.indexOfFirst { it is FolderEntry }.let { if (it < 0) entries.size else it }
-    val tiles = entries.drop(menuCount)
-    // 選んでいるものが入っている LazyColumn の項目（メニューは1行1項目、見出し1つ、ジャケットは2つで1項目）
-    val itemIndex = if (page.selected < menuCount) page.selected else menuCount + 1 + (page.selected - menuCount) / 2
-    FollowSelection(page.listState, itemIndex)
+    val menuCount = entries.size - tiles.played.size - tiles.added.size
+    // 項目の並び: メニュー（1行1項目）、見出し、ジャケット2つで1項目、見出し、ジャケット…
+    val sections = listOf("Recently Played" to tiles.played.size, "Recently Added" to tiles.added.size).filter { it.second > 0 }
+    fun itemOf(sel: Int): Int {
+        if (sel < menuCount) return sel
+        var item = menuCount
+        var first = menuCount
+        for ((_, n) in sections) {
+            if (sel < first + n) return item + 1 + (sel - first) / 2
+            item += 1 + (n + 1) / 2
+            first += n
+        }
+        return item
+    }
+    FollowSelection(page.listState, itemOf(page.selected))
     Column(Modifier.fillMaxSize()) {
         TitleBar("Library", "", state?.isPlaying == true)
         LazyColumn(Modifier.fillMaxSize(), state = page.listState) {
             itemsIndexed(entries.take(menuCount)) { i, e ->
                 ListRow(menuLabel(e) ?: "", "›", i == page.selected, icon = iconOf(e)) { page.selected = i; onOpen(e) }
             }
-            if (tiles.isNotEmpty()) {
+            var first = menuCount
+            for ((title, n) in sections) {
+                val start = first
                 item {
-                    Text("Recently Added", color = theme.ink, fontSize = 20.sp, fontWeight = FontWeight.Bold,
+                    Text(title, color = theme.ink, fontSize = 20.sp, fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(start = 14.dp, top = 18.dp, bottom = 8.dp))
                 }
-                items(tiles.chunked(2).size) { r ->
+                items((n + 1) / 2) { r ->
                     Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp),
                         horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         for (k in 0..1) {
-                            val idx = menuCount + r * 2 + k
-                            val e = tiles.getOrNull(r * 2 + k) as? FolderEntry
+                            val idx = start + r * 2 + k
+                            val e = if (r * 2 + k < n) entries.getOrNull(idx) as? FolderEntry else null
                             if (e == null) Spacer(Modifier.weight(1f))
                             else AlbumTile(e.doc, idx == page.selected, Modifier.weight(1f),
                                 onLongClick = { page.selected = idx; onHold(e) }) { page.selected = idx; onOpen(e) }
                         }
                     }
                 }
+                first += n
             }
+        }
+    }
+}
+
+/** トップのジャケットの並び: 最近聴いたアルバムと、最近入ったアルバム */
+private class RootTiles(val played: List<Doc> = emptyList(), val added: List<Doc> = emptyList())
+
+/**
+ * 下の帯（Apple Music の画面の下の、再生中の曲の帯）。ジャケット・曲名・アーティストと、再生／一時停止。
+ * 鳴らす曲がないときは、最後に聴いた曲を出す（タップでその続きから鳴らす）。どちらもなければ出さない。
+ */
+@Composable
+private fun MiniPlayer(state: PlayerState?, last: Catalog.Row?, current: Catalog.Row?, onOpen: () -> Unit, onPlayPause: () -> Unit) {
+    val theme = ThemeStore.current
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val queued = (state?.count ?: 0) > 0
+    // 曲名とアーティストはタグ（データベース）から。立ち上げ直したあとの再生の並びは、ファイル名しか持っていないため
+    val title = if (queued) current?.label ?: state!!.title else last?.label ?: return
+    val artist = (if (queued) current?.byline ?: state!!.artist else last!!.byline).takeIf { it != Catalog.UNKNOWN_ARTIST } ?: ""
+    val key = if (queued) state!!.currentId else last!!.id
+    var art by remember(key) { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
+    LaunchedEffect(key) {
+        val tree = WheelLibrary.tree(context) ?: return@LaunchedEffect
+        val item = if (queued) state!!.currentItem else last?.let {
+            llm.slop.sockhop.ui.MusicTree.item(tree, Doc(it.id, it.name, isDir = false), Doc(it.dirId, it.dirName, isDir = true))
+        }
+        item ?: return@LaunchedEffect
+        art = runCatching { llm.slop.sockhop.ui.TagReader.read(context, item, withArt = true).art }.getOrNull()
+    }
+    Row(Modifier.fillMaxWidth().padding(top = 4.dp).clip(RoundedCornerShape(14.dp)).background(theme.titleBar)
+        .clickable(onClick = onOpen).padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(44.dp).clip(RoundedCornerShape(6.dp)).background(theme.art), contentAlignment = Alignment.Center) {
+            val a = art
+            if (a != null) androidx.compose.foundation.Image(a, null, Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+            else Text("♪", fontSize = 18.sp, color = theme.artNote)
+        }
+        Spacer(Modifier.width(10.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, color = theme.ink, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(if (queued) artist else listOf("Last played", artist).filter { it.isNotEmpty() }.joinToString(" · "),
+                color = theme.subText, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        // 再生／一時停止（鳴らす曲がないときは ▶ で最後に聴いた曲を鳴らす）
+        Box(Modifier.size(44.dp).clip(androidx.compose.foundation.shape.CircleShape)
+            .clickable(onClick = if (queued) onPlayPause else onOpen), contentAlignment = Alignment.Center) {
+            Text(if (queued && state!!.isPlaying) "❚❚" else "▶", color = theme.ink, fontSize = 18.sp)
         }
     }
 }
