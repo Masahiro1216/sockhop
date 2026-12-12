@@ -38,6 +38,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.foundation.clickable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -132,7 +135,7 @@ internal fun NowPlayingScreen(state: PlayerState, audio: AudioManager, volumeSho
                         if (state.artist.isNotBlank()) Text(state.artist, fontSize = 13.sp, color = sub, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
-                LyricsView(lyrics!!, state.position, state.duration, ink, sub, Modifier.fillMaxWidth().weight(1f))
+                LyricsView(lyrics!!, state.position, state.duration, ink, sub, Modifier.fillMaxWidth().weight(1f), state::seekTo)
             } else {
             Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
                 Box(
@@ -188,13 +191,38 @@ internal fun currentLine(l: Lrc.Lyrics, positionMs: Long, durationMs: Long): Int
     return cur
 }
 
+/**
+ * 歌詞。今の行を上から3分の1あたりに置いて、曲に合わせて流す。
+ * 指でなぞると前後を見られる（その間は全部の行を明るくする）。最後に触ってから [BROWSE_MS] たつと今の行に戻る。
+ * 時刻つきの歌詞は、行をタップするとその時刻へ飛ぶ。ホイールはこれまでどおり音量。
+ */
 @Composable
-private fun LyricsView(l: Lrc.Lyrics, positionMs: Long, durationMs: Long, ink: Color, dim: Color, modifier: Modifier) {
+private fun LyricsView(l: Lrc.Lyrics, positionMs: Long, durationMs: Long, ink: Color, dim: Color, modifier: Modifier,
+                       onSeek: (Long) -> Unit) {
     val cur = currentLine(l, positionMs, durationMs)
     val list = rememberLazyListState()
+    // 指で動かしている間と、離してから BROWSE_MS の間は「見ている」。アプリが自分で流すとき（auto）は数えない
+    var auto by remember { mutableStateOf(false) }
+    var lastTouch by remember { mutableLongStateOf(0L) } // 0 = 見ていない、MAX = 指で動かしている
+    LaunchedEffect(list) {
+        snapshotFlow { list.isScrollInProgress }.collect { scrolling ->
+            if (scrolling && !auto) lastTouch = Long.MAX_VALUE
+            else if (!scrolling && lastTouch == Long.MAX_VALUE) lastTouch = System.currentTimeMillis()
+        }
+    }
+    LaunchedEffect(lastTouch) {
+        if (lastTouch == 0L || lastTouch == Long.MAX_VALUE) return@LaunchedEffect
+        kotlinx.coroutines.delay(BROWSE_MS)
+        lastTouch = 0L
+    }
+    val browsing = lastTouch != 0L
     BoxWithConstraints(modifier) {
         val lead = maxHeight / 3 // 今の行を上から3分の1あたりに置く
-        LaunchedEffect(l, cur) { if (cur >= 0) list.animateScrollToItem(cur) }
+        LaunchedEffect(l, cur, browsing) {
+            if (cur < 0 || browsing) return@LaunchedEffect
+            auto = true
+            try { list.animateScrollToItem(cur) } finally { auto = false }
+        }
         // 上と下の端はふわっと消す（曲名の行に歌詞が重なって見えないように）
         LazyColumn(Modifier.fillMaxSize()
             .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
@@ -202,17 +230,23 @@ private fun LyricsView(l: Lrc.Lyrics, positionMs: Long, durationMs: Long, ink: C
                 drawContent()
                 drawRect(Brush.verticalGradient(0f to Color.Transparent, 0.12f to Color.Black,
                     0.85f to Color.Black, 1f to Color.Transparent), blendMode = BlendMode.DstIn)
-            }, state = list, userScrollEnabled = false,
+            }, state = list,
             contentPadding = androidx.compose.foundation.layout.PaddingValues(top = lead, bottom = maxHeight)) {
             itemsIndexed(l.lines) { i, line ->
-                val now = i == cur
-                val color by animateColorAsState(if (now) ink else dim.copy(alpha = 0.45f), tween(300), label = "line")
-                Text(line.text.ifBlank { "♪" }, fontSize = if (now) 21.sp else 19.sp, fontWeight = FontWeight.Bold,
-                    color = color, modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp))
+                val here = i == cur
+                val color by animateColorAsState(
+                    when { here -> ink; browsing -> ink.copy(alpha = 0.75f); else -> dim.copy(alpha = 0.45f) }, tween(300), label = "line")
+                Text(line.text.ifBlank { "♪" }, fontSize = if (here) 21.sp else 19.sp, fontWeight = FontWeight.Bold,
+                    color = color, modifier = Modifier.fillMaxWidth()
+                        .then(if (l.synced) Modifier.clickable { onSeek(l.timeOf(i, durationMs)); lastTouch = 0L } else Modifier)
+                        .padding(vertical = 6.dp))
             }
         }
     }
 }
+
+/** 歌詞を指で見ていて、触るのをやめてから今の行に戻るまで */
+private const val BROWSE_MS = 4000L
 
 @Composable
 private fun Bar(fraction: Float, fill: Color, rest: Color, h: androidx.compose.ui.unit.Dp) {
