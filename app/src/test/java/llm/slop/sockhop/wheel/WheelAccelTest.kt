@@ -29,3 +29,9 @@ class WheelAccelTest {
         assertEquals(null, initialOf("  "))
     }
 }
+
+class IntroSeasonTest {
+    @Test fun winterIsDecemberAndJanuary() {
+        assertEquals(listOf(1, 12), (1..12).filter { Intro.isWinter(it) })
+    }
+}
