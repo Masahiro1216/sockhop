@@ -550,6 +550,12 @@ private fun WheelApp(
             }
             is ThemePage -> { ThemeStore.save(context); stack.removeAt(stack.lastIndex) }
             is EqPage -> { EqState.save(context); stack.removeAt(stack.lastIndex) }
+            // 再生中の画面: 真ん中で歌詞とジャケットを切り替える
+            NowPlayingPage -> when {
+                WheelLyrics.showing.value -> WheelLyrics.showing.value = false
+                WheelLyrics.current.value != null -> WheelLyrics.showing.value = true
+                else -> show("No lyrics for this song")
+            }
             else -> Unit
         }
     }
