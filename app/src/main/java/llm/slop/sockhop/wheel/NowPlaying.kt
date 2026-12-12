@@ -117,6 +117,10 @@ internal fun NowPlayingScreen(state: PlayerState, audio: AudioManager, volumeSho
                 if (lyrics != null) Text(if (lyricsOn) "LYRICS ✓" else "LYRICS", fontSize = 11.sp, fontWeight = FontWeight.Bold,
                     color = if (lyricsOn) ink else sub,
                     modifier = Modifier.clip(RoundedCornerShape(4.dp)).background(track).padding(horizontal = 6.dp, vertical = 1.dp))
+                // お気に入りの印（真ん中の長押しで付け外し）
+                llm.slop.sockhop.ui.db.TagDb.statsRevision
+                if (state.currentId?.let { Favorites.isFavorite(it) } == true)
+                    Text("♥", fontSize = 13.sp, color = Color(0xFFFF6B81), modifier = Modifier.padding(start = 8.dp))
                 Spacer(Modifier.weight(1f))
                 if (state.count > 0) Text("${state.index + 1} of ${state.count}", fontSize = 12.sp, color = sub)
             }

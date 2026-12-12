@@ -151,6 +151,7 @@ class WheelActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         SettingsStore.get(this) // Rockbox の設定を読み、エンジンに渡す
         TagDb.load(this)
+        Favorites.enableCounting(this) // 聴いた回数を数える
         ThemeStore.load(this)
         FeedbackSettings.load(this)
         EqState.load(this)
@@ -282,7 +283,10 @@ class WheelActivity : ComponentActivity() {
 
 private sealed interface Page
 
-private class BrowsePage(val listing: Listing, val isRoot: Boolean) : Page {
+/** 一覧の種類: フォルダ、お気に入り、よく聴く曲 */
+private enum class ListKind { Folder, Favorites, MostPlayed }
+
+private class BrowsePage(val listing: Listing, val isRoot: Boolean, val kind: ListKind = ListKind.Folder) : Page {
     var selected by mutableIntStateOf(0)
     /** 入口で「再生中」の行を出しているか（出し入れで選択がずれないように合わせる） */
     var showsQueue = false
@@ -310,11 +314,14 @@ private class EqPage(val original: Int) : Page {
 private sealed interface Entry
 private object NowPlayingEntry : Entry
 private object SettingsEntry : Entry
+private object FavoritesEntry : Entry
+private object MostPlayedEntry : Entry
 private class FolderEntry(val doc: Doc) : Entry
 private class TrackEntry(val index: Int, val doc: Doc) : Entry
 
 private fun entriesFor(page: BrowsePage, hasQueue: Boolean): List<Entry> = buildList {
     if (page.isRoot && hasQueue) add(NowPlayingEntry)
+    if (page.isRoot) { add(FavoritesEntry); add(MostPlayedEntry) }
     page.listing.folders.forEach { add(FolderEntry(it)) }
     page.listing.tracks.forEachIndexed { i, d -> add(TrackEntry(i, d)) }
     if (page.isRoot) add(SettingsEntry)
@@ -446,6 +453,8 @@ private fun WheelApp(
         android.util.Log.i("WheelLibrary", "scanned ${idx?.count} songs in ${idx?.dirs?.size} folders, md5 ${idx?.signature}, ${android.os.SystemClock.uptimeMillis() - started} ms")
         val sig = idx?.signature ?: ""
         val count = idx?.count ?: 0
+        // お気に入りと聴いた回数は Sockhop のデータベースに入る。まだ作られていなければ作る（裏で）
+        if (count > 0 && TagDb.loaded && TagDb.tracks.isEmpty() && TagDb.progress == null) TagDb.scan(context, t, full = true)
         val first = !loaded || tree != t || signature == null
         if (!first && sig == signature) return@LaunchedEffect
         val root = WheelLibrary.root(context, t)
@@ -488,6 +497,17 @@ private fun WheelApp(
         when (entry) {
             NowPlayingEntry -> stack.add(NowPlayingPage)
             SettingsEntry -> stack.add(SettingsPage())
+            FavoritesEntry, MostPlayedEntry -> {
+                // 今のカードにある曲だけ（ほかのカードの曲の記録は残るが、出さない）
+                val present = WheelLibrary.index?.takeIf { it.tree == t }?.dirs?.values?.flatten()?.map { it.id }?.toSet()
+                val all = Favorites.rows(present)
+                val fav = entry == FavoritesEntry
+                val rows = if (fav) Favorites.favorites(all) else Favorites.mostPlayed(all)
+                val (docs, dirs) = Favorites.docs(rows)
+                val dir = Doc(if (fav) "wheel:favorites" else "wheel:most", if (fav) "Favorites" else "Most Played", isDir = true)
+                stack.add(BrowsePage(Listing(dir, emptyList(), docs, dirs), isRoot = false,
+                    kind = if (fav) ListKind.Favorites else ListKind.MostPlayed))
+            }
             is FolderEntry -> scope.launch {
                 stack.add(BrowsePage(WheelLibrary.list(context, t, entry.doc), isRoot = false))
             }
@@ -585,6 +605,23 @@ private fun WheelApp(
         onSelect()
     }
 
+    /** 真ん中の長押し: 再生中の曲、または一覧で選んでいる曲を、お気に入りに付け外しする */
+    val onSelectHold: () -> Unit = {
+        val id = when (page) {
+            NowPlayingPage -> state?.currentId
+            is BrowsePage -> (entries.getOrNull(page.selected) as? TrackEntry)?.doc?.id
+            else -> null
+        }
+        if (id != null) {
+            view.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
+            show(when (Favorites.toggle(context, id)) {
+                true -> "♥ Added to Favorites"
+                false -> "Removed from Favorites"
+                null -> "Can't add this song yet"
+            })
+        }
+    }
+
     val onMenu: () -> Unit = {
         when (val top = stack.lastOrNull()) {
             is ThemePage -> ThemeStore.index.intValue = top.original // 決定せずに戻ったら元のテーマ
@@ -678,6 +715,7 @@ private fun WheelApp(
                 onCenterDown = { feedback.centerDown() },
                 onCenterUp = { feedback.centerUp() },
                 onButtonDown = { feedback.buttonDown() },
+                onSelectHold = onSelectHold,
             )
         }
     }
@@ -760,20 +798,34 @@ private fun BrowseScreen(page: BrowsePage, entries: List<Entry>, state: PlayerSt
             playing = state?.isPlaying == true,
         )
         if (page.listing.size == 0 && !page.isRoot) {
-            Message("No songs\n\nPut music in the Music folder\non the microSD card")
+            Message(when (page.kind) {
+                ListKind.Favorites -> "No favorites yet\n\nHold the center button\non a song to add it"
+                ListKind.MostPlayed -> "Nothing played yet"
+                ListKind.Folder -> "No songs\n\nPut music in the Music folder\non the microSD card"
+            })
             return@Column
         }
+        TagDb.statsRevision // お気に入り・回数が変わったら描き直す
         LazyColumn(Modifier.fillMaxSize(), state = page.listState) {
             itemsIndexed(entries) { i, entry ->
                 val label = when (entry) {
                     SettingsEntry -> "Settings"
+                    FavoritesEntry -> "Favorites"
+                    MostPlayedEntry -> "Most Played"
                     NowPlayingEntry -> "Now Playing"
                     is FolderEntry -> entry.doc.name
                     is TrackEntry -> entry.doc.name.substringBeforeLast('.')
                 }
                 val trailing = when (entry) {
-                    NowPlayingEntry, SettingsEntry, is FolderEntry -> "›"
-                    is TrackEntry -> if (entry.doc.id == state?.currentId) "♪" else ""
+                    NowPlayingEntry, SettingsEntry, FavoritesEntry, MostPlayedEntry, is FolderEntry -> "›"
+                    is TrackEntry -> when {
+                        // よく聴く曲では回数を必ず出す（再生中なら ♪ も）
+                        page.kind == ListKind.MostPlayed -> (if (entry.doc.id == state?.currentId) "♪ " else "") +
+                            Favorites.plays(entry.doc.id)
+                        entry.doc.id == state?.currentId -> "♪"
+                        Favorites.isFavorite(entry.doc.id) -> "♥"
+                        else -> ""
+                    }
                 }
                 ListRow(label, trailing, i == page.selected) { page.selected = i; onOpen(entry) }
             }
