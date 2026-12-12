@@ -141,4 +141,6 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     debugImplementation(libs.androidx.compose.ui.tooling)
     testImplementation(libs.junit)
+    // 本物の org.json（Android の android.jar にあるのは中身のない型だけ）。曲情報の取得のテストで使う
+    testImplementation("org.json:json:20240303")
 }

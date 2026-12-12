@@ -1,0 +1,3411 @@
+{
+ "folder": [
+  {
+   "name": "track01.mp3",
+   "duration": 187,
+   "acoustid": {
+    "status": "ok",
+    "results": [
+     {
+      "id": "aid-scatter-rec-01",
+      "score": 0.95,
+      "recordings": [
+       {
+        "id": "scatter-rec-01",
+        "title": "scatter Song 1",
+        "duration": 0,
+        "artists": [
+         {
+          "name": "Artist"
+         }
+        ],
+        "releases": [
+         {
+          "id": "rel-scatter",
+          "title": "Scatter Album",
+          "country": "US",
+          "date": {
+           "year": 1999
+          },
+          "track_count": 12,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-scatter"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 12,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 1,
+              "title": "scatter Song 1"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "id": "rel-comp0",
+          "title": "Hits 0",
+          "country": "US",
+          "date": {
+           "year": 2000
+          },
+          "track_count": 20,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-comp0"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 20,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 1,
+              "title": "scatter Song 1"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "id": "rel-comp4",
+          "title": "Hits 4",
+          "country": "US",
+          "date": {
+           "year": 2004
+          },
+          "track_count": 20,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-comp4"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 20,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 1,
+              "title": "scatter Song 1"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "track02.mp3",
+   "duration": 194,
+   "acoustid": {
+    "status": "ok",
+    "results": [
+     {
+      "id": "aid-scatter-rec-02",
+      "score": 0.95,
+      "recordings": [
+       {
+        "id": "scatter-rec-02",
+        "title": "scatter Song 2",
+        "duration": 0,
+        "artists": [
+         {
+          "name": "Artist"
+         }
+        ],
+        "releases": [
+         {
+          "id": "rel-scatter",
+          "title": "Scatter Album",
+          "country": "US",
+          "date": {
+           "year": 1999
+          },
+          "track_count": 12,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-scatter"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 12,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 2,
+              "title": "scatter Song 2"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "id": "rel-comp0",
+          "title": "Hits 0",
+          "country": "US",
+          "date": {
+           "year": 2000
+          },
+          "track_count": 20,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-comp0"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 20,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 2,
+              "title": "scatter Song 2"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "id": "rel-comp4",
+          "title": "Hits 4",
+          "country": "US",
+          "date": {
+           "year": 2004
+          },
+          "track_count": 20,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-comp4"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 20,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 2,
+              "title": "scatter Song 2"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "track03.mp3",
+   "duration": 201,
+   "acoustid": {
+    "status": "ok",
+    "results": [
+     {
+      "id": "aid-scatter-rec-03",
+      "score": 0.95,
+      "recordings": [
+       {
+        "id": "scatter-rec-03",
+        "title": "scatter Song 3",
+        "duration": 0,
+        "artists": [
+         {
+          "name": "Artist"
+         }
+        ],
+        "releases": [
+         {
+          "id": "rel-scatter",
+          "title": "Scatter Album",
+          "country": "US",
+          "date": {
+           "year": 1999
+          },
+          "track_count": 12,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-scatter"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 12,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 3,
+              "title": "scatter Song 3"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "id": "rel-comp0",
+          "title": "Hits 0",
+          "country": "US",
+          "date": {
+           "year": 2000
+          },
+          "track_count": 20,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-comp0"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 20,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 3,
+              "title": "scatter Song 3"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "id": "rel-comp4",
+          "title": "Hits 4",
+          "country": "US",
+          "date": {
+           "year": 2004
+          },
+          "track_count": 20,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-comp4"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 20,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 3,
+              "title": "scatter Song 3"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "track04.mp3",
+   "duration": 208,
+   "acoustid": {
+    "status": "ok",
+    "results": [
+     {
+      "id": "aid-scatter-rec-04",
+      "score": 0.95,
+      "recordings": [
+       {
+        "id": "scatter-rec-04",
+        "title": "scatter Song 4",
+        "duration": 0,
+        "artists": [
+         {
+          "name": "Artist"
+         }
+        ],
+        "releases": [
+         {
+          "id": "rel-scatter",
+          "title": "Scatter Album",
+          "country": "US",
+          "date": {
+           "year": 1999
+          },
+          "track_count": 12,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-scatter"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 12,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 4,
+              "title": "scatter Song 4"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "id": "rel-comp1",
+          "title": "Hits 1",
+          "country": "US",
+          "date": {
+           "year": 2001
+          },
+          "track_count": 20,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-comp1"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 20,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 1,
+              "title": "scatter Song 4"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "id": "rel-comp5",
+          "title": "Hits 5",
+          "country": "US",
+          "date": {
+           "year": 2005
+          },
+          "track_count": 20,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-comp5"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 20,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 1,
+              "title": "scatter Song 4"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "track05.mp3",
+   "duration": 215,
+   "acoustid": {
+    "status": "ok",
+    "results": [
+     {
+      "id": "aid-scatter-rec-05",
+      "score": 0.95,
+      "recordings": [
+       {
+        "id": "scatter-rec-05",
+        "title": "scatter Song 5",
+        "duration": 0,
+        "artists": [
+         {
+          "name": "Artist"
+         }
+        ],
+        "releases": [
+         {
+          "id": "rel-scatter",
+          "title": "Scatter Album",
+          "country": "US",
+          "date": {
+           "year": 1999
+          },
+          "track_count": 12,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-scatter"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 12,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 5,
+              "title": "scatter Song 5"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "id": "rel-comp1",
+          "title": "Hits 1",
+          "country": "US",
+          "date": {
+           "year": 2001
+          },
+          "track_count": 20,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-comp1"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 20,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 2,
+              "title": "scatter Song 5"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "id": "rel-comp5",
+          "title": "Hits 5",
+          "country": "US",
+          "date": {
+           "year": 2005
+          },
+          "track_count": 20,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-comp5"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 20,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 2,
+              "title": "scatter Song 5"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "track06.mp3",
+   "duration": 222,
+   "acoustid": {
+    "status": "ok",
+    "results": [
+     {
+      "id": "aid-scatter-rec-06",
+      "score": 0.95,
+      "recordings": [
+       {
+        "id": "scatter-rec-06",
+        "title": "scatter Song 6",
+        "duration": 0,
+        "artists": [
+         {
+          "name": "Artist"
+         }
+        ],
+        "releases": [
+         {
+          "id": "rel-scatter",
+          "title": "Scatter Album",
+          "country": "US",
+          "date": {
+           "year": 1999
+          },
+          "track_count": 12,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-scatter"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 12,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 6,
+              "title": "scatter Song 6"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "id": "rel-comp1",
+          "title": "Hits 1",
+          "country": "US",
+          "date": {
+           "year": 2001
+          },
+          "track_count": 20,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-comp1"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 20,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 3,
+              "title": "scatter Song 6"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "id": "rel-comp5",
+          "title": "Hits 5",
+          "country": "US",
+          "date": {
+           "year": 2005
+          },
+          "track_count": 20,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-comp5"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 20,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 3,
+              "title": "scatter Song 6"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "track07.mp3",
+   "duration": 229,
+   "acoustid": {
+    "status": "ok",
+    "results": [
+     {
+      "id": "aid-scatter-rec-07",
+      "score": 0.95,
+      "recordings": [
+       {
+        "id": "scatter-rec-07",
+        "title": "scatter Song 7",
+        "duration": 0,
+        "artists": [
+         {
+          "name": "Artist"
+         }
+        ],
+        "releases": [
+         {
+          "id": "rel-scatter",
+          "title": "Scatter Album",
+          "country": "US",
+          "date": {
+           "year": 1999
+          },
+          "track_count": 12,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-scatter"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 12,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 7,
+              "title": "scatter Song 7"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "id": "rel-comp2",
+          "title": "Hits 2",
+          "country": "US",
+          "date": {
+           "year": 2002
+          },
+          "track_count": 20,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-comp2"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 20,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 1,
+              "title": "scatter Song 7"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "track08.mp3",
+   "duration": 236,
+   "acoustid": {
+    "status": "ok",
+    "results": [
+     {
+      "id": "aid-scatter-rec-08",
+      "score": 0.95,
+      "recordings": [
+       {
+        "id": "scatter-rec-08",
+        "title": "scatter Song 8",
+        "duration": 0,
+        "artists": [
+         {
+          "name": "Artist"
+         }
+        ],
+        "releases": [
+         {
+          "id": "rel-scatter",
+          "title": "Scatter Album",
+          "country": "US",
+          "date": {
+           "year": 1999
+          },
+          "track_count": 12,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-scatter"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 12,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 8,
+              "title": "scatter Song 8"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "id": "rel-comp2",
+          "title": "Hits 2",
+          "country": "US",
+          "date": {
+           "year": 2002
+          },
+          "track_count": 20,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-comp2"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 20,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 2,
+              "title": "scatter Song 8"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "track09.mp3",
+   "duration": 243,
+   "acoustid": {
+    "status": "ok",
+    "results": [
+     {
+      "id": "aid-scatter-rec-09",
+      "score": 0.95,
+      "recordings": [
+       {
+        "id": "scatter-rec-09",
+        "title": "scatter Song 9",
+        "duration": 0,
+        "artists": [
+         {
+          "name": "Artist"
+         }
+        ],
+        "releases": [
+         {
+          "id": "rel-scatter",
+          "title": "Scatter Album",
+          "country": "US",
+          "date": {
+           "year": 1999
+          },
+          "track_count": 12,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-scatter"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 12,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 9,
+              "title": "scatter Song 9"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "id": "rel-comp2",
+          "title": "Hits 2",
+          "country": "US",
+          "date": {
+           "year": 2002
+          },
+          "track_count": 20,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-comp2"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 20,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 3,
+              "title": "scatter Song 9"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "track10.mp3",
+   "duration": 250,
+   "acoustid": {
+    "status": "ok",
+    "results": [
+     {
+      "id": "aid-scatter-rec-10",
+      "score": 0.95,
+      "recordings": [
+       {
+        "id": "scatter-rec-10",
+        "title": "scatter Song 10",
+        "duration": 0,
+        "artists": [
+         {
+          "name": "Artist"
+         }
+        ],
+        "releases": [
+         {
+          "id": "rel-scatter",
+          "title": "Scatter Album",
+          "country": "US",
+          "date": {
+           "year": 1999
+          },
+          "track_count": 12,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-scatter"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 12,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 10,
+              "title": "scatter Song 10"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "id": "rel-comp3",
+          "title": "Hits 3",
+          "country": "US",
+          "date": {
+           "year": 2003
+          },
+          "track_count": 20,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-comp3"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 20,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 1,
+              "title": "scatter Song 10"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "track11.mp3",
+   "duration": 257,
+   "acoustid": {
+    "status": "ok",
+    "results": [
+     {
+      "id": "aid-scatter-rec-11",
+      "score": 0.95,
+      "recordings": [
+       {
+        "id": "scatter-rec-11",
+        "title": "scatter Song 11",
+        "duration": 0,
+        "artists": [
+         {
+          "name": "Artist"
+         }
+        ],
+        "releases": [
+         {
+          "id": "rel-scatter",
+          "title": "Scatter Album",
+          "country": "US",
+          "date": {
+           "year": 1999
+          },
+          "track_count": 12,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-scatter"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 12,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 11,
+              "title": "scatter Song 11"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "id": "rel-comp3",
+          "title": "Hits 3",
+          "country": "US",
+          "date": {
+           "year": 2003
+          },
+          "track_count": 20,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-comp3"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 20,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 2,
+              "title": "scatter Song 11"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "track12.mp3",
+   "duration": 264,
+   "acoustid": {
+    "status": "ok",
+    "results": [
+     {
+      "id": "aid-scatter-rec-12",
+      "score": 0.95,
+      "recordings": [
+       {
+        "id": "scatter-rec-12",
+        "title": "scatter Song 12",
+        "duration": 0,
+        "artists": [
+         {
+          "name": "Artist"
+         }
+        ],
+        "releases": [
+         {
+          "id": "rel-scatter",
+          "title": "Scatter Album",
+          "country": "US",
+          "date": {
+           "year": 1999
+          },
+          "track_count": 12,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-scatter"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 12,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 12,
+              "title": "scatter Song 12"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "id": "rel-comp3",
+          "title": "Hits 3",
+          "country": "US",
+          "date": {
+           "year": 2003
+          },
+          "track_count": 20,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-comp3"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 20,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 3,
+              "title": "scatter Song 12"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "releases": {
+  "rel-scatter": {
+   "id": "rel-scatter",
+   "title": "Scatter Album",
+   "date": "1999-01-01",
+   "country": "US",
+   "text-representation": {
+    "script": "Latn",
+    "language": "eng"
+   },
+   "release-group": {
+    "id": "rg-scatter"
+   },
+   "artist-credit": [
+    {
+     "name": "Scatter",
+     "joinphrase": ""
+    }
+   ],
+   "media": [
+    {
+     "position": 1,
+     "track-count": 12,
+     "tracks": [
+      {
+       "position": 1,
+       "number": "1",
+       "title": "scatter Song 1",
+       "length": 187000,
+       "recording": {
+        "id": "scatter-rec-01",
+        "title": "scatter Song 1"
+       },
+       "artist-credit": [
+        {
+         "name": "Scatter",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 2,
+       "number": "2",
+       "title": "scatter Song 2",
+       "length": 194000,
+       "recording": {
+        "id": "scatter-rec-02",
+        "title": "scatter Song 2"
+       },
+       "artist-credit": [
+        {
+         "name": "Scatter",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 3,
+       "number": "3",
+       "title": "scatter Song 3",
+       "length": 201000,
+       "recording": {
+        "id": "scatter-rec-03",
+        "title": "scatter Song 3"
+       },
+       "artist-credit": [
+        {
+         "name": "Scatter",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 4,
+       "number": "4",
+       "title": "scatter Song 4",
+       "length": 208000,
+       "recording": {
+        "id": "scatter-rec-04",
+        "title": "scatter Song 4"
+       },
+       "artist-credit": [
+        {
+         "name": "Scatter",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 5,
+       "number": "5",
+       "title": "scatter Song 5",
+       "length": 215000,
+       "recording": {
+        "id": "scatter-rec-05",
+        "title": "scatter Song 5"
+       },
+       "artist-credit": [
+        {
+         "name": "Scatter",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 6,
+       "number": "6",
+       "title": "scatter Song 6",
+       "length": 222000,
+       "recording": {
+        "id": "scatter-rec-06",
+        "title": "scatter Song 6"
+       },
+       "artist-credit": [
+        {
+         "name": "Scatter",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 7,
+       "number": "7",
+       "title": "scatter Song 7",
+       "length": 229000,
+       "recording": {
+        "id": "scatter-rec-07",
+        "title": "scatter Song 7"
+       },
+       "artist-credit": [
+        {
+         "name": "Scatter",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 8,
+       "number": "8",
+       "title": "scatter Song 8",
+       "length": 236000,
+       "recording": {
+        "id": "scatter-rec-08",
+        "title": "scatter Song 8"
+       },
+       "artist-credit": [
+        {
+         "name": "Scatter",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 9,
+       "number": "9",
+       "title": "scatter Song 9",
+       "length": 243000,
+       "recording": {
+        "id": "scatter-rec-09",
+        "title": "scatter Song 9"
+       },
+       "artist-credit": [
+        {
+         "name": "Scatter",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 10,
+       "number": "10",
+       "title": "scatter Song 10",
+       "length": 250000,
+       "recording": {
+        "id": "scatter-rec-10",
+        "title": "scatter Song 10"
+       },
+       "artist-credit": [
+        {
+         "name": "Scatter",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 11,
+       "number": "11",
+       "title": "scatter Song 11",
+       "length": 257000,
+       "recording": {
+        "id": "scatter-rec-11",
+        "title": "scatter Song 11"
+       },
+       "artist-credit": [
+        {
+         "name": "Scatter",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 12,
+       "number": "12",
+       "title": "scatter Song 12",
+       "length": 264000,
+       "recording": {
+        "id": "scatter-rec-12",
+        "title": "scatter Song 12"
+       },
+       "artist-credit": [
+        {
+         "name": "Scatter",
+         "joinphrase": ""
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "rel-comp0": {
+   "id": "rel-comp0",
+   "title": "Hits 0",
+   "date": "2000-01-01",
+   "country": "US",
+   "text-representation": {
+    "script": "Latn",
+    "language": "eng"
+   },
+   "release-group": {
+    "id": "rg-comp0"
+   },
+   "artist-credit": [
+    {
+     "name": "Various",
+     "joinphrase": ""
+    }
+   ],
+   "media": [
+    {
+     "position": 1,
+     "track-count": 20,
+     "tracks": [
+      {
+       "position": 1,
+       "number": "1",
+       "title": "scatter Song 1",
+       "length": 187000,
+       "recording": {
+        "id": "scatter-rec-01",
+        "title": "scatter Song 1"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 2,
+       "number": "2",
+       "title": "scatter Song 2",
+       "length": 194000,
+       "recording": {
+        "id": "scatter-rec-02",
+        "title": "scatter Song 2"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 3,
+       "number": "3",
+       "title": "scatter Song 3",
+       "length": 201000,
+       "recording": {
+        "id": "scatter-rec-03",
+        "title": "scatter Song 3"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 4,
+       "number": "4",
+       "title": "c0 Song 1",
+       "length": 187000,
+       "recording": {
+        "id": "c0-rec-01",
+        "title": "c0 Song 1"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 5,
+       "number": "5",
+       "title": "c0 Song 2",
+       "length": 194000,
+       "recording": {
+        "id": "c0-rec-02",
+        "title": "c0 Song 2"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 6,
+       "number": "6",
+       "title": "c0 Song 3",
+       "length": 201000,
+       "recording": {
+        "id": "c0-rec-03",
+        "title": "c0 Song 3"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 7,
+       "number": "7",
+       "title": "c0 Song 4",
+       "length": 208000,
+       "recording": {
+        "id": "c0-rec-04",
+        "title": "c0 Song 4"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 8,
+       "number": "8",
+       "title": "c0 Song 5",
+       "length": 215000,
+       "recording": {
+        "id": "c0-rec-05",
+        "title": "c0 Song 5"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 9,
+       "number": "9",
+       "title": "c0 Song 6",
+       "length": 222000,
+       "recording": {
+        "id": "c0-rec-06",
+        "title": "c0 Song 6"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 10,
+       "number": "10",
+       "title": "c0 Song 7",
+       "length": 229000,
+       "recording": {
+        "id": "c0-rec-07",
+        "title": "c0 Song 7"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 11,
+       "number": "11",
+       "title": "c0 Song 8",
+       "length": 236000,
+       "recording": {
+        "id": "c0-rec-08",
+        "title": "c0 Song 8"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 12,
+       "number": "12",
+       "title": "c0 Song 9",
+       "length": 243000,
+       "recording": {
+        "id": "c0-rec-09",
+        "title": "c0 Song 9"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 13,
+       "number": "13",
+       "title": "c0 Song 10",
+       "length": 250000,
+       "recording": {
+        "id": "c0-rec-10",
+        "title": "c0 Song 10"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 14,
+       "number": "14",
+       "title": "c0 Song 11",
+       "length": 257000,
+       "recording": {
+        "id": "c0-rec-11",
+        "title": "c0 Song 11"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 15,
+       "number": "15",
+       "title": "c0 Song 12",
+       "length": 264000,
+       "recording": {
+        "id": "c0-rec-12",
+        "title": "c0 Song 12"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 16,
+       "number": "16",
+       "title": "c0 Song 13",
+       "length": 271000,
+       "recording": {
+        "id": "c0-rec-13",
+        "title": "c0 Song 13"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 17,
+       "number": "17",
+       "title": "c0 Song 14",
+       "length": 278000,
+       "recording": {
+        "id": "c0-rec-14",
+        "title": "c0 Song 14"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 18,
+       "number": "18",
+       "title": "c0 Song 15",
+       "length": 285000,
+       "recording": {
+        "id": "c0-rec-15",
+        "title": "c0 Song 15"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 19,
+       "number": "19",
+       "title": "c0 Song 16",
+       "length": 292000,
+       "recording": {
+        "id": "c0-rec-16",
+        "title": "c0 Song 16"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 20,
+       "number": "20",
+       "title": "c0 Song 17",
+       "length": 299000,
+       "recording": {
+        "id": "c0-rec-17",
+        "title": "c0 Song 17"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "rel-comp1": {
+   "id": "rel-comp1",
+   "title": "Hits 1",
+   "date": "2001-01-01",
+   "country": "US",
+   "text-representation": {
+    "script": "Latn",
+    "language": "eng"
+   },
+   "release-group": {
+    "id": "rg-comp1"
+   },
+   "artist-credit": [
+    {
+     "name": "Various",
+     "joinphrase": ""
+    }
+   ],
+   "media": [
+    {
+     "position": 1,
+     "track-count": 20,
+     "tracks": [
+      {
+       "position": 1,
+       "number": "1",
+       "title": "scatter Song 4",
+       "length": 208000,
+       "recording": {
+        "id": "scatter-rec-04",
+        "title": "scatter Song 4"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 2,
+       "number": "2",
+       "title": "scatter Song 5",
+       "length": 215000,
+       "recording": {
+        "id": "scatter-rec-05",
+        "title": "scatter Song 5"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 3,
+       "number": "3",
+       "title": "scatter Song 6",
+       "length": 222000,
+       "recording": {
+        "id": "scatter-rec-06",
+        "title": "scatter Song 6"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 4,
+       "number": "4",
+       "title": "c1 Song 1",
+       "length": 187000,
+       "recording": {
+        "id": "c1-rec-01",
+        "title": "c1 Song 1"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 5,
+       "number": "5",
+       "title": "c1 Song 2",
+       "length": 194000,
+       "recording": {
+        "id": "c1-rec-02",
+        "title": "c1 Song 2"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 6,
+       "number": "6",
+       "title": "c1 Song 3",
+       "length": 201000,
+       "recording": {
+        "id": "c1-rec-03",
+        "title": "c1 Song 3"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 7,
+       "number": "7",
+       "title": "c1 Song 4",
+       "length": 208000,
+       "recording": {
+        "id": "c1-rec-04",
+        "title": "c1 Song 4"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 8,
+       "number": "8",
+       "title": "c1 Song 5",
+       "length": 215000,
+       "recording": {
+        "id": "c1-rec-05",
+        "title": "c1 Song 5"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 9,
+       "number": "9",
+       "title": "c1 Song 6",
+       "length": 222000,
+       "recording": {
+        "id": "c1-rec-06",
+        "title": "c1 Song 6"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 10,
+       "number": "10",
+       "title": "c1 Song 7",
+       "length": 229000,
+       "recording": {
+        "id": "c1-rec-07",
+        "title": "c1 Song 7"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 11,
+       "number": "11",
+       "title": "c1 Song 8",
+       "length": 236000,
+       "recording": {
+        "id": "c1-rec-08",
+        "title": "c1 Song 8"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 12,
+       "number": "12",
+       "title": "c1 Song 9",
+       "length": 243000,
+       "recording": {
+        "id": "c1-rec-09",
+        "title": "c1 Song 9"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 13,
+       "number": "13",
+       "title": "c1 Song 10",
+       "length": 250000,
+       "recording": {
+        "id": "c1-rec-10",
+        "title": "c1 Song 10"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 14,
+       "number": "14",
+       "title": "c1 Song 11",
+       "length": 257000,
+       "recording": {
+        "id": "c1-rec-11",
+        "title": "c1 Song 11"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 15,
+       "number": "15",
+       "title": "c1 Song 12",
+       "length": 264000,
+       "recording": {
+        "id": "c1-rec-12",
+        "title": "c1 Song 12"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 16,
+       "number": "16",
+       "title": "c1 Song 13",
+       "length": 271000,
+       "recording": {
+        "id": "c1-rec-13",
+        "title": "c1 Song 13"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 17,
+       "number": "17",
+       "title": "c1 Song 14",
+       "length": 278000,
+       "recording": {
+        "id": "c1-rec-14",
+        "title": "c1 Song 14"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 18,
+       "number": "18",
+       "title": "c1 Song 15",
+       "length": 285000,
+       "recording": {
+        "id": "c1-rec-15",
+        "title": "c1 Song 15"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 19,
+       "number": "19",
+       "title": "c1 Song 16",
+       "length": 292000,
+       "recording": {
+        "id": "c1-rec-16",
+        "title": "c1 Song 16"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 20,
+       "number": "20",
+       "title": "c1 Song 17",
+       "length": 299000,
+       "recording": {
+        "id": "c1-rec-17",
+        "title": "c1 Song 17"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "rel-comp2": {
+   "id": "rel-comp2",
+   "title": "Hits 2",
+   "date": "2002-01-01",
+   "country": "US",
+   "text-representation": {
+    "script": "Latn",
+    "language": "eng"
+   },
+   "release-group": {
+    "id": "rg-comp2"
+   },
+   "artist-credit": [
+    {
+     "name": "Various",
+     "joinphrase": ""
+    }
+   ],
+   "media": [
+    {
+     "position": 1,
+     "track-count": 20,
+     "tracks": [
+      {
+       "position": 1,
+       "number": "1",
+       "title": "scatter Song 7",
+       "length": 229000,
+       "recording": {
+        "id": "scatter-rec-07",
+        "title": "scatter Song 7"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 2,
+       "number": "2",
+       "title": "scatter Song 8",
+       "length": 236000,
+       "recording": {
+        "id": "scatter-rec-08",
+        "title": "scatter Song 8"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 3,
+       "number": "3",
+       "title": "scatter Song 9",
+       "length": 243000,
+       "recording": {
+        "id": "scatter-rec-09",
+        "title": "scatter Song 9"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 4,
+       "number": "4",
+       "title": "c2 Song 1",
+       "length": 187000,
+       "recording": {
+        "id": "c2-rec-01",
+        "title": "c2 Song 1"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 5,
+       "number": "5",
+       "title": "c2 Song 2",
+       "length": 194000,
+       "recording": {
+        "id": "c2-rec-02",
+        "title": "c2 Song 2"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 6,
+       "number": "6",
+       "title": "c2 Song 3",
+       "length": 201000,
+       "recording": {
+        "id": "c2-rec-03",
+        "title": "c2 Song 3"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 7,
+       "number": "7",
+       "title": "c2 Song 4",
+       "length": 208000,
+       "recording": {
+        "id": "c2-rec-04",
+        "title": "c2 Song 4"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 8,
+       "number": "8",
+       "title": "c2 Song 5",
+       "length": 215000,
+       "recording": {
+        "id": "c2-rec-05",
+        "title": "c2 Song 5"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 9,
+       "number": "9",
+       "title": "c2 Song 6",
+       "length": 222000,
+       "recording": {
+        "id": "c2-rec-06",
+        "title": "c2 Song 6"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 10,
+       "number": "10",
+       "title": "c2 Song 7",
+       "length": 229000,
+       "recording": {
+        "id": "c2-rec-07",
+        "title": "c2 Song 7"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 11,
+       "number": "11",
+       "title": "c2 Song 8",
+       "length": 236000,
+       "recording": {
+        "id": "c2-rec-08",
+        "title": "c2 Song 8"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 12,
+       "number": "12",
+       "title": "c2 Song 9",
+       "length": 243000,
+       "recording": {
+        "id": "c2-rec-09",
+        "title": "c2 Song 9"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 13,
+       "number": "13",
+       "title": "c2 Song 10",
+       "length": 250000,
+       "recording": {
+        "id": "c2-rec-10",
+        "title": "c2 Song 10"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 14,
+       "number": "14",
+       "title": "c2 Song 11",
+       "length": 257000,
+       "recording": {
+        "id": "c2-rec-11",
+        "title": "c2 Song 11"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 15,
+       "number": "15",
+       "title": "c2 Song 12",
+       "length": 264000,
+       "recording": {
+        "id": "c2-rec-12",
+        "title": "c2 Song 12"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 16,
+       "number": "16",
+       "title": "c2 Song 13",
+       "length": 271000,
+       "recording": {
+        "id": "c2-rec-13",
+        "title": "c2 Song 13"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 17,
+       "number": "17",
+       "title": "c2 Song 14",
+       "length": 278000,
+       "recording": {
+        "id": "c2-rec-14",
+        "title": "c2 Song 14"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 18,
+       "number": "18",
+       "title": "c2 Song 15",
+       "length": 285000,
+       "recording": {
+        "id": "c2-rec-15",
+        "title": "c2 Song 15"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 19,
+       "number": "19",
+       "title": "c2 Song 16",
+       "length": 292000,
+       "recording": {
+        "id": "c2-rec-16",
+        "title": "c2 Song 16"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 20,
+       "number": "20",
+       "title": "c2 Song 17",
+       "length": 299000,
+       "recording": {
+        "id": "c2-rec-17",
+        "title": "c2 Song 17"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "rel-comp3": {
+   "id": "rel-comp3",
+   "title": "Hits 3",
+   "date": "2003-01-01",
+   "country": "US",
+   "text-representation": {
+    "script": "Latn",
+    "language": "eng"
+   },
+   "release-group": {
+    "id": "rg-comp3"
+   },
+   "artist-credit": [
+    {
+     "name": "Various",
+     "joinphrase": ""
+    }
+   ],
+   "media": [
+    {
+     "position": 1,
+     "track-count": 20,
+     "tracks": [
+      {
+       "position": 1,
+       "number": "1",
+       "title": "scatter Song 10",
+       "length": 250000,
+       "recording": {
+        "id": "scatter-rec-10",
+        "title": "scatter Song 10"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 2,
+       "number": "2",
+       "title": "scatter Song 11",
+       "length": 257000,
+       "recording": {
+        "id": "scatter-rec-11",
+        "title": "scatter Song 11"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 3,
+       "number": "3",
+       "title": "scatter Song 12",
+       "length": 264000,
+       "recording": {
+        "id": "scatter-rec-12",
+        "title": "scatter Song 12"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 4,
+       "number": "4",
+       "title": "c3 Song 1",
+       "length": 187000,
+       "recording": {
+        "id": "c3-rec-01",
+        "title": "c3 Song 1"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 5,
+       "number": "5",
+       "title": "c3 Song 2",
+       "length": 194000,
+       "recording": {
+        "id": "c3-rec-02",
+        "title": "c3 Song 2"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 6,
+       "number": "6",
+       "title": "c3 Song 3",
+       "length": 201000,
+       "recording": {
+        "id": "c3-rec-03",
+        "title": "c3 Song 3"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 7,
+       "number": "7",
+       "title": "c3 Song 4",
+       "length": 208000,
+       "recording": {
+        "id": "c3-rec-04",
+        "title": "c3 Song 4"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 8,
+       "number": "8",
+       "title": "c3 Song 5",
+       "length": 215000,
+       "recording": {
+        "id": "c3-rec-05",
+        "title": "c3 Song 5"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 9,
+       "number": "9",
+       "title": "c3 Song 6",
+       "length": 222000,
+       "recording": {
+        "id": "c3-rec-06",
+        "title": "c3 Song 6"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 10,
+       "number": "10",
+       "title": "c3 Song 7",
+       "length": 229000,
+       "recording": {
+        "id": "c3-rec-07",
+        "title": "c3 Song 7"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 11,
+       "number": "11",
+       "title": "c3 Song 8",
+       "length": 236000,
+       "recording": {
+        "id": "c3-rec-08",
+        "title": "c3 Song 8"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 12,
+       "number": "12",
+       "title": "c3 Song 9",
+       "length": 243000,
+       "recording": {
+        "id": "c3-rec-09",
+        "title": "c3 Song 9"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 13,
+       "number": "13",
+       "title": "c3 Song 10",
+       "length": 250000,
+       "recording": {
+        "id": "c3-rec-10",
+        "title": "c3 Song 10"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 14,
+       "number": "14",
+       "title": "c3 Song 11",
+       "length": 257000,
+       "recording": {
+        "id": "c3-rec-11",
+        "title": "c3 Song 11"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 15,
+       "number": "15",
+       "title": "c3 Song 12",
+       "length": 264000,
+       "recording": {
+        "id": "c3-rec-12",
+        "title": "c3 Song 12"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 16,
+       "number": "16",
+       "title": "c3 Song 13",
+       "length": 271000,
+       "recording": {
+        "id": "c3-rec-13",
+        "title": "c3 Song 13"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 17,
+       "number": "17",
+       "title": "c3 Song 14",
+       "length": 278000,
+       "recording": {
+        "id": "c3-rec-14",
+        "title": "c3 Song 14"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 18,
+       "number": "18",
+       "title": "c3 Song 15",
+       "length": 285000,
+       "recording": {
+        "id": "c3-rec-15",
+        "title": "c3 Song 15"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 19,
+       "number": "19",
+       "title": "c3 Song 16",
+       "length": 292000,
+       "recording": {
+        "id": "c3-rec-16",
+        "title": "c3 Song 16"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 20,
+       "number": "20",
+       "title": "c3 Song 17",
+       "length": 299000,
+       "recording": {
+        "id": "c3-rec-17",
+        "title": "c3 Song 17"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "rel-comp4": {
+   "id": "rel-comp4",
+   "title": "Hits 4",
+   "date": "2004-01-01",
+   "country": "US",
+   "text-representation": {
+    "script": "Latn",
+    "language": "eng"
+   },
+   "release-group": {
+    "id": "rg-comp4"
+   },
+   "artist-credit": [
+    {
+     "name": "Various",
+     "joinphrase": ""
+    }
+   ],
+   "media": [
+    {
+     "position": 1,
+     "track-count": 20,
+     "tracks": [
+      {
+       "position": 1,
+       "number": "1",
+       "title": "scatter Song 1",
+       "length": 187000,
+       "recording": {
+        "id": "scatter-rec-01",
+        "title": "scatter Song 1"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 2,
+       "number": "2",
+       "title": "scatter Song 2",
+       "length": 194000,
+       "recording": {
+        "id": "scatter-rec-02",
+        "title": "scatter Song 2"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 3,
+       "number": "3",
+       "title": "scatter Song 3",
+       "length": 201000,
+       "recording": {
+        "id": "scatter-rec-03",
+        "title": "scatter Song 3"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 4,
+       "number": "4",
+       "title": "c4 Song 1",
+       "length": 187000,
+       "recording": {
+        "id": "c4-rec-01",
+        "title": "c4 Song 1"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 5,
+       "number": "5",
+       "title": "c4 Song 2",
+       "length": 194000,
+       "recording": {
+        "id": "c4-rec-02",
+        "title": "c4 Song 2"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 6,
+       "number": "6",
+       "title": "c4 Song 3",
+       "length": 201000,
+       "recording": {
+        "id": "c4-rec-03",
+        "title": "c4 Song 3"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 7,
+       "number": "7",
+       "title": "c4 Song 4",
+       "length": 208000,
+       "recording": {
+        "id": "c4-rec-04",
+        "title": "c4 Song 4"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 8,
+       "number": "8",
+       "title": "c4 Song 5",
+       "length": 215000,
+       "recording": {
+        "id": "c4-rec-05",
+        "title": "c4 Song 5"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 9,
+       "number": "9",
+       "title": "c4 Song 6",
+       "length": 222000,
+       "recording": {
+        "id": "c4-rec-06",
+        "title": "c4 Song 6"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 10,
+       "number": "10",
+       "title": "c4 Song 7",
+       "length": 229000,
+       "recording": {
+        "id": "c4-rec-07",
+        "title": "c4 Song 7"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 11,
+       "number": "11",
+       "title": "c4 Song 8",
+       "length": 236000,
+       "recording": {
+        "id": "c4-rec-08",
+        "title": "c4 Song 8"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 12,
+       "number": "12",
+       "title": "c4 Song 9",
+       "length": 243000,
+       "recording": {
+        "id": "c4-rec-09",
+        "title": "c4 Song 9"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 13,
+       "number": "13",
+       "title": "c4 Song 10",
+       "length": 250000,
+       "recording": {
+        "id": "c4-rec-10",
+        "title": "c4 Song 10"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 14,
+       "number": "14",
+       "title": "c4 Song 11",
+       "length": 257000,
+       "recording": {
+        "id": "c4-rec-11",
+        "title": "c4 Song 11"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 15,
+       "number": "15",
+       "title": "c4 Song 12",
+       "length": 264000,
+       "recording": {
+        "id": "c4-rec-12",
+        "title": "c4 Song 12"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 16,
+       "number": "16",
+       "title": "c4 Song 13",
+       "length": 271000,
+       "recording": {
+        "id": "c4-rec-13",
+        "title": "c4 Song 13"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 17,
+       "number": "17",
+       "title": "c4 Song 14",
+       "length": 278000,
+       "recording": {
+        "id": "c4-rec-14",
+        "title": "c4 Song 14"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 18,
+       "number": "18",
+       "title": "c4 Song 15",
+       "length": 285000,
+       "recording": {
+        "id": "c4-rec-15",
+        "title": "c4 Song 15"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 19,
+       "number": "19",
+       "title": "c4 Song 16",
+       "length": 292000,
+       "recording": {
+        "id": "c4-rec-16",
+        "title": "c4 Song 16"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 20,
+       "number": "20",
+       "title": "c4 Song 17",
+       "length": 299000,
+       "recording": {
+        "id": "c4-rec-17",
+        "title": "c4 Song 17"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "rel-comp5": {
+   "id": "rel-comp5",
+   "title": "Hits 5",
+   "date": "2005-01-01",
+   "country": "US",
+   "text-representation": {
+    "script": "Latn",
+    "language": "eng"
+   },
+   "release-group": {
+    "id": "rg-comp5"
+   },
+   "artist-credit": [
+    {
+     "name": "Various",
+     "joinphrase": ""
+    }
+   ],
+   "media": [
+    {
+     "position": 1,
+     "track-count": 20,
+     "tracks": [
+      {
+       "position": 1,
+       "number": "1",
+       "title": "scatter Song 4",
+       "length": 208000,
+       "recording": {
+        "id": "scatter-rec-04",
+        "title": "scatter Song 4"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 2,
+       "number": "2",
+       "title": "scatter Song 5",
+       "length": 215000,
+       "recording": {
+        "id": "scatter-rec-05",
+        "title": "scatter Song 5"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 3,
+       "number": "3",
+       "title": "scatter Song 6",
+       "length": 222000,
+       "recording": {
+        "id": "scatter-rec-06",
+        "title": "scatter Song 6"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 4,
+       "number": "4",
+       "title": "c5 Song 1",
+       "length": 187000,
+       "recording": {
+        "id": "c5-rec-01",
+        "title": "c5 Song 1"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 5,
+       "number": "5",
+       "title": "c5 Song 2",
+       "length": 194000,
+       "recording": {
+        "id": "c5-rec-02",
+        "title": "c5 Song 2"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 6,
+       "number": "6",
+       "title": "c5 Song 3",
+       "length": 201000,
+       "recording": {
+        "id": "c5-rec-03",
+        "title": "c5 Song 3"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 7,
+       "number": "7",
+       "title": "c5 Song 4",
+       "length": 208000,
+       "recording": {
+        "id": "c5-rec-04",
+        "title": "c5 Song 4"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 8,
+       "number": "8",
+       "title": "c5 Song 5",
+       "length": 215000,
+       "recording": {
+        "id": "c5-rec-05",
+        "title": "c5 Song 5"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 9,
+       "number": "9",
+       "title": "c5 Song 6",
+       "length": 222000,
+       "recording": {
+        "id": "c5-rec-06",
+        "title": "c5 Song 6"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 10,
+       "number": "10",
+       "title": "c5 Song 7",
+       "length": 229000,
+       "recording": {
+        "id": "c5-rec-07",
+        "title": "c5 Song 7"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 11,
+       "number": "11",
+       "title": "c5 Song 8",
+       "length": 236000,
+       "recording": {
+        "id": "c5-rec-08",
+        "title": "c5 Song 8"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 12,
+       "number": "12",
+       "title": "c5 Song 9",
+       "length": 243000,
+       "recording": {
+        "id": "c5-rec-09",
+        "title": "c5 Song 9"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 13,
+       "number": "13",
+       "title": "c5 Song 10",
+       "length": 250000,
+       "recording": {
+        "id": "c5-rec-10",
+        "title": "c5 Song 10"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 14,
+       "number": "14",
+       "title": "c5 Song 11",
+       "length": 257000,
+       "recording": {
+        "id": "c5-rec-11",
+        "title": "c5 Song 11"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 15,
+       "number": "15",
+       "title": "c5 Song 12",
+       "length": 264000,
+       "recording": {
+        "id": "c5-rec-12",
+        "title": "c5 Song 12"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 16,
+       "number": "16",
+       "title": "c5 Song 13",
+       "length": 271000,
+       "recording": {
+        "id": "c5-rec-13",
+        "title": "c5 Song 13"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 17,
+       "number": "17",
+       "title": "c5 Song 14",
+       "length": 278000,
+       "recording": {
+        "id": "c5-rec-14",
+        "title": "c5 Song 14"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 18,
+       "number": "18",
+       "title": "c5 Song 15",
+       "length": 285000,
+       "recording": {
+        "id": "c5-rec-15",
+        "title": "c5 Song 15"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 19,
+       "number": "19",
+       "title": "c5 Song 16",
+       "length": 292000,
+       "recording": {
+        "id": "c5-rec-16",
+        "title": "c5 Song 16"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 20,
+       "number": "20",
+       "title": "c5 Song 17",
+       "length": 299000,
+       "recording": {
+        "id": "c5-rec-17",
+        "title": "c5 Song 17"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

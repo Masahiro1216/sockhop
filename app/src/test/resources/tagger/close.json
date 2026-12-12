@@ -1,0 +1,726 @@
+{
+ "folder": [
+  {
+   "name": "track01.mp3",
+   "duration": 187,
+   "acoustid": {
+    "status": "ok",
+    "results": [
+     {
+      "id": "aid-x-rec-01",
+      "score": 0.95,
+      "recordings": [
+       {
+        "id": "x-rec-01",
+        "title": "x Song 1",
+        "duration": 0,
+        "artists": [
+         {
+          "name": "Artist"
+         }
+        ],
+        "releases": [
+         {
+          "id": "rel-x1",
+          "title": "Live",
+          "country": "GB",
+          "date": {
+           "year": 2001
+          },
+          "track_count": 6,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-x1"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 6,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 1,
+              "title": "x Song 1"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "id": "rel-x2",
+          "title": "Studio",
+          "country": "GB",
+          "date": {
+           "year": 2000
+          },
+          "track_count": 6,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-x2"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 6,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 1,
+              "title": "x Song 1"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "track02.mp3",
+   "duration": 194,
+   "acoustid": {
+    "status": "ok",
+    "results": [
+     {
+      "id": "aid-x-rec-02",
+      "score": 0.95,
+      "recordings": [
+       {
+        "id": "x-rec-02",
+        "title": "x Song 2",
+        "duration": 0,
+        "artists": [
+         {
+          "name": "Artist"
+         }
+        ],
+        "releases": [
+         {
+          "id": "rel-x1",
+          "title": "Live",
+          "country": "GB",
+          "date": {
+           "year": 2001
+          },
+          "track_count": 6,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-x1"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 6,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 2,
+              "title": "x Song 2"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "id": "rel-x2",
+          "title": "Studio",
+          "country": "GB",
+          "date": {
+           "year": 2000
+          },
+          "track_count": 6,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-x2"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 6,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 2,
+              "title": "x Song 2"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "track03.mp3",
+   "duration": 201,
+   "acoustid": {
+    "status": "ok",
+    "results": [
+     {
+      "id": "aid-x-rec-03",
+      "score": 0.95,
+      "recordings": [
+       {
+        "id": "x-rec-03",
+        "title": "x Song 3",
+        "duration": 0,
+        "artists": [
+         {
+          "name": "Artist"
+         }
+        ],
+        "releases": [
+         {
+          "id": "rel-x1",
+          "title": "Live",
+          "country": "GB",
+          "date": {
+           "year": 2001
+          },
+          "track_count": 6,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-x1"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 6,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 3,
+              "title": "x Song 3"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "id": "rel-x2",
+          "title": "Studio",
+          "country": "GB",
+          "date": {
+           "year": 2000
+          },
+          "track_count": 6,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-x2"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 6,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 3,
+              "title": "x Song 3"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "track04.mp3",
+   "duration": 208,
+   "acoustid": {
+    "status": "ok",
+    "results": [
+     {
+      "id": "aid-x-rec-04",
+      "score": 0.95,
+      "recordings": [
+       {
+        "id": "x-rec-04",
+        "title": "x Song 4",
+        "duration": 0,
+        "artists": [
+         {
+          "name": "Artist"
+         }
+        ],
+        "releases": [
+         {
+          "id": "rel-x1",
+          "title": "Live",
+          "country": "GB",
+          "date": {
+           "year": 2001
+          },
+          "track_count": 6,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-x1"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 6,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 4,
+              "title": "x Song 4"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "id": "rel-x2",
+          "title": "Studio",
+          "country": "GB",
+          "date": {
+           "year": 2000
+          },
+          "track_count": 6,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-x2"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 6,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 4,
+              "title": "x Song 4"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "track05.mp3",
+   "duration": 215,
+   "acoustid": {
+    "status": "ok",
+    "results": [
+     {
+      "id": "aid-x-rec-05",
+      "score": 0.95,
+      "recordings": [
+       {
+        "id": "x-rec-05",
+        "title": "x Song 5",
+        "duration": 0,
+        "artists": [
+         {
+          "name": "Artist"
+         }
+        ],
+        "releases": [
+         {
+          "id": "rel-x1",
+          "title": "Live",
+          "country": "GB",
+          "date": {
+           "year": 2001
+          },
+          "track_count": 6,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-x1"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 6,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 5,
+              "title": "x Song 5"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "id": "rel-x2",
+          "title": "Studio",
+          "country": "GB",
+          "date": {
+           "year": 2000
+          },
+          "track_count": 6,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-x2"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 6,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 5,
+              "title": "x Song 5"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "track06.mp3",
+   "duration": 222,
+   "acoustid": {
+    "status": "ok",
+    "results": [
+     {
+      "id": "aid-x-rec-06",
+      "score": 0.95,
+      "recordings": [
+       {
+        "id": "x-rec-06",
+        "title": "x Song 6",
+        "duration": 0,
+        "artists": [
+         {
+          "name": "Artist"
+         }
+        ],
+        "releases": [
+         {
+          "id": "rel-x1",
+          "title": "Live",
+          "country": "GB",
+          "date": {
+           "year": 2001
+          },
+          "track_count": 6,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-x1"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 6,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 6,
+              "title": "x Song 6"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "id": "rel-x2",
+          "title": "Studio",
+          "country": "GB",
+          "date": {
+           "year": 2000
+          },
+          "track_count": 6,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-x2"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 6,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 6,
+              "title": "x Song 6"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "releases": {
+  "rel-x1": {
+   "id": "rel-x1",
+   "title": "Live",
+   "date": "2001-01-01",
+   "country": "GB",
+   "text-representation": {
+    "script": "Latn",
+    "language": "eng"
+   },
+   "release-group": {
+    "id": "rg-x1"
+   },
+   "artist-credit": [
+    {
+     "name": "X",
+     "joinphrase": ""
+    }
+   ],
+   "media": [
+    {
+     "position": 1,
+     "track-count": 6,
+     "tracks": [
+      {
+       "position": 1,
+       "number": "1",
+       "title": "x Song 1",
+       "length": 187000,
+       "recording": {
+        "id": "x-rec-01",
+        "title": "x Song 1"
+       },
+       "artist-credit": [
+        {
+         "name": "X",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 2,
+       "number": "2",
+       "title": "x Song 2",
+       "length": 194000,
+       "recording": {
+        "id": "x-rec-02",
+        "title": "x Song 2"
+       },
+       "artist-credit": [
+        {
+         "name": "X",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 3,
+       "number": "3",
+       "title": "x Song 3",
+       "length": 201000,
+       "recording": {
+        "id": "x-rec-03",
+        "title": "x Song 3"
+       },
+       "artist-credit": [
+        {
+         "name": "X",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 4,
+       "number": "4",
+       "title": "x Song 4",
+       "length": 208000,
+       "recording": {
+        "id": "x-rec-04",
+        "title": "x Song 4"
+       },
+       "artist-credit": [
+        {
+         "name": "X",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 5,
+       "number": "5",
+       "title": "x Song 5",
+       "length": 215000,
+       "recording": {
+        "id": "x-rec-05",
+        "title": "x Song 5"
+       },
+       "artist-credit": [
+        {
+         "name": "X",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 6,
+       "number": "6",
+       "title": "x Song 6",
+       "length": 222000,
+       "recording": {
+        "id": "x-rec-06",
+        "title": "x Song 6"
+       },
+       "artist-credit": [
+        {
+         "name": "X",
+         "joinphrase": ""
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "rel-x2": {
+   "id": "rel-x2",
+   "title": "Studio",
+   "date": "2000-01-01",
+   "country": "GB",
+   "text-representation": {
+    "script": "Latn",
+    "language": "eng"
+   },
+   "release-group": {
+    "id": "rg-x2"
+   },
+   "artist-credit": [
+    {
+     "name": "X",
+     "joinphrase": ""
+    }
+   ],
+   "media": [
+    {
+     "position": 1,
+     "track-count": 6,
+     "tracks": [
+      {
+       "position": 1,
+       "number": "1",
+       "title": "x Song 1",
+       "length": 187000,
+       "recording": {
+        "id": "x-rec-01",
+        "title": "x Song 1"
+       },
+       "artist-credit": [
+        {
+         "name": "X",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 2,
+       "number": "2",
+       "title": "x Song 2",
+       "length": 194000,
+       "recording": {
+        "id": "x-rec-02",
+        "title": "x Song 2"
+       },
+       "artist-credit": [
+        {
+         "name": "X",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 3,
+       "number": "3",
+       "title": "x Song 3",
+       "length": 201000,
+       "recording": {
+        "id": "x-rec-03",
+        "title": "x Song 3"
+       },
+       "artist-credit": [
+        {
+         "name": "X",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 4,
+       "number": "4",
+       "title": "x Song 4",
+       "length": 208000,
+       "recording": {
+        "id": "x-rec-04",
+        "title": "x Song 4"
+       },
+       "artist-credit": [
+        {
+         "name": "X",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 5,
+       "number": "5",
+       "title": "x Song 5",
+       "length": 215000,
+       "recording": {
+        "id": "x-rec-05",
+        "title": "x Song 5"
+       },
+       "artist-credit": [
+        {
+         "name": "X",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 6,
+       "number": "6",
+       "title": "x Song 6",
+       "length": 222000,
+       "recording": {
+        "id": "x-rec-06",
+        "title": "x Song 6"
+       },
+       "artist-credit": [
+        {
+         "name": "X",
+         "joinphrase": ""
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

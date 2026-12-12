@@ -1,0 +1,1202 @@
+{
+ "folder": [
+  {
+   "name": "track01.mp3",
+   "duration": 187,
+   "acoustid": {
+    "status": "ok",
+    "results": [
+     {
+      "id": "aid-bonus-rec-01",
+      "score": 0.95,
+      "recordings": [
+       {
+        "id": "bonus-rec-01",
+        "title": "bonus Song 1",
+        "duration": 0,
+        "artists": [
+         {
+          "name": "Artist"
+         }
+        ],
+        "releases": [
+         {
+          "id": "rel-bonus-jp",
+          "title": "Bonus Album",
+          "country": "JP",
+          "date": {
+           "year": 2006
+          },
+          "track_count": 12,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-bonus"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 12,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 1,
+              "title": "bonus Song 1"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "id": "rel-bonus-us",
+          "title": "Bonus Album",
+          "country": "US",
+          "date": {
+           "year": 2006
+          },
+          "track_count": 10,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-bonus"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 10,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 1,
+              "title": "bonus Song 1"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "track02.mp3",
+   "duration": 194,
+   "acoustid": {
+    "status": "ok",
+    "results": [
+     {
+      "id": "aid-bonus-rec-02",
+      "score": 0.95,
+      "recordings": [
+       {
+        "id": "bonus-rec-02",
+        "title": "bonus Song 2",
+        "duration": 0,
+        "artists": [
+         {
+          "name": "Artist"
+         }
+        ],
+        "releases": [
+         {
+          "id": "rel-bonus-jp",
+          "title": "Bonus Album",
+          "country": "JP",
+          "date": {
+           "year": 2006
+          },
+          "track_count": 12,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-bonus"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 12,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 2,
+              "title": "bonus Song 2"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "id": "rel-bonus-us",
+          "title": "Bonus Album",
+          "country": "US",
+          "date": {
+           "year": 2006
+          },
+          "track_count": 10,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-bonus"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 10,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 2,
+              "title": "bonus Song 2"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "track03.mp3",
+   "duration": 201,
+   "acoustid": {
+    "status": "ok",
+    "results": [
+     {
+      "id": "aid-bonus-rec-03",
+      "score": 0.95,
+      "recordings": [
+       {
+        "id": "bonus-rec-03",
+        "title": "bonus Song 3",
+        "duration": 0,
+        "artists": [
+         {
+          "name": "Artist"
+         }
+        ],
+        "releases": [
+         {
+          "id": "rel-bonus-jp",
+          "title": "Bonus Album",
+          "country": "JP",
+          "date": {
+           "year": 2006
+          },
+          "track_count": 12,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-bonus"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 12,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 3,
+              "title": "bonus Song 3"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "id": "rel-bonus-us",
+          "title": "Bonus Album",
+          "country": "US",
+          "date": {
+           "year": 2006
+          },
+          "track_count": 10,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-bonus"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 10,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 3,
+              "title": "bonus Song 3"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "track04.mp3",
+   "duration": 208,
+   "acoustid": {
+    "status": "ok",
+    "results": [
+     {
+      "id": "aid-bonus-rec-04",
+      "score": 0.95,
+      "recordings": [
+       {
+        "id": "bonus-rec-04",
+        "title": "bonus Song 4",
+        "duration": 0,
+        "artists": [
+         {
+          "name": "Artist"
+         }
+        ],
+        "releases": [
+         {
+          "id": "rel-bonus-jp",
+          "title": "Bonus Album",
+          "country": "JP",
+          "date": {
+           "year": 2006
+          },
+          "track_count": 12,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-bonus"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 12,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 4,
+              "title": "bonus Song 4"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "id": "rel-bonus-us",
+          "title": "Bonus Album",
+          "country": "US",
+          "date": {
+           "year": 2006
+          },
+          "track_count": 10,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-bonus"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 10,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 4,
+              "title": "bonus Song 4"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "track05.mp3",
+   "duration": 215,
+   "acoustid": {
+    "status": "ok",
+    "results": [
+     {
+      "id": "aid-bonus-rec-05",
+      "score": 0.95,
+      "recordings": [
+       {
+        "id": "bonus-rec-05",
+        "title": "bonus Song 5",
+        "duration": 0,
+        "artists": [
+         {
+          "name": "Artist"
+         }
+        ],
+        "releases": [
+         {
+          "id": "rel-bonus-jp",
+          "title": "Bonus Album",
+          "country": "JP",
+          "date": {
+           "year": 2006
+          },
+          "track_count": 12,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-bonus"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 12,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 5,
+              "title": "bonus Song 5"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "id": "rel-bonus-us",
+          "title": "Bonus Album",
+          "country": "US",
+          "date": {
+           "year": 2006
+          },
+          "track_count": 10,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-bonus"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 10,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 5,
+              "title": "bonus Song 5"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "track06.mp3",
+   "duration": 222,
+   "acoustid": {
+    "status": "ok",
+    "results": [
+     {
+      "id": "aid-bonus-rec-06",
+      "score": 0.95,
+      "recordings": [
+       {
+        "id": "bonus-rec-06",
+        "title": "bonus Song 6",
+        "duration": 0,
+        "artists": [
+         {
+          "name": "Artist"
+         }
+        ],
+        "releases": [
+         {
+          "id": "rel-bonus-jp",
+          "title": "Bonus Album",
+          "country": "JP",
+          "date": {
+           "year": 2006
+          },
+          "track_count": 12,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-bonus"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 12,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 6,
+              "title": "bonus Song 6"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "id": "rel-bonus-us",
+          "title": "Bonus Album",
+          "country": "US",
+          "date": {
+           "year": 2006
+          },
+          "track_count": 10,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-bonus"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 10,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 6,
+              "title": "bonus Song 6"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "track07.mp3",
+   "duration": 229,
+   "acoustid": {
+    "status": "ok",
+    "results": [
+     {
+      "id": "aid-bonus-rec-07",
+      "score": 0.95,
+      "recordings": [
+       {
+        "id": "bonus-rec-07",
+        "title": "bonus Song 7",
+        "duration": 0,
+        "artists": [
+         {
+          "name": "Artist"
+         }
+        ],
+        "releases": [
+         {
+          "id": "rel-bonus-jp",
+          "title": "Bonus Album",
+          "country": "JP",
+          "date": {
+           "year": 2006
+          },
+          "track_count": 12,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-bonus"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 12,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 7,
+              "title": "bonus Song 7"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "id": "rel-bonus-us",
+          "title": "Bonus Album",
+          "country": "US",
+          "date": {
+           "year": 2006
+          },
+          "track_count": 10,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-bonus"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 10,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 7,
+              "title": "bonus Song 7"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "track08.mp3",
+   "duration": 236,
+   "acoustid": {
+    "status": "ok",
+    "results": [
+     {
+      "id": "aid-bonus-rec-08",
+      "score": 0.95,
+      "recordings": [
+       {
+        "id": "bonus-rec-08",
+        "title": "bonus Song 8",
+        "duration": 0,
+        "artists": [
+         {
+          "name": "Artist"
+         }
+        ],
+        "releases": [
+         {
+          "id": "rel-bonus-jp",
+          "title": "Bonus Album",
+          "country": "JP",
+          "date": {
+           "year": 2006
+          },
+          "track_count": 12,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-bonus"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 12,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 8,
+              "title": "bonus Song 8"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "id": "rel-bonus-us",
+          "title": "Bonus Album",
+          "country": "US",
+          "date": {
+           "year": 2006
+          },
+          "track_count": 10,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-bonus"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 10,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 8,
+              "title": "bonus Song 8"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "track09.mp3",
+   "duration": 243,
+   "acoustid": {
+    "status": "ok",
+    "results": [
+     {
+      "id": "aid-bonus-rec-09",
+      "score": 0.95,
+      "recordings": [
+       {
+        "id": "bonus-rec-09",
+        "title": "bonus Song 9",
+        "duration": 0,
+        "artists": [
+         {
+          "name": "Artist"
+         }
+        ],
+        "releases": [
+         {
+          "id": "rel-bonus-jp",
+          "title": "Bonus Album",
+          "country": "JP",
+          "date": {
+           "year": 2006
+          },
+          "track_count": 12,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-bonus"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 12,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 9,
+              "title": "bonus Song 9"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "id": "rel-bonus-us",
+          "title": "Bonus Album",
+          "country": "US",
+          "date": {
+           "year": 2006
+          },
+          "track_count": 10,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-bonus"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 10,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 9,
+              "title": "bonus Song 9"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "track10.mp3",
+   "duration": 250,
+   "acoustid": {
+    "status": "ok",
+    "results": [
+     {
+      "id": "aid-bonus-rec-10",
+      "score": 0.95,
+      "recordings": [
+       {
+        "id": "bonus-rec-10",
+        "title": "bonus Song 10",
+        "duration": 0,
+        "artists": [
+         {
+          "name": "Artist"
+         }
+        ],
+        "releases": [
+         {
+          "id": "rel-bonus-jp",
+          "title": "Bonus Album",
+          "country": "JP",
+          "date": {
+           "year": 2006
+          },
+          "track_count": 12,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-bonus"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 12,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 10,
+              "title": "bonus Song 10"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "id": "rel-bonus-us",
+          "title": "Bonus Album",
+          "country": "US",
+          "date": {
+           "year": 2006
+          },
+          "track_count": 10,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-bonus"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 10,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 10,
+              "title": "bonus Song 10"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "releases": {
+  "rel-bonus-jp": {
+   "id": "rel-bonus-jp",
+   "title": "Bonus Album",
+   "date": "2006-01-01",
+   "country": "JP",
+   "text-representation": {
+    "script": "Jpan",
+    "language": "jpn"
+   },
+   "release-group": {
+    "id": "rg-bonus"
+   },
+   "artist-credit": [
+    {
+     "name": "Bonus",
+     "joinphrase": ""
+    }
+   ],
+   "media": [
+    {
+     "position": 1,
+     "track-count": 12,
+     "tracks": [
+      {
+       "position": 1,
+       "number": "1",
+       "title": "bonus Song 1",
+       "length": 187000,
+       "recording": {
+        "id": "bonus-rec-01",
+        "title": "bonus Song 1"
+       },
+       "artist-credit": [
+        {
+         "name": "Bonus",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 2,
+       "number": "2",
+       "title": "bonus Song 2",
+       "length": 194000,
+       "recording": {
+        "id": "bonus-rec-02",
+        "title": "bonus Song 2"
+       },
+       "artist-credit": [
+        {
+         "name": "Bonus",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 3,
+       "number": "3",
+       "title": "bonus Song 3",
+       "length": 201000,
+       "recording": {
+        "id": "bonus-rec-03",
+        "title": "bonus Song 3"
+       },
+       "artist-credit": [
+        {
+         "name": "Bonus",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 4,
+       "number": "4",
+       "title": "bonus Song 4",
+       "length": 208000,
+       "recording": {
+        "id": "bonus-rec-04",
+        "title": "bonus Song 4"
+       },
+       "artist-credit": [
+        {
+         "name": "Bonus",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 5,
+       "number": "5",
+       "title": "bonus Song 5",
+       "length": 215000,
+       "recording": {
+        "id": "bonus-rec-05",
+        "title": "bonus Song 5"
+       },
+       "artist-credit": [
+        {
+         "name": "Bonus",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 6,
+       "number": "6",
+       "title": "bonus Song 6",
+       "length": 222000,
+       "recording": {
+        "id": "bonus-rec-06",
+        "title": "bonus Song 6"
+       },
+       "artist-credit": [
+        {
+         "name": "Bonus",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 7,
+       "number": "7",
+       "title": "bonus Song 7",
+       "length": 229000,
+       "recording": {
+        "id": "bonus-rec-07",
+        "title": "bonus Song 7"
+       },
+       "artist-credit": [
+        {
+         "name": "Bonus",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 8,
+       "number": "8",
+       "title": "bonus Song 8",
+       "length": 236000,
+       "recording": {
+        "id": "bonus-rec-08",
+        "title": "bonus Song 8"
+       },
+       "artist-credit": [
+        {
+         "name": "Bonus",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 9,
+       "number": "9",
+       "title": "bonus Song 9",
+       "length": 243000,
+       "recording": {
+        "id": "bonus-rec-09",
+        "title": "bonus Song 9"
+       },
+       "artist-credit": [
+        {
+         "name": "Bonus",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 10,
+       "number": "10",
+       "title": "bonus Song 10",
+       "length": 250000,
+       "recording": {
+        "id": "bonus-rec-10",
+        "title": "bonus Song 10"
+       },
+       "artist-credit": [
+        {
+         "name": "Bonus",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 11,
+       "number": "11",
+       "title": "bonus Song 11",
+       "length": 257000,
+       "recording": {
+        "id": "bonus-rec-11",
+        "title": "bonus Song 11"
+       },
+       "artist-credit": [
+        {
+         "name": "Bonus",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 12,
+       "number": "12",
+       "title": "bonus Song 12",
+       "length": 264000,
+       "recording": {
+        "id": "bonus-rec-12",
+        "title": "bonus Song 12"
+       },
+       "artist-credit": [
+        {
+         "name": "Bonus",
+         "joinphrase": ""
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "rel-bonus-us": {
+   "id": "rel-bonus-us",
+   "title": "Bonus Album",
+   "date": "2006-01-01",
+   "country": "US",
+   "text-representation": {
+    "script": "Latn",
+    "language": "eng"
+   },
+   "release-group": {
+    "id": "rg-bonus"
+   },
+   "artist-credit": [
+    {
+     "name": "Bonus",
+     "joinphrase": ""
+    }
+   ],
+   "media": [
+    {
+     "position": 1,
+     "track-count": 10,
+     "tracks": [
+      {
+       "position": 1,
+       "number": "1",
+       "title": "bonus Song 1",
+       "length": 187000,
+       "recording": {
+        "id": "bonus-rec-01",
+        "title": "bonus Song 1"
+       },
+       "artist-credit": [
+        {
+         "name": "Bonus",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 2,
+       "number": "2",
+       "title": "bonus Song 2",
+       "length": 194000,
+       "recording": {
+        "id": "bonus-rec-02",
+        "title": "bonus Song 2"
+       },
+       "artist-credit": [
+        {
+         "name": "Bonus",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 3,
+       "number": "3",
+       "title": "bonus Song 3",
+       "length": 201000,
+       "recording": {
+        "id": "bonus-rec-03",
+        "title": "bonus Song 3"
+       },
+       "artist-credit": [
+        {
+         "name": "Bonus",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 4,
+       "number": "4",
+       "title": "bonus Song 4",
+       "length": 208000,
+       "recording": {
+        "id": "bonus-rec-04",
+        "title": "bonus Song 4"
+       },
+       "artist-credit": [
+        {
+         "name": "Bonus",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 5,
+       "number": "5",
+       "title": "bonus Song 5",
+       "length": 215000,
+       "recording": {
+        "id": "bonus-rec-05",
+        "title": "bonus Song 5"
+       },
+       "artist-credit": [
+        {
+         "name": "Bonus",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 6,
+       "number": "6",
+       "title": "bonus Song 6",
+       "length": 222000,
+       "recording": {
+        "id": "bonus-rec-06",
+        "title": "bonus Song 6"
+       },
+       "artist-credit": [
+        {
+         "name": "Bonus",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 7,
+       "number": "7",
+       "title": "bonus Song 7",
+       "length": 229000,
+       "recording": {
+        "id": "bonus-rec-07",
+        "title": "bonus Song 7"
+       },
+       "artist-credit": [
+        {
+         "name": "Bonus",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 8,
+       "number": "8",
+       "title": "bonus Song 8",
+       "length": 236000,
+       "recording": {
+        "id": "bonus-rec-08",
+        "title": "bonus Song 8"
+       },
+       "artist-credit": [
+        {
+         "name": "Bonus",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 9,
+       "number": "9",
+       "title": "bonus Song 9",
+       "length": 243000,
+       "recording": {
+        "id": "bonus-rec-09",
+        "title": "bonus Song 9"
+       },
+       "artist-credit": [
+        {
+         "name": "Bonus",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 10,
+       "number": "10",
+       "title": "bonus Song 10",
+       "length": 250000,
+       "recording": {
+        "id": "bonus-rec-10",
+        "title": "bonus Song 10"
+       },
+       "artist-credit": [
+        {
+         "name": "Bonus",
+         "joinphrase": ""
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,1122 @@
+{
+ "folder": [
+  {
+   "name": "track01.mp3",
+   "duration": 187,
+   "acoustid": {
+    "status": "ok",
+    "results": [
+     {
+      "id": "aid-simple-rec-01",
+      "score": 0.95,
+      "recordings": [
+       {
+        "id": "simple-rec-01",
+        "title": "simple Song 1",
+        "duration": 0,
+        "artists": [
+         {
+          "name": "Artist"
+         }
+        ],
+        "releases": [
+         {
+          "id": "rel-simple",
+          "title": "Simple Album",
+          "country": "GB",
+          "date": {
+           "year": 2001
+          },
+          "track_count": 10,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-simple"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 10,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 1,
+              "title": "simple Song 1"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "track02.mp3",
+   "duration": 194,
+   "acoustid": {
+    "status": "ok",
+    "results": [
+     {
+      "id": "aid-simple-rec-02",
+      "score": 0.95,
+      "recordings": [
+       {
+        "id": "simple-rec-02",
+        "title": "simple Song 2",
+        "duration": 0,
+        "artists": [
+         {
+          "name": "Artist"
+         }
+        ],
+        "releases": [
+         {
+          "id": "rel-simple",
+          "title": "Simple Album",
+          "country": "GB",
+          "date": {
+           "year": 2001
+          },
+          "track_count": 10,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-simple"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 10,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 2,
+              "title": "simple Song 2"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "track03.mp3",
+   "duration": 201,
+   "acoustid": {
+    "status": "ok",
+    "results": [
+     {
+      "id": "aid-simple-rec-03",
+      "score": 0.95,
+      "recordings": [
+       {
+        "id": "simple-rec-03",
+        "title": "simple Song 3",
+        "duration": 0,
+        "artists": [
+         {
+          "name": "Artist"
+         }
+        ],
+        "releases": [
+         {
+          "id": "rel-simple",
+          "title": "Simple Album",
+          "country": "GB",
+          "date": {
+           "year": 2001
+          },
+          "track_count": 10,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-simple"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 10,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 3,
+              "title": "simple Song 3"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "id": "rel-best",
+          "title": "Greatest Hits",
+          "country": "GB",
+          "date": {
+           "year": 2010
+          },
+          "track_count": 20,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-best"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 20,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 1,
+              "title": "simple Song 3"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "track04.mp3",
+   "duration": 208,
+   "acoustid": {
+    "status": "ok",
+    "results": [
+     {
+      "id": "aid-simple-rec-04",
+      "score": 0.95,
+      "recordings": [
+       {
+        "id": "simple-rec-04",
+        "title": "simple Song 4",
+        "duration": 0,
+        "artists": [
+         {
+          "name": "Artist"
+         }
+        ],
+        "releases": [
+         {
+          "id": "rel-simple",
+          "title": "Simple Album",
+          "country": "GB",
+          "date": {
+           "year": 2001
+          },
+          "track_count": 10,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-simple"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 10,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 4,
+              "title": "simple Song 4"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "track05.mp3",
+   "duration": 215,
+   "acoustid": {
+    "status": "ok",
+    "results": [
+     {
+      "id": "aid-simple-rec-05",
+      "score": 0.95,
+      "recordings": [
+       {
+        "id": "simple-rec-05",
+        "title": "simple Song 5",
+        "duration": 0,
+        "artists": [
+         {
+          "name": "Artist"
+         }
+        ],
+        "releases": [
+         {
+          "id": "rel-simple",
+          "title": "Simple Album",
+          "country": "GB",
+          "date": {
+           "year": 2001
+          },
+          "track_count": 10,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-simple"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 10,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 5,
+              "title": "simple Song 5"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "track06.mp3",
+   "duration": 222,
+   "acoustid": {
+    "status": "ok",
+    "results": [
+     {
+      "id": "aid-simple-rec-06",
+      "score": 0.95,
+      "recordings": [
+       {
+        "id": "simple-rec-06",
+        "title": "simple Song 6",
+        "duration": 0,
+        "artists": [
+         {
+          "name": "Artist"
+         }
+        ],
+        "releases": [
+         {
+          "id": "rel-simple",
+          "title": "Simple Album",
+          "country": "GB",
+          "date": {
+           "year": 2001
+          },
+          "track_count": 10,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-simple"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 10,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 6,
+              "title": "simple Song 6"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "track07.mp3",
+   "duration": 229,
+   "acoustid": {
+    "status": "ok",
+    "results": [
+     {
+      "id": "aid-simple-rec-07",
+      "score": 0.95,
+      "recordings": [
+       {
+        "id": "simple-rec-07",
+        "title": "simple Song 7",
+        "duration": 0,
+        "artists": [
+         {
+          "name": "Artist"
+         }
+        ],
+        "releases": [
+         {
+          "id": "rel-simple",
+          "title": "Simple Album",
+          "country": "GB",
+          "date": {
+           "year": 2001
+          },
+          "track_count": 10,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-simple"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 10,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 7,
+              "title": "simple Song 7"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "id": "rel-best",
+          "title": "Greatest Hits",
+          "country": "GB",
+          "date": {
+           "year": 2010
+          },
+          "track_count": 20,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-best"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 20,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 2,
+              "title": "simple Song 7"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "track08.mp3",
+   "duration": 236,
+   "acoustid": {
+    "status": "ok",
+    "results": [
+     {
+      "id": "aid-simple-rec-08",
+      "score": 0.95,
+      "recordings": [
+       {
+        "id": "simple-rec-08",
+        "title": "simple Song 8",
+        "duration": 0,
+        "artists": [
+         {
+          "name": "Artist"
+         }
+        ],
+        "releases": [
+         {
+          "id": "rel-simple",
+          "title": "Simple Album",
+          "country": "GB",
+          "date": {
+           "year": 2001
+          },
+          "track_count": 10,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-simple"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 10,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 8,
+              "title": "simple Song 8"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "track09.mp3",
+   "duration": 243,
+   "acoustid": {
+    "status": "ok",
+    "results": [
+     {
+      "id": "aid-simple-rec-09",
+      "score": 0.95,
+      "recordings": [
+       {
+        "id": "simple-rec-09",
+        "title": "simple Song 9",
+        "duration": 0,
+        "artists": [
+         {
+          "name": "Artist"
+         }
+        ],
+        "releases": [
+         {
+          "id": "rel-simple",
+          "title": "Simple Album",
+          "country": "GB",
+          "date": {
+           "year": 2001
+          },
+          "track_count": 10,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-simple"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 10,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 9,
+              "title": "simple Song 9"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "track10.mp3",
+   "duration": 250,
+   "acoustid": {
+    "status": "ok",
+    "results": [
+     {
+      "id": "aid-simple-rec-10",
+      "score": 0.95,
+      "recordings": [
+       {
+        "id": "simple-rec-10",
+        "title": "simple Song 10",
+        "duration": 0,
+        "artists": [
+         {
+          "name": "Artist"
+         }
+        ],
+        "releases": [
+         {
+          "id": "rel-simple",
+          "title": "Simple Album",
+          "country": "GB",
+          "date": {
+           "year": 2001
+          },
+          "track_count": 10,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-simple"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 10,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 10,
+              "title": "simple Song 10"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "releases": {
+  "rel-simple": {
+   "id": "rel-simple",
+   "title": "Simple Album",
+   "date": "2001-01-01",
+   "country": "GB",
+   "text-representation": {
+    "script": "Latn",
+    "language": "eng"
+   },
+   "release-group": {
+    "id": "rg-simple"
+   },
+   "artist-credit": [
+    {
+     "name": "Simple Band",
+     "joinphrase": ""
+    }
+   ],
+   "media": [
+    {
+     "position": 1,
+     "track-count": 10,
+     "tracks": [
+      {
+       "position": 1,
+       "number": "1",
+       "title": "simple Song 1",
+       "length": 187000,
+       "recording": {
+        "id": "simple-rec-01",
+        "title": "simple Song 1"
+       },
+       "artist-credit": [
+        {
+         "name": "Simple Band",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 2,
+       "number": "2",
+       "title": "simple Song 2",
+       "length": 194000,
+       "recording": {
+        "id": "simple-rec-02",
+        "title": "simple Song 2"
+       },
+       "artist-credit": [
+        {
+         "name": "Simple Band",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 3,
+       "number": "3",
+       "title": "simple Song 3",
+       "length": 201000,
+       "recording": {
+        "id": "simple-rec-03",
+        "title": "simple Song 3"
+       },
+       "artist-credit": [
+        {
+         "name": "Simple Band",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 4,
+       "number": "4",
+       "title": "simple Song 4",
+       "length": 208000,
+       "recording": {
+        "id": "simple-rec-04",
+        "title": "simple Song 4"
+       },
+       "artist-credit": [
+        {
+         "name": "Simple Band",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 5,
+       "number": "5",
+       "title": "simple Song 5",
+       "length": 215000,
+       "recording": {
+        "id": "simple-rec-05",
+        "title": "simple Song 5"
+       },
+       "artist-credit": [
+        {
+         "name": "Simple Band",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 6,
+       "number": "6",
+       "title": "simple Song 6",
+       "length": 222000,
+       "recording": {
+        "id": "simple-rec-06",
+        "title": "simple Song 6"
+       },
+       "artist-credit": [
+        {
+         "name": "Simple Band",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 7,
+       "number": "7",
+       "title": "simple Song 7",
+       "length": 229000,
+       "recording": {
+        "id": "simple-rec-07",
+        "title": "simple Song 7"
+       },
+       "artist-credit": [
+        {
+         "name": "Simple Band",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 8,
+       "number": "8",
+       "title": "simple Song 8",
+       "length": 236000,
+       "recording": {
+        "id": "simple-rec-08",
+        "title": "simple Song 8"
+       },
+       "artist-credit": [
+        {
+         "name": "Simple Band",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 9,
+       "number": "9",
+       "title": "simple Song 9",
+       "length": 243000,
+       "recording": {
+        "id": "simple-rec-09",
+        "title": "simple Song 9"
+       },
+       "artist-credit": [
+        {
+         "name": "Simple Band",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 10,
+       "number": "10",
+       "title": "simple Song 10",
+       "length": 250000,
+       "recording": {
+        "id": "simple-rec-10",
+        "title": "simple Song 10"
+       },
+       "artist-credit": [
+        {
+         "name": "Simple Band",
+         "joinphrase": ""
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "rel-best": {
+   "id": "rel-best",
+   "title": "Greatest Hits",
+   "date": "2010-01-01",
+   "country": "GB",
+   "text-representation": {
+    "script": "Latn",
+    "language": "eng"
+   },
+   "release-group": {
+    "id": "rg-best"
+   },
+   "artist-credit": [
+    {
+     "name": "Various",
+     "joinphrase": ""
+    }
+   ],
+   "media": [
+    {
+     "position": 1,
+     "track-count": 20,
+     "tracks": [
+      {
+       "position": 1,
+       "number": "1",
+       "title": "simple Song 3",
+       "length": 201000,
+       "recording": {
+        "id": "simple-rec-03",
+        "title": "simple Song 3"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 2,
+       "number": "2",
+       "title": "simple Song 7",
+       "length": 229000,
+       "recording": {
+        "id": "simple-rec-07",
+        "title": "simple Song 7"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 3,
+       "number": "3",
+       "title": "other Song 1",
+       "length": 187000,
+       "recording": {
+        "id": "other-rec-01",
+        "title": "other Song 1"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 4,
+       "number": "4",
+       "title": "other Song 2",
+       "length": 194000,
+       "recording": {
+        "id": "other-rec-02",
+        "title": "other Song 2"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 5,
+       "number": "5",
+       "title": "other Song 3",
+       "length": 201000,
+       "recording": {
+        "id": "other-rec-03",
+        "title": "other Song 3"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 6,
+       "number": "6",
+       "title": "other Song 4",
+       "length": 208000,
+       "recording": {
+        "id": "other-rec-04",
+        "title": "other Song 4"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 7,
+       "number": "7",
+       "title": "other Song 5",
+       "length": 215000,
+       "recording": {
+        "id": "other-rec-05",
+        "title": "other Song 5"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 8,
+       "number": "8",
+       "title": "other Song 6",
+       "length": 222000,
+       "recording": {
+        "id": "other-rec-06",
+        "title": "other Song 6"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 9,
+       "number": "9",
+       "title": "other Song 7",
+       "length": 229000,
+       "recording": {
+        "id": "other-rec-07",
+        "title": "other Song 7"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 10,
+       "number": "10",
+       "title": "other Song 8",
+       "length": 236000,
+       "recording": {
+        "id": "other-rec-08",
+        "title": "other Song 8"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 11,
+       "number": "11",
+       "title": "other Song 9",
+       "length": 243000,
+       "recording": {
+        "id": "other-rec-09",
+        "title": "other Song 9"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 12,
+       "number": "12",
+       "title": "other Song 10",
+       "length": 250000,
+       "recording": {
+        "id": "other-rec-10",
+        "title": "other Song 10"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 13,
+       "number": "13",
+       "title": "other Song 11",
+       "length": 257000,
+       "recording": {
+        "id": "other-rec-11",
+        "title": "other Song 11"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 14,
+       "number": "14",
+       "title": "other Song 12",
+       "length": 264000,
+       "recording": {
+        "id": "other-rec-12",
+        "title": "other Song 12"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 15,
+       "number": "15",
+       "title": "other Song 13",
+       "length": 271000,
+       "recording": {
+        "id": "other-rec-13",
+        "title": "other Song 13"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 16,
+       "number": "16",
+       "title": "other Song 14",
+       "length": 278000,
+       "recording": {
+        "id": "other-rec-14",
+        "title": "other Song 14"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 17,
+       "number": "17",
+       "title": "other Song 15",
+       "length": 285000,
+       "recording": {
+        "id": "other-rec-15",
+        "title": "other Song 15"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 18,
+       "number": "18",
+       "title": "other Song 16",
+       "length": 292000,
+       "recording": {
+        "id": "other-rec-16",
+        "title": "other Song 16"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 19,
+       "number": "19",
+       "title": "other Song 17",
+       "length": 299000,
+       "recording": {
+        "id": "other-rec-17",
+        "title": "other Song 17"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 20,
+       "number": "20",
+       "title": "other Song 18",
+       "length": 306000,
+       "recording": {
+        "id": "other-rec-18",
+        "title": "other Song 18"
+       },
+       "artist-credit": [
+        {
+         "name": "Various",
+         "joinphrase": ""
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ }
+}
