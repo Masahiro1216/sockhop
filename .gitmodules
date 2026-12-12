@@ -2,3 +2,9 @@
 	path = third_party/rockbox
 	url = https://github.com/Rockbox/rockbox.git
 	shallow = true
+[submodule "third_party/chromaprint"]
+	path = third_party/chromaprint
+	url = https://github.com/acoustid/chromaprint.git
+[submodule "third_party/taglib"]
+	path = third_party/taglib
+	url = https://github.com/taglib/taglib.git
