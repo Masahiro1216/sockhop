@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- WheelPlayer: the window behind the first frame is the logo's dark colour,
+     so starting up goes dark → logo → player with no white flash. -->
+<resources>
+    <style name="WheelTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/wheel_intro</item>
+    </style>
+    <color name="wheel_intro">#FF101214</color>
+</resources>

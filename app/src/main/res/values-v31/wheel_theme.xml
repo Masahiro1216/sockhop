@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+: the system splash uses the same dark colour and the wheel. -->
+<resources>
+    <style name="WheelTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/wheel_intro</item>
+        <item name="android:windowSplashScreenBackground">@color/wheel_intro</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+    </style>
+</resources>

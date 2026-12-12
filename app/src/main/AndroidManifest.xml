@@ -35,6 +35,7 @@
         <!-- WheelPlayer: iPod 風の画面。プレーヤーの入口 -->
         <activity
             android:name=".wheel.WheelActivity"
+            android:theme="@style/WheelTheme"
             android:exported="true"
             android:launchMode="singleTask"
             android:lockTaskMode="if_whitelisted"
