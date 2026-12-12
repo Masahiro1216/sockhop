@@ -96,18 +96,29 @@ object Catalog {
 
     /** 最近聴いたアルバム（アルバムの中で最後に聴いた曲の新しい順）。トップのジャケットの並びに使う */
     fun recentlyPlayedAlbums(rows: List<Row>, limit: Int): List<Doc> = rows.filter { it.played >= 0 }
-        .groupBy { it.who to it.albumName }.filterKeys { it.second != UNKNOWN_ALBUM }
-        .entries.sortedByDescending { e -> e.value.maxOf { it.played } }.take(limit)
-        .map { (k, _) -> Doc(ALBUM + k.first + SEP + k.second, k.second, isDir = true) }
+        .groupBy { tileOf(it).id }.values.sortedByDescending { g -> g.maxOf { it.played } }.take(limit)
+        .map { tileOf(it.first()) }
+
+    /** トップのジャケット1つ分: アルバム名のタグがあればそのアルバム、なければ曲の入ったフォルダ */
+    fun tileOf(r: Row): Doc = if (r.albumName != UNKNOWN_ALBUM) Doc(ALBUM + r.who + SEP + r.albumName, r.albumName, isDir = true)
+        else Doc(r.dirId, r.dirName, isDir = true)
+
+    /** ジャケットの曲（アルバムか、フォルダ） */
+    fun tileTracks(rows: List<Row>, id: String): List<Row> =
+        if (id.startsWith(ALBUM)) tracks(rows, id) else rows.filter { it.dirId == id }.sortedWith(inAlbum)
+
+    /** ジャケットの下に出すアーティスト（分からなければ空） */
+    fun tileArtist(rows: List<Row>, id: String): String =
+        (if (id.startsWith(ALBUM)) artistOf(id) else rows.firstOrNull { it.dirId == id }?.byline.orEmpty())
+            .takeIf { it != UNKNOWN_ARTIST }.orEmpty()
 
     /** 最後に聴いた曲（下の再生中の帯に、何も鳴っていないときに出す） */
     fun lastPlayed(rows: List<Row>): Row? = rows.filter { it.played >= 0 }.maxByOrNull { it.played }
 
     /** 最近入ったアルバム（アルバムの中でいちばん新しい曲の順）。トップのジャケットの並びに使う */
-    fun recentAlbums(rows: List<Row>, limit: Int): List<Doc> = rows.groupBy { it.who to it.albumName }
-        .filterKeys { it.second != UNKNOWN_ALBUM }
-        .entries.sortedByDescending { e -> e.value.maxOf { it.added } }.take(limit)
-        .map { (k, _) -> Doc(ALBUM + k.first + SEP + k.second, k.second, isDir = true) }
+    fun recentAlbums(rows: List<Row>, limit: Int): List<Doc> = rows.groupBy { tileOf(it).id }
+        .values.sortedByDescending { g -> g.maxOf { it.added } }.take(limit)
+        .map { tileOf(it.first()) }
 
     /** 曲の一覧にする。曲名と副題（アーティスト）も付ける */
     fun songListing(dir: Doc, t: List<Row>, byline: Boolean = true) = Listing(dir, emptyList(),

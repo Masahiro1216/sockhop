@@ -2,61 +2,6 @@
 <issues format="6" by="lint 8.8.0" type="baseline" client="gradle" dependencies="false" name="AGP (8.8.0)" variant="all" version="8.8.0">
 
     <issue
-        id="ApplySharedPref"
-        message="Consider using `apply()` instead; `commit` writes its data to persistent storage immediately, whereas `apply` will handle it in the background"
-        errorLine1="        e.commit()"
-        errorLine2="          ~~~~~~~~">
-        <location
-            file="src/main/java/llm/slop/sockhop/wheel/AdminLink.kt"
-            line="108"
-            column="11"/>
-    </issue>
-
-    <issue
-        id="InlinedApi"
-        message="Field requires API level 30 (current min is 28): `android.os.VibrationEffect.Composition#PRIMITIVE_TICK`"
-        errorLine1="        pulse(tickMs, 120, VibrationEffect.Composition.PRIMITIVE_TICK, 0.6f)"
-        errorLine2="                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/llm/slop/sockhop/wheel/Feedback.kt"
-            line="77"
-            column="28"/>
-    </issue>
-
-    <issue
-        id="InlinedApi"
-        message="Field requires API level 30 (current min is 28): `android.os.VibrationEffect.Composition#PRIMITIVE_CLICK`"
-        errorLine1="        pulse(centerMs, 255, VibrationEffect.Composition.PRIMITIVE_CLICK, 1f)"
-        errorLine2="                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/llm/slop/sockhop/wheel/Feedback.kt"
-            line="83"
-            column="30"/>
-    </issue>
-
-    <issue
-        id="InlinedApi"
-        message="Field requires API level 30 (current min is 28): `android.os.VibrationEffect.Composition#PRIMITIVE_CLICK`"
-        errorLine1="        pulse(buttonMs, 200, VibrationEffect.Composition.PRIMITIVE_CLICK, 0.7f)"
-        errorLine2="                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/llm/slop/sockhop/wheel/Feedback.kt"
-            line="92"
-            column="30"/>
-    </issue>
-
-    <issue
-        id="InlinedApi"
-        message="Field requires API level 30 (current min is 28): `android.os.VibrationEffect.Composition#PRIMITIVE_TICK`"
-        errorLine1="        pulse(tapMs, 160, VibrationEffect.Composition.PRIMITIVE_TICK, 0.7f)"
-        errorLine2="                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/llm/slop/sockhop/wheel/Feedback.kt"
-            line="98"
-            column="27"/>
-    </issue>
-
-    <issue
         id="InlinedApi"
         message="Field requires API level 33 (current min is 28): `android.content.Context#RECEIVER_NOT_EXPORTED`"
         errorLine1="        }, IntentFilter(&quot;android.media.VOLUME_CHANGED_ACTION&quot;), Context.RECEIVER_NOT_EXPORTED)"
@@ -1304,17 +1249,6 @@
             file="src/main/java/llm/slop/sockhop/ui/ShortcutsUi.kt"
             line="145"
             column="34"/>
-    </issue>
-
-    <issue
-        id="UnsafeOptInUsageError"
-        message="This declaration is opt-in and its usage should be marked with `@androidx.media3.common.util.UnstableApi` or `@OptIn(markerClass = androidx.media3.common.util.UnstableApi.class)`"
-        errorLine1="        val token = SessionToken(this, ComponentName(this, PlaybackService::class.java))"
-        errorLine2="                                                           ~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/llm/slop/sockhop/wheel/WheelActivity.kt"
-            line="232"
-            column="60"/>
     </issue>
 
     <issue
@@ -4211,17 +4145,6 @@
     </issue>
 
     <issue
-        id="ObsoleteSdkInt"
-        message="Unnecessary; `SDK_INT` is always >= 30"
-        errorLine1="            primitives &amp;&amp; android.os.Build.VERSION.SDK_INT >= 30 ->"
-        errorLine2="                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/llm/slop/sockhop/wheel/Feedback.kt"
-            line="64"
-            column="27"/>
-    </issue>
-
-    <issue
         id="StaticFieldLeak"
         message="Do not place Android context classes in static fields (static reference to `SlopText` which has field `app` pointing to `Context`); this is a memory leak"
         errorLine1="/**"
@@ -4296,28 +4219,6 @@
             file="src/main/java/llm/slop/sockhop/ui/Browser.kt"
             line="174"
             column="29"/>
-    </issue>
-
-    <issue
-        id="AutoboxingStateCreation"
-        message="Prefer `mutableFloatStateOf` instead of `mutableStateOf`"
-        errorLine1="    var shownAngle by remember { mutableStateOf(0f) }"
-        errorLine2="                                 ~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/llm/slop/sockhop/wheel/ClickWheel.kt"
-            line="145"
-            column="34"/>
-    </issue>
-
-    <issue
-        id="AutoboxingStateCreation"
-        message="Prefer `mutableFloatStateOf` instead of `mutableStateOf`"
-        errorLine1="    var t by remember { mutableStateOf(0f) }"
-        errorLine2="                        ~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/llm/slop/sockhop/wheel/Intro.kt"
-            line="112"
-            column="25"/>
     </issue>
 
     <issue

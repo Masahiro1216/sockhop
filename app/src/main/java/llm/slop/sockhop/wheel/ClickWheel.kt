@@ -142,7 +142,7 @@ fun ClickWheel(
 
     // 指の位置の目印（離すと 350ms で消える）
     var touchAngle by remember { mutableStateOf<Float?>(null) }
-    var shownAngle by remember { mutableStateOf(0f) }
+    var shownAngle by remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
     val markAlpha by animateFloatAsState(
         if (touchAngle != null) 1f else 0f,
         tween(if (touchAngle != null) 80 else 350),

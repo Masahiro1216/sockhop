@@ -21,7 +21,8 @@ import kotlin.math.sqrt
 /**
  * 音に合わせて動くバー（デッキのスペクトラム表示）の計算。
  * いま鳴っている [N] サンプルにハン窓をかけて FFT し、60 Hz〜16 kHz を対数の間隔で [bands] 本に分け、
- * それぞれの強さを 0〜1（-60 dB〜0 dB）で返す。
+ * それぞれの強さを 0〜1（-60 dB〜0 dB）で返す。曲は高い音ほど弱いので、ふつうのスペクトラム表示と同じく
+ * 1 kHz を境に 1 オクターブあたり 3 dB 持ち上げる（高い方のバーがいつも寝ていないように）。
  */
 class Spectrum(val bands: Int = 16) {
     private val re = DoubleArray(N)
@@ -40,7 +41,8 @@ class Spectrum(val bands: Int = 16) {
             var peak = 0.0
             for (k in lo until hi) peak = maxOf(peak, sqrt(re[k] * re[k] + im[k] * im[k]))
             // 窓をかけた正弦波（振幅 1）の山は N/4。それを 0 dB とする
-            val db = 20 * log10(peak / (N / 4.0) + 1e-9)
+            val tilt = TILT_DB * kotlin.math.ln(sqrt(edges[b] * edges[b + 1]) / 1000.0) / kotlin.math.ln(2.0)
+            val db = 20 * log10(peak / (N / 4.0) + 1e-9) + tilt
             out[b] = ((db + RANGE_DB) / RANGE_DB).toFloat().coerceIn(0f, 1f)
         }
         return out
@@ -51,6 +53,7 @@ class Spectrum(val bands: Int = 16) {
         private const val LOW = 60.0
         private const val HIGH = 16000.0
         private const val RANGE_DB = 60.0
+        private const val TILT_DB = 3.0
 
         /** その場で書き換える基数2の FFT */
         fun fft(re: DoubleArray, im: DoubleArray) {

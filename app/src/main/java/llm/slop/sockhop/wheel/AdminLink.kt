@@ -105,7 +105,10 @@ class SettingsBackupProvider : ContentProvider() {
                 }
             }
         }
-        e.commit()
+        // 管理役に返す前に書き終える（管理役はこのあとプレーヤーを止めたり入れ替えたりするので、apply だと書き込む前に終わることがある）
+        @android.annotation.SuppressLint("ApplySharedPref")
+        val saved = e.commit()
+        if (!saved) android.util.Log.w("WheelPlayer", "settings import: commit failed")
         j.optString("cfg", "").takeIf { it.isNotEmpty() }?.let { cfg(c).writeText(it) }
     }
 
