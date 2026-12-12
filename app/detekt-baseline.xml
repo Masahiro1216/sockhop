@@ -28,6 +28,7 @@
     <ID>MaxLineLength:WheelActivity.kt$page == NowPlayingPage &amp;&amp; state != null -&gt; NowPlayingScreen(state, audio, volumeShownAt) { state.currentId?.let(::toggleFavorite) }</ID>
     <ID>MaxLineLength:WheelActivity.kt$page == SetupPage -&gt; Message("No music folder yet\n\nParent: hold MENU for 5 s,\nthen Choose Music Folder\n(the Music folder on the microSD card)")</ID>
     <ID>MemberNameEqualsClassName:Favorites.kt$Favorites$fun favorites(rows: List&lt;Row&gt;): List&lt;Row&gt;</ID>
+    <ID>NestedBlockDepth:AlbumMatcher.kt$AlbumMatcher$fun rank(files: List&lt;FileMatch&gt;): List&lt;AlbumCandidate&gt;</ID>
     <ID>NestedBlockDepth:WheelActivity.kt$@Composable private fun WheelApp( controller: MediaController?, treeChangedAt: Long, cardRemovedAt: Long, pickRoot: () -&gt; Boolean, openAdmin: () -&gt; Boolean, )</ID>
     <ID>NestedBlockDepth:WheelLibrary.kt$WheelLibrary$private fun query(ctx: Context, tree: Uri, dirId: String): List&lt;Pair&lt;Doc, Long&gt;&gt;?</ID>
     <ID>TooGenericExceptionCaught:WheelLibrary.kt$WheelLibrary$e: Exception</ID>
