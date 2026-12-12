@@ -467,6 +467,7 @@ private fun WheelApp(
     }
 
     var volumeShownAt by remember { mutableLongStateOf(0L) }
+    var fastAt by remember { mutableLongStateOf(0L) } // 一覧を速く回した時刻（頭文字を出す）
     val page = stack.lastOrNull()
     val hasQueue = (state?.count ?: 0) > 0
     // 入口の「再生中」の行が増えたり消えたりしても、同じ行を選んだままにする
@@ -506,9 +507,11 @@ private fun WheelApp(
     val onScroll: (Int, Int) -> Unit = { dir, accel ->
         when (page) {
             is BrowsePage -> {
-                // 加速が効くのは一覧だけ
-                val next = step(page.selected, dir * accel, entries.size)
+                // 加速が効くのは一覧だけ。上限は一覧の長さで決める
+                val n = accel.coerceAtMost(WheelAccel.cap(entries.size))
+                val next = step(page.selected, dir * n, entries.size)
                 if (next != page.selected) { page.selected = next; feedback.tick() }
+                if (n > 1) fastAt = System.currentTimeMillis() // 頭文字を出す
             }
             NowPlayingPage -> {
                 audio.adjustStreamVolume(AudioManager.STREAM_MUSIC,
@@ -644,7 +647,7 @@ private fun WheelApp(
                 when {
                     !loaded -> Message("Loading…")
                     page == SetupPage -> Message("No music folder yet\n\nParent: hold MENU for 5 s,\nthen Choose Music Folder\n(the Music folder on the microSD card)")
-                    page is BrowsePage -> BrowseScreen(page, entries, state) { feedback.tap(); open(it) }
+                    page is BrowsePage -> BrowseScreen(page, entries, state, fastAt) { feedback.tap(); open(it) }
                     page == NowPlayingPage && state != null -> NowPlayingScreen(state, audio, volumeShownAt)
                     page == NowPlayingPage -> Message("Connecting…")
                     page is SettingsPage -> SettingsScreen(page, onTapRow)
@@ -739,8 +742,17 @@ private fun FollowSelection(ls: LazyListState, selected: Int) {
 }
 
 @Composable
-private fun BrowseScreen(page: BrowsePage, entries: List<Entry>, state: PlayerState?, onOpen: (Entry) -> Unit) {
+private fun BrowseScreen(page: BrowsePage, entries: List<Entry>, state: PlayerState?, fastAt: Long, onOpen: (Entry) -> Unit) {
     FollowSelection(page.listState, page.selected)
+    // 速く回している間（と止めてから少し）は、選んでいる行の頭文字を大きく出す
+    var showLetter by remember { mutableStateOf(false) }
+    LaunchedEffect(fastAt) {
+        if (fastAt == 0L) return@LaunchedEffect
+        showLetter = true
+        kotlinx.coroutines.delay(LETTER_MS)
+        showLetter = false
+    }
+    Box(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize()) {
         TitleBar(
             title = if (page.isRoot) "Music" else page.listing.dir.name,
@@ -766,6 +778,32 @@ private fun BrowseScreen(page: BrowsePage, entries: List<Entry>, state: PlayerSt
                 ListRow(label, trailing, i == page.selected) { page.selected = i; onOpen(entry) }
             }
         }
+    }
+    val letter = entries.getOrNull(page.selected)?.let { e ->
+        when (e) {
+            is FolderEntry -> initialOf(e.doc.name)
+            is TrackEntry -> initialOf(e.doc.name)
+            else -> null
+        }
+    }
+    androidx.compose.animation.AnimatedVisibility(showLetter && letter != null, Modifier.align(Alignment.Center),
+        enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(80)), exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(250))) {
+        Box(Modifier.size(120.dp).background(Color(0xCC1B1F24), RoundedCornerShape(24.dp)), contentAlignment = Alignment.Center) {
+            Text(letter ?: "", color = Color.White, fontSize = 64.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+        }
+    }
+    }
+}
+
+/** 頭文字を出し続ける時間（最後に速く回してから） */
+private const val LETTER_MS = 700L
+
+/** 一覧の頭文字。英字は大文字、数字や記号で始まるものは「#」、ほかの文字（かな・漢字）はその1文字 */
+internal fun initialOf(name: String): String? {
+    val c = name.trimStart().firstOrNull() ?: return null
+    return when {
+        c.isLetter() -> c.uppercase()
+        else -> "#"
     }
 }
 
