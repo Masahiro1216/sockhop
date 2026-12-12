@@ -320,15 +320,20 @@ private object FavoritesEntry : Entry
 private object MostPlayedEntry : Entry
 private object ArtistsEntry : Entry
 private object AlbumsEntry : Entry
+private object FoldersEntry : Entry
 private class FolderEntry(val doc: Doc) : Entry
 private class TrackEntry(val index: Int, val doc: Doc) : Entry
 
 private fun entriesFor(page: BrowsePage, hasQueue: Boolean): List<Entry> = buildList {
-    if (page.isRoot && hasQueue) add(NowPlayingEntry)
-    if (page.isRoot) { add(FavoritesEntry); add(MostPlayedEntry); add(ArtistsEntry); add(AlbumsEntry) }
+    // トップはメニューだけ（アルバム名やフォルダ名を並べるとごちゃごちゃするので、フォルダは Folders の中へ）
+    if (page.isRoot) {
+        if (hasQueue) add(NowPlayingEntry)
+        add(FavoritesEntry); add(MostPlayedEntry); add(ArtistsEntry); add(AlbumsEntry); add(FoldersEntry)
+        add(SettingsEntry)
+        return@buildList
+    }
     page.listing.folders.forEach { add(FolderEntry(it)) }
     page.listing.tracks.forEachIndexed { i, d -> add(TrackEntry(i, d)) }
-    if (page.isRoot) add(SettingsEntry)
 }
 
 // ---------- 再生状態を Compose から読める形にする ----------
@@ -528,6 +533,8 @@ private fun WheelApp(
                     else WheelLibrary.list(context, t, entry.doc)
                 stack.add(BrowsePage(l, isRoot = false))
             }
+            // 入口のフォルダ一覧（カードの Music の中）
+            FoldersEntry -> stack.add(BrowsePage(Listing(p.listing.dir.copy(name = "Folders"), p.listing.folders, p.listing.tracks), isRoot = false))
             ArtistsEntry -> stack.add(BrowsePage(Listing(Doc("wheel:artists", "Artists", isDir = true),
                 Catalog.artists(Catalog.rows(present(t))), emptyList()), isRoot = false))
             AlbumsEntry -> stack.add(BrowsePage(Listing(Doc("wheel:albums", "Albums", isDir = true),
@@ -831,7 +838,7 @@ private fun BrowseScreen(page: BrowsePage, entries: List<Entry>, state: PlayerSt
     Column(Modifier.fillMaxSize()) {
         TitleBar(
             title = if (page.isRoot) "Music" else page.listing.dir.name,
-            right = page.listing.size.toString(),
+            right = if (page.isRoot) "" else page.listing.size.toString(),
             playing = state?.isPlaying == true,
         )
         if (page.listing.size == 0 && !page.isRoot) {
@@ -852,13 +859,14 @@ private fun BrowseScreen(page: BrowsePage, entries: List<Entry>, state: PlayerSt
                     MostPlayedEntry -> "Most Played"
                     ArtistsEntry -> "Artists"
                     AlbumsEntry -> "Albums"
+                    FoldersEntry -> "Folders"
                     NowPlayingEntry -> "Now Playing"
                     is FolderEntry -> entry.doc.name
                     is TrackEntry -> entry.doc.name.substringBeforeLast('.')
                 }
                 val trailing = when (entry) {
                     is FolderEntry -> if (FavoriteAlbums.contains(entry.doc.id)) "♥  ›" else "›"
-                    NowPlayingEntry, SettingsEntry, FavoritesEntry, MostPlayedEntry, ArtistsEntry, AlbumsEntry -> "›"
+                    NowPlayingEntry, SettingsEntry, FavoritesEntry, MostPlayedEntry, ArtistsEntry, AlbumsEntry, FoldersEntry -> "›"
                     is TrackEntry -> when {
                         // よく聴く曲では回数を必ず出す（再生中なら ♪ も）
                         page.kind == ListKind.MostPlayed -> (if (entry.doc.id == state?.currentId) "♪ " else "") +
