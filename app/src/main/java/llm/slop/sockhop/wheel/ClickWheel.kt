@@ -42,6 +42,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.PI
 import kotlin.math.abs
@@ -67,6 +68,10 @@ private const val MENU_HOLD_MS = 5000L
 
 /** 真ん中の長押し（お気に入りの付け外し） */
 private const val CENTER_HOLD_MS = 700L
+/** ◀◀・▶▶ をこれだけ押し続けると早送り・早戻しになる */
+const val SEEK_HOLD_MS = 500L
+/** 早送り・早戻しの間隔 */
+const val SEEK_REPEAT_MS = 200L
 
 /**
  * 加速。一覧画面だけに効かせる（呼ぶ側で決める）。1刻み（15°）で進む行数を、
@@ -118,6 +123,8 @@ fun ClickWheel(
     onCenterUp: () -> Unit = {},
     onButtonDown: () -> Unit = {},
     onSelectHold: () -> Unit = {},
+    /** ◀◀・▶▶ の長押し: 押している間 [SEEK_REPEAT_MS] ごとに呼ぶ（向き ±1、押してからの時間） */
+    onSeekHold: (dir: Int, heldMs: Long) -> Unit = { _, _ -> },
 ) {
     val scroll by rememberUpdatedState(onScroll)
     val select by rememberUpdatedState(onSelect)
@@ -130,6 +137,7 @@ fun ClickWheel(
     val selectHold by rememberUpdatedState(onSelectHold)
     val centerUp by rememberUpdatedState(onCenterUp)
     val buttonDown by rememberUpdatedState(onButtonDown)
+    val seekHold by rememberUpdatedState(onSeekHold)
     val theme = ThemeStore.current
 
     // 指の位置の目印（離すと 350ms で消える）
@@ -175,6 +183,26 @@ fun ClickWheel(
                                 tryAwaitRelease()
                             }
                             centerUp()
+                        }
+                        if (zone(p) == 2 || zone(p) == 4) {
+                            // 長押しで早送り・早戻し（離すまで）。回し始めたら取り消される
+                            val released = withTimeoutOrNull(SEEK_HOLD_MS) { tryAwaitRelease() }
+                            if (released == null) {
+                                held = true
+                                buttonDown()
+                                val dir = if (zone(p) == 2) 1 else -1
+                                val start = System.currentTimeMillis()
+                                kotlinx.coroutines.coroutineScope {
+                                    val job = launch {
+                                        while (true) {
+                                            seekHold(dir, System.currentTimeMillis() - start)
+                                            kotlinx.coroutines.delay(SEEK_REPEAT_MS)
+                                        }
+                                    }
+                                    tryAwaitRelease()
+                                    job.cancel()
+                                }
+                            }
                         }
                         if (zone(p) == 1) {
                             val released = withTimeoutOrNull(MENU_HOLD_MS) { tryAwaitRelease() }

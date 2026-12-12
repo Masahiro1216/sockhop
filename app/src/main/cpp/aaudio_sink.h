@@ -16,4 +16,6 @@ void sb_aaudio_set_paused(struct sb_aaudio *a, bool paused);
 void sb_aaudio_abort(struct sb_aaudio *a);
 /* Underruns since the stream opened (gaps heard by the listener). */
 int sb_aaudio_xruns(struct sb_aaudio *a);
+/* Latest n mono samples the speaker is playing now; returns the sample rate. */
+int sb_vis_snapshot(int16_t *out, int n);
 #endif

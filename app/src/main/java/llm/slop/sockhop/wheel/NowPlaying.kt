@@ -11,6 +11,7 @@
  */
 package llm.slop.sockhop.wheel
 
+import androidx.media3.common.Player
 import android.media.AudioManager
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -120,6 +121,10 @@ internal fun NowPlayingScreen(state: PlayerState, audio: AudioManager, volumeSho
                     color = if (lyricsOn) ink else sub,
                     modifier = Modifier.clip(RoundedCornerShape(4.dp)).background(track).padding(horizontal = 6.dp, vertical = 1.dp))
                 Spacer(Modifier.weight(1f))
+                // ランダム・繰り返しの印
+                val modes = listOfNotNull(if (state.shuffle) "⇄" else null,
+                    when (state.repeat) { Player.REPEAT_MODE_ALL -> "↻"; Player.REPEAT_MODE_ONE -> "↻1"; else -> null })
+                if (modes.isNotEmpty()) Text(modes.joinToString(" ") + "   ", fontSize = 12.sp, color = ink, fontWeight = FontWeight.Bold)
                 if (state.count > 0) Text("${state.index + 1} of ${state.count}", fontSize = 12.sp, color = sub)
             }
             if (lyricsOn) {
@@ -161,8 +166,10 @@ internal fun NowPlayingScreen(state: PlayerState, audio: AudioManager, volumeSho
                         overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth())
                 }
                 // お気に入りのハート（タップか、真ん中の長押しで付け外し）
-                Heart(fav, ink, sub, onHeart)
+                Heart(fav, sub, onHeart)
             }
+            // 音に合わせて動くバー
+            LevelBars(state.isPlaying, theme.accent, track, Modifier.fillMaxWidth().padding(top = 10.dp).height(30.dp))
             }
             Spacer(Modifier.height(14.dp))
 
@@ -288,7 +295,7 @@ private fun darken(c: Color, amount: Float = 0.3f): Color {
  * 付けたときはぽんと大きくなって戻る。
  */
 @Composable
-private fun Heart(fav: Boolean, ink: Color, sub: Color, onClick: () -> Unit) {
+private fun Heart(fav: Boolean, sub: Color, onClick: () -> Unit) {
     val pop = remember { androidx.compose.animation.core.Animatable(1f) }
     var last by remember { mutableStateOf(fav) }
     LaunchedEffect(fav) {
@@ -318,3 +325,39 @@ private fun Heart(fav: Boolean, ink: Color, sub: Color, onClick: () -> Unit) {
     }
 }
 
+
+/**
+ * 音に合わせて動くバー（デッキのスペクトラム表示）。いまスピーカーから出ている音を [Spectrum] で16本に分けて、
+ * 毎フレーム描く。上がるときはすぐ、下がるときはゆっくり。止めると0まで下がって止まる。
+ */
+@Composable
+internal fun LevelBars(playing: Boolean, color: Color, base: Color, modifier: Modifier) {
+    val spectrum = remember { Spectrum(16) }
+    val buf = remember { ShortArray(Spectrum.N) }
+    val levels = remember { androidx.compose.runtime.mutableStateListOf<Float>().apply { repeat(spectrum.bands) { add(0f) } } }
+    LaunchedEffect(playing) {
+        var last = 0L
+        while (true) {
+            androidx.compose.runtime.withFrameMillis { now ->
+                val dt = if (last == 0L) 16L else now - last
+                last = now
+                val target = if (playing) spectrum.levels(buf, llm.slop.sockhop.Engine.visSnapshot(buf)) else FloatArray(spectrum.bands)
+                for (i in 0 until spectrum.bands) levels[i] = Spectrum.fall(levels[i], target[i], dt)
+            }
+            if (!playing && levels.all { it == 0f }) break
+        }
+    }
+    androidx.compose.foundation.Canvas(modifier) {
+        val n = levels.size
+        val gap = 3.dp.toPx()
+        val w = (size.width - gap * (n - 1)) / n
+        val r = androidx.compose.ui.geometry.CornerRadius(w / 4, w / 4)
+        for (i in 0 until n) {
+            val h = maxOf(2.dp.toPx(), levels[i] * size.height)
+            val x = i * (w + gap)
+            drawRoundRect(base, androidx.compose.ui.geometry.Offset(x, size.height - 2.dp.toPx()),
+                androidx.compose.ui.geometry.Size(w, 2.dp.toPx()), r)
+            drawRoundRect(color, androidx.compose.ui.geometry.Offset(x, size.height - h), androidx.compose.ui.geometry.Size(w, h), r)
+        }
+    }
+}

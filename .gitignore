@@ -12,3 +12,4 @@ host/sb_cli
 .idea/
 *.iml
 build-settings/
+.kotlin/

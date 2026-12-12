@@ -1,0 +1,25 @@
+# WheelPlayer の detekt の設定（既定の設定に重ねる）。Jetpack Compose の書き方に合わせて少しゆるめる
+naming:
+  FunctionNaming:
+    ignoreAnnotated: ['Composable']
+  TopLevelPropertyNaming:
+    constantPattern: '[A-Z][A-Za-z0-9_]*'
+complexity:
+  LongParameterList:
+    functionThreshold: 8
+    ignoreAnnotated: ['Composable']
+  LongMethod:
+    threshold: 80
+  TooManyFunctions:
+    active: false
+style:
+  MagicNumber:
+    active: false
+  MaxLineLength:
+    maxLineLength: 150
+  ReturnCount:
+    max: 4
+  UnusedPrivateMember:
+    ignoreAnnotated: ['Preview']
+  WildcardImport:
+    active: true

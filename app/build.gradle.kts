@@ -5,6 +5,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.detekt)
 }
 
 // Release signing: key.properties (local, gitignored) or KEYSTORE_PATH/KEYSTORE_PASSWORD/KEY_ALIAS/KEY_PASSWORD
@@ -37,8 +38,8 @@ android {
         // 28: AAudio with usage/content type (Android 9).
         minSdk = 28
         targetSdk = 36
-        // WheelPlayer: 配信で出した最後の版（本番 R2 に 51）。次に出すときはここを上げる。試験用に -PwheelVersionCode=N でも上書きできる
-        versionCode = (project.findProperty("wheelVersionCode") as String?)?.toInt() ?: 51
+        // WheelPlayer: 配信で出した最後の版（本番 R2 に 52）。次に出すときはここを上げる。試験用に -PwheelVersionCode=N でも上書きできる
+        versionCode = (project.findProperty("wheelVersionCode") as String?)?.toInt() ?: 52
         versionName = "1.4.0"
         // 試験用: -PwheelNoReady で「正常」の知らせを送らない版を作り、自動ロールバックを確かめる
         buildConfigField("boolean", "WHEEL_SEND_READY", (!project.hasProperty("wheelNoReady")).toString())
@@ -143,4 +144,25 @@ dependencies {
     testImplementation(libs.junit)
     // 本物の org.json（Android の android.jar にあるのは中身のない型だけ）。曲情報の取得のテストで使う
     testImplementation("org.json:json:20240303")
+}
+
+// 静的解析（WheelPlayer）。どちらも、すでにある指摘は baseline に入れて、新しく増えたものだけで止める。
+//   ./gradlew :app:lintRelease :app:detekt
+// Android Lint: Android の決まりごと（権限、API レベル、リソースなど）
+android {
+    lint {
+        baseline = file("lint-baseline.xml")
+        abortOnError = true
+        checkReleaseBuilds = true
+        // 端末の時計のずれで日付が変わるだけの指摘や、依存ライブラリの新版の知らせは止めない
+        disable += setOf("GradleDependency", "AndroidGradlePluginVersion", "NewerVersionAvailable", "OldTargetApi")
+    }
+}
+// detekt: Kotlin のコードの癖（複雑すぎる関数、使っていない変数、危ない書き方など）。WheelPlayer で足したコード（wheel）だけを見る
+detekt {
+    buildUponDefaultConfig = true
+    config.setFrom(file("detekt.yml"))
+    baseline = file("detekt-baseline.xml")
+    source.setFrom("src/main/java/llm/slop/sockhop/wheel", "src/test/java/llm/slop/sockhop/wheel")
+    parallel = true
 }
