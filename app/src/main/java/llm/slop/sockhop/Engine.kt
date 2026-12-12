@@ -60,6 +60,9 @@ object Engine {
     val elapsedMs: Long get() = nativeElapsedMs()
     fun seekMs(ms: Long) = nativeSeekMs(ms)
 
+    /** WheelPlayer の音に合わせて動くバー: いまスピーカーから出ている音（モノラル）で [buf] を埋め、サンプリング周波数を返す */
+    fun visSnapshot(buf: ShortArray): Int = nativeVisSnapshot(buf)
+
     /** A file's tags as Rockbox's own parser (get_metadata) reads them. */
     data class RockboxTags(
         val title: String, val artist: String, val album: String, val albumArtist: String,
@@ -150,6 +153,7 @@ object Engine {
     private external fun nativeSetPaused(paused: Boolean, fade: Boolean)
     private external fun nativeIsPlaying(): Boolean
     private external fun nativeLastResult(): Int
+    private external fun nativeVisSnapshot(buf: ShortArray): Int
     private external fun nativeElapsedMs(): Long
     private external fun nativeSeekMs(ms: Long)
     private external fun nativeTrackInfo(): Array<String>

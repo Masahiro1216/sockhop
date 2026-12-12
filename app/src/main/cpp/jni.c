@@ -324,6 +324,17 @@ Java_llm_slop_sockhop_Engine_nativeIsPlaying(JNIEnv *env, jobject thiz)
     return atomic_load(&playing);
 }
 
+/* WheelPlayer level bars: fill buf with what's playing now; returns the sample rate. */
+JNIEXPORT jint JNICALL
+Java_llm_slop_sockhop_Engine_nativeVisSnapshot(JNIEnv *env, jobject thiz, jshortArray buf)
+{
+    jsize n = (*env)->GetArrayLength(env, buf);
+    jshort *p = (*env)->GetShortArrayElements(env, buf, NULL);
+    int rate = sb_vis_snapshot(p, n);
+    (*env)->ReleaseShortArrayElements(env, buf, p, 0);
+    return rate;
+}
+
 JNIEXPORT jint JNICALL
 Java_llm_slop_sockhop_Engine_nativeLastResult(JNIEnv *env, jobject thiz)
 {

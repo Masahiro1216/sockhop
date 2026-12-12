@@ -8,7 +8,9 @@
 #include <android/log.h>
 #include <pthread.h>
 #include <stdbool.h>
+#include <stdatomic.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include "aaudio_sink.h"
 
@@ -22,6 +24,41 @@ struct sb_aaudio {
     bool paused;
     bool stopping;
 };
+
+/*
+ * For the level bars on the Now Playing screen (WheelPlayer): the last
+ * VIS_N frames written, as mono, and how far the speaker is behind them.
+ * Written by the decoder thread, read by the UI; a torn read only shows
+ * as a slightly wrong frame of bars.
+ */
+#define VIS_N 8192
+static int16_t vis_ring[VIS_N];
+static atomic_llong vis_total;
+static atomic_int vis_behind;
+static atomic_int vis_rate;
+
+static void vis_push(struct sb_aaudio *a, const int16_t *pcm, int frames)
+{
+    long long t = atomic_load(&vis_total);
+    for (int i = 0; i < frames; i++)
+        vis_ring[(t + i) & (VIS_N - 1)] = (int16_t)(((int)pcm[2 * i] + pcm[2 * i + 1]) / 2);
+    atomic_store(&vis_total, t + frames);
+    int64_t behind = AAudioStream_getFramesWritten(a->stream) - AAudioStream_getFramesRead(a->stream);
+    atomic_store(&vis_behind, behind > 0 && behind < VIS_N ? (int)behind : 0);
+    atomic_store(&vis_rate, a->rate);
+}
+
+int sb_vis_snapshot(int16_t *out, int n)
+{
+    if (n > VIS_N / 2)
+        n = VIS_N / 2;
+    long long end = atomic_load(&vis_total) - atomic_load(&vis_behind);
+    for (int i = 0; i < n; i++) {
+        long long k = end - n + i;
+        out[i] = k < 0 ? 0 : vis_ring[k & (VIS_N - 1)];
+    }
+    return atomic_load(&vis_rate);
+}
 
 static AAudioStream *open_stream(int rate)
 {
@@ -131,6 +168,7 @@ bool sb_aaudio_write(struct sb_aaudio *a, const int16_t *pcm, int frames)
         }
         if (a->stopping)
             return false;
+        vis_push(a, pcm, n);
         pcm += n * 2;
         frames -= n;
     }
