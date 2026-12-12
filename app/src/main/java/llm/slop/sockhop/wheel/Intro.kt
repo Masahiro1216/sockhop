@@ -109,7 +109,7 @@ private fun Snow(modifier: Modifier) {
         val r = java.util.Random(7)
         List(70) { floatArrayOf(r.nextFloat(), r.nextFloat(), 0.06f + 0.12f * r.nextFloat(), 1.5f + 2.5f * r.nextFloat(), r.nextFloat() * 6.28f) }
     }
-    var t by remember { mutableStateOf(0f) }
+    var t by remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
     LaunchedEffect(Unit) {
         val start = androidx.compose.runtime.withFrameNanos { it }
         while (true) androidx.compose.runtime.withFrameNanos { t = (it - start) / 1e9f }

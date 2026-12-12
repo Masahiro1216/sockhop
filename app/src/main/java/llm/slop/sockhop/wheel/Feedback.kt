@@ -24,6 +24,8 @@ import llm.slop.sockhop.R
  * ホイールの手応え。1刻みごとにカチッと鳴らし、短く強めに震わせる。
  * 音はシステム音（USAGE_ASSISTANCE_SONIFICATION）として鳴らす。
  */
+// VibrationEffect.Composition.PRIMITIVE_* は数の定数で、使うのは API 30 以上（primitives）のときだけ
+@android.annotation.SuppressLint("InlinedApi")
 class Feedback(context: Context) {
     private val pool = SoundPool.Builder()
         .setMaxStreams(4)
@@ -58,10 +60,11 @@ class Feedback(context: Context) {
         VibrationEffect.Composition.PRIMITIVE_CLICK, VibrationEffect.Composition.PRIMITIVE_TICK)
 
     /** 短い1発。scale は部品の振動を使うときの強さ（0〜1） */
+    @android.annotation.SuppressLint("NewApi") // primitives は API 30 以上のときだけ true
     private fun pulse(ms: Long, amp: Int, primitive: Int, scale: Float) {
         if (!FeedbackSettings.vibration.value || !vibrator.hasVibrator()) return
         val effect = when {
-            primitives && android.os.Build.VERSION.SDK_INT >= 30 ->
+            primitives ->
                 VibrationEffect.startComposition().addPrimitive(primitive, scale).compose()
             vibrator.hasAmplitudeControl() -> VibrationEffect.createOneShot(ms, amp)
             else -> VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE)

@@ -21,7 +21,9 @@ class SpectrumTest {
         val high = s.levels(tone(8000.0, 1.0), 44100)
         assertEquals(low.indices.maxBy { low[it] }, low.indices.maxBy { low[it] }.coerceAtMost(3))
         assertTrue(high.indices.maxBy { high[it] } >= 12)
-        assertTrue(low.max() > 0.9f)
+        assertTrue(low.max() > 0.7f) // 100 Hz は 1 kHz より 3 オクターブ余り下なので、10 dB ほど下がる
+        // 同じ大きさなら、高い音のバーの方が高い（1 オクターブ 3 dB の持ち上げ）
+        assertTrue(high.max() > low.max())
         // 20 dB 小さい音は、60 dB の幅の 1/3 ほど低い
         val quiet = s.levels(tone(1000.0, 0.1), 44100).max()
         assertEquals(s.levels(tone(1000.0, 1.0), 44100).max() - 1f / 3, quiet, 0.05f)

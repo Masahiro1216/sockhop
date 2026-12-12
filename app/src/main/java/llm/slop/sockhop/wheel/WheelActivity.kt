@@ -227,6 +227,7 @@ class WheelActivity : ComponentActivity() {
         if (hasFocus) applySystemBars()
     }
 
+    @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
     override fun onStart() {
         super.onStart()
         val token = SessionToken(this, ComponentName(this, PlaybackService::class.java))
@@ -344,7 +345,8 @@ private fun entriesFor(page: BrowsePage, tiles: RootTiles = RootTiles()): List<E
     // そのあとにカードのフォルダ（Folders）と設定
     if (page.isRoot) {
         // 再生中の曲はホイールの下の帯に出すので、Now Playing の行は置かない
-        add(ArtistsEntry); add(AlbumsEntry); add(FoldersEntry); add(SettingsEntry)
+        // Playlists にお気に入り・よく聴く25曲・最近入れた曲
+        add(PlaylistsEntry); add(ArtistsEntry); add(AlbumsEntry); add(FoldersEntry); add(SettingsEntry)
         // 下に「Recently Played」と「Recently Added」のジャケット（RootScreen）
         tiles.played.forEach { add(FolderEntry(it)) }
         tiles.added.forEach { add(FolderEntry(it)) }
@@ -358,7 +360,10 @@ private fun entriesFor(page: BrowsePage, tiles: RootTiles = RootTiles()): List<E
 
 // ---------- 再生状態を Compose から読める形にする ----------
 
-internal class PlayerState(private val c: MediaController) : Player.Listener {
+internal class PlayerState(private val c: MediaController, private val store: llm.slop.sockhop.SettingsStore? = null) : Player.Listener {
+    /** 設定が変わったら（Shuffle を1曲の並びで切り替えたときは、再生の状態が変わらないので）読み直す */
+    private val main = android.os.Handler(android.os.Looper.getMainLooper())
+    private val storeListener: () -> Unit = { main.post { refresh() } }
     var isPlaying by mutableStateOf(false)
     var title by mutableStateOf("")
     var artist by mutableStateOf("")
@@ -374,6 +379,7 @@ internal class PlayerState(private val c: MediaController) : Player.Listener {
 
     init {
         c.addListener(this)
+        store?.addListener(storeListener)
         refresh()
     }
 
@@ -389,7 +395,8 @@ internal class PlayerState(private val c: MediaController) : Player.Listener {
         currentItem = c.currentMediaItem
         index = c.currentMediaItemIndex
         count = c.mediaItemCount
-        shuffle = c.shuffleModeEnabled
+        // Shuffle は設定の値を出す。1曲だけの並びでは Sockhop が並べ替えないので、再生の状態は Off のままになる
+        shuffle = store?.let { it.int("shuffle") != 0 } ?: c.shuffleModeEnabled
         repeat = c.repeatMode
         tick()
     }
@@ -403,7 +410,7 @@ internal class PlayerState(private val c: MediaController) : Player.Listener {
     fun seekTo(ms: Long) { c.seekTo(ms.coerceAtLeast(0)); tick() }
 
     /** 順番どおり ⇄ ランダム */
-    fun toggleShuffle() { c.shuffleModeEnabled = !c.shuffleModeEnabled }
+    fun toggleShuffle() { c.shuffleModeEnabled = !shuffle }
 
     /** 繰り返し: しない → 全部 → 1曲 → しない */
     fun nextRepeat() {
@@ -424,7 +431,7 @@ internal class PlayerState(private val c: MediaController) : Player.Listener {
         tick()
     }
 
-    fun release() = c.removeListener(this)
+    fun release() { c.removeListener(this); store?.removeListener(storeListener) }
 }
 
 // ---------- アプリ全体 ----------
@@ -457,7 +464,7 @@ private fun WheelApp(
         notice = ""
     }
 
-    val state = remember(controller) { controller?.let(::PlayerState) }
+    val state = remember(controller) { controller?.let { PlayerState(it, llm.slop.sockhop.SettingsStore.get(context)) } }
     DisposableEffect(state) { onDispose { state?.release() } }
     LaunchedEffect(state) {
         while (state != null) {
@@ -731,9 +738,9 @@ private fun WheelApp(
     }
 
     /** 下の帯をタップ: 鳴らす曲があれば再生中の画面へ。なければ最後に聴いた曲を、そのフォルダの並びで鳴らす */
-    fun openMini(last: Catalog.Row?) {
+    fun openMini(last: Catalog.Row?, fromQueue: Boolean) {
         val c = controller ?: return
-        if (c.mediaItemCount > 0) { stack.add(NowPlayingPage); return }
+        if (fromQueue) { stack.add(NowPlayingPage); return }
         val t = tree ?: return
         val row = last ?: return
         scope.launch {
@@ -843,8 +850,11 @@ private fun WheelApp(
             )
             // ホイールの下に浮かぶ帯: 再生中は再生中の曲、そうでなければ最後に聴いた曲。タップで再生中の画面へ
             Spacer(Modifier.height(14.dp))
-            MiniPlayer(state, lastPlayed, state?.currentId?.let { rowById[it] },
-                onOpen = { feedback.tap(); if (page != NowPlayingPage) openMini(lastPlayed) }, onPlayPause = onPlayPause)
+            // 再生の並びの今の曲がカードから消えていて、鳴っていなければ、カードにある最後に聴いた曲を出す
+            val queueRow = state?.currentId?.let { rowById[it] }
+            val fromQueue = state != null && state.count > 0 && (state.isPlaying || queueRow != null)
+            MiniPlayer(state.takeIf { fromQueue }, lastPlayed, queueRow,
+                onOpen = { feedback.tap(); if (page != NowPlayingPage) openMini(lastPlayed, fromQueue) }, onPlayPause = onPlayPause)
         }
     }
 }
@@ -1182,7 +1192,8 @@ private fun AlbumTile(doc: Doc, selected: Boolean, modifier: Modifier, onLongCli
         }
         Text(doc.name, color = theme.ink, fontSize = 15.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
             maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
-        Text(Catalog.artistOf(doc.id), color = theme.subText, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        val sub = remember(doc.id) { Catalog.tileArtist(Catalog.rows(null), doc.id) }
+        Text(sub, color = theme.subText, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -1192,7 +1203,7 @@ private object AlbumArt {
     fun cached(id: String) = synchronized(cache) { cache[id] }
     suspend fun load(ctx: android.content.Context, albumId: String): androidx.compose.ui.graphics.ImageBitmap? {
         val tree = WheelLibrary.tree(ctx) ?: return null
-        val row = Catalog.tracks(Catalog.rows(null), albumId).firstOrNull() ?: return null
+        val row = Catalog.tileTracks(Catalog.rows(null), albumId).firstOrNull() ?: return null
         val item = llm.slop.sockhop.ui.MusicTree.item(tree, Doc(row.id, row.name, isDir = false), Doc(row.dirId, row.dirName, isDir = true))
         val art = runCatching { llm.slop.sockhop.ui.TagReader.read(ctx, item, withArt = true).art }.getOrNull() ?: return null
         synchronized(cache) { cache[albumId] = art }
