@@ -21,7 +21,13 @@ import java.text.Collator
 import java.util.Locale
 
 /** 一覧の1画面ぶん：フォルダが先、曲が後。どちらも自然順。 */
-class Listing(val dir: Doc, val folders: List<Doc>, val tracks: List<Doc>, val trackDirs: List<Doc>? = null) {
+class Listing(
+    val dir: Doc, val folders: List<Doc>, val tracks: List<Doc>, val trackDirs: List<Doc>? = null,
+    /** 行に出す名前（id → 名前）。ないものは Doc の名前（曲は拡張子を除く） */
+    val names: Map<String, String> = emptyMap(),
+    /** 行の下に小さく出す副題（id → 副題）。アルバムのアーティストなど */
+    val subs: Map<String, String> = emptyMap(),
+) {
     val size get() = folders.size + tracks.size
 
     /**
