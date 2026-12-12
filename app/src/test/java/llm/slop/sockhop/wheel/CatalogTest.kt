@@ -53,4 +53,9 @@ class CatalogTest {
         assertEquals(listOf("Best"), rock.folders.map { it.name })
         assertEquals(listOf("アイドル", "c", "怪物"), Catalog.recent(rows, 3).map { it.label })
     }
+
+    @Test fun recentAlbumsNewestFirstWithoutUnknown() {
+        assertEquals(listOf("Single", "瞬間的シックスセンス"), Catalog.recentAlbums(rows, 2).map { it.name })
+        assertEquals(false, Catalog.recentAlbums(rows, 10).any { it.name == "Unknown Album" })
+    }
 }

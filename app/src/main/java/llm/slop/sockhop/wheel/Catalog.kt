@@ -92,6 +92,12 @@ object Catalog {
     fun recent(rows: List<Row>, limit: Int = RECENT): List<Row> =
         rows.sortedWith(compareByDescending<Row> { it.added }.thenBy(NaturalOrder) { it.label }).take(limit)
 
+    /** 最近入ったアルバム（アルバムの中でいちばん新しい曲の順）。トップのジャケットの並びに使う */
+    fun recentAlbums(rows: List<Row>, limit: Int): List<Doc> = rows.groupBy { it.who to it.albumName }
+        .filterKeys { it.second != UNKNOWN_ALBUM }
+        .entries.sortedByDescending { e -> e.value.maxOf { it.added } }.take(limit)
+        .map { (k, _) -> Doc(ALBUM + k.first + SEP + k.second, k.second, isDir = true) }
+
     /** 曲の一覧にする。曲名と副題（アーティスト）も付ける */
     fun songListing(dir: Doc, t: List<Row>, byline: Boolean = true) = Listing(dir, emptyList(),
         t.map { Doc(it.id, it.name, isDir = false) }, t.map { Doc(it.dirId, it.dirName, isDir = true) },
