@@ -377,7 +377,7 @@ private fun WheelApp(
     var tree by remember { mutableStateOf<Uri?>(null) }
     var loaded by remember { mutableStateOf(false) }
     val stack = remember { mutableStateListOf<Page>() }
-    var signature by remember { mutableStateOf<Int?>(null) }
+    var signature by remember { mutableStateOf<String?>(null) }
 
     var notice by remember { mutableStateOf("") }
     var noticeAt by remember { mutableLongStateOf(0L) }
@@ -434,8 +434,8 @@ private fun WheelApp(
         // 木を丸ごと読んでメモリに持つ（WheelLibrary.index）。一覧はここから出す
         val started = android.os.SystemClock.uptimeMillis()
         val idx = runCatching { WheelLibrary.scan(context, t) }.getOrNull()
-        android.util.Log.i("WheelLibrary", "scanned ${idx?.count} songs in ${idx?.dirs?.size} folders, ${android.os.SystemClock.uptimeMillis() - started} ms")
-        val sig = idx?.signature ?: 0
+        android.util.Log.i("WheelLibrary", "scanned ${idx?.count} songs in ${idx?.dirs?.size} folders, md5 ${idx?.signature}, ${android.os.SystemClock.uptimeMillis() - started} ms")
+        val sig = idx?.signature ?: ""
         val count = idx?.count ?: 0
         val first = !loaded || tree != t || signature == null
         if (!first && sig == signature) return@LaunchedEffect
