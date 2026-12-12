@@ -1,0 +1,82 @@
+[
+ {
+  "id": 5859705,
+  "trackName": "夜に駆ける",
+  "artistName": "YOASOBI, Ayase",
+  "albumName": "夜に駆ける",
+  "duration": 259.0,
+  "instrumental": false,
+  "plainLyrics": "line one\nline two",
+  "syncedLyrics": "[00:01.00] line one\n[00:05.00] line two"
+ },
+ {
+  "id": 6918922,
+  "trackName": "夜に駆ける",
+  "artistName": "YOASOBI",
+  "albumName": "夜に駆ける",
+  "duration": 275.0,
+  "instrumental": false,
+  "plainLyrics": "line one\nline two",
+  "syncedLyrics": "[00:01.00] line one\n[00:05.00] line two"
+ },
+ {
+  "id": 959121,
+  "trackName": "夜に駆ける",
+  "artistName": "YOASOBI",
+  "albumName": "夜に駆ける",
+  "duration": 259.0,
+  "instrumental": false,
+  "plainLyrics": "line one\nline two",
+  "syncedLyrics": "[00:01.00] line one\n[00:05.00] line two"
+ },
+ {
+  "id": 32782129,
+  "trackName": "夜に駆ける",
+  "artistName": "YOASOBI",
+  "albumName": "夜に駆ける",
+  "duration": 281.0,
+  "instrumental": false,
+  "plainLyrics": "line one\nline two",
+  "syncedLyrics": "[00:01.00] line one\n[00:05.00] line two"
+ },
+ {
+  "id": 17794933,
+  "trackName": "夜に駆ける",
+  "artistName": "Raon",
+  "albumName": "夜に駆ける",
+  "duration": 264.244558,
+  "instrumental": false,
+  "plainLyrics": "line one\nline two",
+  "syncedLyrics": "[00:01.00] line one\n[00:05.00] line two"
+ },
+ {
+  "id": 16195362,
+  "trackName": "夜に駆ける",
+  "artistName": "YOASOBI, Ayase",
+  "albumName": "夜に駆ける",
+  "duration": 261.0249984,
+  "instrumental": false,
+  "plainLyrics": "line one\nline two",
+  "syncedLyrics": "[00:01.00] line one\n[00:05.00] line two"
+ },
+ {
+  "id": 13807593,
+  "trackName": "夜に駆ける",
+  "artistName": "Ayase, YOASOBI",
+  "albumName": "夜に駆ける",
+  "duration": 261.0,
+  "instrumental": false,
+  "plainLyrics": "line one\nline two",
+  "syncedLyrics": "[00:01.00] line one\n[00:05.00] line two"
+ },
+ {
+  "id": 14075177,
+  "trackName": "夜に駆ける",
+  "artistName": "Raon Lee",
+  "albumName": "夜に駆ける",
+  "duration": 264.244558,
+  "instrumental": false,
+  "plainLyrics": "line one\nline two",
+  "syncedLyrics": "[00:01.00] line one\n[00:05.00] line two"
+ }
+]
