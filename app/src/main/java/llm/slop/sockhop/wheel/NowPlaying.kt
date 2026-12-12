@@ -47,6 +47,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
@@ -61,7 +65,11 @@ import androidx.compose.ui.unit.min
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import llm.slop.sockhop.plugins.Lrc
 import llm.slop.sockhop.ui.TagReader
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 
 /**
  * 再生中の画面。スマホの音楽アプリのような形:
@@ -78,7 +86,9 @@ internal fun NowPlayingScreen(state: PlayerState, audio: AudioManager, volumeSho
     var art by remember { mutableStateOf<ImageBitmap?>(null) }
     var colors by remember { mutableStateOf<Pair<Color, Color>?>(null) }
     LaunchedEffect(state.currentId) {
+        WheelLyrics.current.value = null
         val item = state.currentItem ?: run { art = null; colors = null; return@LaunchedEffect }
+        item.requestMetadata.mediaUri?.let { WheelLyrics.current.value = WheelLyrics.find(context, it) }
         val a = runCatching { TagReader.read(context, item, withArt = true).art }.getOrNull()
         art = a
         colors = a?.let { withContext(Dispatchers.Default) { backgroundOf(it) } }
@@ -96,11 +106,34 @@ internal fun NowPlayingScreen(state: PlayerState, audio: AudioManager, volumeSho
         val artSize = min(maxWidth - 40.dp, maxHeight - 168.dp).coerceAtLeast(80.dp)
         val scale by animateFloatAsState(if (state.isPlaying) 1f else 0.82f,
             spring(dampingRatio = 0.65f, stiffness = 300f), label = "art")
+        val lyrics = WheelLyrics.current.value
+        val lyricsOn = WheelLyrics.showing.value && lyrics != null
         Column(Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 14.dp)) {
             Row(Modifier.fillMaxWidth()) {
+                // 歌詞がある曲の印（真ん中で歌詞を出せる）
+                if (lyrics != null) Text(if (lyricsOn) "LYRICS ✓" else "LYRICS", fontSize = 11.sp, fontWeight = FontWeight.Bold,
+                    color = if (lyricsOn) ink else sub,
+                    modifier = Modifier.clip(RoundedCornerShape(4.dp)).background(track).padding(horizontal = 6.dp, vertical = 1.dp))
                 Spacer(Modifier.weight(1f))
                 if (state.count > 0) Text("${state.index + 1} of ${state.count}", fontSize = 12.sp, color = sub)
             }
+            if (lyricsOn) {
+                // 歌詞: 上に小さなジャケットと曲名、その下に歌詞（今の行を白く、曲に合わせて流す）
+                Spacer(Modifier.height(8.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(44.dp).clip(RoundedCornerShape(5.dp)).background(theme.art), contentAlignment = Alignment.Center) {
+                        val a = art
+                        if (a != null) Image(a, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                        else Text("♪", fontSize = 18.sp, color = theme.artNote)
+                    }
+                    Spacer(Modifier.width(10.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(state.title, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        if (state.artist.isNotBlank()) Text(state.artist, fontSize = 13.sp, color = sub, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+                LyricsView(lyrics!!, state.position, state.duration, ink, sub, Modifier.fillMaxWidth().weight(1f))
+            } else {
             Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
                 Box(
                     Modifier.size(artSize).scale(scale)
@@ -119,6 +152,7 @@ internal fun NowPlayingScreen(state: PlayerState, audio: AudioManager, volumeSho
             val byline = listOf(state.artist, state.album).filter { it.isNotBlank() }.joinToString(" — ")
             if (byline.isNotEmpty()) Text(byline, fontSize = 15.sp, color = sub, maxLines = 1,
                 overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth())
+            }
             Spacer(Modifier.height(14.dp))
 
             // 進み具合
@@ -140,6 +174,41 @@ internal fun NowPlayingScreen(state: PlayerState, audio: AudioManager, volumeSho
                 Text("🔈", fontSize = 11.sp, color = sub, modifier = Modifier.width(16.dp))
                 Box(Modifier.weight(1f)) { Bar(vol, if (turning) ink else sub, track, barHeight.dp) }
                 Text("🔊", fontSize = 11.sp, color = sub, modifier = Modifier.width(16.dp))
+            }
+        }
+    }
+}
+
+/** 今の行の番号。同期した歌詞は時刻で、同期していない歌詞は曲の長さに均等に割り振る */
+internal fun currentLine(l: Lrc.Lyrics, positionMs: Long, durationMs: Long): Int {
+    if (l.lines.isEmpty()) return -1
+    if (!l.synced) return if (durationMs > 0) ((positionMs * l.lines.size) / durationMs).toInt().coerceIn(0, l.lines.lastIndex) else 0
+    var cur = -1
+    for (i in l.lines.indices) if (l.timeOf(i, durationMs) <= positionMs) cur = i else break
+    return cur
+}
+
+@Composable
+private fun LyricsView(l: Lrc.Lyrics, positionMs: Long, durationMs: Long, ink: Color, dim: Color, modifier: Modifier) {
+    val cur = currentLine(l, positionMs, durationMs)
+    val list = rememberLazyListState()
+    BoxWithConstraints(modifier) {
+        val lead = maxHeight / 3 // 今の行を上から3分の1あたりに置く
+        LaunchedEffect(l, cur) { if (cur >= 0) list.animateScrollToItem(cur) }
+        // 上と下の端はふわっと消す（曲名の行に歌詞が重なって見えないように）
+        LazyColumn(Modifier.fillMaxSize()
+            .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+            .drawWithContent {
+                drawContent()
+                drawRect(Brush.verticalGradient(0f to Color.Transparent, 0.12f to Color.Black,
+                    0.85f to Color.Black, 1f to Color.Transparent), blendMode = BlendMode.DstIn)
+            }, state = list, userScrollEnabled = false,
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(top = lead, bottom = maxHeight)) {
+            itemsIndexed(l.lines) { i, line ->
+                val now = i == cur
+                val color by animateColorAsState(if (now) ink else dim.copy(alpha = 0.45f), tween(300), label = "line")
+                Text(line.text.ifBlank { "♪" }, fontSize = if (now) 21.sp else 19.sp, fontWeight = FontWeight.Bold,
+                    color = color, modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp))
             }
         }
     }
