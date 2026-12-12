@@ -31,6 +31,8 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.scrollBy
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -336,13 +338,14 @@ private fun menuLabel(e: Entry): String? = when (e) {
 private class FolderEntry(val doc: Doc) : Entry
 private class TrackEntry(val index: Int, val doc: Doc) : Entry
 
-private fun entriesFor(page: BrowsePage, hasQueue: Boolean): List<Entry> = buildList {
+private fun entriesFor(page: BrowsePage, hasQueue: Boolean, recent: List<Doc> = emptyList()): List<Entry> = buildList {
     // トップはメニューだけ。並びは Apple Music のライブラリ（Playlists・Artists・Albums・Songs・Genres）に合わせ、
     // そのあとにカードのフォルダ（Folders）と設定
     if (page.isRoot) {
         if (hasQueue) add(NowPlayingEntry)
         add(PlaylistsEntry); add(ArtistsEntry); add(AlbumsEntry); add(SongsEntry); add(GenresEntry); add(FoldersEntry)
         add(SettingsEntry)
+        recent.forEach { add(FolderEntry(it)) } // 下に「Recently Added」のジャケット（RootScreen）
         return@buildList
     }
     // プレイリスト: お気に入り・よく聴く25曲・最近入れた曲
@@ -510,7 +513,13 @@ private fun WheelApp(
             p.showsQueue = hasQueue
         }
     }
-    val entries = (page as? BrowsePage)?.let { entriesFor(it, hasQueue) }.orEmpty()
+    // トップの「Recently Added」に出すアルバム（新しく入ったものから）
+    val recentAlbums = remember(TagDb.tracks, signature, tree) {
+        val t = tree
+        if (t == null) emptyList() else Catalog.recentAlbums(
+            Catalog.rows(WheelLibrary.index?.takeIf { it.tree == t }?.dirs?.values?.flatten()?.map { it.id }?.toSet()), RECENT_TILES)
+    }
+    val entries = (page as? BrowsePage)?.let { entriesFor(it, hasQueue, recentAlbums) }.orEmpty()
 
     val feedback = remember { Feedback(context) }
     DisposableEffect(Unit) { onDispose { feedback.release() } }
@@ -815,7 +824,7 @@ private fun Message(text: String) {
 @Composable
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 private fun ListRow(label: String, trailing: String, selected: Boolean, height: Int = 52, sub: String? = null,
-                    onLongClick: (() -> Unit)? = null, onClick: (() -> Unit)? = null) {
+                    icon: MenuIcon? = null, onLongClick: (() -> Unit)? = null, onClick: (() -> Unit)? = null) {
     val theme = ThemeStore.current
     Row(
         Modifier.fillMaxWidth().height(if (sub != null) maxOf(height, 62).dp else height.dp)
@@ -825,6 +834,10 @@ private fun ListRow(label: String, trailing: String, selected: Boolean, height: 
             .padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        if (icon != null) {
+            MenuIconView(icon, if (selected) theme.onAccent else theme.accent, Modifier.size(26.dp))
+            Spacer(Modifier.width(16.dp))
+        }
         Column(Modifier.weight(1f)) {
             Text(label, color = if (selected) theme.onAccent else theme.ink,
                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
@@ -842,12 +855,22 @@ private fun ListRow(label: String, trailing: String, selected: Boolean, height: 
 @Composable
 private fun FollowSelection(ls: LazyListState, selected: Int) {
     LaunchedEffect(ls, selected) {
+        // 行の高さがそろっていない画面（トップのジャケットなど）でも合うように、実際の位置で決める
         val info = ls.layoutInfo
-        val first = ls.firstVisibleItemIndex
-        val fully = info.visibleItemsInfo.count { it.offset >= 0 && it.offset + it.size <= info.viewportEndOffset }
+        val item = info.visibleItemsInfo.firstOrNull { it.index == selected }
+        val end = info.viewportEndOffset
         when {
-            fully == 0 || selected < first -> ls.scrollToItem(selected)
-            selected >= first + fully -> ls.scrollToItem(selected - fully + 1)
+            item != null && item.offset >= 0 && item.offset + item.size <= end -> Unit // 全部見えている
+            item == null && selected < ls.firstVisibleItemIndex -> ls.scrollToItem(selected)
+            item != null && item.offset < 0 -> ls.scrollToItem(selected)
+            else -> {
+                // 下にはみ出す・見えていない: 下の端にそろえる
+                if (item == null) ls.scrollToItem(selected)
+                val now = ls.layoutInfo.visibleItemsInfo.firstOrNull { it.index == selected } ?: return@LaunchedEffect
+                val over = now.offset + now.size - ls.layoutInfo.viewportEndOffset
+                if (item == null) ls.scrollBy(-(ls.layoutInfo.viewportEndOffset - now.size - now.offset).toFloat().coerceAtLeast(0f))
+                else if (over > 0) ls.scrollBy(over.toFloat())
+            }
         }
     }
 }
@@ -855,6 +878,7 @@ private fun FollowSelection(ls: LazyListState, selected: Int) {
 @Composable
 private fun BrowseScreen(page: BrowsePage, entries: List<Entry>, state: PlayerState?, fastAt: Long,
                          onHold: (Entry) -> Unit = {}, onOpen: (Entry) -> Unit) {
+    if (page.isRoot) { RootScreen(page, entries, state, onHold, onOpen); return }
     FollowSelection(page.listState, page.selected)
     // 速く回している間（と止めてから少し）は、選んでいる行の頭文字を大きく出す
     var showLetter by remember { mutableStateOf(false) }
@@ -911,6 +935,93 @@ private fun BrowseScreen(page: BrowsePage, entries: List<Entry>, state: PlayerSt
             Text(letter ?: "", color = Color.White, fontSize = 64.sp, fontWeight = FontWeight.Bold, maxLines = 1)
         }
     }
+    }
+}
+
+/** トップに出す「Recently Added」のアルバムの数（2列×3段） */
+private const val RECENT_TILES = 6
+
+private fun iconOf(e: Entry): MenuIcon? = when (e) {
+    NowPlayingEntry -> MenuIcon.NowPlaying; PlaylistsEntry -> MenuIcon.Playlists; ArtistsEntry -> MenuIcon.Artists
+    AlbumsEntry -> MenuIcon.Albums; SongsEntry -> MenuIcon.Songs; GenresEntry -> MenuIcon.Genres
+    FoldersEntry -> MenuIcon.Folders; SettingsEntry -> MenuIcon.Settings; else -> null
+}
+
+/**
+ * トップ（Apple Music のライブラリの画面のように）: アイコンつきのメニューの行、その下に
+ * 「Recently Added」として最近入ったアルバムのジャケットを2列で並べる。ホイールは行からジャケットへ続けて動く。
+ */
+@Composable
+private fun RootScreen(page: BrowsePage, entries: List<Entry>, state: PlayerState?, onHold: (Entry) -> Unit, onOpen: (Entry) -> Unit) {
+    val theme = ThemeStore.current
+    val menuCount = entries.indexOfFirst { it is FolderEntry }.let { if (it < 0) entries.size else it }
+    val tiles = entries.drop(menuCount)
+    // 選んでいるものが入っている LazyColumn の項目（メニューは1行1項目、見出し1つ、ジャケットは2つで1項目）
+    val itemIndex = if (page.selected < menuCount) page.selected else menuCount + 1 + (page.selected - menuCount) / 2
+    FollowSelection(page.listState, itemIndex)
+    Column(Modifier.fillMaxSize()) {
+        TitleBar("Library", "", state?.isPlaying == true)
+        LazyColumn(Modifier.fillMaxSize(), state = page.listState) {
+            itemsIndexed(entries.take(menuCount)) { i, e ->
+                ListRow(menuLabel(e) ?: "", "›", i == page.selected, icon = iconOf(e)) { page.selected = i; onOpen(e) }
+            }
+            if (tiles.isNotEmpty()) {
+                item {
+                    Text("Recently Added", color = theme.ink, fontSize = 20.sp, fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(start = 14.dp, top = 18.dp, bottom = 8.dp))
+                }
+                items(tiles.chunked(2).size) { r ->
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        for (k in 0..1) {
+                            val idx = menuCount + r * 2 + k
+                            val e = tiles.getOrNull(r * 2 + k) as? FolderEntry
+                            if (e == null) Spacer(Modifier.weight(1f))
+                            else AlbumTile(e.doc, idx == page.selected, Modifier.weight(1f),
+                                onLongClick = { page.selected = idx; onHold(e) }) { page.selected = idx; onOpen(e) }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** ジャケットのタイル: 正方形のジャケット、下にアルバム名とアーティスト。選んでいると枠が付く */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@Composable
+private fun AlbumTile(doc: Doc, selected: Boolean, modifier: Modifier, onLongClick: () -> Unit, onClick: () -> Unit) {
+    val theme = ThemeStore.current
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var art by remember(doc.id) { mutableStateOf(AlbumArt.cached(doc.id)) }
+    LaunchedEffect(doc.id) { if (art == null) art = AlbumArt.load(context, doc.id) }
+    val shape = RoundedCornerShape(8.dp)
+    Column(modifier.combinedClickable(onLongClick = onLongClick, onClick = onClick)) {
+        Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(shape).background(theme.art),
+            contentAlignment = Alignment.Center) {
+            val a = art
+            if (a != null) androidx.compose.foundation.Image(a, doc.name, Modifier.fillMaxSize(),
+                contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+            else Text("♪", fontSize = 32.sp, color = theme.artNote)
+            if (selected) Box(Modifier.fillMaxSize().border(4.dp, theme.accent, shape))
+        }
+        Text(doc.name, color = theme.ink, fontSize = 15.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+            maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
+        Text(Catalog.artistOf(doc.id), color = theme.subText, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+/** アルバムのジャケット: アルバムの最初の曲から TagReader で読む（埋め込みの絵か、cover.jpg など）。一度読んだら覚えておく */
+private object AlbumArt {
+    private val cache = HashMap<String, androidx.compose.ui.graphics.ImageBitmap>()
+    fun cached(id: String) = synchronized(cache) { cache[id] }
+    suspend fun load(ctx: android.content.Context, albumId: String): androidx.compose.ui.graphics.ImageBitmap? {
+        val tree = WheelLibrary.tree(ctx) ?: return null
+        val row = Catalog.tracks(Catalog.rows(null), albumId).firstOrNull() ?: return null
+        val item = llm.slop.sockhop.ui.MusicTree.item(tree, Doc(row.id, row.name, isDir = false), Doc(row.dirId, row.dirName, isDir = true))
+        val art = runCatching { llm.slop.sockhop.ui.TagReader.read(ctx, item, withArt = true).art }.getOrNull() ?: return null
+        synchronized(cache) { cache[albumId] = art }
+        return art
     }
 }
 
