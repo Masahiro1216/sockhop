@@ -41,7 +41,9 @@ object Catalog {
 
     class Row(val id: String, val name: String, val dirId: String, val dirName: String,
               val artist: String, val albumArtist: String, val album: String, val disc: Int, val track: Int,
-              val title: String = "", val genre: String = "", val added: Long = 0) {
+              val title: String = "", val genre: String = "", val added: Long = 0,
+              /** 最後に聴いた順番（新しいほど大きい）。聴いたことがなければ -1 */
+              val played: Long = -1) {
         val who get() = albumArtist.trim().ifEmpty { artist.trim() }.ifEmpty { UNKNOWN_ARTIST }
         val albumName get() = album.trim().ifEmpty { UNKNOWN_ALBUM }
         val genreName get() = genre.trim().ifEmpty { UNKNOWN_GENRE }
@@ -92,6 +94,15 @@ object Catalog {
     fun recent(rows: List<Row>, limit: Int = RECENT): List<Row> =
         rows.sortedWith(compareByDescending<Row> { it.added }.thenBy(NaturalOrder) { it.label }).take(limit)
 
+    /** 最近聴いたアルバム（アルバムの中で最後に聴いた曲の新しい順）。トップのジャケットの並びに使う */
+    fun recentlyPlayedAlbums(rows: List<Row>, limit: Int): List<Doc> = rows.filter { it.played >= 0 }
+        .groupBy { it.who to it.albumName }.filterKeys { it.second != UNKNOWN_ALBUM }
+        .entries.sortedByDescending { e -> e.value.maxOf { it.played } }.take(limit)
+        .map { (k, _) -> Doc(ALBUM + k.first + SEP + k.second, k.second, isDir = true) }
+
+    /** 最後に聴いた曲（下の再生中の帯に、何も鳴っていないときに出す） */
+    fun lastPlayed(rows: List<Row>): Row? = rows.filter { it.played >= 0 }.maxByOrNull { it.played }
+
     /** 最近入ったアルバム（アルバムの中でいちばん新しい曲の順）。トップのジャケットの並びに使う */
     fun recentAlbums(rows: List<Row>, limit: Int): List<Doc> = rows.groupBy { it.who to it.albumName }
         .filterKeys { it.second != UNKNOWN_ALBUM }
@@ -127,6 +138,7 @@ object Catalog {
         Row(it.id, it.name, it.dir, it.dirName, it.artist, it.albumArtist, it.album, it.discNum, it.trackNum,
             it.title, it.genre,
             // 新しさ: 入ったときの読み込みの回（新しい回ほど大きい）、同じ回ならファイルの日付
-            (it.commitId.toLong() shl 42) + (it.modified / 1000).coerceIn(0, (1L shl 42) - 1))
+            (it.commitId.toLong() shl 42) + (it.modified / 1000).coerceIn(0, (1L shl 42) - 1),
+            TagDb.statsOf(it.id).let { st -> if (st.playcount > 0) st.lastplayed else -1L })
     }
 }
