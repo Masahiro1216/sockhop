@@ -159,14 +159,18 @@ class WheelActivity : ComponentActivity() {
         if (savedInstanceState == null) SafeVolume.clamp(this)
         volumeWatch = SafeVolume.watch(this)
         registerCardReceiver() // 画面が消えている間の抜き差しも受け取る（onDestroy まで）
+        val firstStart = savedInstanceState == null
         setContent { WithAppFont {
-            WheelApp(
-                controller = controller,
-                treeChangedAt = treeChangedAt,
-                cardRemovedAt = cardRemovedAt,
-                pickRoot = { runCatching { pickRoot.launch(null) }.isSuccess },
-                openAdmin = ::openAdmin,
-            )
+            androidx.compose.foundation.layout.Box {
+                WheelApp(
+                    controller = controller,
+                    treeChangedAt = treeChangedAt,
+                    cardRemovedAt = cardRemovedAt,
+                    pickRoot = { runCatching { pickRoot.launch(null) }.isSuccess },
+                    openAdmin = ::openAdmin,
+                )
+                Intro.Overlay(firstStart) // 立ち上がりのロゴ
+            }
         } }
         handlePickFolder(intent)
     }
@@ -423,6 +427,7 @@ private fun WheelApp(
             stack.add(SetupPage)
             signature = null
             loaded = true
+            Intro.ready.value = true
             return@LaunchedEffect
         }
         // 起動したときは、前に保存した木ですぐに一覧を出す（読み直しは下で裏で行い、違えば差し替える）
@@ -432,6 +437,7 @@ private fun WheelApp(
             stack.clear()
             stack.add(BrowsePage(WheelLibrary.root(context, t), isRoot = true))
             loaded = true
+            Intro.ready.value = true
             android.util.Log.i("WheelLibrary", "showed saved list: ${saved.count} songs")
         }
         // 木を丸ごと読んでメモリに持つ（WheelLibrary.index）。一覧はここから出す
@@ -449,6 +455,7 @@ private fun WheelApp(
         stack.clear()
         stack.add(BrowsePage(root, isRoot = true))
         loaded = true
+        Intro.ready.value = true
         when {
             // カードが抜かれた・読めないときはデータベースに触らない（再生回数や評価を消さないため）
             count == 0 -> if (wasLoaded) show("No songs on the microSD card")
