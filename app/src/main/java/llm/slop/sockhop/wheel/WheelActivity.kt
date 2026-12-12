@@ -31,6 +31,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -617,20 +618,21 @@ private fun WheelApp(
     }
 
     /** 真ん中の長押し: 再生中の曲、または一覧で選んでいる曲を、お気に入りに付け外しする */
+    fun toggleFavorite(id: String) {
+        view.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
+        show(when (Favorites.toggle(context, id)) {
+            true -> "♥ Added to Favorites"
+            false -> "Removed from Favorites"
+            null -> "Can't add this song yet"
+        })
+    }
+
     val onSelectHold: () -> Unit = {
-        val id = when (page) {
+        when (page) {
             NowPlayingPage -> state?.currentId
             is BrowsePage -> (entries.getOrNull(page.selected) as? TrackEntry)?.doc?.id
             else -> null
-        }
-        if (id != null) {
-            view.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
-            show(when (Favorites.toggle(context, id)) {
-                true -> "♥ Added to Favorites"
-                false -> "Removed from Favorites"
-                null -> "Can't add this song yet"
-            })
-        }
+        }?.let(::toggleFavorite)
     }
 
     val onMenu: () -> Unit = {
@@ -695,8 +697,8 @@ private fun WheelApp(
                 when {
                     !loaded -> Message("Loading…")
                     page == SetupPage -> Message("No music folder yet\n\nParent: hold MENU for 5 s,\nthen Choose Music Folder\n(the Music folder on the microSD card)")
-                    page is BrowsePage -> BrowseScreen(page, entries, state, fastAt) { feedback.tap(); open(it) }
-                    page == NowPlayingPage && state != null -> NowPlayingScreen(state, audio, volumeShownAt)
+                    page is BrowsePage -> BrowseScreen(page, entries, state, fastAt, onHold = { e -> page.selected = entries.indexOf(e); (e as? TrackEntry)?.doc?.id?.let(::toggleFavorite) }) { feedback.tap(); open(it) }
+                    page == NowPlayingPage && state != null -> NowPlayingScreen(state, audio, volumeShownAt) { state.currentId?.let(::toggleFavorite) }
                     page == NowPlayingPage -> Message("Connecting…")
                     page is SettingsPage -> SettingsScreen(page, onTapRow)
                     page is ThemePage -> ThemeScreen(page, onTapRow)
@@ -759,12 +761,15 @@ private fun Message(text: String) {
 }
 
 @Composable
-private fun ListRow(label: String, trailing: String, selected: Boolean, height: Int = 52, onClick: (() -> Unit)? = null) {
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+private fun ListRow(label: String, trailing: String, selected: Boolean, height: Int = 52,
+                    onLongClick: (() -> Unit)? = null, onClick: (() -> Unit)? = null) {
     val theme = ThemeStore.current
     Row(
         Modifier.fillMaxWidth().height(height.dp)
             .background(if (selected) theme.accent else theme.screen)
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            // 曲の行は指で長押しするとお気に入りの付け外し
+            .then(if (onClick != null) Modifier.combinedClickable(onLongClick = onLongClick, onClick = onClick) else Modifier)
             .padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -791,7 +796,8 @@ private fun FollowSelection(ls: LazyListState, selected: Int) {
 }
 
 @Composable
-private fun BrowseScreen(page: BrowsePage, entries: List<Entry>, state: PlayerState?, fastAt: Long, onOpen: (Entry) -> Unit) {
+private fun BrowseScreen(page: BrowsePage, entries: List<Entry>, state: PlayerState?, fastAt: Long,
+                         onHold: (Entry) -> Unit = {}, onOpen: (Entry) -> Unit) {
     FollowSelection(page.listState, page.selected)
     // 速く回している間（と止めてから少し）は、選んでいる行の頭文字を大きく出す
     var showLetter by remember { mutableStateOf(false) }
@@ -840,7 +846,8 @@ private fun BrowseScreen(page: BrowsePage, entries: List<Entry>, state: PlayerSt
                         else -> ""
                     }
                 }
-                ListRow(label, trailing, i == page.selected) { page.selected = i; onOpen(entry) }
+                ListRow(label, trailing, i == page.selected,
+                    onLongClick = if (entry is TrackEntry) ({ onHold(entry) }) else null) { page.selected = i; onOpen(entry) }
             }
         }
     }
