@@ -304,7 +304,7 @@ private object SetupPage : Page
 private class SettingsPage : Page {
     var selected by mutableIntStateOf(0)
 }
-private const val SETTINGS_COUNT = 4
+private const val SETTINGS_COUNT = 6
 
 /** テーマ選び。回すとその場で切り替わり、真ん中で決定、MENU で元に戻す */
 private class ThemePage(val original: Int) : Page {
@@ -339,13 +339,12 @@ private fun menuLabel(e: Entry): String? = when (e) {
 private class FolderEntry(val doc: Doc) : Entry
 private class TrackEntry(val index: Int, val doc: Doc) : Entry
 
-private fun entriesFor(page: BrowsePage, hasQueue: Boolean, tiles: RootTiles = RootTiles()): List<Entry> = buildList {
+private fun entriesFor(page: BrowsePage, tiles: RootTiles = RootTiles()): List<Entry> = buildList {
     // トップはメニューだけ。並びは Apple Music のライブラリ（Playlists・Artists・Albums・Songs・Genres）に合わせ、
     // そのあとにカードのフォルダ（Folders）と設定
     if (page.isRoot) {
-        if (hasQueue) add(NowPlayingEntry)
-        add(PlaylistsEntry); add(ArtistsEntry); add(AlbumsEntry); add(SongsEntry); add(FoldersEntry)
-        add(SettingsEntry)
+        // 再生中の曲はホイールの下の帯に出すので、Now Playing の行は置かない
+        add(ArtistsEntry); add(AlbumsEntry); add(FoldersEntry); add(SettingsEntry)
         // 下に「Recently Played」と「Recently Added」のジャケット（RootScreen）
         tiles.played.forEach { add(FolderEntry(it)) }
         tiles.added.forEach { add(FolderEntry(it)) }
@@ -370,6 +369,8 @@ internal class PlayerState(private val c: MediaController) : Player.Listener {
     var count by mutableIntStateOf(0)
     var position by mutableLongStateOf(0L)
     var duration by mutableLongStateOf(0L)
+    var shuffle by mutableStateOf(false)
+    var repeat by mutableIntStateOf(Player.REPEAT_MODE_OFF)
 
     init {
         c.addListener(this)
@@ -388,6 +389,8 @@ internal class PlayerState(private val c: MediaController) : Player.Listener {
         currentItem = c.currentMediaItem
         index = c.currentMediaItemIndex
         count = c.mediaItemCount
+        shuffle = c.shuffleModeEnabled
+        repeat = c.repeatMode
         tick()
     }
 
@@ -398,6 +401,28 @@ internal class PlayerState(private val c: MediaController) : Player.Listener {
 
     /** 歌詞の行をタップしたとき、その時刻へ飛ぶ */
     fun seekTo(ms: Long) { c.seekTo(ms.coerceAtLeast(0)); tick() }
+
+    /** 順番どおり ⇄ ランダム */
+    fun toggleShuffle() { c.shuffleModeEnabled = !c.shuffleModeEnabled }
+
+    /** 繰り返し: しない → 全部 → 1曲 → しない */
+    fun nextRepeat() {
+        c.repeatMode = when (c.repeatMode) {
+            Player.REPEAT_MODE_OFF -> Player.REPEAT_MODE_ALL
+            Player.REPEAT_MODE_ALL -> Player.REPEAT_MODE_ONE
+            else -> Player.REPEAT_MODE_OFF
+        }
+    }
+
+    /** ◀◀・▶▶ の長押し: 押している間、少しずつ飛ぶ（2秒たつと大きく） */
+    fun seekBy(dir: Int, heldMs: Long) {
+        if (c.mediaItemCount == 0) return
+        val step = if (heldMs < 2000) 3_000L else 10_000L
+        val d = c.duration
+        val to = (c.currentPosition + dir * step).coerceAtLeast(0)
+        c.seekTo(if (d > 0) to.coerceAtMost(d - 1000).coerceAtLeast(0) else to)
+        tick()
+    }
 
     fun release() = c.removeListener(this)
 }
@@ -526,7 +551,7 @@ private fun WheelApp(
     }
     val lastPlayed = remember(libRows) { Catalog.lastPlayed(libRows) }
     val rowById = remember(libRows) { libRows.associateBy { it.id } }
-    val entries = (page as? BrowsePage)?.let { entriesFor(it, hasQueue, rootTiles) }.orEmpty()
+    val entries = (page as? BrowsePage)?.let { entriesFor(it, rootTiles) }.orEmpty()
 
     val feedback = remember { Feedback(context) }
     DisposableEffect(Unit) { onDispose { feedback.release() } }
@@ -637,9 +662,11 @@ private fun WheelApp(
             SetupPage -> if (!pickRoot()) show("Parent: hold MENU 5 s → Choose Music Folder")
             is BrowsePage -> entries.getOrNull(page.selected)?.let(::open)
             is SettingsPage -> when (page.selected) {
-                0 -> stack.add(ThemePage(ThemeStore.index.intValue))
-                1 -> stack.add(EqPage(EqState.index.intValue))
-                2 -> {
+                0 -> { state?.toggleShuffle(); feedback.tick() }
+                1 -> { state?.nextRepeat(); feedback.tick() }
+                2 -> stack.add(ThemePage(ThemeStore.index.intValue))
+                3 -> stack.add(EqPage(EqState.index.intValue))
+                4 -> {
                     FeedbackSettings.sound.value = !FeedbackSettings.sound.value
                     FeedbackSettings.save(context)
                     feedback.tick()
@@ -764,7 +791,8 @@ private fun WheelApp(
             .padding(horizontal = 20.dp, vertical = 24.dp)
     ) {
         // ホイールの直径: 画面幅の78%。正方形に近い画面では高さの40%で抑える
-        val wheelSize = min(maxWidth * 0.78f, maxHeight * 0.40f)
+        // ホイールの下に再生中の帯（約64dp）を置くので、高さの36%まで
+        val wheelSize = min(maxWidth * 0.78f, maxHeight * 0.36f)
         Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
             Box(
                 Modifier
@@ -778,17 +806,11 @@ private fun WheelApp(
                 when {
                     !loaded -> Message("Loading…")
                     page == SetupPage -> Message("No music folder yet\n\nParent: hold MENU for 5 s,\nthen Choose Music Folder\n(the Music folder on the microSD card)")
-                    page is BrowsePage -> Column(Modifier.fillMaxSize()) {
-                        Box(Modifier.fillMaxWidth().weight(1f)) {
-                            BrowseScreen(page, entries, state, fastAt, rootTiles,
-                                onHold = { e -> page.selected = entries.indexOf(e); toggleEntry(e) }) { feedback.tap(); open(it) }
-                        }
-                        // 下の帯: 再生中の曲（なければ最後に聴いた曲）。タップで再生中の画面へ
-                        MiniPlayer(state, lastPlayed, state?.currentId?.let { rowById[it] }, onOpen = { feedback.tap(); openMini(lastPlayed) }, onPlayPause = onPlayPause)
-                    }
+                    page is BrowsePage -> BrowseScreen(page, entries, state, fastAt, rootTiles,
+                        onHold = { e -> page.selected = entries.indexOf(e); toggleEntry(e) }) { feedback.tap(); open(it) }
                     page == NowPlayingPage && state != null -> NowPlayingScreen(state, audio, volumeShownAt) { state.currentId?.let(::toggleFavorite) }
                     page == NowPlayingPage -> Message("Connecting…")
-                    page is SettingsPage -> SettingsScreen(page, onTapRow)
+                    page is SettingsPage -> SettingsScreen(page, state, onTapRow)
                     page is ThemePage -> ThemeScreen(page, onTapRow)
                     page is EqPage -> EqScreen(page, onTapRow)
                 }
@@ -800,7 +822,7 @@ private fun WheelApp(
                     ) { Text(notice, color = Color.White, fontSize = 15.sp) }
                 }
             }
-            Spacer(Modifier.height(28.dp))
+            Spacer(Modifier.height(20.dp))
             ClickWheel(
                 onScroll = onScroll,
                 onSelect = onSelect,
@@ -817,7 +839,12 @@ private fun WheelApp(
                 onCenterUp = { feedback.centerUp() },
                 onButtonDown = { feedback.buttonDown() },
                 onSelectHold = onSelectHold,
+                onSeekHold = { dir, ms -> state?.seekBy(dir, ms) },
             )
+            // ホイールの下に浮かぶ帯: 再生中は再生中の曲、そうでなければ最後に聴いた曲。タップで再生中の画面へ
+            Spacer(Modifier.height(14.dp))
+            MiniPlayer(state, lastPlayed, state?.currentId?.let { rowById[it] },
+                onOpen = { feedback.tap(); if (page != NowPlayingPage) openMini(lastPlayed) }, onPlayPause = onPlayPause)
         }
     }
 }
@@ -906,7 +933,7 @@ private fun FollowSelection(ls: LazyListState, selected: Int) {
 @Composable
 private fun BrowseScreen(page: BrowsePage, entries: List<Entry>, state: PlayerState?, fastAt: Long, tiles: RootTiles,
                          onHold: (Entry) -> Unit = {}, onOpen: (Entry) -> Unit) {
-    if (page.isRoot) { RootScreen(page, entries, state, tiles, onHold, onOpen); return }
+    if (page.isRoot) { RootScreen(page, entries, tiles, onHold, onOpen); return }
     // アルバム（タグのアルバムか、曲だけが入ったフォルダ）を開いたときは、上にジャケットと年・形式を出す
     val header = page.kind == ListKind.Folder && page.listing.folders.isEmpty() && page.listing.tracks.isNotEmpty() &&
         (page.listing.dir.id.startsWith(Catalog.ALBUM) || !page.listing.dir.id.startsWith("wheel:"))
@@ -987,7 +1014,7 @@ private fun iconOf(e: Entry): MenuIcon? = when (e) {
  * 「Recently Added」として最近入ったアルバムのジャケットを2列で並べる。ホイールは行からジャケットへ続けて動く。
  */
 @Composable
-private fun RootScreen(page: BrowsePage, entries: List<Entry>, state: PlayerState?, tiles: RootTiles,
+private fun RootScreen(page: BrowsePage, entries: List<Entry>, tiles: RootTiles,
                        onHold: (Entry) -> Unit, onOpen: (Entry) -> Unit) {
     val theme = ThemeStore.current
     val menuCount = entries.size - tiles.played.size - tiles.added.size
@@ -1005,8 +1032,8 @@ private fun RootScreen(page: BrowsePage, entries: List<Entry>, state: PlayerStat
         return item
     }
     FollowSelection(page.listState, itemOf(page.selected))
+    // 「Library」の題は出さない（中身のない見出しなので）
     Column(Modifier.fillMaxSize()) {
-        TitleBar("Library", "", state?.isPlaying == true)
         LazyColumn(Modifier.fillMaxSize(), state = page.listState) {
             itemsIndexed(entries.take(menuCount)) { i, e ->
                 ListRow(menuLabel(e) ?: "", "›", i == page.selected, icon = iconOf(e)) { page.selected = i; onOpen(e) }
@@ -1098,7 +1125,9 @@ private fun MiniPlayer(state: PlayerState?, last: Catalog.Row?, current: Catalog
     val theme = ThemeStore.current
     val context = androidx.compose.ui.platform.LocalContext.current
     val queued = (state?.count ?: 0) > 0
-    // 曲名とアーティストはタグ（データベース）から。立ち上げ直したあとの再生の並びは、ファイル名しか持っていないため
+    val playing = queued && state!!.isPlaying
+    // 曲名とアーティストはタグ（データベース）から。立ち上げ直したあとの再生の並びは、ファイル名しか持っていないため。
+    // 止まっているときの再生の並びの今の曲は、最後に聴いた曲
     val title = if (queued) current?.label ?: state!!.title else last?.label ?: return
     val artist = (if (queued) current?.byline ?: state!!.artist else last!!.byline).takeIf { it != Catalog.UNKNOWN_ARTIST } ?: ""
     val key = if (queued) state!!.currentId else last!!.id
@@ -1111,7 +1140,8 @@ private fun MiniPlayer(state: PlayerState?, last: Catalog.Row?, current: Catalog
         item ?: return@LaunchedEffect
         art = runCatching { llm.slop.sockhop.ui.TagReader.read(context, item, withArt = true).art }.getOrNull()
     }
-    Row(Modifier.fillMaxWidth().padding(top = 4.dp).clip(RoundedCornerShape(14.dp)).background(theme.titleBar)
+    Row(Modifier.fillMaxWidth().shadow(10.dp, RoundedCornerShape(16.dp)).clip(RoundedCornerShape(16.dp)).background(theme.screen)
+        .border(1.dp, theme.bezel, RoundedCornerShape(16.dp))
         .clickable(onClick = onOpen).padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(44.dp).clip(RoundedCornerShape(6.dp)).background(theme.art), contentAlignment = Alignment.Center) {
             val a = art
@@ -1121,13 +1151,13 @@ private fun MiniPlayer(state: PlayerState?, last: Catalog.Row?, current: Catalog
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
             Text(title, color = theme.ink, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(if (queued) artist else listOf("Last played", artist).filter { it.isNotEmpty() }.joinToString(" · "),
+            Text(if (playing) artist else listOf("Last played", artist).filter { it.isNotEmpty() }.joinToString(" · "),
                 color = theme.subText, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         // 再生／一時停止（鳴らす曲がないときは ▶ で最後に聴いた曲を鳴らす）
         Box(Modifier.size(44.dp).clip(androidx.compose.foundation.shape.CircleShape)
             .clickable(onClick = if (queued) onPlayPause else onOpen), contentAlignment = Alignment.Center) {
-            Text(if (queued && state!!.isPlaying) "❚❚" else "▶", color = theme.ink, fontSize = 18.sp)
+            Text(if (playing) "❚❚" else "▶", color = theme.ink, fontSize = 18.sp)
         }
     }
 }
@@ -1189,16 +1219,14 @@ internal fun initialOf(name: String): String? {
     }
 }
 
-private fun fmt(ms: Long): String {
-    val s = ms / 1000
-    return "%d:%02d".format(s / 60, s % 60)
-}
-
 
 @Composable
-private fun SettingsScreen(page: SettingsPage, onTap: (Int) -> Unit) {
+private fun SettingsScreen(page: SettingsPage, state: PlayerState?, onTap: (Int) -> Unit) {
     val onOff = { b: Boolean -> if (b) "On" else "Off" }
     val rows = listOf(
+        // 順番どおり／ランダム、繰り返し（しない・全部・1曲）
+        "Shuffle" to onOff(state?.shuffle == true),
+        "Repeat" to when (state?.repeat) { Player.REPEAT_MODE_ALL -> "All"; Player.REPEAT_MODE_ONE -> "One"; else -> "Off" },
         "Theme" to "›",
         "EQ" to EqPresets[EqState.index.intValue].name,
         "Clicker" to onOff(FeedbackSettings.sound.value),
