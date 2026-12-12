@@ -355,6 +355,9 @@ internal class PlayerState(private val c: MediaController) : Player.Listener {
         duration = c.duration.coerceAtLeast(0) // 不明なときは負の値が来る
     }
 
+    /** 歌詞の行をタップしたとき、その時刻へ飛ぶ */
+    fun seekTo(ms: Long) { c.seekTo(ms.coerceAtLeast(0)); tick() }
+
     fun release() = c.removeListener(this)
 }
 
