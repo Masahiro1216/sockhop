@@ -21,11 +21,14 @@ import java.text.Collator
 import java.util.Locale
 
 /** 一覧の1画面ぶん：フォルダが先、曲が後。どちらも自然順。 */
-class Listing(val dir: Doc, val folders: List<Doc>, val tracks: List<Doc>) {
+class Listing(val dir: Doc, val folders: List<Doc>, val tracks: List<Doc>, val trackDirs: List<Doc>? = null) {
     val size get() = folders.size + tracks.size
 
-    /** このフォルダの曲を [start] から鳴らすための MediaItem の列（Sockhop の再生部品にそのまま渡す） */
-    fun items(tree: Uri): List<MediaItem> = tracks.map { MusicTree.item(tree, it, dir) }
+    /**
+     * このフォルダの曲を [start] から鳴らすための MediaItem の列（Sockhop の再生部品にそのまま渡す）。
+     * お気に入りのように曲ごとにフォルダが違う一覧では [trackDirs] を使う。
+     */
+    fun items(tree: Uri): List<MediaItem> = tracks.mapIndexed { i, d -> MusicTree.item(tree, d, trackDirs?.getOrNull(i) ?: dir) }
 }
 
 /**

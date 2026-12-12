@@ -65,6 +65,9 @@ private const val DEAD_ZONE = 0.12f
 /** MENU を長押しして管理役を開くまでの時間 */
 private const val MENU_HOLD_MS = 5000L
 
+/** 真ん中の長押し（お気に入りの付け外し） */
+private const val CENTER_HOLD_MS = 700L
+
 /**
  * 加速。一覧画面だけに効かせる（呼ぶ側で決める）。1刻み（15°）で進む行数を、
  * 1. 回す速さ（rad/秒。1周/秒 ≒ 6.3）で 1/2/4/8 倍
@@ -114,6 +117,7 @@ fun ClickWheel(
     onCenterDown: () -> Unit = {},
     onCenterUp: () -> Unit = {},
     onButtonDown: () -> Unit = {},
+    onSelectHold: () -> Unit = {},
 ) {
     val scroll by rememberUpdatedState(onScroll)
     val select by rememberUpdatedState(onSelect)
@@ -123,6 +127,7 @@ fun ClickWheel(
     val next by rememberUpdatedState(onNext)
     val playPause by rememberUpdatedState(onPlayPause)
     val centerDown by rememberUpdatedState(onCenterDown)
+    val selectHold by rememberUpdatedState(onSelectHold)
     val centerUp by rememberUpdatedState(onCenterUp)
     val buttonDown by rememberUpdatedState(onButtonDown)
     val theme = ThemeStore.current
@@ -162,7 +167,13 @@ fun ClickWheel(
                         if (zone(p) == 0) {
                             // 押した瞬間と離した瞬間に手ごたえ（離さずに指を外へずらしても、離したときに鳴る）
                             centerDown()
-                            tryAwaitRelease()
+                            // 長押し（CENTER_HOLD_MS）: お気に入りの付け外し。離したときの「選ぶ」はしない
+                            val released = withTimeoutOrNull(CENTER_HOLD_MS) { tryAwaitRelease() }
+                            if (released == null) {
+                                held = true
+                                selectHold()
+                                tryAwaitRelease()
+                            }
                             centerUp()
                         }
                         if (zone(p) == 1) {
