@@ -1,0 +1,69 @@
+{
+ "folder": [
+  {
+   "name": "track01.mp3",
+   "duration": 200,
+   "acoustid": {
+    "status": "ok",
+    "results": []
+   }
+  },
+  {
+   "name": "track02.mp3",
+   "duration": 200,
+   "acoustid": {
+    "status": "ok",
+    "results": []
+   }
+  },
+  {
+   "name": "track03.mp3",
+   "duration": 200,
+   "acoustid": {
+    "status": "ok",
+    "results": []
+   }
+  },
+  {
+   "name": "track04.mp3",
+   "duration": 200,
+   "acoustid": {
+    "status": "ok",
+    "results": []
+   }
+  },
+  {
+   "name": "track05.mp3",
+   "duration": 200,
+   "acoustid": {
+    "status": "ok",
+    "results": []
+   }
+  },
+  {
+   "name": "track06.mp3",
+   "duration": 200,
+   "acoustid": {
+    "status": "ok",
+    "results": []
+   }
+  },
+  {
+   "name": "track07.mp3",
+   "duration": 200,
+   "acoustid": {
+    "status": "ok",
+    "results": []
+   }
+  },
+  {
+   "name": "track08.mp3",
+   "duration": 200,
+   "acoustid": {
+    "status": "ok",
+    "results": []
+   }
+  }
+ ],
+ "releases": {}
+}

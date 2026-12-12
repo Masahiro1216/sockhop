@@ -84,6 +84,19 @@ TalkBack. Plans (more music plugins, faster scans) are in
 The [Sockhop Manual](docs/manual/README.md) explains how to use it.
 Known differences from Rockbox are listed in [docs/DIFFERENCES.md](docs/DIFFERENCES.md).
 
+
+## 2.0.0（作業中、`v2` ブランチ）: 曲名とジャケットの自動取得
+
+依頼書は `V2_PROMPT.md`。1.x（`wheelplayer` ブランチ）はクリスマス用の安定版として残す。決めたこと: 画面の文言は英語、MusicBrainz の User-Agent の連絡先はこのリポジトリの URL。
+
+| 部分 | 状態 |
+|---|---|
+| Chromaprint 1.5.1・TagLib 2.0.2（`third_party/` の submodule） | `android-native/build_wheeltag.sh` で `libwheeltag.so`（arm64-v8a・x86_64）にビルドできる。FFT は同梱の KissFFT。libsockhop.so（STL なし）とは別のライブラリにし、C++ ランタイムは静的に入れた。両方とも `docs` という名前の手順を持っていてぶつかるので、別々にビルドしてからつなぐ |
+| 指紋 | 同じ PCM（44.1kHz・ステレオ・60秒の試験音）の指紋が、Mac とエミュレータ（arm64）で1文字残らず一致（`android-native/wheeltag/selftest.cpp`）。AcoustID のサーバーに通るかは、API キーが来てから確かめる |
+| タグ | TagLib で WAV と MP3 に日本語のタイトル・アーティスト・曲番号を書いて読み直せた（エミュレータと Mac。MP3 は ID3v2.4・UTF-8 で、両方の出力がバイト単位で同じ）。FLAC・M4A・OGG とジャケットは未確認 |
+| アルバムの決め方（`wheel/tagger/AlbumMatcher.kt`） | 盤ごとに「このフォルダの何曲を含むか（一致度の重み）」と「曲数の差（1曲につき 0.3 曲分の減点）」で点を付け、同じアルバムの再発盤（同じ release group・同じ曲数・同じファイル）を1つにまとめる。まとめた中では国 JP・文字 Jpan・言語 jpn の順で日本盤を選ぶ。別のアルバムの差が半曲分より小さいときだけ選んでもらう。割り当てで、合わない曲・同じ曲に2つ当たったもの・一致度 0.8 未満・長さが7秒より違うものはチェックを外す。JVM のテスト10本（`AlbumMatcherTest`、素直な1枚・ベスト盤に散らばる・日本盤と海外盤・曲数の違う盤・1曲も合わない・同じ曲番号に2つ・別のアルバムが近い）が通る |
+| 未着手 | 音の取り出し（MediaCodec）、問い合わせ（待ち行列・キャッシュ）、書き込み（退避・journal・元に戻す）、画面 |
+
 ## Settings, straight from Rockbox
 
 Sockhop's Settings menu is Rockbox's. `settings-gen/` compiles Rockbox's own

@@ -1,0 +1,638 @@
+{
+ "folder": [
+  {
+   "name": "track01.mp3",
+   "duration": 187,
+   "acoustid": {
+    "status": "ok",
+    "results": [
+     {
+      "id": "aid-dup-rec-01",
+      "score": 0.95,
+      "recordings": [
+       {
+        "id": "dup-rec-01",
+        "title": "dup Song 1",
+        "duration": 0,
+        "artists": [
+         {
+          "name": "Artist"
+         }
+        ],
+        "releases": [
+         {
+          "id": "rel-dup",
+          "title": "Dup Album",
+          "country": "DE",
+          "date": {
+           "year": 2003
+          },
+          "track_count": 8,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-dup"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 8,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 1,
+              "title": "dup Song 1"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "track02.mp3",
+   "duration": 194,
+   "acoustid": {
+    "status": "ok",
+    "results": [
+     {
+      "id": "aid-dup-rec-02",
+      "score": 0.95,
+      "recordings": [
+       {
+        "id": "dup-rec-02",
+        "title": "dup Song 2",
+        "duration": 0,
+        "artists": [
+         {
+          "name": "Artist"
+         }
+        ],
+        "releases": [
+         {
+          "id": "rel-dup",
+          "title": "Dup Album",
+          "country": "DE",
+          "date": {
+           "year": 2003
+          },
+          "track_count": 8,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-dup"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 8,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 2,
+              "title": "dup Song 2"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "track03.mp3",
+   "duration": 201,
+   "acoustid": {
+    "status": "ok",
+    "results": [
+     {
+      "id": "aid-dup-rec-03",
+      "score": 0.95,
+      "recordings": [
+       {
+        "id": "dup-rec-03",
+        "title": "dup Song 3",
+        "duration": 0,
+        "artists": [
+         {
+          "name": "Artist"
+         }
+        ],
+        "releases": [
+         {
+          "id": "rel-dup",
+          "title": "Dup Album",
+          "country": "DE",
+          "date": {
+           "year": 2003
+          },
+          "track_count": 8,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-dup"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 8,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 3,
+              "title": "dup Song 3"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "track04.mp3",
+   "duration": 208,
+   "acoustid": {
+    "status": "ok",
+    "results": [
+     {
+      "id": "aid-dup-rec-04",
+      "score": 0.95,
+      "recordings": [
+       {
+        "id": "dup-rec-04",
+        "title": "dup Song 4",
+        "duration": 0,
+        "artists": [
+         {
+          "name": "Artist"
+         }
+        ],
+        "releases": [
+         {
+          "id": "rel-dup",
+          "title": "Dup Album",
+          "country": "DE",
+          "date": {
+           "year": 2003
+          },
+          "track_count": 8,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-dup"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 8,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 4,
+              "title": "dup Song 4"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "track05.mp3",
+   "duration": 215,
+   "acoustid": {
+    "status": "ok",
+    "results": [
+     {
+      "id": "aid-dup-rec-05",
+      "score": 0.6,
+      "recordings": [
+       {
+        "id": "dup-rec-05",
+        "title": "dup Song 5",
+        "duration": 0,
+        "artists": [
+         {
+          "name": "Artist"
+         }
+        ],
+        "releases": [
+         {
+          "id": "rel-dup",
+          "title": "Dup Album",
+          "country": "DE",
+          "date": {
+           "year": 2003
+          },
+          "track_count": 8,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-dup"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 8,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 5,
+              "title": "dup Song 5"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "track06.mp3",
+   "duration": 252,
+   "acoustid": {
+    "status": "ok",
+    "results": [
+     {
+      "id": "aid-dup-rec-06",
+      "score": 0.95,
+      "recordings": [
+       {
+        "id": "dup-rec-06",
+        "title": "dup Song 6",
+        "duration": 0,
+        "artists": [
+         {
+          "name": "Artist"
+         }
+        ],
+        "releases": [
+         {
+          "id": "rel-dup",
+          "title": "Dup Album",
+          "country": "DE",
+          "date": {
+           "year": 2003
+          },
+          "track_count": 8,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-dup"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 8,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 6,
+              "title": "dup Song 6"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "track07.mp3",
+   "duration": 229,
+   "acoustid": {
+    "status": "ok",
+    "results": [
+     {
+      "id": "aid-dup-rec-07",
+      "score": 0.95,
+      "recordings": [
+       {
+        "id": "dup-rec-07",
+        "title": "dup Song 7",
+        "duration": 0,
+        "artists": [
+         {
+          "name": "Artist"
+         }
+        ],
+        "releases": [
+         {
+          "id": "rel-dup",
+          "title": "Dup Album",
+          "country": "DE",
+          "date": {
+           "year": 2003
+          },
+          "track_count": 8,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-dup"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 8,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 7,
+              "title": "dup Song 7"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "track08.mp3",
+   "duration": 236,
+   "acoustid": {
+    "status": "ok",
+    "results": [
+     {
+      "id": "aid-dup-rec-08",
+      "score": 0.95,
+      "recordings": [
+       {
+        "id": "dup-rec-08",
+        "title": "dup Song 8",
+        "duration": 0,
+        "artists": [
+         {
+          "name": "Artist"
+         }
+        ],
+        "releases": [
+         {
+          "id": "rel-dup",
+          "title": "Dup Album",
+          "country": "DE",
+          "date": {
+           "year": 2003
+          },
+          "track_count": 8,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-dup"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 8,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 8,
+              "title": "dup Song 8"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "track03 (copy).mp3",
+   "duration": 201,
+   "acoustid": {
+    "status": "ok",
+    "results": [
+     {
+      "id": "aid-dup-rec-03",
+      "score": 0.95,
+      "recordings": [
+       {
+        "id": "dup-rec-03",
+        "title": "dup Song 3",
+        "duration": 0,
+        "artists": [
+         {
+          "name": "Artist"
+         }
+        ],
+        "releases": [
+         {
+          "id": "rel-dup",
+          "title": "Dup Album",
+          "country": "DE",
+          "date": {
+           "year": 2003
+          },
+          "track_count": 8,
+          "medium_count": 1,
+          "releasegroup": {
+           "id": "rg-dup"
+          },
+          "mediums": [
+           {
+            "position": 1,
+            "track_count": 8,
+            "format": "CD",
+            "tracks": [
+             {
+              "position": 3,
+              "title": "dup Song 3"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "releases": {
+  "rel-dup": {
+   "id": "rel-dup",
+   "title": "Dup Album",
+   "date": "2003-01-01",
+   "country": "DE",
+   "text-representation": {
+    "script": "Latn",
+    "language": "eng"
+   },
+   "release-group": {
+    "id": "rg-dup"
+   },
+   "artist-credit": [
+    {
+     "name": "Dup",
+     "joinphrase": ""
+    }
+   ],
+   "media": [
+    {
+     "position": 1,
+     "track-count": 8,
+     "tracks": [
+      {
+       "position": 1,
+       "number": "1",
+       "title": "dup Song 1",
+       "length": 187000,
+       "recording": {
+        "id": "dup-rec-01",
+        "title": "dup Song 1"
+       },
+       "artist-credit": [
+        {
+         "name": "Dup",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 2,
+       "number": "2",
+       "title": "dup Song 2",
+       "length": 194000,
+       "recording": {
+        "id": "dup-rec-02",
+        "title": "dup Song 2"
+       },
+       "artist-credit": [
+        {
+         "name": "Dup",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 3,
+       "number": "3",
+       "title": "dup Song 3",
+       "length": 201000,
+       "recording": {
+        "id": "dup-rec-03",
+        "title": "dup Song 3"
+       },
+       "artist-credit": [
+        {
+         "name": "Dup",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 4,
+       "number": "4",
+       "title": "dup Song 4",
+       "length": 208000,
+       "recording": {
+        "id": "dup-rec-04",
+        "title": "dup Song 4"
+       },
+       "artist-credit": [
+        {
+         "name": "Dup",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 5,
+       "number": "5",
+       "title": "dup Song 5",
+       "length": 215000,
+       "recording": {
+        "id": "dup-rec-05",
+        "title": "dup Song 5"
+       },
+       "artist-credit": [
+        {
+         "name": "Dup",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 6,
+       "number": "6",
+       "title": "dup Song 6",
+       "length": 222000,
+       "recording": {
+        "id": "dup-rec-06",
+        "title": "dup Song 6"
+       },
+       "artist-credit": [
+        {
+         "name": "Dup",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 7,
+       "number": "7",
+       "title": "dup Song 7",
+       "length": 229000,
+       "recording": {
+        "id": "dup-rec-07",
+        "title": "dup Song 7"
+       },
+       "artist-credit": [
+        {
+         "name": "Dup",
+         "joinphrase": ""
+        }
+       ]
+      },
+      {
+       "position": 8,
+       "number": "8",
+       "title": "dup Song 8",
+       "length": 236000,
+       "recording": {
+        "id": "dup-rec-08",
+        "title": "dup Song 8"
+       },
+       "artist-credit": [
+        {
+         "name": "Dup",
+         "joinphrase": ""
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ }
+}
