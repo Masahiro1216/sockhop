@@ -316,12 +316,14 @@ private object NowPlayingEntry : Entry
 private object SettingsEntry : Entry
 private object FavoritesEntry : Entry
 private object MostPlayedEntry : Entry
+private object ArtistsEntry : Entry
+private object AlbumsEntry : Entry
 private class FolderEntry(val doc: Doc) : Entry
 private class TrackEntry(val index: Int, val doc: Doc) : Entry
 
 private fun entriesFor(page: BrowsePage, hasQueue: Boolean): List<Entry> = buildList {
     if (page.isRoot && hasQueue) add(NowPlayingEntry)
-    if (page.isRoot) { add(FavoritesEntry); add(MostPlayedEntry) }
+    if (page.isRoot) { add(FavoritesEntry); add(MostPlayedEntry); add(ArtistsEntry); add(AlbumsEntry) }
     page.listing.folders.forEach { add(FolderEntry(it)) }
     page.listing.tracks.forEachIndexed { i, d -> add(TrackEntry(i, d)) }
     if (page.isRoot) add(SettingsEntry)
@@ -491,6 +493,10 @@ private fun WheelApp(
     val feedback = remember { Feedback(context) }
     DisposableEffect(Unit) { onDispose { feedback.release() } }
 
+    /** 今のカードにある曲の id（ほかのカードの曲の記録は残るが、一覧には出さない）。分からなければ null */
+    fun present(t: android.net.Uri): Set<String>? =
+        WheelLibrary.index?.takeIf { it.tree == t }?.dirs?.values?.flatten()?.map { it.id }?.toSet()
+
     fun open(entry: Entry) {
         val t = tree ?: return
         val p = page as? BrowsePage ?: return
@@ -498,9 +504,7 @@ private fun WheelApp(
             NowPlayingEntry -> stack.add(NowPlayingPage)
             SettingsEntry -> stack.add(SettingsPage())
             FavoritesEntry, MostPlayedEntry -> {
-                // 今のカードにある曲だけ（ほかのカードの曲の記録は残るが、出さない）
-                val present = WheelLibrary.index?.takeIf { it.tree == t }?.dirs?.values?.flatten()?.map { it.id }?.toSet()
-                val all = Favorites.rows(present)
+                val all = Favorites.rows(present(t))
                 val fav = entry == FavoritesEntry
                 val rows = if (fav) Favorites.favorites(all) else Favorites.mostPlayed(all)
                 val (docs, dirs) = Favorites.docs(rows)
@@ -509,8 +513,15 @@ private fun WheelApp(
                     kind = if (fav) ListKind.Favorites else ListKind.MostPlayed))
             }
             is FolderEntry -> scope.launch {
-                stack.add(BrowsePage(WheelLibrary.list(context, t, entry.doc), isRoot = false))
+                // アーティスト・アルバムの仮のフォルダは、タグから一覧を作る
+                val l = if (Catalog.isVirtual(entry.doc.id)) Catalog.listing(Catalog.rows(present(t)), entry.doc)
+                    else WheelLibrary.list(context, t, entry.doc)
+                stack.add(BrowsePage(l, isRoot = false))
             }
+            ArtistsEntry -> stack.add(BrowsePage(Listing(Doc("wheel:artists", "Artists", isDir = true),
+                Catalog.artists(Catalog.rows(present(t))), emptyList()), isRoot = false))
+            AlbumsEntry -> stack.add(BrowsePage(Listing(Doc("wheel:albums", "Albums", isDir = true),
+                Catalog.albums(Catalog.rows(present(t))), emptyList()), isRoot = false))
             is TrackEntry -> controller?.let { c ->
                 if (c.currentMediaItem?.mediaId == entry.doc.id) {
                     if (!c.isPlaying) c.play()
@@ -812,12 +823,14 @@ private fun BrowseScreen(page: BrowsePage, entries: List<Entry>, state: PlayerSt
                     SettingsEntry -> "Settings"
                     FavoritesEntry -> "Favorites"
                     MostPlayedEntry -> "Most Played"
+                    ArtistsEntry -> "Artists"
+                    AlbumsEntry -> "Albums"
                     NowPlayingEntry -> "Now Playing"
                     is FolderEntry -> entry.doc.name
                     is TrackEntry -> entry.doc.name.substringBeforeLast('.')
                 }
                 val trailing = when (entry) {
-                    NowPlayingEntry, SettingsEntry, FavoritesEntry, MostPlayedEntry, is FolderEntry -> "›"
+                    NowPlayingEntry, SettingsEntry, FavoritesEntry, MostPlayedEntry, ArtistsEntry, AlbumsEntry, is FolderEntry -> "›"
                     is TrackEntry -> when {
                         // よく聴く曲では回数を必ず出す（再生中なら ♪ も）
                         page.kind == ListKind.MostPlayed -> (if (entry.doc.id == state?.currentId) "♪ " else "") +
