@@ -66,14 +66,35 @@ private const val DEAD_ZONE = 0.12f
 private const val MENU_HOLD_MS = 5000L
 
 /**
- * 加速: 回す速さ（rad/秒）に応じて、1刻みで進む行数を増やす。一覧画面だけに効かせる（呼ぶ側で決める）。
- * 1周 = 2π rad ≒ 6.28 rad/秒
+ * 加速。一覧画面だけに効かせる（呼ぶ側で決める）。1刻み（15°）で進む行数を、
+ * 1. 回す速さ（rad/秒。1周/秒 ≒ 6.3）で 1/2/4/8 倍
+ * 2. 速く回し続けている時間で、さらに 1/2/4/8 倍（大量の曲を端まで行くため）
+ * 3. 一覧の長さで上限（[cap]。短い一覧では飛びすぎないように）
+ * で決める。
  */
-fun accelFor(radPerSec: Float): Int = when {
-    radPerSec < 7f -> 1   // 〜1.1周/秒
-    radPerSec < 13f -> 2  // 〜2周/秒
-    radPerSec < 20f -> 4  // 〜3周/秒
-    else -> 8             // それより速い
+object WheelAccel {
+    fun forSpeed(radPerSec: Float): Int = when {
+        radPerSec < 5f -> 1
+        radPerSec < 9f -> 2
+        radPerSec < 14f -> 4
+        else -> 8
+    }
+
+    /** 速く（2倍以上で）同じ向きに回し続けた時間による倍率 */
+    fun boost(fastForMs: Long): Int = when {
+        fastForMs < 1000 -> 1
+        fastForMs < 2000 -> 2
+        fastForMs < 3000 -> 4
+        else -> 8
+    }
+
+    fun of(radPerSec: Float, fastForMs: Long): Int {
+        val n = forSpeed(radPerSec)
+        return if (n > 1) n * boost(fastForMs) else 1
+    }
+
+    /** 1刻みで進むのは、一覧の 1/25 まで（いちばん速いとき、ほぼ1周で端から端） */
+    fun cap(size: Int): Int = (size / 25).coerceAtLeast(1)
 }
 
 /**
@@ -184,6 +205,8 @@ fun ClickWheel(
                     var moved = 0f
                     var speed = 0f // rad/秒（EMA でなめらかにした値）
                     var turning = false
+                    var fastSince = -1L // 速く回し始めた時刻（-1 = 速くない）
+                    var fastDir = 0
                     last?.let { touchAngle = it; shownAngle = it }
                     while (true) {
                         val event = awaitPointerEvent()
@@ -202,7 +225,11 @@ fun ClickWheel(
                             moved += abs(d)
                             if (!turning && moved >= START_RAD) turning = true
                             if (turning) {
-                                val n = accelFor(speed)
+                                val dir = if (d > 0) 1 else -1
+                                if (WheelAccel.forSpeed(speed) > 1 && (fastSince < 0 || dir == fastDir)) {
+                                    if (fastSince < 0) { fastSince = now; fastDir = dir }
+                                } else fastSince = -1 // 遅くなった・逆に回した
+                                val n = WheelAccel.of(speed, if (fastSince < 0) 0 else now - fastSince)
                                 while (acc >= STEP_RAD) { acc -= STEP_RAD; scroll(1, n) }
                                 while (acc <= -STEP_RAD) { acc += STEP_RAD; scroll(-1, n) }
                             }
