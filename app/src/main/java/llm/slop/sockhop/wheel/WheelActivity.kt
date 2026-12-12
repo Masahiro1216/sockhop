@@ -318,7 +318,7 @@ private fun entriesFor(page: BrowsePage, hasQueue: Boolean): List<Entry> = build
 
 // ---------- 再生状態を Compose から読める形にする ----------
 
-private class PlayerState(private val c: MediaController) : Player.Listener {
+internal class PlayerState(private val c: MediaController) : Player.Listener {
     var isPlaying by mutableStateOf(false)
     var title by mutableStateOf("")
     var artist by mutableStateOf("")
@@ -758,61 +758,6 @@ private fun fmt(ms: Long): String {
     return "%d:%02d".format(s / 60, s % 60)
 }
 
-@Composable
-private fun NowPlayingScreen(state: PlayerState, audio: AudioManager, volumeShownAt: Long) {
-    val theme = ThemeStore.current
-    val context = LocalContext.current
-    // ジャケットと曲情報は Sockhop の TagReader（Rockbox のタグ読み取り、cover.jpg も探す）で読む
-    var art by remember { mutableStateOf<ImageBitmap?>(null) }
-    LaunchedEffect(state.currentId) {
-        art = null
-        val item = state.currentItem ?: return@LaunchedEffect
-        art = runCatching { TagReader.read(context, item, withArt = true).art }.getOrNull()
-    }
-    Column(Modifier.fillMaxSize()) {
-        TitleBar("Now Playing", if (state.count > 0) "${state.index + 1} / ${state.count}" else "", state.isPlaying)
-        Column(
-            Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-        ) {
-            Box(
-                Modifier.size(150.dp).clip(RoundedCornerShape(6.dp)).background(theme.art),
-                contentAlignment = Alignment.Center,
-            ) {
-                val a = art
-                if (a != null) Image(a, "Album art", Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-                else Text("♪", fontSize = 56.sp, color = theme.artNote)
-            }
-            Spacer(Modifier.height(18.dp))
-            Text(state.title, fontSize = 20.sp, fontWeight = FontWeight.Bold, maxLines = 2, color = theme.ink,
-                textAlign = TextAlign.Center, overflow = TextOverflow.Ellipsis)
-            Text(state.artist, fontSize = 15.sp, color = theme.subText, maxLines = 1)
-            Text(state.album, fontSize = 15.sp, color = theme.subText, maxLines = 1)
-            Spacer(Modifier.height(20.dp))
-
-            val showVolume = System.currentTimeMillis() - volumeShownAt < 1500
-            val fraction = if (showVolume) {
-                val max = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1)
-                audio.getStreamVolume(AudioManager.STREAM_MUSIC).toFloat() / max
-            } else if (state.duration > 0) {
-                state.position.toFloat() / state.duration
-            } else 0f
-            Box(Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)).background(theme.divider)) {
-                Box(Modifier.fillMaxHeight().fillMaxWidth(fraction.coerceIn(0f, 1f)).background(theme.accent))
-            }
-            Row(Modifier.fillMaxWidth().padding(top = 6.dp)) {
-                if (showVolume) {
-                    Text("Volume", fontSize = 13.sp, color = theme.subText)
-                } else {
-                    Text(fmt(state.position), fontSize = 13.sp, color = theme.subText)
-                    Spacer(Modifier.weight(1f))
-                    Text("-" + fmt((state.duration - state.position).coerceAtLeast(0)), fontSize = 13.sp, color = theme.subText)
-                }
-            }
-        }
-    }
-}
 
 @Composable
 private fun SettingsScreen(page: SettingsPage, onTap: (Int) -> Unit) {
