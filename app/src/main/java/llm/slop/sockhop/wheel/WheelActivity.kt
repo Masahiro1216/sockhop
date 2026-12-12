@@ -31,6 +31,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.shadow
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.combinedClickable
@@ -850,7 +851,7 @@ private fun Message(text: String) {
 @Composable
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 private fun ListRow(label: String, trailing: String, selected: Boolean, height: Int = 52, sub: String? = null,
-                    icon: MenuIcon? = null, onLongClick: (() -> Unit)? = null, onClick: (() -> Unit)? = null) {
+                    icon: MenuIcon? = null, lead: String? = null, onLongClick: (() -> Unit)? = null, onClick: (() -> Unit)? = null) {
     val theme = ThemeStore.current
     Row(
         Modifier.fillMaxWidth().height(if (sub != null) maxOf(height, 62).dp else height.dp)
@@ -860,6 +861,7 @@ private fun ListRow(label: String, trailing: String, selected: Boolean, height: 
             .padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        if (lead != null) Text(lead, Modifier.width(30.dp), color = if (selected) theme.onAccent else theme.subText, fontSize = 15.sp)
         if (icon != null) {
             MenuIconView(icon, if (selected) theme.onAccent else theme.accent, Modifier.size(26.dp))
             Spacer(Modifier.width(16.dp))
@@ -905,7 +907,11 @@ private fun FollowSelection(ls: LazyListState, selected: Int) {
 private fun BrowseScreen(page: BrowsePage, entries: List<Entry>, state: PlayerState?, fastAt: Long, tiles: RootTiles,
                          onHold: (Entry) -> Unit = {}, onOpen: (Entry) -> Unit) {
     if (page.isRoot) { RootScreen(page, entries, state, tiles, onHold, onOpen); return }
-    FollowSelection(page.listState, page.selected)
+    // アルバム（タグのアルバムか、曲だけが入ったフォルダ）を開いたときは、上にジャケットと年・形式を出す
+    val header = page.kind == ListKind.Folder && page.listing.folders.isEmpty() && page.listing.tracks.isNotEmpty() &&
+        (page.listing.dir.id.startsWith(Catalog.ALBUM) || !page.listing.dir.id.startsWith("wheel:"))
+    // 見出しがあるとき、1曲目を選んでいる間は見出しごと見せる
+    FollowSelection(page.listState, if (!header) page.selected else if (page.selected == 0) 0 else page.selected + 1)
     // 速く回している間（と止めてから少し）は、選んでいる行の頭文字を大きく出す
     var showLetter by remember { mutableStateOf(false) }
     LaunchedEffect(fastAt) {
@@ -933,6 +939,7 @@ private fun BrowseScreen(page: BrowsePage, entries: List<Entry>, state: PlayerSt
         TagDb.statsRevision // お気に入り・回数が変わったら描き直す
         FavoriteAlbums.revision.intValue
         LazyColumn(Modifier.fillMaxSize(), state = page.listState) {
+            if (header) item { AlbumHeader(page.listing) }
             itemsIndexed(entries) { i, entry ->
                 val label = labelOf(page, entry)
                 val trailing = when (entry) {
@@ -949,7 +956,9 @@ private fun BrowseScreen(page: BrowsePage, entries: List<Entry>, state: PlayerSt
                 }
                 val sub = (entry as? FolderEntry)?.doc?.id?.let { page.listing.subs[it] }
                     ?: (entry as? TrackEntry)?.doc?.id?.let { page.listing.subs[it] }
-                ListRow(label, trailing, i == page.selected, sub = sub,
+                // アルバムの画面では、曲の左に曲番号（Apple Music のように）
+                val lead = if (header && entry is TrackEntry) TagDb.track(entry.doc.id)?.trackNum?.takeIf { it > 0 }?.toString() ?: "" else null
+                ListRow(label, trailing, i == page.selected, sub = sub, lead = lead,
                     onLongClick = if (entry is TrackEntry || (entry is FolderEntry && FavoriteAlbums.canFavorite(entry.doc))) ({ onHold(entry) }) else null) { page.selected = i; onOpen(entry) }
             }
         }
@@ -1025,6 +1034,56 @@ private fun RootScreen(page: BrowsePage, entries: List<Entry>, state: PlayerStat
             }
         }
     }
+}
+
+/**
+ * アルバムの画面の上（Apple Music のアルバムの画面のように）: 大きなジャケット、アルバム名、アーティスト、
+ * 「ジャンル · 年」、形式（「Lossless」の印と「FLAC · 44.1 kHz / 16-bit」）。1曲目のタグと形式から出す。
+ */
+@Composable
+private fun AlbumHeader(l: Listing) {
+    val theme = ThemeStore.current
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val first = l.tracks.first()
+    val dir = l.trackDirs?.firstOrNull() ?: l.dir
+    val t = TagDb.track(first.id)
+    var art by remember(first.id) { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
+    var info by remember(first.id) { mutableStateOf<AudioInfo.Info?>(null) }
+    LaunchedEffect(first.id) {
+        val tree = WheelLibrary.tree(context) ?: return@LaunchedEffect
+        val item = llm.slop.sockhop.ui.MusicTree.item(tree, first, dir)
+        art = runCatching { llm.slop.sockhop.ui.TagReader.read(context, item, withArt = true).art }.getOrNull()
+        info = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            AudioInfo.read(context, llm.slop.sockhop.ui.MusicTree.docUri(tree, first.id), first.name)
+        }
+    }
+    val album = if (l.dir.id.startsWith(Catalog.ALBUM)) l.dir.name else t?.album?.trim()?.ifEmpty { null } ?: l.dir.name
+    val artist = t?.let { it.albumArtist.trim().ifEmpty { it.artist.trim() } }.orEmpty()
+    val meta = listOfNotNull(t?.genre?.trim()?.ifEmpty { null }, t?.year?.takeIf { it > 0 }?.toString()).joinToString(" · ")
+    Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(Modifier.size(150.dp).shadow(8.dp, RoundedCornerShape(8.dp)).clip(RoundedCornerShape(8.dp)).background(theme.art),
+            contentAlignment = Alignment.Center) {
+            val a = art
+            if (a != null) androidx.compose.foundation.Image(a, album, Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+            else Text("♪", fontSize = 40.sp, color = theme.artNote)
+        }
+        Spacer(Modifier.height(10.dp))
+        Text(album, color = theme.ink, fontSize = 19.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
+            maxLines = 2, overflow = TextOverflow.Ellipsis)
+        if (artist.isNotEmpty()) Text(artist, color = theme.accent, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (meta.isNotEmpty()) Text(meta, color = theme.subText, fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
+        info?.let { i ->
+            Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                AudioInfo.badge(i)?.let { b ->
+                    Text(b, color = theme.subText, fontSize = 11.sp, fontWeight = FontWeight.Bold,
+                        modifier = Modifier.border(1.dp, theme.subText, RoundedCornerShape(4.dp)).padding(horizontal = 5.dp, vertical = 1.dp))
+                    Spacer(Modifier.width(6.dp))
+                }
+                Text(AudioInfo.format(i), color = theme.subText, fontSize = 12.sp)
+            }
+        }
+    }
+    Box(Modifier.fillMaxWidth().height(1.dp).background(theme.divider))
 }
 
 /** トップのジャケットの並び: 最近聴いたアルバムと、最近入ったアルバム */
