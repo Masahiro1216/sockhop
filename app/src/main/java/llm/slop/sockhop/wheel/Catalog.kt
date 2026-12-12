@@ -15,58 +15,112 @@ import llm.slop.sockhop.ui.Doc
 import llm.slop.sockhop.ui.db.TagDb
 
 /**
- * アーティストごと・アルバムごとの一覧。曲のタグ（Sockhop のデータベース TagDb）から作る。
- * - アーティスト: アルバムアーティストがあればそれ、なければアーティスト（同じアルバムがばらけないように）
- * - アルバム: アルバム名とアーティストの組で1つ（同じ名前の別のアルバムを混ぜない）
- * - アルバムの中は ディスク → 曲番号 → ファイル名 の順
- * タグのない曲は「Unknown Artist」「Unknown Album」にまとめて、いちばん後ろに置く。
- * 一覧の行はフォルダと同じ形（Doc）で出し、id を「wheel:artist…」「wheel:album…」にして見分ける。
+ * タグ（Sockhop のデータベース TagDb）から作る一覧。並びは Apple Music のライブラリに合わせる。
+ * - Artists → アーティスト → 「All Songs」とアルバム → 曲
+ * - Albums（副題にアーティスト）→ 曲
+ * - Songs: 全部の曲を曲名の順（副題にアーティスト）
+ * - Genres → ジャンル → アルバム → 曲
+ * - Recently Added: 新しく入った曲から [RECENT] 曲
+ * アーティストはアルバムアーティストがあればそれ、なければアーティスト（同じアルバムがばらけないように）。
+ * アルバムはアルバム名とアーティストの組で1つ。アルバムの中は ディスク → 曲番号 → ファイル名 の順。
+ * 曲の行は、タグの曲名があればそれ（なければファイル名）を出す。
+ * タグのない曲は「Unknown Artist」「Unknown Album」「Unknown Genre」にまとめて、いちばん後ろに置く。
+ * 一覧の行はフォルダと同じ形（Doc）で出し、id を「wheel:…」にして見分ける。
  */
 object Catalog {
     const val UNKNOWN_ARTIST = "Unknown Artist"
     const val UNKNOWN_ALBUM = "Unknown Album"
+    const val UNKNOWN_GENRE = "Unknown Genre"
+    const val ALL_SONGS = "All Songs"
+    const val RECENT = 50
     private const val SEP = '\u0001'
     const val ARTIST = "wheel:artist$SEP"
     const val ALBUM = "wheel:album$SEP"
+    const val ARTIST_SONGS = "wheel:artistsongs$SEP"
+    const val GENRE = "wheel:genre$SEP"
 
     class Row(val id: String, val name: String, val dirId: String, val dirName: String,
-              val artist: String, val albumArtist: String, val album: String, val disc: Int, val track: Int) {
+              val artist: String, val albumArtist: String, val album: String, val disc: Int, val track: Int,
+              val title: String = "", val genre: String = "", val added: Long = 0) {
         val who get() = albumArtist.trim().ifEmpty { artist.trim() }.ifEmpty { UNKNOWN_ARTIST }
         val albumName get() = album.trim().ifEmpty { UNKNOWN_ALBUM }
+        val genreName get() = genre.trim().ifEmpty { UNKNOWN_GENRE }
+        /** 一覧に出す曲名 */
+        val label get() = title.trim().ifEmpty { name.substringBeforeLast('.') }
+        /** 曲の副題（アーティスト） */
+        val byline get() = artist.trim().ifEmpty { who }
     }
 
-    fun isVirtual(id: String) = id.startsWith(ARTIST) || id.startsWith(ALBUM)
+    fun isVirtual(id: String) = id.startsWith("wheel:") && listOf(ARTIST, ALBUM, ARTIST_SONGS, GENRE).any { id.startsWith(it) }
 
     /** 名前の自然順。「Unknown …」は後ろ */
     private fun order(unknown: String) = compareBy<String> { it == unknown }.then(NaturalOrder)
+    private val inAlbum = compareBy<Row>({ it.disc }, { it.track }).thenBy(NaturalOrder) { it.name }
 
     fun artists(rows: List<Row>): List<Doc> = rows.map { it.who }.distinct().sortedWith(order(UNKNOWN_ARTIST))
         .map { Doc(ARTIST + it, it, isDir = true) }
 
-    /** アルバムの一覧。[artist] があればそのアーティストのアルバムだけ */
-    fun albums(rows: List<Row>, artist: String? = null): List<Doc> = rows.filter { artist == null || it.who == artist }
+    fun genres(rows: List<Row>): List<Doc> = rows.map { it.genreName }.distinct().sortedWith(order(UNKNOWN_GENRE))
+        .map { Doc(GENRE + it, it, isDir = true) }
+
+    /** アルバムの一覧（アルバム名の順）。[filter] で絞る */
+    fun albums(rows: List<Row>, filter: (Row) -> Boolean = { true }): List<Doc> = rows.filter(filter)
         .map { it.who to it.albumName }.distinct()
         .sortedWith(compareBy<Pair<String, String>, String>(order(UNKNOWN_ALBUM)) { it.second }.thenBy(NaturalOrder) { it.first })
         .map { (who, album) -> Doc(ALBUM + who + SEP + album, album, isDir = true) }
 
+    /** そのアーティストのアルバム（アーティストのページ） */
+    fun albums(rows: List<Row>, artist: String): List<Doc> = albums(rows) { it.who == artist }
+
+    /** アルバムの id からアーティスト（副題に出す） */
+    fun artistOf(albumId: String): String = albumId.removePrefix(ALBUM).substringBefore(SEP)
+
     /** アルバムの曲（ディスク → 曲番号 → ファイル名） */
     fun tracks(rows: List<Row>, albumId: String): List<Row> {
         val (who, album) = albumId.removePrefix(ALBUM).split(SEP, limit = 2).let { it[0] to it.getOrElse(1) { "" } }
-        return rows.filter { it.who == who && it.albumName == album }
-            .sortedWith(compareBy<Row>({ it.disc }, { it.track }).thenBy(NaturalOrder) { it.name })
+        return rows.filter { it.who == who && it.albumName == album }.sortedWith(inAlbum)
     }
 
-    /** 仮のフォルダ（アーティスト・アルバム）を開いたときの一覧 */
+    /** アーティストの全部の曲（アルバムの順、アルバムの中は曲順） */
+    fun artistSongs(rows: List<Row>, artist: String): List<Row> = rows.filter { it.who == artist }
+        .sortedWith(compareBy<Row, String>(order(UNKNOWN_ALBUM)) { it.albumName }.then(inAlbum))
+
+    /** 全部の曲（曲名の順） */
+    fun songs(rows: List<Row>): List<Row> = rows.sortedWith(compareBy(NaturalOrder) { it.label })
+
+    /** 新しく入った曲（データベースに入った順の新しいほうから） */
+    fun recent(rows: List<Row>, limit: Int = RECENT): List<Row> =
+        rows.sortedWith(compareByDescending<Row> { it.added }.thenBy(NaturalOrder) { it.label }).take(limit)
+
+    /** 曲の一覧にする。曲名と副題（アーティスト）も付ける */
+    fun songListing(dir: Doc, t: List<Row>, byline: Boolean = true) = Listing(dir, emptyList(),
+        t.map { Doc(it.id, it.name, isDir = false) }, t.map { Doc(it.dirId, it.dirName, isDir = true) },
+        names = t.associate { it.id to it.label },
+        subs = if (byline) t.filter { it.byline != UNKNOWN_ARTIST }.associate { it.id to it.byline } else emptyMap())
+
+    /** アルバムの一覧にする（副題にアーティスト） */
+    fun albumListing(dir: Doc, albums: List<Doc>, front: List<Doc> = emptyList()) =
+        Listing(dir, front + albums, emptyList(),
+        subs = albums.filter { artistOf(it.id) != UNKNOWN_ARTIST }.associate { it.id to artistOf(it.id) }) // 「Unknown Artist」は副題に出さない
+
+    /** 仮のフォルダ（アーティスト・アルバム・ジャンル・All Songs）を開いたときの一覧 */
     fun listing(rows: List<Row>, dir: Doc): Listing = when {
-        dir.id.startsWith(ARTIST) -> Listing(dir, albums(rows, dir.id.removePrefix(ARTIST)), emptyList())
-        else -> {
-            val t = tracks(rows, dir.id)
-            Listing(dir, emptyList(), t.map { Doc(it.id, it.name, isDir = false) }, t.map { Doc(it.dirId, it.dirName, isDir = true) })
+        dir.id.startsWith(ARTIST) -> {
+            val who = dir.id.removePrefix(ARTIST)
+            // Apple Music と同じく、アーティストの中は「All Songs」とアルバム
+            Listing(dir, listOf(Doc(ARTIST_SONGS + who, ALL_SONGS, isDir = true)) + albums(rows, who), emptyList())
         }
+        dir.id.startsWith(ARTIST_SONGS) -> songListing(dir.copy(name = dir.id.removePrefix(ARTIST_SONGS)),
+            artistSongs(rows, dir.id.removePrefix(ARTIST_SONGS)), byline = false)
+        dir.id.startsWith(GENRE) -> { val g = dir.id.removePrefix(GENRE); albumListing(dir, albums(rows) { it.genreName == g }) }
+        else -> songListing(dir, tracks(rows, dir.id), byline = false)
     }
 
     /** データベースの曲。[present] があれば、今のカードにある曲だけ */
     fun rows(present: Set<String>?): List<Row> = TagDb.tracks.filter { present == null || it.id in present }.map {
-        Row(it.id, it.name, it.dir, it.dirName, it.artist, it.albumArtist, it.album, it.discNum, it.trackNum)
+        Row(it.id, it.name, it.dir, it.dirName, it.artist, it.albumArtist, it.album, it.discNum, it.trackNum,
+            it.title, it.genre,
+            // 新しさ: 入ったときの読み込みの回（新しい回ほど大きい）、同じ回ならファイルの日付
+            (it.commitId.toLong() shl 42) + (it.modified / 1000).coerceIn(0, (1L shl 42) - 1))
     }
 }

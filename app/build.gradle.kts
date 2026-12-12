@@ -37,8 +37,8 @@ android {
         // 28: AAudio with usage/content type (Android 9).
         minSdk = 28
         targetSdk = 36
-        // WheelPlayer: 配信で出した最後の版（本番 R2 に 44）。次に出すときはここを上げる。試験用に -PwheelVersionCode=N でも上書きできる
-        versionCode = (project.findProperty("wheelVersionCode") as String?)?.toInt() ?: 44
+        // WheelPlayer: 配信で出した最後の版（本番 R2 に 46）。次に出すときはここを上げる。試験用に -PwheelVersionCode=N でも上書きできる
+        versionCode = (project.findProperty("wheelVersionCode") as String?)?.toInt() ?: 46
         versionName = "1.4.0"
         // 試験用: -PwheelNoReady で「正常」の知らせを送らない版を作り、自動ロールバックを確かめる
         buildConfigField("boolean", "WHEEL_SEND_READY", (!project.hasProperty("wheelNoReady")).toString())

@@ -286,7 +286,7 @@ class WheelActivity : ComponentActivity() {
 private sealed interface Page
 
 /** 一覧の種類: フォルダ、お気に入り、よく聴く曲 */
-private enum class ListKind { Folder, Favorites, MostPlayed }
+private enum class ListKind { Folder, Favorites, MostPlayed, Recent, Playlists }
 
 private class BrowsePage(val listing: Listing, val isRoot: Boolean, val kind: ListKind = ListKind.Folder) : Page {
     var selected by mutableIntStateOf(0)
@@ -321,17 +321,32 @@ private object MostPlayedEntry : Entry
 private object ArtistsEntry : Entry
 private object AlbumsEntry : Entry
 private object FoldersEntry : Entry
+private object PlaylistsEntry : Entry
+private object SongsEntry : Entry
+private object GenresEntry : Entry
+private object RecentEntry : Entry
+
+/** メニューの行の名前 */
+private fun menuLabel(e: Entry): String? = when (e) {
+    NowPlayingEntry -> "Now Playing"; SettingsEntry -> "Settings"; PlaylistsEntry -> "Playlists"
+    FavoritesEntry -> "Favorites"; MostPlayedEntry -> "Top 25 Most Played"; RecentEntry -> "Recently Added"
+    ArtistsEntry -> "Artists"; AlbumsEntry -> "Albums"; SongsEntry -> "Songs"; GenresEntry -> "Genres"; FoldersEntry -> "Folders"
+    is FolderEntry, is TrackEntry -> null
+}
 private class FolderEntry(val doc: Doc) : Entry
 private class TrackEntry(val index: Int, val doc: Doc) : Entry
 
 private fun entriesFor(page: BrowsePage, hasQueue: Boolean): List<Entry> = buildList {
-    // トップはメニューだけ（アルバム名やフォルダ名を並べるとごちゃごちゃするので、フォルダは Folders の中へ）
+    // トップはメニューだけ。並びは Apple Music のライブラリ（Playlists・Artists・Albums・Songs・Genres）に合わせ、
+    // そのあとにカードのフォルダ（Folders）と設定
     if (page.isRoot) {
         if (hasQueue) add(NowPlayingEntry)
-        add(FavoritesEntry); add(MostPlayedEntry); add(ArtistsEntry); add(AlbumsEntry); add(FoldersEntry)
+        add(PlaylistsEntry); add(ArtistsEntry); add(AlbumsEntry); add(SongsEntry); add(GenresEntry); add(FoldersEntry)
         add(SettingsEntry)
         return@buildList
     }
+    // プレイリスト: お気に入り・よく聴く25曲・最近入れた曲
+    if (page.kind == ListKind.Playlists) { add(FavoritesEntry); add(MostPlayedEntry); add(RecentEntry); return@buildList }
     page.listing.folders.forEach { add(FolderEntry(it)) }
     page.listing.tracks.forEachIndexed { i, d -> add(TrackEntry(i, d)) }
 }
@@ -515,16 +530,18 @@ private fun WheelApp(
                 val fav = entry == FavoritesEntry
                 val rows = if (fav) Favorites.favorites(all) else Favorites.mostPlayed(all)
                 val (docs, dirs) = Favorites.docs(rows)
-                val dir = Doc(if (fav) "wheel:favorites" else "wheel:most", if (fav) "Favorites" else "Most Played", isDir = true)
+                val dir = Doc(if (fav) "wheel:favorites" else "wheel:most", menuLabel(entry)!!, isDir = true)
+                val tagRows = Catalog.rows(present(t))
+                val labels = tagRows.associate { it.id to it.label } // 曲名はタグの曲名
                 // お気に入りでは、上にアルバム・フォルダ（入れた順）、下に曲。今のカードにあるものだけ
                 val albums = if (!fav) emptyList() else {
                     val known = WheelLibrary.index?.takeIf { it.tree == t }?.dirs?.keys
-                    val tagRows = Catalog.rows(present(t))
                     FavoriteAlbums.all().filter { d ->
                         if (Catalog.isVirtual(d.id)) Catalog.tracks(tagRows, d.id).isNotEmpty() else known == null || d.id in known
                     }
                 }
-                stack.add(BrowsePage(Listing(dir, albums, docs, dirs), isRoot = false,
+                stack.add(BrowsePage(Listing(dir, albums, docs, dirs, names = labels,
+                        subs = albums.filter { it.id.startsWith(Catalog.ALBUM) }.associate { it.id to Catalog.artistOf(it.id) }), isRoot = false,
                     kind = if (fav) ListKind.Favorites else ListKind.MostPlayed))
             }
             is FolderEntry -> scope.launch {
@@ -537,8 +554,16 @@ private fun WheelApp(
             FoldersEntry -> stack.add(BrowsePage(Listing(p.listing.dir.copy(name = "Folders"), p.listing.folders, p.listing.tracks), isRoot = false))
             ArtistsEntry -> stack.add(BrowsePage(Listing(Doc("wheel:artists", "Artists", isDir = true),
                 Catalog.artists(Catalog.rows(present(t))), emptyList()), isRoot = false))
-            AlbumsEntry -> stack.add(BrowsePage(Listing(Doc("wheel:albums", "Albums", isDir = true),
-                Catalog.albums(Catalog.rows(present(t))), emptyList()), isRoot = false))
+            AlbumsEntry -> stack.add(BrowsePage(Catalog.albumListing(Doc("wheel:albums", "Albums", isDir = true),
+                Catalog.albums(Catalog.rows(present(t)))), isRoot = false))
+            SongsEntry -> stack.add(BrowsePage(Catalog.songListing(Doc("wheel:songs", "Songs", isDir = true),
+                Catalog.songs(Catalog.rows(present(t)))), isRoot = false))
+            GenresEntry -> stack.add(BrowsePage(Listing(Doc("wheel:genres", "Genres", isDir = true),
+                Catalog.genres(Catalog.rows(present(t))), emptyList()), isRoot = false))
+            PlaylistsEntry -> stack.add(BrowsePage(Listing(Doc("wheel:playlists", "Playlists", isDir = true), emptyList(), emptyList()),
+                isRoot = false, kind = ListKind.Playlists))
+            RecentEntry -> stack.add(BrowsePage(Catalog.songListing(Doc("wheel:recent", "Recently Added", isDir = true),
+                Catalog.recent(Catalog.rows(present(t)))), isRoot = false, kind = ListKind.Recent))
             is TrackEntry -> controller?.let { c ->
                 if (c.currentMediaItem?.mediaId == entry.doc.id) {
                     if (!c.isPlaying) c.play()
@@ -789,20 +814,25 @@ private fun Message(text: String) {
 
 @Composable
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
-private fun ListRow(label: String, trailing: String, selected: Boolean, height: Int = 52,
+private fun ListRow(label: String, trailing: String, selected: Boolean, height: Int = 52, sub: String? = null,
                     onLongClick: (() -> Unit)? = null, onClick: (() -> Unit)? = null) {
     val theme = ThemeStore.current
     Row(
-        Modifier.fillMaxWidth().height(height.dp)
+        Modifier.fillMaxWidth().height(if (sub != null) maxOf(height, 62).dp else height.dp)
             .background(if (selected) theme.accent else theme.screen)
             // 曲の行は指で長押しするとお気に入りの付け外し
             .then(if (onClick != null) Modifier.combinedClickable(onLongClick = onLongClick, onClick = onClick) else Modifier)
             .padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(label, Modifier.weight(1f), color = if (selected) theme.onAccent else theme.ink,
-            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-            fontSize = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Column(Modifier.weight(1f)) {
+            Text(label, color = if (selected) theme.onAccent else theme.ink,
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                fontSize = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            // 副題（アルバムのアーティスト、曲のアーティスト）。Apple Music と同じく名前の下に小さく
+            if (sub != null) Text(sub, color = if (selected) theme.onAccent.copy(alpha = 0.8f) else theme.subText,
+                fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
         Text(trailing, color = if (selected) theme.onAccent else theme.subText, fontSize = 17.sp)
     }
     Box(Modifier.fillMaxWidth().height(1.dp).background(theme.divider))
@@ -838,13 +868,14 @@ private fun BrowseScreen(page: BrowsePage, entries: List<Entry>, state: PlayerSt
     Column(Modifier.fillMaxSize()) {
         TitleBar(
             title = if (page.isRoot) "Music" else page.listing.dir.name,
-            right = if (page.isRoot) "" else page.listing.size.toString(),
+            right = if (page.isRoot || page.kind == ListKind.Playlists) "" else page.listing.size.toString(),
             playing = state?.isPlaying == true,
         )
-        if (page.listing.size == 0 && !page.isRoot) {
+        if (page.listing.size == 0 && !page.isRoot && page.kind != ListKind.Playlists) {
             Message(when (page.kind) {
                 ListKind.Favorites -> "No favorites yet\n\nHold the center button\non a song or album to add it"
                 ListKind.MostPlayed -> "Nothing played yet"
+                ListKind.Recent, ListKind.Playlists -> "No songs"
                 ListKind.Folder -> "No songs\n\nPut music in the Music folder\non the microSD card"
             })
             return@Column
@@ -853,20 +884,9 @@ private fun BrowseScreen(page: BrowsePage, entries: List<Entry>, state: PlayerSt
         FavoriteAlbums.revision.intValue
         LazyColumn(Modifier.fillMaxSize(), state = page.listState) {
             itemsIndexed(entries) { i, entry ->
-                val label = when (entry) {
-                    SettingsEntry -> "Settings"
-                    FavoritesEntry -> "Favorites"
-                    MostPlayedEntry -> "Most Played"
-                    ArtistsEntry -> "Artists"
-                    AlbumsEntry -> "Albums"
-                    FoldersEntry -> "Folders"
-                    NowPlayingEntry -> "Now Playing"
-                    is FolderEntry -> entry.doc.name
-                    is TrackEntry -> entry.doc.name.substringBeforeLast('.')
-                }
+                val label = labelOf(page, entry)
                 val trailing = when (entry) {
                     is FolderEntry -> if (FavoriteAlbums.contains(entry.doc.id)) "♥  ›" else "›"
-                    NowPlayingEntry, SettingsEntry, FavoritesEntry, MostPlayedEntry, ArtistsEntry, AlbumsEntry, FoldersEntry -> "›"
                     is TrackEntry -> when {
                         // よく聴く曲では回数を必ず出す（再生中なら ♪ も）
                         page.kind == ListKind.MostPlayed -> (if (entry.doc.id == state?.currentId) "♪ " else "") +
@@ -875,19 +895,16 @@ private fun BrowseScreen(page: BrowsePage, entries: List<Entry>, state: PlayerSt
                         Favorites.isFavorite(entry.doc.id) -> "♥"
                         else -> ""
                     }
+                    else -> "›"
                 }
-                ListRow(label, trailing, i == page.selected,
+                val sub = (entry as? FolderEntry)?.doc?.id?.let { page.listing.subs[it] }
+                    ?: (entry as? TrackEntry)?.doc?.id?.let { page.listing.subs[it] }
+                ListRow(label, trailing, i == page.selected, sub = sub,
                     onLongClick = if (entry is TrackEntry || (entry is FolderEntry && FavoriteAlbums.canFavorite(entry.doc))) ({ onHold(entry) }) else null) { page.selected = i; onOpen(entry) }
             }
         }
     }
-    val letter = entries.getOrNull(page.selected)?.let { e ->
-        when (e) {
-            is FolderEntry -> initialOf(e.doc.name)
-            is TrackEntry -> initialOf(e.doc.name)
-            else -> null
-        }
-    }
+    val letter = entries.getOrNull(page.selected)?.takeIf { it is FolderEntry || it is TrackEntry }?.let { initialOf(labelOf(page, it)) }
     androidx.compose.animation.AnimatedVisibility(showLetter && letter != null, Modifier.align(Alignment.Center),
         enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(80)), exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(250))) {
         Box(Modifier.size(120.dp).background(Color(0xCC1B1F24), RoundedCornerShape(24.dp)), contentAlignment = Alignment.Center) {
@@ -895,6 +912,13 @@ private fun BrowseScreen(page: BrowsePage, entries: List<Entry>, state: PlayerSt
         }
     }
     }
+}
+
+/** 一覧の行の名前: メニューはその名前、アルバムや曲は一覧に付いた名前（タグの曲名）、なければファイル名 */
+private fun labelOf(page: BrowsePage, e: Entry): String = menuLabel(e) ?: when (e) {
+    is FolderEntry -> page.listing.names[e.doc.id] ?: e.doc.name
+    is TrackEntry -> page.listing.names[e.doc.id] ?: e.doc.name.substringBeforeLast('.')
+    else -> ""
 }
 
 /** 頭文字を出し続ける時間（最後に速く回してから） */
