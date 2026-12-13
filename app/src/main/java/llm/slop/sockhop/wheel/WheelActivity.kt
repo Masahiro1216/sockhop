@@ -81,6 +81,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.luminance
@@ -1385,17 +1387,33 @@ private fun AlbumTile(doc: Doc, selected: Boolean, modifier: Modifier, onLongCli
     }
 }
 
-/** アルバムのジャケット: アルバムの最初の曲から TagReader で読む（埋め込みの絵か、cover.jpg など）。一度読んだら覚えておく */
+/**
+ * アルバムのジャケット: アルバムの最初の曲から TagReader で読む（埋め込みの絵か、cover.jpg など）。
+ * 覚えておくのは [ART_MAX_PX] まで縮めたものを、合わせて [ART_CACHE_BYTES] まで（古く見たものから忘れる）。
+ * 前は全部を元の大きさ（最大およそ 1800 px、1枚 13 MB）で覚えていて、アルバムが百を超えるとメモリが尽きるおそれがあった
+ */
 private object AlbumArt {
-    private val cache = HashMap<String, androidx.compose.ui.graphics.ImageBitmap>()
-    fun cached(id: String) = synchronized(cache) { cache[id] }
+    private val cache = object : android.util.LruCache<String, androidx.compose.ui.graphics.ImageBitmap>(ART_CACHE_BYTES) {
+        override fun sizeOf(key: String, value: androidx.compose.ui.graphics.ImageBitmap) = value.width * value.height * 4
+    }
+    fun cached(id: String): androidx.compose.ui.graphics.ImageBitmap? = cache.get(id)
     suspend fun load(ctx: android.content.Context, albumId: String): androidx.compose.ui.graphics.ImageBitmap? {
         val tree = WheelLibrary.tree(ctx) ?: return null
         val row = Catalog.tileTracks(Catalog.rows(null), albumId).firstOrNull() ?: return null
         val item = llm.slop.sockhop.ui.MusicTree.item(tree, Doc(row.id, row.name, isDir = false), Doc(row.dirId, row.dirName, isDir = true))
-        val art = runCatching { llm.slop.sockhop.ui.TagReader.read(ctx, item, withArt = true).art }.getOrNull() ?: return null
-        synchronized(cache) { cache[albumId] = art }
+        val full = runCatching { llm.slop.sockhop.ui.TagReader.read(ctx, item, withArt = true).art }.getOrNull() ?: return null
+        val art = shrink(full)
+        cache.put(albumId, art)
         return art
+    }
+
+    /** 長い辺を [ART_MAX_PX] までに縮める（画面のジャケットは一番大きくても幅 600 px ほど） */
+    internal fun shrink(art: androidx.compose.ui.graphics.ImageBitmap): androidx.compose.ui.graphics.ImageBitmap {
+        val long = maxOf(art.width, art.height)
+        if (long <= ART_MAX_PX) return art
+        val w = art.width * ART_MAX_PX / long
+        val h = art.height * ART_MAX_PX / long
+        return android.graphics.Bitmap.createScaledBitmap(art.asAndroidBitmap(), w, h, true).asImageBitmap()
     }
 }
 
@@ -1537,3 +1555,5 @@ internal val LOCK_KEYS = setOf(android.view.KeyEvent.KEYCODE_FUNCTION)
 internal const val LOCK_KEY_HOLD_MS = 700L
 internal const val LOCKED_NOTICE = "🔒 Locked · hold the top side button to unlock"
 internal const val SCREEN_TICK_MS = 5_000L
+internal const val ART_MAX_PX = 720
+internal const val ART_CACHE_BYTES = 48 * 1024 * 1024

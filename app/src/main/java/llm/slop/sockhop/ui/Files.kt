@@ -159,8 +159,13 @@ data class Tags(
     val art: ImageBitmap? = null,
 )
 
+private const val FOLDER_ART_KEPT = 8
+
 object TagReader {
-    private val artCache = HashMap<String, ImageBitmap?>()
+    // Folder images: the last few found, and the folders that have none (WheelPlayer: bounded; it kept every
+    // image before, which a large card could fill memory with).
+    private val artCache = android.util.LruCache<String, ImageBitmap>(FOLDER_ART_KEPT)
+    private val noArt = HashSet<String>()
 
     /** Tags and embedded art via Rockbox's own parser; folder images as Rockbox looks for them. */
     suspend fun read(ctx: Context, item: MediaItem, withArt: Boolean): Tags = withContext(Dispatchers.IO) {
@@ -199,7 +204,8 @@ object TagReader {
             uri.scheme == "file" -> File(uri.path!!).parent ?: return null
             else -> return null
         }
-        synchronized(artCache) { if (key in artCache) return artCache[key] }
+        artCache.get(key)?.let { return it }
+        synchronized(noArt) { if (key in noArt) return null }
         val found: ImageBitmap? = try {
             if (tree != null && dir != null) {
                 val children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, dir)
@@ -218,11 +224,12 @@ object TagReader {
         } catch (e: Exception) {
             null
         }
-        synchronized(artCache) { artCache[key] = found }
+        if (found != null) artCache.put(key, found) else synchronized(noArt) { noArt += key }
         return found
     }
 
-    private fun decode(bytes: ByteArray, maxPx: Int = 900): ImageBitmap? {
+    // WheelPlayer: 600 (was 900). Covers come out 600-1199 px; the largest one on screen is about 590 px wide.
+    private fun decode(bytes: ByteArray, maxPx: Int = 600): ImageBitmap? {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
         var sample = 1
