@@ -17,15 +17,12 @@ import android.media.SoundPool
 import android.os.SystemClock
 import android.os.VibrationEffect
 import android.os.Vibrator
-import android.os.VibratorManager
 import llm.slop.sockhop.R
 
 /**
  * ホイールの手応え。1刻みごとにカチッと鳴らし、短く強めに震わせる。
  * 音はシステム音（USAGE_ASSISTANCE_SONIFICATION）として鳴らす。
  */
-// VibrationEffect.Composition.PRIMITIVE_* は数の定数で、使うのは API 30 以上（primitives）のときだけ
-@android.annotation.SuppressLint("InlinedApi")
 class Feedback(context: Context) {
     private val pool = SoundPool.Builder()
         .setMaxStreams(4)
@@ -37,9 +34,7 @@ class Feedback(context: Context) {
         )
         .build()
     private val clickId = pool.load(context, R.raw.wheel_click, 1)
-    private val vibrator: Vibrator =
-        if (android.os.Build.VERSION.SDK_INT >= 31) context.getSystemService(VibratorManager::class.java).defaultVibrator
-        else @Suppress("DEPRECATION") context.getSystemService(Vibrator::class.java)
+    private val vibrator: Vibrator = context.getSystemService(Vibrator::class.java)
     private var lastAt = 0L
 
     /**
@@ -56,20 +51,21 @@ class Feedback(context: Context) {
     private val centerMs = 12L
     private val clickVolume = 0.35f
 
-    private val primitives = android.os.Build.VERSION.SDK_INT >= 30 && vibrator.areAllPrimitivesSupported(
-        VibrationEffect.Composition.PRIMITIVE_CLICK, VibrationEffect.Composition.PRIMITIVE_TICK)
-
-    /** 短い1発。scale は部品の振動を使うときの強さ（0〜1） */
-    @android.annotation.SuppressLint("NewApi") // primitives は API 30 以上のときだけ true
-    private fun pulse(ms: Long, amp: Int, primitive: Int, scale: Float) {
+    /** 短い1発。click は部品の振動を使うとき「カチッ」（でなければ「チッ」）、scale はその強さ（0〜1） */
+    private fun pulse(ms: Long, amp: Int, click: Boolean, scale: Float) {
         if (!FeedbackSettings.vibration.value || !vibrator.hasVibrator()) return
-        val effect = when {
-            primitives ->
-                VibrationEffect.startComposition().addPrimitive(primitive, scale).compose()
-            vibrator.hasAmplitudeControl() -> VibrationEffect.createOneShot(ms, amp)
-            else -> VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE)
-        }
+        val effect = composed(click, scale)
+            ?: if (vibrator.hasAmplitudeControl()) VibrationEffect.createOneShot(ms, amp)
+            else VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE)
         vibrator.vibrate(effect)
+    }
+
+    /** 部品の振動（API 30 以上で、端末が対応しているときだけ）。使えなければ null */
+    private fun composed(click: Boolean, scale: Float): VibrationEffect? {
+        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.R) return null
+        val primitive = if (click) VibrationEffect.Composition.PRIMITIVE_CLICK else VibrationEffect.Composition.PRIMITIVE_TICK
+        if (!vibrator.areAllPrimitivesSupported(primitive)) return null
+        return VibrationEffect.startComposition().addPrimitive(primitive, scale).compose()
     }
 
     fun tick() {
@@ -77,13 +73,13 @@ class Feedback(context: Context) {
         if (now - lastAt < 12) return // 速く回しすぎたときに音が詰まらないように
         lastAt = now
         if (FeedbackSettings.sound.value) pool.play(clickId, clickVolume, clickVolume, 1, 0, 1f)
-        pulse(tickMs, 120, VibrationEffect.Composition.PRIMITIVE_TICK, 0.6f)
+        pulse(tickMs, 120, false, 0.6f)
     }
 
     /** 真ん中のボタン。押した瞬間に低めの音としっかりめの1発、離したときは音だけ（振動は1回にする） */
     fun centerDown() {
         if (FeedbackSettings.sound.value) pool.play(clickId, 0.6f, 0.6f, 2, 0, 0.75f)
-        pulse(centerMs, 255, VibrationEffect.Composition.PRIMITIVE_CLICK, 1f)
+        pulse(centerMs, 255, true, 1f)
     }
     fun centerUp() {
         if (FeedbackSettings.sound.value) pool.play(clickId, 0.25f, 0.25f, 2, 0, 1.1f)
@@ -92,13 +88,13 @@ class Feedback(context: Context) {
     /** MENU・前・次・再生のボタン */
     fun buttonDown() {
         if (FeedbackSettings.sound.value) pool.play(clickId, 0.45f, 0.45f, 2, 0, 0.9f)
-        pulse(buttonMs, 200, VibrationEffect.Composition.PRIMITIVE_CLICK, 0.7f)
+        pulse(buttonMs, 200, true, 0.7f)
     }
 
     /** 画面の行をタップしたとき */
     fun tap() {
         if (FeedbackSettings.sound.value) pool.play(clickId, 0.35f, 0.35f, 2, 0, 1f)
-        pulse(tapMs, 160, VibrationEffect.Composition.PRIMITIVE_TICK, 0.7f)
+        pulse(tapMs, 160, false, 0.7f)
     }
 
     fun release() = pool.release()

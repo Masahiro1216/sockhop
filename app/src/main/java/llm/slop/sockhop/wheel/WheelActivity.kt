@@ -181,6 +181,11 @@ class WheelActivity : ComponentActivity() {
             Context.RECEIVER_NOT_EXPORTED)
         pocket = PocketSensor(this)
         Guard.onPocketChanged = { pocket?.restart() }
+        pocket?.beforeSleep = {
+            lastTouchAt = 0L
+            keptOn = false
+            window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
         val firstStart = savedInstanceState == null
         setContent { WithAppFont {
             androidx.compose.foundation.layout.Box {
@@ -210,6 +215,8 @@ class WheelActivity : ComponentActivity() {
 
     override fun onPause() {
         pocket?.stop()
+        keyHandler.removeCallbacks(screenTick)
+        window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         super.onPause()
     }
 
@@ -252,6 +259,9 @@ class WheelActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         EventLog.log("app", "shown")
+        lastTouchAt = android.os.SystemClock.elapsedRealtime()
+        keyHandler.removeCallbacks(screenTick)
+        screenTick.run()
         applySystemBars() // 画面を戻したら、フォーカスが来るのを待たずにすぐ隠す
         pocket?.start() // ポケットの中（近接センサーが近い）では画面を消して、触っても効かなくする
     }
@@ -315,20 +325,49 @@ class WheelActivity : ComponentActivity() {
     private val lockKeyHold = Runnable {
         Guard.locked.value = !Guard.locked.value
         Guard.lockToggledAt.longValue = System.currentTimeMillis()
-        window.decorView.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
+        Guard.buzz(this, Guard.locked.value)
         EventLog.log("lock", if (Guard.locked.value) "on (side button)" else "off (side button)")
     }
 
-    override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
-        if (event.keyCode !in LOCK_KEYS) return super.dispatchKeyEvent(event)
-        when (event.action) {
-            android.view.KeyEvent.ACTION_DOWN -> if (event.repeatCount == 0) {
-                keyHandler.removeCallbacks(lockKeyHold)
-                keyHandler.postDelayed(lockKeyHold, LOCK_KEY_HOLD_MS)
-            }
-            android.view.KeyEvent.ACTION_UP -> keyHandler.removeCallbacks(lockKeyHold)
+    override fun onKeyDown(keyCode: Int, event: android.view.KeyEvent): Boolean {
+        if (keyCode !in LOCK_KEYS) return super.onKeyDown(keyCode, event)
+        if (event.repeatCount == 0) {
+            touched()
+            keyHandler.removeCallbacks(lockKeyHold)
+            keyHandler.postDelayed(lockKeyHold, LOCK_KEY_HOLD_MS)
         }
         return true
+    }
+
+    override fun onKeyUp(keyCode: Int, event: android.view.KeyEvent): Boolean {
+        if (keyCode !in LOCK_KEYS) return super.onKeyUp(keyCode, event)
+        keyHandler.removeCallbacks(lockKeyHold)
+        return true
+    }
+
+    // 画面をつけておく: 最後に触ってから SCREEN_ON_MS（5分）。再生中で Pocket Guard が Off なら、ずっと。
+    // ポケットの中（近い）のときはつけない（近接センサーの仕組みに任せる）。そのあとは端末の設定の時間で消える
+    private var lastTouchAt = 0L
+    private var keptOn: Boolean? = null
+    private val screenTick = object : Runnable {
+        override fun run() {
+            pocket?.check()
+            val playing = controller?.isPlaying == true
+            val on = Guard.keepScreenOn(
+                android.os.SystemClock.elapsedRealtime() - lastTouchAt, playing, Guard.pocket.value,
+                Guard.near.value || pocket?.heldOff == true)
+            if (on != keptOn) {
+                keptOn = on
+                val flag = android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+                if (on) window.addFlags(flag) else window.clearFlags(flag)
+            }
+            keyHandler.postDelayed(this, SCREEN_TICK_MS)
+        }
+    }
+
+    private fun touched() {
+        lastTouchAt = android.os.SystemClock.elapsedRealtime()
+        if (keptOn == false) { keyHandler.removeCallbacks(screenTick); screenTick.run() }
     }
 
     /** 画面に触ったら、スリープタイマーなどの「操作した」に数える（Sockhop と同じ） */
@@ -347,7 +386,10 @@ class WheelActivity : ComponentActivity() {
             if (action == android.view.MotionEvent.ACTION_UP || action == android.view.MotionEvent.ACTION_CANCEL) swallowing = false
             return true
         }
-        if (action == android.view.MotionEvent.ACTION_DOWN) PowerMgmt.userActivity()
+        if (action == android.view.MotionEvent.ACTION_DOWN) {
+            PowerMgmt.userActivity()
+            touched()
+        }
         return super.dispatchTouchEvent(ev)
     }
 
@@ -1494,3 +1536,4 @@ internal fun docExists(ctx: android.content.Context, uri: android.net.Uri): Bool
 internal val LOCK_KEYS = setOf(android.view.KeyEvent.KEYCODE_FUNCTION)
 internal const val LOCK_KEY_HOLD_MS = 700L
 internal const val LOCKED_NOTICE = "🔒 Locked · hold the top side button to unlock"
+internal const val SCREEN_TICK_MS = 5_000L
