@@ -11,6 +11,7 @@
  */
 package llm.slop.sockhop.wheel
 
+import android.app.AlarmManager
 import android.content.Context
 import android.hardware.Sensor
 import android.hardware.SensorEvent
@@ -89,6 +90,28 @@ class PocketSensor(private val context: Context) : SensorEventListener {
     private val main = android.os.Handler(android.os.Looper.getMainLooper())
     /** 近いままが長く続いた: 画面を消す仕組みを手放して、ふつうに眠らせる */
     private val sleep = Runnable { letSleep("covered too long") }
+    /**
+     * 同じことを目覚まし（AlarmManager）でも。nubia S2 は、近接で画面が消えていて再生していないアプリを凍らせる
+     * （凍るとこちらの時計もセンサーも止まり、眠らせられない）。目覚ましは端末が届けるので、届くときに解かれる
+     */
+    private val alarms = context.getSystemService(AlarmManager::class.java)
+    private val sleepAlarm = AlarmManager.OnAlarmListener { letSleep("covered too long (alarm)") }
+
+    private fun sleepLater() {
+        main.removeCallbacks(sleep)
+        main.postDelayed(sleep, timeoutMs())
+        val exactOk = android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.S ||
+            alarms?.canScheduleExactAlarms() == true
+        if (alarms != null && exactOk) {
+            alarms.setExact(AlarmManager.ELAPSED_REALTIME_WAKEUP,
+                android.os.SystemClock.elapsedRealtime() + timeoutMs(), "wheelplayer:pocket", sleepAlarm, main)
+        }
+    }
+
+    private fun cancelSleep() {
+        main.removeCallbacks(sleep)
+        alarms?.cancel(sleepAlarm)
+    }
 
     /** 眠らせる前に呼ぶ（画面をつけておく印を外してもらう。外さないと、手放したとたんに画面が点く） */
     var beforeSleep: (() -> Unit)? = null
@@ -144,7 +167,7 @@ class PocketSensor(private val context: Context) : SensorEventListener {
     }
 
     fun stop() {
-        main.removeCallbacks(sleep)
+        cancelSleep()
         offSince = 0L
         sm?.unregisterListener(this)
         if (wakeLock?.isHeld == true) wakeLock.release()
@@ -158,8 +181,7 @@ class PocketSensor(private val context: Context) : SensorEventListener {
         val near = Guard.isNear(e.values.firstOrNull() ?: s.maximumRange, s.maximumRange)
         if (near != Guard.near.value) {
             EventLog.log("pocket", if (near) "covered" else "uncovered")
-            main.removeCallbacks(sleep)
-            if (near) main.postDelayed(sleep, timeoutMs())
+            if (near) sleepLater() else cancelSleep()
         }
         Guard.near.value = near
     }
