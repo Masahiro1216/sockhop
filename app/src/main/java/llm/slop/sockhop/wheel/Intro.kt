@@ -52,6 +52,7 @@ import llm.slop.sockhop.R
  * クリックホイールの絵、「WheelPlayer」、小さく「powered by Rockbox」。
  * 曲目の準備ができて（[ready]）、かつ少なくとも [MIN_MS] 見せたら、ふわっと消える。
  * 画面を回したり点け直したりしたときは出さない（作り直しのときだけ）。
+ * 電源を入れてから1回だけ（更新で入れ替わったり落ちて立ち直ったりして、また立ち上がったときは出さない）。
  * 12月と1月は、雪を降らせ、ホイールにサンタの帽子をかぶせる（少し長めに見せる）。
  */
 object Intro {
@@ -59,7 +60,23 @@ object Intro {
     val ready = mutableStateOf(false)
     const val BACKGROUND = 0xFF101214
     private const val MIN_MS = 1400L
-    private const val WINTER_MIN_MS = 2400L
+    /** 消え始めるまで。消えるのに 0.45 秒かかるので、全部で約2秒 */
+    private const val WINTER_MIN_MS = 1600L
+
+    /** 出すか: 前に出したときと、電源を入れた回数（端末が数えている）が違うときだけ */
+    fun shouldShow(bootCount: Int?, shownAtBoot: Int?): Boolean = bootCount == null || bootCount != shownAtBoot
+
+    /** この起動で出すか決めて、出すなら覚える */
+    fun firstThisBoot(c: android.content.Context): Boolean {
+        val boot = runCatching {
+            android.provider.Settings.Global.getInt(c.contentResolver, android.provider.Settings.Global.BOOT_COUNT)
+        }.getOrNull()
+        val p = c.getSharedPreferences("intro", android.content.Context.MODE_PRIVATE)
+        val shown = if (p.contains("boot")) p.getInt("boot", 0) else null
+        val show = shouldShow(boot, shown)
+        if (show && boot != null) p.edit().putInt("boot", boot).apply()
+        return show
+    }
 
     /** 雪とサンタの帽子を出す月（12月と1月） */
     fun isWinter(month: Int) = month == 12 || month == 1
