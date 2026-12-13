@@ -309,6 +309,28 @@ class WheelActivity : ComponentActivity() {
         super.onStop()
     }
 
+    // 右上の物理ボタンを少し長押し（LOCK_KEY_HOLD_MS）: ロックを掛ける・外す（iPod のホールドの代わり）。
+    // 短く押したときは何もしない（ポケットの中で当たっても外れないように）
+    private val keyHandler = android.os.Handler(android.os.Looper.getMainLooper())
+    private val lockKeyHold = Runnable {
+        Guard.locked.value = !Guard.locked.value
+        Guard.lockToggledAt.longValue = System.currentTimeMillis()
+        window.decorView.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
+        EventLog.log("lock", if (Guard.locked.value) "on (side button)" else "off (side button)")
+    }
+
+    override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
+        if (event.keyCode !in LOCK_KEYS) return super.dispatchKeyEvent(event)
+        when (event.action) {
+            android.view.KeyEvent.ACTION_DOWN -> if (event.repeatCount == 0) {
+                keyHandler.removeCallbacks(lockKeyHold)
+                keyHandler.postDelayed(lockKeyHold, LOCK_KEY_HOLD_MS)
+            }
+            android.view.KeyEvent.ACTION_UP -> keyHandler.removeCallbacks(lockKeyHold)
+        }
+        return true
+    }
+
     /** 画面に触ったら、スリープタイマーなどの「操作した」に数える（Sockhop と同じ） */
     override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
         val action = ev.actionMasked
@@ -915,7 +937,7 @@ private fun WheelApp(
                     page is EqPage -> EqScreen(page, onTapRow)
                 }
                 // ロック中は画面に触っても効かない（上に錠の印）
-                if (Guard.locked.value) LockShade(true) { show("🔒 Locked · hold ▶❚❚ to unlock") }
+                if (Guard.locked.value) LockShade(true) { show(LOCKED_NOTICE) }
                 if (notice.isNotEmpty()) {
                     Box(
                         Modifier.align(Alignment.BottomCenter).fillMaxWidth()
@@ -943,14 +965,12 @@ private fun WheelApp(
                 onSelectHold = onSelectHold,
                 onSeekHold = { dir, ms -> state?.seekBy(dir, ms) },
                 locked = Guard.locked.value,
-                onPlayHold = {
-                    view.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
-                    Guard.locked.value = !Guard.locked.value
-                    EventLog.log("lock", if (Guard.locked.value) "on (hold)" else "off (hold)")
-                    show(if (Guard.locked.value) "🔒 Locked · hold ▶❚❚ to unlock" else "Unlocked")
-                },
-                onLockedTouch = { show("🔒 Locked · hold ▶❚❚ to unlock") },
+                onLockedTouch = { show(LOCKED_NOTICE) },
             )
+            // 右上のボタンでロックを掛けた・外したら知らせる
+            LaunchedEffect(Guard.lockToggledAt.longValue) {
+                if (Guard.lockToggledAt.longValue != 0L) show(if (Guard.locked.value) LOCKED_NOTICE else "Unlocked")
+            }
             // ホイールの下に浮かぶ帯: 再生中は再生中の曲、そうでなければ最後に聴いた曲。タップで再生中の画面へ
             Spacer(Modifier.height(14.dp))
             // 再生の並びの今の曲がカードから消えていて、鳴っていなければ、カードにある最後に聴いた曲を出す
@@ -959,7 +979,7 @@ private fun WheelApp(
             Box {
                 MiniPlayer(state.takeIf { fromQueue }, lastPlayed, queueRow,
                     onOpen = { feedback.tap(); if (page != NowPlayingPage) openMini(lastPlayed, fromQueue) }, onPlayPause = onPlayPause)
-                if (Guard.locked.value) LockShade(false) { show("🔒 Locked · hold ▶❚❚ to unlock") }
+                if (Guard.locked.value) LockShade(false) { show(LOCKED_NOTICE) }
             }
         }
     }
@@ -1469,3 +1489,8 @@ internal fun docExists(ctx: android.content.Context, uri: android.net.Uri): Bool
     ctx.contentResolver.query(uri, arrayOf(android.provider.DocumentsContract.Document.COLUMN_DOCUMENT_ID), null, null, null)
         ?.use { it.moveToFirst() } ?: false
 }.getOrDefault(false)
+
+/** 右上の物理ボタン（nubia S2 の gpio-keys の KEY_FN） */
+internal val LOCK_KEYS = setOf(android.view.KeyEvent.KEYCODE_FUNCTION)
+internal const val LOCK_KEY_HOLD_MS = 700L
+internal const val LOCKED_NOTICE = "🔒 Locked · hold the top side button to unlock"
