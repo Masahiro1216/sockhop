@@ -28,6 +28,8 @@ import androidx.compose.runtime.mutableStateOf
  *   その仕組みを手放して、ふつうに眠らせる。眠るとロックが掛かり、どけただけでは画面が点かない。
  */
 object Guard {
+    /** 右上のボタンでロックを掛けた・外した時刻（画面に知らせを出すため） */
+    val lockToggledAt = androidx.compose.runtime.mutableLongStateOf(0L)
     val locked = mutableStateOf(false)
     val near = mutableStateOf(false)
     val autoLock = mutableStateOf(true)
