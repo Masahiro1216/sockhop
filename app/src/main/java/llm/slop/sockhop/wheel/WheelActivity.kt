@@ -55,6 +55,10 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
@@ -95,8 +99,10 @@ import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import com.google.common.util.concurrent.ListenableFuture
 import com.google.common.util.concurrent.MoreExecutors
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import llm.slop.sockhop.PlaybackService
 import llm.slop.sockhop.PowerMgmt
 import llm.slop.sockhop.SettingsStore
@@ -159,12 +165,17 @@ class WheelActivity : ComponentActivity() {
         FavoriteAlbums.load(this)
         ThemeStore.load(this)
         FeedbackSettings.load(this)
+        Guard.load(this)
         EqState.load(this)
         EqState.apply(SettingsStore.get(this), EqPresets[EqState.index.intValue])
         // 起動したときと出力先が変わったときに、大きすぎる音量を下げる（SafeVolume）
         if (savedInstanceState == null) SafeVolume.clamp(this)
         volumeWatch = SafeVolume.watch(this)
         registerCardReceiver() // 画面が消えている間の抜き差しも受け取る（onDestroy まで）
+        // 画面が消えたらロックを掛ける（Auto Lock）
+        registerReceiver(screenOffReceiver, IntentFilter(Intent.ACTION_SCREEN_OFF), Context.RECEIVER_NOT_EXPORTED)
+        pocket = PocketSensor(this)
+        Guard.onPocketChanged = { pocket?.restart() }
         val firstStart = savedInstanceState == null
         setContent { WithAppFont {
             androidx.compose.foundation.layout.Box {
@@ -182,10 +193,21 @@ class WheelActivity : ComponentActivity() {
     }
 
     private var volumeWatch: android.media.AudioDeviceCallback? = null
+    private var pocket: PocketSensor? = null
+    private val screenOffReceiver = object : BroadcastReceiver() {
+        override fun onReceive(c: Context, i: Intent) { if (Guard.autoLock.value) Guard.locked.value = true }
+    }
+
+    override fun onPause() {
+        pocket?.stop()
+        super.onPause()
+    }
 
     override fun onDestroy() {
         volumeWatch?.let { SafeVolume.unwatch(this, it) }
         runCatching { unregisterReceiver(cardReceiver) }
+        runCatching { unregisterReceiver(screenOffReceiver) }
+        Guard.onPocketChanged = null
         super.onDestroy()
     }
 
@@ -220,6 +242,7 @@ class WheelActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         applySystemBars() // 画面を戻したら、フォーカスが来るのを待たずにすぐ隠す
+        pocket?.start() // ポケットの中（近接センサーが近い）では画面を消して、触っても効かなくする
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -275,9 +298,25 @@ class WheelActivity : ComponentActivity() {
 
     /** 画面に触ったら、スリープタイマーなどの「操作した」に数える（Sockhop と同じ） */
     override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
-        if (ev.actionMasked == android.view.MotionEvent.ACTION_DOWN) PowerMgmt.userActivity()
+        val action = ev.actionMasked
+        // ポケットの中（近接センサーが近い）で始まった触り方は、離すまで全部捨てる。
+        // 触っている途中で近くなったら、そこで取り消す
+        if (action == android.view.MotionEvent.ACTION_DOWN) swallowing = Guard.near.value
+        if (!swallowing && Guard.near.value) {
+            val cancel = android.view.MotionEvent.obtain(ev).apply { this.action = android.view.MotionEvent.ACTION_CANCEL }
+            super.dispatchTouchEvent(cancel)
+            cancel.recycle()
+            swallowing = true
+        }
+        if (swallowing) {
+            if (action == android.view.MotionEvent.ACTION_UP || action == android.view.MotionEvent.ACTION_CANCEL) swallowing = false
+            return true
+        }
+        if (action == android.view.MotionEvent.ACTION_DOWN) PowerMgmt.userActivity()
         return super.dispatchTouchEvent(ev)
     }
+
+    private var swallowing = false
 
     /** 管理役の PIN 画面を明示的インテントで開く。入っていなければ false */
     private fun openAdmin(): Boolean = runCatching {
@@ -305,7 +344,7 @@ private object SetupPage : Page
 private class SettingsPage : Page {
     var selected by mutableIntStateOf(0)
 }
-private const val SETTINGS_COUNT = 6
+private const val SETTINGS_COUNT = 8
 
 /** テーマ選び。回すとその場で切り替わり、真ん中で決定、MENU で元に戻す */
 private class ThemePage(val original: Int) : Page {
@@ -557,6 +596,21 @@ private fun WheelApp(
         RootTiles(Catalog.recentlyPlayedAlbums(libRows, RECENT_TILES), Catalog.recentAlbums(libRows, RECENT_TILES))
     }
     val lastPlayed = remember(libRows) { Catalog.lastPlayed(libRows) }
+    // 再生の並びの今の曲がカードから消えていたら（曲を消した・カードを入れ替えた）、止まっている間に
+    // カードにある最後に聴いた曲の並びへ差し替える（鳴らさない）。そのままだと ▶ やイヤホンのボタンで何も鳴らない
+    LaunchedEffect(state?.currentId, lastPlayed, tree) {
+        val c = controller ?: return@LaunchedEffect
+        val t = tree ?: return@LaunchedEffect
+        val id = state?.currentId ?: return@LaunchedEffect
+        val last = lastPlayed ?: return@LaunchedEffect
+        if (c.isPlaying || id == last.id) return@LaunchedEffect
+        val gone = withContext(Dispatchers.IO) { !docExists(context, llm.slop.sockhop.ui.MusicTree.docUri(t, id)) }
+        if (!gone || c.isPlaying || c.currentMediaItem?.mediaId != id) return@LaunchedEffect
+        val l = runCatching { WheelLibrary.list(context, t, Doc(last.dirId, last.dirName, isDir = true)) }.getOrNull()
+            ?: return@LaunchedEffect
+        val i = l.tracks.indexOfFirst { it.id == last.id }
+        if (i >= 0 && !c.isPlaying) { c.setMediaItems(l.items(t), i, 0); c.prepare() }
+    }
     val rowById = remember(libRows) { libRows.associateBy { it.id } }
     val entries = (page as? BrowsePage)?.let { entriesFor(it, rootTiles) }.orEmpty()
 
@@ -678,9 +732,16 @@ private fun WheelApp(
                     FeedbackSettings.save(context)
                     feedback.tick()
                 }
-                else -> {
+                5 -> {
                     FeedbackSettings.vibration.value = !FeedbackSettings.vibration.value
                     FeedbackSettings.save(context)
+                    feedback.tick()
+                }
+                6 -> { Guard.autoLock.value = !Guard.autoLock.value; Guard.save(context); feedback.tick() }
+                else -> {
+                    Guard.pocket.value = !Guard.pocket.value
+                    Guard.save(context)
+                    Guard.onPocketChanged?.invoke()
                     feedback.tick()
                 }
             }
@@ -821,6 +882,8 @@ private fun WheelApp(
                     page is ThemePage -> ThemeScreen(page, onTapRow)
                     page is EqPage -> EqScreen(page, onTapRow)
                 }
+                // ロック中は画面に触っても効かない（上に錠の印）
+                if (Guard.locked.value) LockShade(true) { show("🔒 Locked · hold ▶❚❚ to unlock") }
                 if (notice.isNotEmpty()) {
                     Box(
                         Modifier.align(Alignment.BottomCenter).fillMaxWidth()
@@ -847,19 +910,49 @@ private fun WheelApp(
                 onButtonDown = { feedback.buttonDown() },
                 onSelectHold = onSelectHold,
                 onSeekHold = { dir, ms -> state?.seekBy(dir, ms) },
+                locked = Guard.locked.value,
+                onPlayHold = {
+                    view.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
+                    Guard.locked.value = !Guard.locked.value
+                    show(if (Guard.locked.value) "🔒 Locked · hold ▶❚❚ to unlock" else "Unlocked")
+                },
+                onLockedTouch = { show("🔒 Locked · hold ▶❚❚ to unlock") },
             )
             // ホイールの下に浮かぶ帯: 再生中は再生中の曲、そうでなければ最後に聴いた曲。タップで再生中の画面へ
             Spacer(Modifier.height(14.dp))
             // 再生の並びの今の曲がカードから消えていて、鳴っていなければ、カードにある最後に聴いた曲を出す
             val queueRow = state?.currentId?.let { rowById[it] }
             val fromQueue = state != null && state.count > 0 && (state.isPlaying || queueRow != null)
-            MiniPlayer(state.takeIf { fromQueue }, lastPlayed, queueRow,
-                onOpen = { feedback.tap(); if (page != NowPlayingPage) openMini(lastPlayed, fromQueue) }, onPlayPause = onPlayPause)
+            Box {
+                MiniPlayer(state.takeIf { fromQueue }, lastPlayed, queueRow,
+                    onOpen = { feedback.tap(); if (page != NowPlayingPage) openMini(lastPlayed, fromQueue) }, onPlayPause = onPlayPause)
+                if (Guard.locked.value) LockShade(false) { show("🔒 Locked · hold ▶❚❚ to unlock") }
+            }
         }
     }
 }
 
 // ---------- 画面の部品 ----------
+
+/** ロック中の覆い: 下にあるものに触らせない。[badge] なら上に錠の印を出す */
+@Composable
+private fun androidx.compose.foundation.layout.BoxScope.LockShade(badge: Boolean, onTouch: () -> Unit) {
+    val theme = ThemeStore.current
+    Box(Modifier.matchParentSize().pointerInput(Unit) {
+        awaitEachGesture {
+            awaitFirstDown(requireUnconsumed = false).consume()
+            onTouch()
+            do {
+                val e = awaitPointerEvent()
+                e.changes.forEach { it.consume() }
+            } while (e.changes.any { it.pressed })
+        }
+    }) {
+        if (badge) Text("🔒", fontSize = 16.sp, color = theme.ink,
+            modifier = Modifier.align(Alignment.TopEnd).padding(6.dp).clip(CircleShape)
+                .background(theme.titleBar.copy(alpha = 0.9f)).padding(horizontal = 8.dp, vertical = 4.dp))
+    }
+}
 
 @Composable
 private fun TitleBar(title: String, right: String, playing: Boolean) {
@@ -1242,10 +1335,17 @@ private fun SettingsScreen(page: SettingsPage, state: PlayerState?, onTap: (Int)
         "EQ" to EqPresets[EqState.index.intValue].name,
         "Clicker" to onOff(FeedbackSettings.sound.value),
         "Vibration" to onOff(FeedbackSettings.vibration.value),
+        // 画面が消えたらロック（▶❚❚ の長押しで外す）、ポケットの中では効かない
+        "Auto Lock" to onOff(Guard.autoLock.value),
+        "Pocket Guard" to onOff(Guard.pocket.value),
     )
+    val ls = rememberLazyListState()
+    FollowSelection(ls, page.selected)
     Column(Modifier.fillMaxSize()) {
         TitleBar("Settings", "", false)
-        rows.forEachIndexed { i, (label, value) -> ListRow(label, value, i == page.selected) { onTap(i) } }
+        LazyColumn(Modifier.fillMaxSize(), state = ls) {
+            itemsIndexed(rows) { i, (label, value) -> ListRow(label, value, i == page.selected) { onTap(i) } }
+        }
     }
 }
 
@@ -1330,3 +1430,9 @@ object LockTaskState {
 private fun inLockTask(c: Context): Boolean =
     c.getSystemService(android.app.ActivityManager::class.java).lockTaskModeState !=
         android.app.ActivityManager.LOCK_TASK_MODE_NONE
+
+/** その曲（ドキュメント）がまだあるか。読めなければ「ない」 */
+internal fun docExists(ctx: android.content.Context, uri: android.net.Uri): Boolean = runCatching {
+    ctx.contentResolver.query(uri, arrayOf(android.provider.DocumentsContract.Document.COLUMN_DOCUMENT_ID), null, null, null)
+        ?.use { it.moveToFirst() } ?: false
+}.getOrDefault(false)

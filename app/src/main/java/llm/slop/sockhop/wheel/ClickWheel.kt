@@ -70,6 +70,8 @@ private const val MENU_HOLD_MS = 5000L
 private const val CENTER_HOLD_MS = 700L
 /** ◀◀・▶▶ をこれだけ押し続けると早送り・早戻しになる */
 const val SEEK_HOLD_MS = 500L
+/** ▶❚❚ をこれだけ押し続けると、ロックが掛かる・外れる */
+const val PLAY_HOLD_MS = 1000L
 /** 早送り・早戻しの間隔 */
 const val SEEK_REPEAT_MS = 200L
 
@@ -125,6 +127,10 @@ fun ClickWheel(
     onSelectHold: () -> Unit = {},
     /** ◀◀・▶▶ の長押し: 押している間 [SEEK_REPEAT_MS] ごとに呼ぶ（向き ±1、押してからの時間） */
     onSeekHold: (dir: Int, heldMs: Long) -> Unit = { _, _ -> },
+    /** ロック中: ▶❚❚ の長押し（[PLAY_HOLD_MS]）だけ効く。ほかに触ると [onLockedTouch] */
+    locked: Boolean = false,
+    onPlayHold: () -> Unit = {},
+    onLockedTouch: () -> Unit = {},
 ) {
     val scroll by rememberUpdatedState(onScroll)
     val select by rememberUpdatedState(onSelect)
@@ -138,6 +144,9 @@ fun ClickWheel(
     val centerUp by rememberUpdatedState(onCenterUp)
     val buttonDown by rememberUpdatedState(onButtonDown)
     val seekHold by rememberUpdatedState(onSeekHold)
+    val isLocked by rememberUpdatedState(locked)
+    val playHold by rememberUpdatedState(onPlayHold)
+    val lockedTouch by rememberUpdatedState(onLockedTouch)
     val theme = ThemeStore.current
 
     // 指の位置の目印（離すと 350ms で消える）
@@ -172,6 +181,17 @@ fun ClickWheel(
                 detectTapGestures(
                     onPress = { p ->
                         held = false
+                        if (zone(p) == 3) {
+                            // ▶❚❚ の長押し: ロックを掛ける・外す（iPod のホールドの代わり）
+                            val released = withTimeoutOrNull(PLAY_HOLD_MS) { tryAwaitRelease() }
+                            if (released == null) {
+                                held = true
+                                buttonDown()
+                                playHold()
+                                tryAwaitRelease()
+                            }
+                        }
+                        if (isLocked) return@detectTapGestures // ロック中はほかの長押しも効かない
                         if (zone(p) == 0) {
                             // 押した瞬間と離した瞬間に手ごたえ（離さずに指を外へずらしても、離したときに鳴る）
                             centerDown()
@@ -214,6 +234,7 @@ fun ClickWheel(
                     },
                     onTap = { p ->
                         if (held) return@detectTapGestures
+                        if (isLocked) { lockedTouch(); return@detectTapGestures }
                         // MENU・前・次・再生の手ごたえ。押した瞬間ではなく、回さずに離したとき
                         // （輪に触れた瞬間に鳴らすと、回し始めのたびに鳴ってしまう）
                         if (zone(p) != 0) buttonDown()
@@ -246,6 +267,11 @@ fun ClickWheel(
                     var turning = false
                     var fastSince = -1L // 速く回し始めた時刻（-1 = 速くない）
                     var fastDir = 0
+                    if (isLocked) {
+                        // ロック中は回しても何もしない（離したときに、タップの側で「ロック中」と知らせる）
+                        do { val ev = awaitPointerEvent() } while (ev.changes.any { it.pressed })
+                        return@awaitEachGesture
+                    }
                     last?.let { touchAngle = it; shownAngle = it }
                     while (true) {
                         val event = awaitPointerEvent()
