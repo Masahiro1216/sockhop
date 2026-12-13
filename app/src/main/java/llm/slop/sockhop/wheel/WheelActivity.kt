@@ -189,6 +189,7 @@ class WheelActivity : ComponentActivity() {
             window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         }
         val firstStart = savedInstanceState == null
+        val showIntro = firstStart && Intro.firstThisBoot(this)
         setContent { WithAppFont {
             androidx.compose.foundation.layout.Box {
                 WheelApp(
@@ -198,7 +199,7 @@ class WheelActivity : ComponentActivity() {
                     pickRoot = { runCatching { pickRoot.launch(null) }.isSuccess },
                     openAdmin = ::openAdmin,
                 )
-                Intro.Overlay(firstStart) // 立ち上がりのロゴ
+                Intro.Overlay(showIntro) // 立ち上がりのロゴ（電源を入れてから1回）
             }
         } }
         handlePickFolder(intent)

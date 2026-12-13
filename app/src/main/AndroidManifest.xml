@@ -9,6 +9,8 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- WheelPlayer: ホイールを回したときの振動 -->
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- WheelPlayer: ポケットの中で止まっているとき、端末にアプリを凍らされても眠らせられるように（目覚ましで起こしてもらう） -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
 
     <application
         android:allowBackup="true"
