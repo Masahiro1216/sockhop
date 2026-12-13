@@ -46,6 +46,7 @@ object AdminLink {
     fun ready(c: Context) {
         if (sent || !llm.slop.sockhop.BuildConfig.WHEEL_SEND_READY) return
         sent = true
+        EventLog.log("admin", "ready sent")
         val vc = runCatching {
             c.packageManager.getPackageInfo(c.packageName, 0).longVersionCode
         }.getOrDefault(-1L)
@@ -68,9 +69,12 @@ class SettingsBackupProvider : ContentProvider() {
         val caller = callingPackage
         val uidOk = c.packageManager.getPackagesForUid(Binder.getCallingUid())?.contains(AdminLink.ADMIN_PACKAGE) == true
         if (caller != AdminLink.ADMIN_PACKAGE || !uidOk) throw SecurityException("admin only")
+        EventLog.init(c, "player process (asked by the admin)") // 画面より先に呼ばれることがある
         return when (method) {
             "export" -> Bundle().apply { putString("json", export(c).toString()) }
-            "import" -> { import(c, JSONObject(arg ?: "{}")); reload(c); Bundle() }
+            "import" -> { import(c, JSONObject(arg ?: "{}")); reload(c); EventLog.log("admin", "settings imported"); Bundle() }
+            // 記録: arg（前回の最後の行の時刻）より後を返す。管理役が更新の Worker に送る
+            "log" -> Bundle().apply { putString("text", EventLog.since(arg)) }
             else -> null
         }
     }
