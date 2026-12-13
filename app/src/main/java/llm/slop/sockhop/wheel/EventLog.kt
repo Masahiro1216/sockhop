@@ -174,7 +174,7 @@ object PlayerLog : androidx.media3.common.Player.Listener {
             androidx.media3.common.Player.MEDIA_ITEM_TRANSITION_REASON_AUTO -> "next (auto)"
             androidx.media3.common.Player.MEDIA_ITEM_TRANSITION_REASON_SEEK -> "skip"
             androidx.media3.common.Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT -> "repeat"
-            else -> "new queue"
+            else -> "changed" // 再生の本体は、曲が終わって次へ進んだときもこれで知らせてくる
         }
         EventLog.log("track", "$why ${now()}")
     }
