@@ -140,6 +140,7 @@ class WheelActivity : ComponentActivity() {
                 Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
         }
         val changed = MusicTree.root(this) != tree
+        EventLog.log("folder", "chosen ${tree.lastPathSegment}" + if (changed) " (new)" else "")
         MusicTree.setRoot(this, tree)
         if (changed) TagDb.scan(this, tree, full = true) // Sockhop のデータベースも作り直す
         treeChangedAt = System.currentTimeMillis()
@@ -148,6 +149,7 @@ class WheelActivity : ComponentActivity() {
     /** microSD の抜き差し。Android がカードを付け外ししたときに届く */
     private val cardReceiver = object : BroadcastReceiver() {
         override fun onReceive(c: Context, i: Intent) {
+            EventLog.log("card", (i.action ?: "").substringAfterLast('.') + " " + (i.data?.path ?: ""))
             if (i.action != Intent.ACTION_MEDIA_MOUNTED) cardRemovedAt = System.currentTimeMillis()
             treeChangedAt = System.currentTimeMillis()
         }
@@ -166,6 +168,8 @@ class WheelActivity : ComponentActivity() {
         ThemeStore.load(this)
         FeedbackSettings.load(this)
         Guard.load(this)
+        val version = runCatching { packageManager.getPackageInfo(packageName, 0) }.getOrNull()
+        EventLog.init(this, "player ${version?.versionName} (${version?.longVersionCode})")
         EqState.load(this)
         EqState.apply(SettingsStore.get(this), EqPresets[EqState.index.intValue])
         // 起動したときと出力先が変わったときに、大きすぎる音量を下げる（SafeVolume）
@@ -173,7 +177,8 @@ class WheelActivity : ComponentActivity() {
         volumeWatch = SafeVolume.watch(this)
         registerCardReceiver() // 画面が消えている間の抜き差しも受け取る（onDestroy まで）
         // 画面が消えたらロックを掛ける（Auto Lock）
-        registerReceiver(screenOffReceiver, IntentFilter(Intent.ACTION_SCREEN_OFF), Context.RECEIVER_NOT_EXPORTED)
+        registerReceiver(screenOffReceiver, IntentFilter(Intent.ACTION_SCREEN_OFF).apply { addAction(Intent.ACTION_SCREEN_ON) },
+            Context.RECEIVER_NOT_EXPORTED)
         pocket = PocketSensor(this)
         Guard.onPocketChanged = { pocket?.restart() }
         val firstStart = savedInstanceState == null
@@ -195,7 +200,12 @@ class WheelActivity : ComponentActivity() {
     private var volumeWatch: android.media.AudioDeviceCallback? = null
     private var pocket: PocketSensor? = null
     private val screenOffReceiver = object : BroadcastReceiver() {
-        override fun onReceive(c: Context, i: Intent) { if (Guard.autoLock.value) Guard.locked.value = true }
+        override fun onReceive(c: Context, i: Intent) {
+            if (i.action == Intent.ACTION_SCREEN_ON) { EventLog.log("screen", "on"); return }
+            val lock = Guard.autoLock.value && !Guard.locked.value
+            EventLog.log("screen", "off" + if (lock) ", locked" else "")
+            if (Guard.autoLock.value) Guard.locked.value = true
+        }
     }
 
     override fun onPause() {
@@ -241,6 +251,7 @@ class WheelActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        EventLog.log("app", "shown")
         applySystemBars() // 画面を戻したら、フォーカスが来るのを待たずにすぐ隠す
         pocket?.start() // ポケットの中（近接センサーが近い）では画面を消して、触っても効かなくする
     }
@@ -258,6 +269,7 @@ class WheelActivity : ComponentActivity() {
         controllerFuture = future
         future.addListener({
             controller = runCatching { future.get() }.getOrNull()
+            PlayerLog.attach(llm.slop.sockhop.SlopPlayer.current)
             // 再生の準備ができた → 管理役に「正常」と知らせる（更新後のヘルスチェック）
             if (controller != null) AdminLink.ready(this)
         }, MoreExecutors.directExecutor())
@@ -290,6 +302,7 @@ class WheelActivity : ComponentActivity() {
     }
 
     override fun onStop() {
+        EventLog.log("app", "hidden")
         controllerFuture?.let { MediaController.releaseFuture(it) }
         controllerFuture = null
         controller = null
@@ -609,7 +622,10 @@ private fun WheelApp(
         val l = runCatching { WheelLibrary.list(context, t, Doc(last.dirId, last.dirName, isDir = true)) }.getOrNull()
             ?: return@LaunchedEffect
         val i = l.tracks.indexOfFirst { it.id == last.id }
-        if (i >= 0 && !c.isPlaying) { c.setMediaItems(l.items(t), i, 0); c.prepare() }
+        if (i >= 0 && !c.isPlaying) {
+            EventLog.log("queue", "song gone ($id); switched to last played ${last.label}")
+            c.setMediaItems(l.items(t), i, 0); c.prepare()
+        }
     }
     val rowById = remember(libRows) { libRows.associateBy { it.id } }
     val entries = (page as? BrowsePage)?.let { entriesFor(it, rootTiles) }.orEmpty()
@@ -723,8 +739,14 @@ private fun WheelApp(
             SetupPage -> if (!pickRoot()) show("Parent: hold MENU 5 s → Choose Music Folder")
             is BrowsePage -> entries.getOrNull(page.selected)?.let(::open)
             is SettingsPage -> when (page.selected) {
-                0 -> { state?.toggleShuffle(); feedback.tick() }
-                1 -> { state?.nextRepeat(); feedback.tick() }
+                0 -> {
+                    state?.toggleShuffle(); feedback.tick()
+                    EventLog.log("setting", "shuffle toggled")
+                }
+                1 -> {
+                    state?.nextRepeat(); feedback.tick()
+                    EventLog.log("setting", "repeat changed")
+                }
                 2 -> stack.add(ThemePage(ThemeStore.index.intValue))
                 3 -> stack.add(EqPage(EqState.index.intValue))
                 4 -> {
@@ -737,16 +759,26 @@ private fun WheelApp(
                     FeedbackSettings.save(context)
                     feedback.tick()
                 }
-                6 -> { Guard.autoLock.value = !Guard.autoLock.value; Guard.save(context); feedback.tick() }
+                6 -> {
+                    Guard.autoLock.value = !Guard.autoLock.value; Guard.save(context); feedback.tick()
+                    EventLog.log("setting", "autoLock=${Guard.autoLock.value}")
+                }
                 else -> {
                     Guard.pocket.value = !Guard.pocket.value
                     Guard.save(context)
+                    EventLog.log("setting", "pocket=${Guard.pocket.value}")
                     Guard.onPocketChanged?.invoke()
                     feedback.tick()
                 }
             }
-            is ThemePage -> { ThemeStore.save(context); stack.removeAt(stack.lastIndex) }
-            is EqPage -> { EqState.save(context); stack.removeAt(stack.lastIndex) }
+            is ThemePage -> {
+                ThemeStore.save(context); stack.removeAt(stack.lastIndex)
+                EventLog.log("setting", "theme ${Themes[ThemeStore.index.intValue].name}")
+            }
+            is EqPage -> {
+                EqState.save(context); stack.removeAt(stack.lastIndex)
+                EventLog.log("setting", "eq ${EqPresets[EqState.index.intValue].name}")
+            }
             // 再生中の画面: 真ん中で歌詞とジャケットを切り替える
             NowPlayingPage -> when {
                 WheelLyrics.showing.value -> WheelLyrics.showing.value = false
@@ -914,6 +946,7 @@ private fun WheelApp(
                 onPlayHold = {
                     view.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
                     Guard.locked.value = !Guard.locked.value
+                    EventLog.log("lock", if (Guard.locked.value) "on (hold)" else "off (hold)")
                     show(if (Guard.locked.value) "🔒 Locked · hold ▶❚❚ to unlock" else "Unlocked")
                 },
                 onLockedTouch = { show("🔒 Locked · hold ▶❚❚ to unlock") },

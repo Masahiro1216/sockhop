@@ -59,7 +59,12 @@ object Guard {
 class PocketSensor(private val context: Context) : SensorEventListener {
     private val main = android.os.Handler(android.os.Looper.getMainLooper())
     /** 近いままが長く続いた: 画面を消す仕組みを手放して、ふつうに眠らせる */
-    private val sleep = Runnable { if (wakeLock?.isHeld == true) wakeLock.release() }
+    private val sleep = Runnable {
+        if (wakeLock?.isHeld == true) {
+            EventLog.log("pocket", "covered too long; letting the phone sleep")
+            wakeLock.release()
+        }
+    }
     private val sm = context.getSystemService(SensorManager::class.java)
     private val sensor: Sensor? = sm?.getDefaultSensor(Sensor.TYPE_PROXIMITY)
     private val wakeLock: PowerManager.WakeLock? = context.getSystemService(PowerManager::class.java)
@@ -88,6 +93,7 @@ class PocketSensor(private val context: Context) : SensorEventListener {
         val s = sensor ?: return
         val near = Guard.isNear(e.values.firstOrNull() ?: s.maximumRange, s.maximumRange)
         if (near != Guard.near.value) {
+            EventLog.log("pocket", if (near) "covered" else "uncovered")
             main.removeCallbacks(sleep)
             if (near) {
                 val timeout = runCatching {
