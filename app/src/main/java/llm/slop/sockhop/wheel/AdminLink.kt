@@ -70,7 +70,7 @@ class SettingsBackupProvider : ContentProvider() {
         if (caller != AdminLink.ADMIN_PACKAGE || !uidOk) throw SecurityException("admin only")
         return when (method) {
             "export" -> Bundle().apply { putString("json", export(c).toString()) }
-            "import" -> { import(c, JSONObject(arg ?: "{}")); Bundle() }
+            "import" -> { import(c, JSONObject(arg ?: "{}")); reload(c); Bundle() }
             else -> null
         }
     }
@@ -89,6 +89,17 @@ class SettingsBackupProvider : ContentProvider() {
             }
         }
         return JSONObject().put("prefs", prefs).put("cfg", cfg(c).takeIf { it.isFile }?.readText())
+    }
+
+    /** 戻した設定を、動いているプレーヤーにすぐ効かせる（管理役が、画面が点いてから戻すことがあるため） */
+    private fun reload(c: Context) {
+        android.os.Handler(android.os.Looper.getMainLooper()).post {
+            ThemeStore.load(c)
+            FeedbackSettings.load(c)
+            Guard.load(c)
+            EqState.load(c)
+            EqState.apply(llm.slop.sockhop.SettingsStore.get(c), EqPresets[EqState.index.intValue])
+        }
     }
 
     private fun import(c: Context, j: JSONObject) {
