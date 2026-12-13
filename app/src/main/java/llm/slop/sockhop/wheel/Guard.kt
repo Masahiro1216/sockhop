@@ -28,6 +28,31 @@ import androidx.compose.runtime.mutableStateOf
  *   その仕組みを手放して、ふつうに眠らせる。眠るとロックが掛かり、どけただけでは画面が点かない。
  */
 object Guard {
+    /** 最後に触ってから画面をつけておく時間 */
+    const val SCREEN_ON_MS = 5 * 60_000L
+
+    /** 画面をつけておくか。ポケットの中（[near]）ではつけない */
+    fun keepScreenOn(sinceTouchMs: Long, playing: Boolean, pocketGuard: Boolean, near: Boolean) =
+        !near && (sinceTouchMs < SCREEN_ON_MS || (playing && !pocketGuard))
+
+    /**
+     * ロックを掛けた・外したときのブルっ。掛けた = しっかり1回（ブーッ）、外した = 2回（ブルブル）。
+     * 振動の設定が Off でも鳴らす（ポケットの中で、掛かったか分かるように）
+     */
+    fun buzz(c: android.content.Context, locked: Boolean) {
+        val v = if (android.os.Build.VERSION.SDK_INT >= 31)
+            c.getSystemService(android.os.VibratorManager::class.java)?.defaultVibrator
+        else c.getSystemService(android.os.Vibrator::class.java)
+        if (v == null || !v.hasVibrator()) return
+        val amp = v.hasAmplitudeControl()
+        val effect = if (locked) {
+            android.os.VibrationEffect.createOneShot(250, if (amp) 255 else android.os.VibrationEffect.DEFAULT_AMPLITUDE)
+        } else {
+            android.os.VibrationEffect.createWaveform(longArrayOf(0, 110, 110, 110),
+                if (amp) intArrayOf(0, 200, 0, 200) else intArrayOf(0, -1, 0, -1), -1)
+        }
+        v.vibrate(effect)
+    }
     /** 右上のボタンでロックを掛けた・外した時刻（画面に知らせを出すため） */
     val lockToggledAt = androidx.compose.runtime.mutableLongStateOf(0L)
     val locked = mutableStateOf(false)
@@ -58,13 +83,49 @@ object Guard {
 }
 
 /** 近接センサーを見る。画面に出ている間だけ動かす（[start]・[stop]） */
+private const val WAKELOCK_MAX_MS = 12 * 60 * 60_000L
+
 class PocketSensor(private val context: Context) : SensorEventListener {
     private val main = android.os.Handler(android.os.Looper.getMainLooper())
     /** 近いままが長く続いた: 画面を消す仕組みを手放して、ふつうに眠らせる */
-    private val sleep = Runnable {
-        if (wakeLock?.isHeld == true) {
-            EventLog.log("pocket", "covered too long; letting the phone sleep")
-            wakeLock.release()
+    private val sleep = Runnable { letSleep("covered too long") }
+
+    /** 眠らせる前に呼ぶ（画面をつけておく印を外してもらう。外さないと、手放したとたんに画面が点く） */
+    var beforeSleep: (() -> Unit)? = null
+    private var offSince = 0L
+    /** 近接で画面が消されている（センサーの知らせが来なくても） */
+    val heldOff get() = offSince != 0L
+
+    private fun letSleep(why: String) {
+        if (wakeLock?.isHeld != true) return
+        EventLog.log("pocket", "$why; letting the phone sleep")
+        beforeSleep?.invoke()
+        wakeLock.release()
+    }
+
+    private fun timeoutMs() = Guard.sleepAfterMs(runCatching {
+        android.provider.Settings.System.getInt(context.contentResolver, android.provider.Settings.System.SCREEN_OFF_TIMEOUT)
+    }.getOrNull())
+
+    /**
+     * 画面に出ている間、数秒ごとに呼ぶ。センサーの知らせは画面が消えていると届かないことがある（nubia S2 で、
+     * 覆われたまま5分以上点かず眠りもしなかった）ので、端末の画面そのものが「起きているのに消えている」
+     * （＝近接で消している）時間でも数える
+     */
+    fun check() {
+        if (wakeLock?.isHeld != true) { offSince = 0L; return }
+        val off = runCatching {
+            context.getSystemService(android.hardware.display.DisplayManager::class.java)
+                .getDisplay(android.view.Display.DEFAULT_DISPLAY).state == android.view.Display.STATE_OFF
+        }.getOrDefault(false)
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (!off) { offSince = 0L; return }
+        if (offSince == 0L) {
+            offSince = now
+            EventLog.log("pocket", "screen held off by the sensor")
+        } else if (now - offSince >= timeoutMs()) {
+            offSince = 0L
+            letSleep("screen held off too long")
         }
     }
     private val sm = context.getSystemService(SensorManager::class.java)
@@ -78,12 +139,13 @@ class PocketSensor(private val context: Context) : SensorEventListener {
         if (!Guard.pocket.value || sensor == null) return
         sm.registerListener(this, sensor, SensorManager.SENSOR_DELAY_NORMAL)
         // 近いと画面を消す（時間がたつと消える、ふつうの消え方はそのまま）
-        @Suppress("WakelockTimeout") // 画面に出ている間だけ持つ。stop で離す
-        wakeLock?.acquire()
+        // 画面に出ている間だけ持つ（stop で離す）。離し忘れても半日で切れるように時間を付ける
+        wakeLock?.acquire(WAKELOCK_MAX_MS)
     }
 
     fun stop() {
         main.removeCallbacks(sleep)
+        offSince = 0L
         sm?.unregisterListener(this)
         if (wakeLock?.isHeld == true) wakeLock.release()
         Guard.near.value = false
@@ -97,12 +159,7 @@ class PocketSensor(private val context: Context) : SensorEventListener {
         if (near != Guard.near.value) {
             EventLog.log("pocket", if (near) "covered" else "uncovered")
             main.removeCallbacks(sleep)
-            if (near) {
-                val timeout = runCatching {
-                    android.provider.Settings.System.getInt(context.contentResolver, android.provider.Settings.System.SCREEN_OFF_TIMEOUT)
-                }.getOrNull()
-                main.postDelayed(sleep, Guard.sleepAfterMs(timeout))
-            }
+            if (near) main.postDelayed(sleep, timeoutMs())
         }
         Guard.near.value = near
     }

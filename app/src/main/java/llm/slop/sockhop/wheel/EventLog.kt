@@ -64,6 +64,7 @@ object EventLog {
     fun log(tag: String, msg: String) {
         if (dir == null) return
         val l = line(tag, msg)
+        android.util.Log.i("WheelEvent", l.substring(STAMP.length + 1).trimEnd()) // adb の logcat でも追えるように
         exec.execute { runCatching { write(l) } }
     }
 

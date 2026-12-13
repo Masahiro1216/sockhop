@@ -23,4 +23,14 @@ class GuardSleepTest {
         org.junit.Assert.assertEquals(62_000L, Guard.sleepAfterMs(null))
         org.junit.Assert.assertEquals(62_000L, Guard.sleepAfterMs(0))
     }
+
+    @Test fun screenStaysOnFiveMinutesOrWhilePlayingWithoutPocketGuard() {
+        val m = 60_000L
+        org.junit.Assert.assertTrue(Guard.keepScreenOn(4 * m, playing = false, pocketGuard = true, near = false))
+        org.junit.Assert.assertFalse(Guard.keepScreenOn(5 * m, playing = false, pocketGuard = true, near = false))
+        org.junit.Assert.assertFalse(Guard.keepScreenOn(30 * m, playing = true, pocketGuard = true, near = false))
+        org.junit.Assert.assertTrue(Guard.keepScreenOn(30 * m, playing = true, pocketGuard = false, near = false))
+        org.junit.Assert.assertFalse(Guard.keepScreenOn(30 * m, playing = false, pocketGuard = false, near = false))
+        org.junit.Assert.assertFalse(Guard.keepScreenOn(0, playing = true, pocketGuard = false, near = true))
+    }
 }

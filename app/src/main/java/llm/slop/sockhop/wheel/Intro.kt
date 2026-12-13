@@ -91,6 +91,8 @@ object Intro {
                     }
                     Text("WheelPlayer", color = Color(0xFFF4F5F7), fontSize = 34.sp, fontWeight = FontWeight.Bold,
                         letterSpacing = 0.5.sp)
+                    Text("With love", color = Color(0xFFB8BEC7), fontSize = 14.sp,
+                        fontStyle = androidx.compose.ui.text.font.FontStyle.Italic, modifier = Modifier.padding(top = 10.dp))
                 }
                 Column(Modifier.align(Alignment.BottomCenter).padding(bottom = 48.dp).alpha(logo.value),
                     horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
