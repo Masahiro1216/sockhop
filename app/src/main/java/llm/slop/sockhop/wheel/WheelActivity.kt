@@ -220,6 +220,7 @@ class WheelActivity : ComponentActivity() {
         pocket?.stop()
         keyHandler.removeCallbacks(screenTick)
         window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        keptOn = null // 外したことを覚えておく（覚えていないと、戻ったときに付け直さない）
         super.onPause()
     }
 
