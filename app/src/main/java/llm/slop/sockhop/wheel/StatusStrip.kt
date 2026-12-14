@@ -87,12 +87,10 @@ private val TEXT = Color(0xFFF4F5F7)
 
 @Composable
 private fun Clock() {
-    val c = LocalContext.current
     var now by remember { mutableStateOf("") }
     LaunchedEffect(Unit) {
         while (true) {
-            val pattern = if (android.text.format.DateFormat.is24HourFormat(c)) "H:mm" else "h:mm"
-            now = java.time.LocalTime.now().format(java.time.format.DateTimeFormatter.ofPattern(pattern))
+            now = java.time.LocalTime.now().format(java.time.format.DateTimeFormatter.ofPattern("H:mm")) // いつも24時間
             delay(60_000L - System.currentTimeMillis() % 60_000L + 50L) // 分が変わったら
         }
     }
