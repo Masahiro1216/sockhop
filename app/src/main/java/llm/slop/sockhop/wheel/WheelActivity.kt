@@ -201,6 +201,7 @@ class WheelActivity : ComponentActivity() {
                 )
                 // メニューの Visualizer で出す全画面の模様
                 Visualizer.Overlay(isPlaying = { controller?.isPlaying == true }, title = ::nowPlayingTitle)
+                StatusStrip.Bar() // ロックダウン中: いちばん上の行を黒くして、時刻と電池の残り
                 Intro.Overlay(showIntro) // 立ち上がりのロゴ（電源を入れてから1回）
             }
         } }
