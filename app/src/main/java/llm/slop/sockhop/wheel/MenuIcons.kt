@@ -21,12 +21,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import kotlin.math.cos
 import kotlin.math.sin
 
 /** トップのメニューの行のアイコン（Apple Music のライブラリのように、行の左に線の絵）。24 の方眼で描く */
-enum class MenuIcon { NowPlaying, Playlists, Artists, Albums, Songs, Genres, Folders, Settings }
+enum class MenuIcon { NowPlaying, Playlists, Artists, Albums, Songs, Genres, Folders, Visualizer, Settings }
 
 @Composable
 fun MenuIconView(icon: MenuIcon, color: Color, modifier: Modifier) {
@@ -64,15 +65,34 @@ fun MenuIconView(icon: MenuIcon, color: Color, modifier: Modifier) {
                 }
                 drawPath(path, color, style = st)
             }
-            MenuIcon.Settings -> { // 歯車
-                drawCircle(color, 3f * u, p(12f, 12f), style = st)
-                drawCircle(color, 6.5f * u, p(12f, 12f), style = st)
-                for (i in 0 until 8) {
-                    val a = Math.PI * i / 4
-                    line(12f + 6.5f * cos(a).toFloat(), 12f + 6.5f * sin(a).toFloat(), 12f + 9f * cos(a).toFloat(), 12f + 9f * sin(a).toFloat())
-                }
-            }
+            MenuIcon.Visualizer -> visualizerIcon(color, u, st)
+            MenuIcon.Settings -> gearIcon(color, u, st)
         }
     }
 }
 
+/** 波と光（ビジュアライザー） */
+private fun DrawScope.visualizerIcon(color: Color, u: Float, st: Stroke) {
+    val path = Path().apply {
+        moveTo(2f * u, 12f * u)
+        cubicTo(6f * u, 3f * u, 9f * u, 3f * u, 12f * u, 12f * u)
+        cubicTo(15f * u, 21f * u, 18f * u, 21f * u, 22f * u, 12f * u)
+    }
+    drawPath(path, color, style = st)
+    drawCircle(color, 1.3f * u, Offset(19f * u, 5f * u))
+    drawCircle(color, 0.9f * u, Offset(5f * u, 19f * u))
+}
+
+/** 歯車（設定） */
+private fun DrawScope.gearIcon(color: Color, u: Float, st: Stroke) {
+    val c = Offset(12f * u, 12f * u)
+    drawCircle(color, 3f * u, c, style = st)
+    drawCircle(color, 6.5f * u, c, style = st)
+    for (i in 0 until 8) {
+        val a = Math.PI * i / 4
+        val dx = cos(a).toFloat()
+        val dy = sin(a).toFloat()
+        drawLine(color, Offset((12f + 6.5f * dx) * u, (12f + 6.5f * dy) * u), Offset((12f + 9f * dx) * u, (12f + 9f * dy) * u),
+            st.width, StrokeCap.Round)
+    }
+}

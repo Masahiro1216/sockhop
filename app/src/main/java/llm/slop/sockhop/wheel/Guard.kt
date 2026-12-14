@@ -32,9 +32,9 @@ object Guard {
     /** 最後に触ってから画面をつけておく時間 */
     const val SCREEN_ON_MS = 5 * 60_000L
 
-    /** 画面をつけておくか。ポケットの中（[near]）ではつけない */
-    fun keepScreenOn(sinceTouchMs: Long, playing: Boolean, pocketGuard: Boolean, near: Boolean) =
-        !near && (sinceTouchMs < SCREEN_ON_MS || (playing && !pocketGuard))
+    /** 画面をつけておくか。ポケットの中（[near]）ではつけない。ビジュアライザーを出していて鳴っている間はつけておく */
+    fun keepScreenOn(sinceTouchMs: Long, playing: Boolean, pocketGuard: Boolean, near: Boolean, visualizer: Boolean = false) =
+        !near && (sinceTouchMs < SCREEN_ON_MS || (playing && (!pocketGuard || visualizer)))
 
     /**
      * ロックを掛けた・外したときのブルっ。掛けた = しっかり1回（ブーッ）、外した = 2回（ブルブル）。
