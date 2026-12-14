@@ -181,6 +181,7 @@ class WheelActivity : ComponentActivity() {
         // 画面が消えたらロックを掛ける（Auto Lock）
         registerReceiver(screenOffReceiver, IntentFilter(Intent.ACTION_SCREEN_OFF).apply { addAction(Intent.ACTION_SCREEN_ON) },
             Context.RECEIVER_NOT_EXPORTED)
+        ArtStore.init(this) // 端末のメモリに合わせて、絵の置き場の大きさを決める
         pocket = PocketSensor(this)
         Guard.onPocketChanged = { pocket?.restart() }
         pocket?.beforeSleep = {
@@ -223,6 +224,22 @@ class WheelActivity : ComponentActivity() {
             EventLog.log("screen", "off" + if (lock) ", locked" else "")
             if (Guard.autoLock.value) Guard.locked.value = true
         }
+    }
+
+    /** 端末のメモリが足りなくなった（裏に回った・端末が苦しい）: 覚えている大きい絵を手放す */
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_BACKGROUND) {
+            ArtStore.trim(critical = false)
+            EventLog.log("memory", "trim $level")
+        }
+    }
+
+    /** 端末のメモリがほとんど残っていない: 一覧の絵も手放す（本体に保存してあるので、また読める） */
+    override fun onLowMemory() {
+        super.onLowMemory()
+        ArtStore.trim(critical = true)
+        EventLog.log("memory", "low memory")
     }
 
     override fun onPause() {
@@ -707,6 +724,25 @@ private fun WheelApp(
         }
     }
     val rowById = remember(libRows) { libRows.associateBy { it.id } }
+    // 全部のアルバムの小さい絵を裏で作って覚える（一覧を回したとき、絵が待たずに出るように）。起動の邪魔をしないよう少し待つ
+    LaunchedEffect(libRows) {
+        if (libRows.isEmpty()) return@LaunchedEffect
+        delay(WARM_AFTER_MS)
+        ArtStore.warmThumbs(context, libRows)
+    }
+    // 次と前の曲のジャケット・色・歌詞を先に読み、次の曲のファイルも一度読んでおく（曲が変わったその場で出す・鳴らす）
+    LaunchedEffect(state?.currentId, state?.shuffle) {
+        val c = controller ?: return@LaunchedEffect
+        if (state?.currentId == null) return@LaunchedEffect
+        delay(PREFETCH_AFTER_MS) // 今の曲の分を先に
+        val around = listOf(c.nextMediaItemIndex, c.previousMediaItemIndex).filter { it in 0 until c.mediaItemCount }
+            .map { c.getMediaItemAt(it) }
+        for (item in around) {
+            ArtStore.full(context, item)
+            item.requestMetadata.mediaUri?.let { ArtStore.lyrics(context, it) }
+        }
+        around.firstOrNull()?.requestMetadata?.mediaUri?.let { ArtStore.warmFile(context, it) }
+    }
     val entries = (page as? BrowsePage)?.let { entriesFor(it, rootTiles) }.orEmpty()
 
     val feedback = remember { Feedback(context) }
@@ -1306,12 +1342,12 @@ private fun AlbumHeader(l: Listing) {
     val first = l.tracks.first()
     val dir = l.trackDirs?.firstOrNull() ?: l.dir
     val t = TagDb.track(first.id)
-    var art by remember(first.id) { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
+    var art by remember(first.id) { mutableStateOf(ArtStore.cachedFull(first.id)?.image) }
     var info by remember(first.id) { mutableStateOf<AudioInfo.Info?>(null) }
     LaunchedEffect(first.id) {
         val tree = WheelLibrary.tree(context) ?: return@LaunchedEffect
         val item = llm.slop.sockhop.ui.MusicTree.item(tree, first, dir)
-        art = runCatching { llm.slop.sockhop.ui.TagReader.read(context, item, withArt = true).art }.getOrNull()
+        art = ArtStore.full(context, item)?.image
         info = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             AudioInfo.read(context, llm.slop.sockhop.ui.MusicTree.docUri(tree, first.id), first.name)
         }
@@ -1363,14 +1399,14 @@ private fun MiniPlayer(state: PlayerState?, last: Catalog.Row?, current: Catalog
     val title = if (queued) current?.label ?: state!!.title else last?.label ?: return
     val artist = (if (queued) current?.byline ?: state!!.artist else last!!.byline).takeIf { it != Catalog.UNKNOWN_ARTIST } ?: ""
     val key = if (queued) state!!.currentId else last!!.id
-    var art by remember(key) { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
+    var art by remember(key) { mutableStateOf(key?.let(ArtStore::cachedFull)?.image) }
     LaunchedEffect(key) {
         val tree = WheelLibrary.tree(context) ?: return@LaunchedEffect
         val item = if (queued) state!!.currentItem else last?.let {
             llm.slop.sockhop.ui.MusicTree.item(tree, Doc(it.id, it.name, isDir = false), Doc(it.dirId, it.dirName, isDir = true))
         }
         item ?: return@LaunchedEffect
-        art = runCatching { llm.slop.sockhop.ui.TagReader.read(context, item, withArt = true).art }.getOrNull()
+        art = ArtStore.full(context, item)?.image
     }
     Row(Modifier.fillMaxWidth().shadow(10.dp, RoundedCornerShape(16.dp)).clip(RoundedCornerShape(16.dp)).background(theme.screen)
         .border(1.dp, theme.bezel, RoundedCornerShape(16.dp))
@@ -1400,8 +1436,8 @@ private fun MiniPlayer(state: PlayerState?, last: Catalog.Row?, current: Catalog
 private fun AlbumTile(doc: Doc, selected: Boolean, modifier: Modifier, onLongClick: () -> Unit, onClick: () -> Unit) {
     val theme = ThemeStore.current
     val context = androidx.compose.ui.platform.LocalContext.current
-    var art by remember(doc.id) { mutableStateOf(AlbumArt.cached(doc.id)) }
-    LaunchedEffect(doc.id) { if (art == null) art = AlbumArt.load(context, doc.id) }
+    var art by remember(doc.id) { mutableStateOf(ArtStore.cachedThumb(doc.id)) }
+    LaunchedEffect(doc.id) { if (art == null) art = ArtStore.thumb(context, doc.id) }
     val shape = RoundedCornerShape(8.dp)
     Column(modifier.combinedClickable(onLongClick = onLongClick, onClick = onClick)) {
         Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(shape).background(theme.art),
@@ -1416,36 +1452,6 @@ private fun AlbumTile(doc: Doc, selected: Boolean, modifier: Modifier, onLongCli
             maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
         val sub = remember(doc.id) { Catalog.tileArtist(Catalog.rows(null), doc.id) }
         Text(sub, color = theme.subText, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-    }
-}
-
-/**
- * アルバムのジャケット: アルバムの最初の曲から TagReader で読む（埋め込みの絵か、cover.jpg など）。
- * 覚えておくのは [ART_MAX_PX] まで縮めたものを、合わせて [ART_CACHE_BYTES] まで（古く見たものから忘れる）。
- * 前は全部を元の大きさ（最大およそ 1800 px、1枚 13 MB）で覚えていて、アルバムが百を超えるとメモリが尽きるおそれがあった
- */
-private object AlbumArt {
-    private val cache = object : android.util.LruCache<String, androidx.compose.ui.graphics.ImageBitmap>(ART_CACHE_BYTES) {
-        override fun sizeOf(key: String, value: androidx.compose.ui.graphics.ImageBitmap) = value.width * value.height * 4
-    }
-    fun cached(id: String): androidx.compose.ui.graphics.ImageBitmap? = cache.get(id)
-    suspend fun load(ctx: android.content.Context, albumId: String): androidx.compose.ui.graphics.ImageBitmap? {
-        val tree = WheelLibrary.tree(ctx) ?: return null
-        val row = Catalog.tileTracks(Catalog.rows(null), albumId).firstOrNull() ?: return null
-        val item = llm.slop.sockhop.ui.MusicTree.item(tree, Doc(row.id, row.name, isDir = false), Doc(row.dirId, row.dirName, isDir = true))
-        val full = runCatching { llm.slop.sockhop.ui.TagReader.read(ctx, item, withArt = true).art }.getOrNull() ?: return null
-        val art = shrink(full)
-        cache.put(albumId, art)
-        return art
-    }
-
-    /** 長い辺を [ART_MAX_PX] までに縮める（画面のジャケットは一番大きくても幅 600 px ほど） */
-    internal fun shrink(art: androidx.compose.ui.graphics.ImageBitmap): androidx.compose.ui.graphics.ImageBitmap {
-        val long = maxOf(art.width, art.height)
-        if (long <= ART_MAX_PX) return art
-        val w = art.width * ART_MAX_PX / long
-        val h = art.height * ART_MAX_PX / long
-        return android.graphics.Bitmap.createScaledBitmap(art.asAndroidBitmap(), w, h, true).asImageBitmap()
     }
 }
 
@@ -1587,5 +1593,7 @@ internal val LOCK_KEYS = setOf(android.view.KeyEvent.KEYCODE_FUNCTION)
 internal const val LOCK_KEY_HOLD_MS = 700L
 internal const val LOCKED_NOTICE = "🔒 Locked · hold the top side button to unlock"
 internal const val SCREEN_TICK_MS = 5_000L
-internal const val ART_MAX_PX = 720
-internal const val ART_CACHE_BYTES = 48 * 1024 * 1024
+/** 曲を読み込んでから、全部のアルバムの絵を作り始めるまで */
+private const val WARM_AFTER_MS = 3_000L
+/** 曲が変わってから、次と前の曲を先に読み始めるまで */
+private const val PREFETCH_AFTER_MS = 800L
