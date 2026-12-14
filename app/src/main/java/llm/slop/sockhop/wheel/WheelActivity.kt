@@ -199,6 +199,8 @@ class WheelActivity : ComponentActivity() {
                     pickRoot = { runCatching { pickRoot.launch(null) }.isSuccess },
                     openAdmin = ::openAdmin,
                 )
+                // メニューの Visualizer で出す全画面の模様
+                Visualizer.Overlay(isPlaying = { controller?.isPlaying == true }, title = ::nowPlayingTitle)
                 Intro.Overlay(showIntro) // 立ち上がりのロゴ（電源を入れてから1回）
             }
         } }
@@ -206,10 +208,16 @@ class WheelActivity : ComponentActivity() {
     }
 
     private var volumeWatch: android.media.AudioDeviceCallback? = null
+
+    /** ビジュアライザーの下に出す「曲名 — アーティスト」。曲がなければ null */
+    private fun nowPlayingTitle(): String? = controller?.mediaMetadata?.let { m ->
+        listOfNotNull(m.title?.toString(), m.artist?.toString()).filter { it.isNotBlank() }.joinToString(" — ")
+    }?.takeIf { it.isNotEmpty() }
     private var pocket: PocketSensor? = null
     private val screenOffReceiver = object : BroadcastReceiver() {
         override fun onReceive(c: Context, i: Intent) {
             if (i.action == Intent.ACTION_SCREEN_ON) { EventLog.log("screen", "on"); return }
+            Visualizer.showing.value = false // 画面が消えたらビジュアライザーは閉じる（次に点けたら元の画面）
             val lock = Guard.autoLock.value && !Guard.locked.value
             EventLog.log("screen", "off" + if (lock) ", locked" else "")
             if (Guard.autoLock.value) Guard.locked.value = true
@@ -220,6 +228,7 @@ class WheelActivity : ComponentActivity() {
         pocket?.stop()
         keyHandler.removeCallbacks(screenTick)
         window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        keptOn = null // 外したことを覚えておく（覚えていないと、戻ったときに付け直さない）
         super.onPause()
     }
 
@@ -358,7 +367,7 @@ class WheelActivity : ComponentActivity() {
             val playing = controller?.isPlaying == true
             val on = Guard.keepScreenOn(
                 android.os.SystemClock.elapsedRealtime() - lastTouchAt, playing, Guard.pocket.value,
-                Guard.near.value || pocket?.heldOff == true)
+                Guard.near.value || pocket?.heldOff == true, visualizer = Visualizer.showing.value)
             if (on != keptOn) {
                 keptOn = on
                 val flag = android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
@@ -448,12 +457,14 @@ private object PlaylistsEntry : Entry
 private object SongsEntry : Entry
 private object GenresEntry : Entry
 private object RecentEntry : Entry
+private object VisualizerEntry : Entry
 
 /** メニューの行の名前 */
 private fun menuLabel(e: Entry): String? = when (e) {
     NowPlayingEntry -> "Now Playing"; SettingsEntry -> "Settings"; PlaylistsEntry -> "Playlists"
     FavoritesEntry -> "Favorites"; MostPlayedEntry -> "Top 25 Most Played"; RecentEntry -> "Recently Added"
     ArtistsEntry -> "Artists"; AlbumsEntry -> "Albums"; SongsEntry -> "Songs"; GenresEntry -> "Genres"; FoldersEntry -> "Folders"
+    VisualizerEntry -> "Visualizer"
     is FolderEntry, is TrackEntry -> null
 }
 private class FolderEntry(val doc: Doc) : Entry
@@ -465,7 +476,7 @@ private fun entriesFor(page: BrowsePage, tiles: RootTiles = RootTiles()): List<E
     if (page.isRoot) {
         // 再生中の曲はホイールの下の帯に出すので、Now Playing の行は置かない
         // Playlists にお気に入り・よく聴く25曲・最近入れた曲
-        add(PlaylistsEntry); add(ArtistsEntry); add(AlbumsEntry); add(FoldersEntry); add(SettingsEntry)
+        add(PlaylistsEntry); add(ArtistsEntry); add(AlbumsEntry); add(FoldersEntry); add(VisualizerEntry); add(SettingsEntry)
         // 下に「Recently Played」と「Recently Added」のジャケット（RootScreen）
         tiles.played.forEach { add(FolderEntry(it)) }
         tiles.added.forEach { add(FolderEntry(it)) }
@@ -710,6 +721,7 @@ private fun WheelApp(
         when (entry) {
             NowPlayingEntry -> stack.add(NowPlayingPage)
             SettingsEntry -> stack.add(SettingsPage())
+            VisualizerEntry -> { Visualizer.showing.value = true; EventLog.log("screen", "visualizer") }
             FavoritesEntry, MostPlayedEntry -> {
                 val all = Favorites.rows(present(t))
                 val fav = entry == FavoritesEntry
@@ -1207,7 +1219,7 @@ private const val RECENT_TILES = 6
 private fun iconOf(e: Entry): MenuIcon? = when (e) {
     NowPlayingEntry -> MenuIcon.NowPlaying; PlaylistsEntry -> MenuIcon.Playlists; ArtistsEntry -> MenuIcon.Artists
     AlbumsEntry -> MenuIcon.Albums; SongsEntry -> MenuIcon.Songs; GenresEntry -> MenuIcon.Genres
-    FoldersEntry -> MenuIcon.Folders; SettingsEntry -> MenuIcon.Settings; else -> null
+    FoldersEntry -> MenuIcon.Folders; SettingsEntry -> MenuIcon.Settings; VisualizerEntry -> MenuIcon.Visualizer; else -> null
 }
 
 /**
