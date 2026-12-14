@@ -89,15 +89,17 @@ internal fun NowPlayingScreen(state: PlayerState, audio: AudioManager, volumeSho
     val theme = ThemeStore.current
     val context = LocalContext.current
     // ジャケットと曲情報は Sockhop の TagReader（Rockbox のタグ読み取り、cover.jpg も探す）で読む
-    var art by remember { mutableStateOf<ImageBitmap?>(null) }
-    var colors by remember { mutableStateOf<Pair<Color, Color>?>(null) }
+    // 覚えてあれば（同じアルバム・先に読んだ次の曲）、曲が変わったその場で出す
+    val known = remember(state.currentId) { state.currentId?.let(ArtStore::cachedFull) }
+    var art by remember(state.currentId) { mutableStateOf<ImageBitmap?>(known?.image) }
+    var colors by remember(state.currentId) { mutableStateOf(known?.let { it.top to it.bottom }) }
     LaunchedEffect(state.currentId) {
         WheelLyrics.current.value = null
         val item = state.currentItem ?: run { art = null; colors = null; return@LaunchedEffect }
-        item.requestMetadata.mediaUri?.let { WheelLyrics.current.value = WheelLyrics.find(context, it) }
-        val a = runCatching { TagReader.read(context, item, withArt = true).art }.getOrNull()
-        art = a
-        colors = a?.let { withContext(Dispatchers.Default) { backgroundOf(it) } }
+        item.requestMetadata.mediaUri?.let { WheelLyrics.current.value = ArtStore.lyrics(context, it) }
+        val f = ArtStore.full(context, item)
+        art = f?.image
+        colors = f?.let { it.top to it.bottom }
     }
     // ジャケットがないときは、テーマの選択色を暗くしたもの
     val fallback = darken(theme.accent)
@@ -276,7 +278,7 @@ private fun fmtTime(ms: Long): String {
 }
 
 /** ジャケットの上半分と下半分の平均の色を、白い文字が読める暗さにしたもの */
-private fun backgroundOf(art: ImageBitmap): Pair<Color, Color> {
+internal fun backgroundOf(art: ImageBitmap): Pair<Color, Color> {
     val small = android.graphics.Bitmap.createScaledBitmap(art.asAndroidBitmap(), 1, 2, true)
     val top = Color(small.getPixel(0, 0))
     val bottom = Color(small.getPixel(0, 1))
