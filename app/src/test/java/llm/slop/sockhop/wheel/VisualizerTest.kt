@@ -36,3 +36,12 @@ class VisualizerTest {
         assertEquals(1f, Visualizer.kick(1f, 0.2f), 1e-4f)
     }
 }
+
+class PlayingBarsTest {
+    @Test fun heightKeepsADotAndReachesFull() {
+        assertEquals(0.22f, playingBarHeight(0f), 1e-4f)
+        assertEquals(0.22f, playingBarHeight(0.3f), 1e-4f)
+        assertEquals(1f, playingBarHeight(1f), 1e-4f)
+        assertTrue(playingBarHeight(0.65f) in 0.5f..0.7f)
+    }
+}

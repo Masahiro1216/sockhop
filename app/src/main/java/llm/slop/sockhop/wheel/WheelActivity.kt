@@ -1092,7 +1092,8 @@ private fun Message(text: String) {
 @Composable
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 private fun ListRow(label: String, trailing: String, selected: Boolean, height: Int = 52, sub: String? = null,
-                    icon: MenuIcon? = null, lead: String? = null, onLongClick: (() -> Unit)? = null, onClick: (() -> Unit)? = null) {
+                    icon: MenuIcon? = null, lead: String? = null, playing: Boolean? = null,
+                    onLongClick: (() -> Unit)? = null, onClick: (() -> Unit)? = null) {
     val theme = ThemeStore.current
     Row(
         Modifier.fillMaxWidth().height(if (sub != null) maxOf(height, 62).dp else height.dp)
@@ -1102,7 +1103,7 @@ private fun ListRow(label: String, trailing: String, selected: Boolean, height: 
             .padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (lead != null) Text(lead, Modifier.width(30.dp), color = if (selected) theme.onAccent else theme.subText, fontSize = 15.sp)
+        RowLead(lead, playing, selected)
         if (icon != null) {
             MenuIconView(icon, if (selected) theme.onAccent else theme.accent, Modifier.size(26.dp))
             Spacer(Modifier.width(16.dp))
@@ -1118,6 +1119,21 @@ private fun ListRow(label: String, trailing: String, selected: Boolean, height: 
         Text(trailing, color = if (selected) theme.onAccent else theme.subText, fontSize = 17.sp)
     }
     Box(Modifier.fillMaxWidth().height(1.dp).background(theme.divider))
+}
+
+/**
+ * 行の左の欄: 今の曲なら小さなバー（[playing] が true = 鳴っている、false = 止まっている。null なら違う曲）、
+ * そうでなければ曲番号など（[lead]）。どちらもなければ何も置かない
+ */
+@Composable
+private fun RowLead(lead: String?, playing: Boolean?, selected: Boolean) {
+    val theme = ThemeStore.current
+    when {
+        playing != null -> Box(Modifier.width(30.dp)) {
+            PlayingBars(playing, if (selected) theme.onAccent else theme.accent, Modifier.size(width = 16.dp, height = 14.dp))
+        }
+        lead != null -> Text(lead, Modifier.width(30.dp), color = if (selected) theme.onAccent else theme.subText, fontSize = 15.sp)
+    }
 }
 
 /** 選択行が画面外に出たら、はみ出したぶんだけスクロールする */
@@ -1187,9 +1203,8 @@ private fun BrowseScreen(page: BrowsePage, entries: List<Entry>, state: PlayerSt
                     is FolderEntry -> if (FavoriteAlbums.contains(entry.doc.id)) "♥  ›" else "›"
                     is TrackEntry -> when {
                         // よく聴く曲では回数を必ず出す（再生中なら ♪ も）
-                        page.kind == ListKind.MostPlayed -> (if (entry.doc.id == state?.currentId) "♪ " else "") +
-                            Favorites.plays(entry.doc.id)
-                        entry.doc.id == state?.currentId -> "♪"
+                        // よく聴く曲では回数を必ず出す（再生中の印は左の小さなバー）
+                        page.kind == ListKind.MostPlayed -> Favorites.plays(entry.doc.id).toString()
                         Favorites.isFavorite(entry.doc.id) -> "♥"
                         else -> ""
                     }
@@ -1199,7 +1214,10 @@ private fun BrowseScreen(page: BrowsePage, entries: List<Entry>, state: PlayerSt
                     ?: (entry as? TrackEntry)?.doc?.id?.let { page.listing.subs[it] }
                 // アルバムの画面では、曲の左に曲番号（Apple Music のように）
                 val lead = if (header && entry is TrackEntry) TagDb.track(entry.doc.id)?.trackNum?.takeIf { it > 0 }?.toString() ?: "" else null
+                // 再生中の曲は左に小さなバー（Apple Music のように。アルバムの画面では曲番号の代わり）
+                val current = entry is TrackEntry && entry.doc.id == state?.currentId
                 ListRow(label, trailing, i == page.selected, sub = sub, lead = lead,
+                    playing = if (current) state?.isPlaying == true else null,
                     onLongClick = if (entry is TrackEntry || (entry is FolderEntry && FavoriteAlbums.canFavorite(entry.doc))) ({ onHold(entry) }) else null) { page.selected = i; onOpen(entry) }
             }
         }

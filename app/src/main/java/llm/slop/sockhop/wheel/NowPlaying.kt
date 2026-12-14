@@ -361,3 +361,40 @@ internal fun LevelBars(playing: Boolean, color: Color, base: Color, modifier: Mo
         }
     }
 }
+
+/**
+ * 一覧で今の曲の左に出す小さなバー（Apple Music の再生中の印のように）。4本で、鳴っている音に合わせて動く。
+ * 止まっているときは低いまま止める（今の曲だとは分かるように）。
+ */
+@Composable
+internal fun PlayingBars(playing: Boolean, color: Color, modifier: Modifier) {
+    val spectrum = remember { Spectrum(PLAYING_BARS) }
+    val buf = remember { ShortArray(Spectrum.N) }
+    val levels = remember { androidx.compose.runtime.mutableStateListOf<Float>().apply { repeat(PLAYING_BARS) { add(0f) } } }
+    LaunchedEffect(playing) {
+        var last = 0L
+        while (true) {
+            androidx.compose.runtime.withFrameMillis { now ->
+                val dt = if (last == 0L) 16L else now - last
+                last = now
+                val target = if (playing) spectrum.levels(buf, llm.slop.sockhop.Engine.visSnapshot(buf)) else FloatArray(PLAYING_BARS)
+                for (i in 0 until PLAYING_BARS) levels[i] = Spectrum.fall(levels[i], target[i], dt)
+            }
+            if (!playing && levels.all { it == 0f }) break
+        }
+    }
+    androidx.compose.foundation.Canvas(modifier) {
+        val gap = 2.dp.toPx()
+        val w = (size.width - gap * (PLAYING_BARS - 1)) / PLAYING_BARS
+        for (i in 0 until PLAYING_BARS) {
+            val h = playingBarHeight(levels[i]) * size.height
+            drawRoundRect(color, androidx.compose.ui.geometry.Offset(i * (w + gap), (size.height - h) / 2),
+                androidx.compose.ui.geometry.Size(w, h), androidx.compose.ui.geometry.CornerRadius(w / 2, w / 2))
+        }
+    }
+}
+
+private const val PLAYING_BARS = 4
+
+/** バーの高さ（0〜1）。いちばん低くても点に見えるくらいは残す。音の小さいところは目立たせるため少し持ち上げる */
+internal fun playingBarHeight(level: Float): Float = (0.22f + 0.78f * ((level - 0.3f) / 0.7f).coerceIn(0f, 1f))
