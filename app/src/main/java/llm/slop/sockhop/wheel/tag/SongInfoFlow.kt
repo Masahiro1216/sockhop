@@ -25,6 +25,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import llm.slop.sockhop.BuildConfig
 import llm.slop.sockhop.ui.Doc
+import llm.slop.sockhop.wheel.Catalog
 import llm.slop.sockhop.wheel.EventLog
 import llm.slop.sockhop.wheel.WheelLibrary
 import llm.slop.sockhop.wheel.tagger.AlbumCandidate
@@ -35,7 +36,8 @@ import java.io.IOException
 /**
  * Settings → Get Song Info の流れ（ホイールだけで操作する）:
  * フォルダを選ぶ → Wi-Fi の確認 → 調べる（MENU で中止）→ 候補が近ければアルバムを選ぶ → 変更の一覧（行ごとに ON/OFF）
- * → Write Changes → 書く → 結果。Settings → Undo Last Get は、確かめてから元に戻す。
+ * → Write Changes → 書く → 結果。Settings → Rename a Song は、フォルダ → 曲 → キーボードで新しい曲名 → 書く。
+ * Settings → Undo Last Change は、直前の1回（取得でも名前の変更でも）を、確かめてから元に戻す。
  * 画面の形（題・行・お知らせ）だけを出し、描くのは WheelActivity
  */
 class SongInfoFlow(
@@ -46,8 +48,10 @@ class SongInfoFlow(
     private val beforeWrite: (dirId: String) -> Unit,
     /** ファイルを書き換えたら呼ぶ（一覧を読み直す） */
     private val changed: () -> Unit,
-    undo: Boolean = false,
+    mode: Mode = Mode.GET,
 ) {
+    enum class Mode { GET, RENAME, UNDO }
+
     class Row(val label: String, val trailing: String = "", val sub: String? = null)
 
     private sealed interface Step
@@ -57,8 +61,12 @@ class SongInfoFlow(
     private class Changes(val dir: Doc, val plan: Lookup.Plan, val on: BooleanArray) : Step
     private class Message(val text: String, val title: String = "Get Song Info") : Step
     private class ConfirmUndo(val album: String) : Step
+    private class Songs(val dir: Doc, val songs: List<Pair<Lookup.Song, String>>) : Step
+    private class Edit(val dir: Doc, val song: Lookup.Song, val current: String) : Step
 
-    private var step: Step by mutableStateOf(if (undo) undoStart() else Folders(folders()))
+    private val renaming = mode == Mode.RENAME
+    private val name = if (renaming) RENAME else GET
+    private var step: Step by mutableStateOf(if (mode == Mode.UNDO) undoStart() else Folders(folders()))
     private var progress by mutableStateOf("")
     var selected by mutableIntStateOf(0)
         private set
@@ -66,12 +74,17 @@ class SongInfoFlow(
 
     val title: String get() = when (val s = step) {
         is Folders -> "Choose an Album Folder"
-        is Busy -> "Get Song Info"
+        is Busy -> name
         is Choose -> "Which Album?"
         is Changes -> s.plan.release.title
         is Message -> s.title
-        is ConfirmUndo -> "Undo Last Get"
+        is ConfirmUndo -> UNDO
+        is Songs -> s.dir.name
+        is Edit -> "New Name"
     }
+
+    /** 名前を入力する画面なら、入力欄に最初に入れておく今の曲名。ほかの画面では null */
+    val editing: String? get() = (step as? Edit)?.current
 
     /** 行のない画面では、真ん中に出す文 */
     val message: String? get() = when (val s = step) {
@@ -91,6 +104,7 @@ class SongInfoFlow(
             Row(s.plan.songs[i].doc.name, if (s.on[i]) "✓" else "–", "→ $new" + if (s.plan.cover != null && s.on[i]) "  ▣" else "")
         }
         is ConfirmUndo -> listOf(Row("Undo", "", s.album), Row("Cancel"))
+        is Songs -> s.songs.map { (song, title) -> Row(title, "›", song.doc.name) }
         else -> emptyList()
     }
 
@@ -112,7 +126,27 @@ class SongInfoFlow(
             is Choose -> s.scan.candidates.getOrNull(selected)?.let { makePlan(s.dir, s.scan, it) }
             is Changes -> if (selected == 0) write(s) else toggle(s, selected - 1)
             is ConfirmUndo -> if (selected == 0) undo(s.album) else done = true
+            is Songs -> s.songs.getOrNull(selected)?.let { (song, title) -> go(Edit(s.dir, song, title)) }
             else -> Unit
+        }
+    }
+
+    /** 名前の入力を終えた。[text] が null（やめた）・空・今と同じなら、曲の一覧へ戻る */
+    fun submit(text: String?) {
+        val s = step as? Edit ?: return
+        val title = text?.trim().orEmpty()
+        if (title.isEmpty() || title == s.current) { openSongs(s.dir); return }
+        beforeWrite(s.dir.id)
+        writing = true
+        go(Busy("Renaming…"))
+        job = scope.launch {
+            failSafe {
+                val r = Rename(ctx, tree).apply(s.dir.id, s.song, title)
+                EventLog.log("songinfo", "renamed ${s.song.doc.name} -> ${r.fileName}")
+                changed()
+                go(Message("Renamed to\n$title", "Done"))
+            }
+            writing = false
         }
     }
 
@@ -131,8 +165,9 @@ class SongInfoFlow(
             return true
         }
         if (writing) return true // 書いている途中は閉じない（終わるまで待つ）
-        return when (step) {
-            is Choose, is Changes -> { go(Folders(folders())); true }
+        return when (val s = step) {
+            is Choose, is Changes, is Songs -> { go(Folders(folders())); true }
+            is Edit -> { openSongs(s.dir); true }
             else -> false
         }
     }
@@ -164,6 +199,7 @@ class SongInfoFlow(
     }
 
     private fun start(dir: Doc) {
+        if (renaming) { openSongs(dir); return }
         when {
             BuildConfig.ACOUSTID_KEY.isEmpty() -> { go(Message("This player was built without\nthe AcoustID key.\n\nAsk a parent.")); return }
             !online() -> { go(Message("Connect to the home Wi-Fi first,\nthen try again.")); return }
@@ -181,6 +217,17 @@ class SongInfoFlow(
                     AlbumMatcher.needsChoice(scan.candidates) -> go(Choose(dir, scan))
                     else -> makePlan(dir, scan, scan.candidates.first())
                 }
+            }
+        }
+    }
+
+    /** 名前を変える曲を選ぶ一覧。曲名はライブラリのもの（タグがなければファイル名） */
+    private fun openSongs(dir: Doc) {
+        job = scope.launch {
+            failSafe {
+                val titles = Catalog.rows(null).associateBy({ it.id }, { it.label })
+                val songs = Lookup(ctx, tree).songs(dir).map { it to (titles[it.doc.id] ?: it.doc.name.substringBeforeLast('.')) }
+                go(Songs(dir, songs))
             }
         }
     }
@@ -215,7 +262,7 @@ class SongInfoFlow(
     }
 
     private fun undoStart(): Step =
-        SafeRewrite(ctx, tree).undoTitle()?.let { ConfirmUndo(it) } ?: Message("Nothing to undo.", "Undo Last Get")
+        SafeRewrite(ctx, tree).undoTitle()?.let { ConfirmUndo(it) } ?: Message("Nothing to undo.", UNDO)
 
     private fun undo(album: String) {
         beforeWrite("")
@@ -239,7 +286,7 @@ class SongInfoFlow(
             throw e
         } catch (e: Net.Failed) {
             EventLog.log("songinfo", "network: ${e.message}")
-            go(Message(
+            go(Message(title = name, text =
                 if (e.code == 503) "The music database is busy.\nTry again later."
                 else "Couldn't reach the music database.\nCheck the Wi-Fi and try again."
             ))
@@ -247,9 +294,15 @@ class SongInfoFlow(
             EventLog.log("songinfo", "failed: $e")
             // 書き込みの途中なら、退避から元に戻す
             runCatching { SafeRewrite(ctx, tree).recover() }
-            go(Message("Something went wrong.\nNothing was changed."))
+            go(Message("Something went wrong.\nNothing was changed.", name))
         }
     }
 
     private fun songs(n: Int) = if (n == 1) "song" else "songs"
+
+    companion object {
+        const val GET = "Get Song Info"
+        const val RENAME = "Rename a Song"
+        const val UNDO = "Undo Last Change"
+    }
 }

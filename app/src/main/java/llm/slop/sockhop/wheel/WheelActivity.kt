@@ -31,38 +31,39 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.ui.draw.shadow
-import androidx.compose.foundation.gestures.scrollBy
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.union
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -78,18 +79,28 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -113,6 +124,7 @@ import llm.slop.sockhop.ui.MusicTree
 import llm.slop.sockhop.ui.Queue
 import llm.slop.sockhop.ui.TagReader
 import llm.slop.sockhop.ui.db.TagDb
+import llm.slop.sockhop.wheel.tag.SongInfoFlow
 
 /** 管理役アプリの PIN 画面（MENU を5秒長押しで開く） */
 private const val ADMIN_PACKAGE = "io.github.masahiro1216.wheeladmin"
@@ -451,10 +463,10 @@ private object SetupPage : Page
 private class SettingsPage : Page {
     var selected by mutableIntStateOf(0)
 }
-private const val SETTINGS_COUNT = 10
+private const val SETTINGS_COUNT = 11
 
-/** 曲情報の取得（Get Song Info）と、直前の取得を元に戻す（Undo Last Get） */
-private class SongInfoPage(val flow: llm.slop.sockhop.wheel.tag.SongInfoFlow) : Page
+/** 曲情報の取得（Get Song Info）、曲名を手で変える（Rename a Song）、直前の1回を元に戻す（Undo Last Change） */
+private class SongInfoPage(val flow: SongInfoFlow) : Page
 
 /** テーマ選び。回すとその場で切り替わり、真ん中で決定、MENU で元に戻す */
 private class ThemePage(val original: Int) : Page {
@@ -861,7 +873,7 @@ private fun WheelApp(
         }
     }
 
-    fun songInfoFlow(t: Uri, undo: Boolean) = llm.slop.sockhop.wheel.tag.SongInfoFlow(
+    fun songInfoFlow(t: Uri, mode: SongInfoFlow.Mode) = SongInfoFlow(
         context, t, scope,
         beforeWrite = { dirId ->
             // 書き換えるフォルダの曲を鳴らしていたら止める（名前が変わると、並びの曲が見つからなくなる）
@@ -871,7 +883,7 @@ private fun WheelApp(
             }
         },
         changed = { pendingRescan = true },
-        undo = undo,
+        mode = mode,
     )
 
     val onSelect: () -> Unit = {
@@ -904,7 +916,14 @@ private fun WheelApp(
                     Guard.autoLock.value = !Guard.autoLock.value; Guard.save(context); feedback.tick()
                     EventLog.log("setting", "autoLock=${Guard.autoLock.value}")
                 }
-                8, 9 -> tree?.let { t -> stack.add(SongInfoPage(songInfoFlow(t, undo = page.selected == 9))) }
+                8, 9, 10 -> tree?.let { t ->
+                    val mode = when (page.selected) {
+                        8 -> SongInfoFlow.Mode.GET
+                        9 -> SongInfoFlow.Mode.RENAME
+                        else -> SongInfoFlow.Mode.UNDO
+                    }
+                    stack.add(SongInfoPage(songInfoFlow(t, mode)))
+                }
                 7 -> {
                     Guard.pocket.value = !Guard.pocket.value
                     Guard.save(context)
@@ -1522,8 +1541,10 @@ private fun SettingsScreen(page: SettingsPage, state: PlayerState?, onTap: (Int)
         "Auto Lock" to onOff(Guard.autoLock.value),
         "Pocket Guard" to onOff(Guard.pocket.value),
         // 曲名・アーティスト・ジャケットを、音から調べて書く（2.0.0）
-        "Get Song Info" to "›",
-        "Undo Last Get" to "›",
+        SongInfoFlow.GET to "›",
+        // 曲名を手で変える（キーボード）。直前の1回（取得でも名前の変更でも）を元に戻す
+        SongInfoFlow.RENAME to "›",
+        SongInfoFlow.UNDO to "›",
     )
     val ls = rememberLazyListState()
     FollowSelection(ls, page.selected)
@@ -1536,17 +1557,42 @@ private fun SettingsScreen(page: SettingsPage, state: PlayerState?, onTap: (Int)
 }
 
 @Composable
-private fun SongInfoScreen(flow: llm.slop.sockhop.wheel.tag.SongInfoFlow, onClose: () -> Unit, onTap: (Int) -> Unit) {
+private fun SongInfoScreen(flow: SongInfoFlow, onClose: () -> Unit, onTap: (Int) -> Unit) {
     LaunchedEffect(flow.done) { if (flow.done) onClose() }
     val ls = rememberLazyListState()
     FollowSelection(ls, flow.selected)
     Column(Modifier.fillMaxSize()) {
         TitleBar(flow.title, "", false)
         val msg = flow.message
-        if (msg != null) Message(msg)
+        val editing = flow.editing
+        if (editing != null) NameField(editing, flow::submit)
+        else if (msg != null) Message(msg)
         else LazyColumn(Modifier.fillMaxSize(), state = ls) {
             itemsIndexed(flow.rows) { i, r -> ListRow(r.label, r.trailing, i == flow.selected, sub = r.sub) { onTap(i) } }
         }
+    }
+}
+
+/**
+ * 曲名を入力する欄（キーボードは Gboard）。開くとすぐキーボードが出る。キーボードの「完了」か、下の Save で決める。
+ * やめるときは MENU（キーボードを閉じてから）
+ */
+@Composable
+private fun NameField(initial: String, onDone: (String?) -> Unit) {
+    val theme = ThemeStore.current
+    var text by remember(initial) { mutableStateOf(TextFieldValue(initial, TextRange(initial.length))) }
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(initial) { focus.requestFocus() }
+    Column(Modifier.fillMaxWidth().padding(16.dp)) {
+        BasicTextField(text, { text = it }, singleLine = true,
+            textStyle = TextStyle(color = theme.ink, fontSize = 20.sp),
+            cursorBrush = SolidColor(theme.accent),
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
+            keyboardActions = KeyboardActions(onDone = { onDone(text.text) }),
+            modifier = Modifier.fillMaxWidth().focusRequester(focus).border(2.dp, theme.accent, RoundedCornerShape(8.dp))
+                .padding(12.dp))
+        Spacer(Modifier.height(12.dp))
+        ListRow("Save", "", true) { onDone(text.text) }
     }
 }
 
