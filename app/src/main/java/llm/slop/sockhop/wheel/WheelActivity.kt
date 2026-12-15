@@ -451,7 +451,10 @@ private object SetupPage : Page
 private class SettingsPage : Page {
     var selected by mutableIntStateOf(0)
 }
-private const val SETTINGS_COUNT = 8
+private const val SETTINGS_COUNT = 10
+
+/** 曲情報の取得（Get Song Info）と、直前の取得を元に戻す（Undo Last Get） */
+private class SongInfoPage(val flow: llm.slop.sockhop.wheel.tag.SongInfoFlow) : Page
 
 /** テーマ選び。回すとその場で切り替わり、真ん中で決定、MENU で元に戻す */
 private class ThemePage(val original: Int) : Page {
@@ -604,6 +607,9 @@ private fun WheelApp(
     var signature by remember { mutableStateOf<String?>(null) }
 
     var notice by remember { mutableStateOf("") }
+    // 曲情報を書き換えたあと、その画面を閉じたら一覧を読み直す（開いている間に読み直すと、入口に戻ってしまう）
+    var rescanAt by remember { mutableLongStateOf(0L) }
+    var pendingRescan by remember { mutableStateOf(false) }
     var noticeAt by remember { mutableLongStateOf(0L) }
     fun show(text: String) { notice = text; noticeAt = System.currentTimeMillis() }
     LaunchedEffect(noticeAt) {
@@ -635,7 +641,7 @@ private fun WheelApp(
 
     // 起動時と、フォルダの選び直し・カードの抜き差しのたびに読み直す。
     // 中身が変わっていたら一覧を作り直し、「曲を更新した（N曲）」を出す。
-    LaunchedEffect(treeChangedAt) {
+    LaunchedEffect(treeChangedAt, rescanAt) {
         delay(if (loaded) 1500 else 0) // カードの付け外しが落ち着くのを待つ（その間に次の変化が来たらやり直し）
         val t = WheelLibrary.tree(context)
         if (t == null) {
@@ -656,6 +662,10 @@ private fun WheelApp(
             loaded = true
             Intro.ready.value = true
             android.util.Log.i("WheelLibrary", "showed saved list: ${saved.count} songs")
+        }
+        // 曲情報の書き換えが途中で止まっていたら（電源断など）、読み直す前に元に戻す
+        if (runCatching { llm.slop.sockhop.wheel.tag.SafeRewrite(context, t).recover() }.getOrDefault(false)) {
+            EventLog.log("songinfo", "recovered an unfinished rewrite")
         }
         // 木を丸ごと読んでメモリに持つ（WheelLibrary.index）。一覧はここから出す
         val started = android.os.SystemClock.uptimeMillis()
@@ -846,13 +856,28 @@ private fun WheelApp(
                     feedback.tick()
                 }
             }
+            is SongInfoPage -> if (page.flow.scroll(dir)) feedback.tick()
             SetupPage, null -> Unit
         }
     }
 
+    fun songInfoFlow(t: Uri, undo: Boolean) = llm.slop.sockhop.wheel.tag.SongInfoFlow(
+        context, t, scope,
+        beforeWrite = { dirId ->
+            // 書き換えるフォルダの曲を鳴らしていたら止める（名前が変わると、並びの曲が見つからなくなる）
+            controller?.let { c ->
+                val id = c.currentMediaItem?.mediaId
+                if (dirId.isEmpty() || id?.startsWith("$dirId/") == true) { c.stop(); c.clearMediaItems() }
+            }
+        },
+        changed = { pendingRescan = true },
+        undo = undo,
+    )
+
     val onSelect: () -> Unit = {
         when (page) {
             SetupPage -> if (!pickRoot()) show("Parent: hold MENU 5 s → Choose Music Folder")
+            is SongInfoPage -> { page.flow.select(); feedback.tick() }
             is BrowsePage -> entries.getOrNull(page.selected)?.let(::open)
             is SettingsPage -> when (page.selected) {
                 0 -> {
@@ -879,7 +904,8 @@ private fun WheelApp(
                     Guard.autoLock.value = !Guard.autoLock.value; Guard.save(context); feedback.tick()
                     EventLog.log("setting", "autoLock=${Guard.autoLock.value}")
                 }
-                else -> {
+                8, 9 -> tree?.let { t -> stack.add(SongInfoPage(songInfoFlow(t, undo = page.selected == 9))) }
+                7 -> {
                     Guard.pocket.value = !Guard.pocket.value
                     Guard.save(context)
                     EventLog.log("setting", "pocket=${Guard.pocket.value}")
@@ -959,7 +985,12 @@ private fun WheelApp(
         }
     }
 
-    val onMenu: () -> Unit = {
+    fun onTapSongInfo(p: SongInfoPage, i: Int) { p.flow.tap(i); onSelect() }
+
+    val onMenu: () -> Unit = menu@{
+        val top0 = stack.lastOrNull()
+        if (top0 is SongInfoPage && top0.flow.menu()) return@menu
+        if (top0 is SongInfoPage && pendingRescan) { pendingRescan = false; rescanAt = System.currentTimeMillis() }
         when (val top = stack.lastOrNull()) {
             is ThemePage -> ThemeStore.index.intValue = top.original // 決定せずに戻ったら元のテーマ
             is EqPage -> EqState.select(context, top.original)
@@ -1029,6 +1060,7 @@ private fun WheelApp(
                     page is SettingsPage -> SettingsScreen(page, state, onTapRow)
                     page is ThemePage -> ThemeScreen(page, onTapRow)
                     page is EqPage -> EqScreen(page, onTapRow)
+                    page is SongInfoPage -> SongInfoScreen(page.flow, onClose = { onMenu() }) { i -> feedback.tap(); onTapSongInfo(page, i) }
                 }
                 // ロック中は画面に触っても効かない（上に錠の印）
                 if (Guard.locked.value) LockShade(true) { show(LOCKED_NOTICE) }
@@ -1489,6 +1521,9 @@ private fun SettingsScreen(page: SettingsPage, state: PlayerState?, onTap: (Int)
         // 画面が消えたらロック（▶❚❚ の長押しで外す）、ポケットの中では効かない
         "Auto Lock" to onOff(Guard.autoLock.value),
         "Pocket Guard" to onOff(Guard.pocket.value),
+        // 曲名・アーティスト・ジャケットを、音から調べて書く（2.0.0）
+        "Get Song Info" to "›",
+        "Undo Last Get" to "›",
     )
     val ls = rememberLazyListState()
     FollowSelection(ls, page.selected)
@@ -1496,6 +1531,21 @@ private fun SettingsScreen(page: SettingsPage, state: PlayerState?, onTap: (Int)
         TitleBar("Settings", "", false)
         LazyColumn(Modifier.fillMaxSize(), state = ls) {
             itemsIndexed(rows) { i, (label, value) -> ListRow(label, value, i == page.selected) { onTap(i) } }
+        }
+    }
+}
+
+@Composable
+private fun SongInfoScreen(flow: llm.slop.sockhop.wheel.tag.SongInfoFlow, onClose: () -> Unit, onTap: (Int) -> Unit) {
+    LaunchedEffect(flow.done) { if (flow.done) onClose() }
+    val ls = rememberLazyListState()
+    FollowSelection(ls, flow.selected)
+    Column(Modifier.fillMaxSize()) {
+        TitleBar(flow.title, "", false)
+        val msg = flow.message
+        if (msg != null) Message(msg)
+        else LazyColumn(Modifier.fillMaxSize(), state = ls) {
+            itemsIndexed(flow.rows) { i, r -> ListRow(r.label, r.trailing, i == flow.selected, sub = r.sub) { onTap(i) } }
         }
     }
 }
