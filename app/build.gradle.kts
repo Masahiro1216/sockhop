@@ -16,6 +16,15 @@ val keyProps = Properties().apply {
 }
 fun signingValue(env: String, prop: String): String? = System.getenv(env)?.takeIf { it.isNotEmpty() } ?: keyProps.getProperty(prop)
 
+// 曲情報の取得（2.0.0）: AcoustID の API キーと、MusicBrainz の User-Agent に入れる連絡先。
+// tagger.properties（ローカル、gitignore 済み）か、環境変数 ACOUSTID_KEY。リポジトリには入れない
+val taggerProps = Properties().apply {
+    val f = rootProject.file("tagger.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
+fun taggerValue(env: String, prop: String, default: String): String =
+    System.getenv(env)?.takeIf { it.isNotEmpty() } ?: taggerProps.getProperty(prop) ?: default
+
 android {
     namespace = "llm.slop.sockhop"
     compileSdk = 36
@@ -43,6 +52,9 @@ android {
         versionName = "1.4.0"
         // 試験用: -PwheelNoReady で「正常」の知らせを送らない版を作り、自動ロールバックを確かめる
         buildConfigField("boolean", "WHEEL_SEND_READY", (!project.hasProperty("wheelNoReady")).toString())
+        buildConfigField("String", "ACOUSTID_KEY", "\"" + taggerValue("ACOUSTID_KEY", "acoustidKey", "") + "\"")
+        buildConfigField("String", "TAGGER_CONTACT",
+            "\"" + taggerValue("TAGGER_CONTACT", "contact", "https://github.com/Masahiro1216/sockhop") + "\"")
         // ./gradlew assembleDebug -PappIdSuffix=.ui installs next to the main
         // build, so two lines of work (or a release check) can share one phone.
         (project.findProperty("appIdSuffix") as String?)?.let { applicationIdSuffix = it }

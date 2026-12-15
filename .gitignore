@@ -13,3 +13,4 @@ host/sb_cli
 *.iml
 build-settings/
 .kotlin/
+tagger.properties
