@@ -529,10 +529,10 @@ private fun entriesFor(page: BrowsePage, tiles: RootTiles = RootTiles()): List<E
     // プレイリスト: お気に入り・よく聴く25曲・最近入れた曲
     if (page.kind == ListKind.Playlists) { add(FavoritesEntry); add(MostPlayedEntry); add(RecentEntry); return@buildList }
     if (page.grid) {
-        // ボタン、アルバムでないフォルダ（1行ずつ）、アルバム（ジャケット）の順
+        // ボタン、アルバム（ジャケット）、アルバムでないフォルダ（一番下に1行ずつ）の順
         add(PlayAllEntry); add(ShuffleAllEntry)
-        page.listing.folders.filterNot { it.id in page.albums }.forEach { add(FolderEntry(it)) }
         page.listing.folders.filter { it.id in page.albums }.forEach { add(FolderEntry(it)) }
+        page.listing.folders.filterNot { it.id in page.albums }.forEach { add(FolderEntry(it)) }
         return@buildList
     }
     page.listing.folders.forEach { add(FolderEntry(it)) }
@@ -1415,42 +1415,93 @@ private fun BrowseScreen(page: BrowsePage, entries: List<Entry>, state: PlayerSt
 
 /**
  * アルバムが並ぶ画面（Apple Music のアーティストの画面のように）: 上に丸いジャケットと名前、「再生」「シャッフル」、
- * その下にジャケットを2列で並べる。ホイールはボタンからジャケットへ続けて動く。
+ * その下にジャケットを2列で並べ、アルバムでないフォルダ（「All Songs」など）は一番下に1行ずつ。
+ * 見出しとジャケットの1段は、どちらも画面のちょうど半分の高さにする。こうすると、画面にはいつも
+ * 見出しと1段、または2段がぴったり収まり、ジャケットが画面の端で切れない。
  * アーティストの画面では、ジャケットの下にアルバムの年。ほかの画面ではアーティスト
  */
 @Composable
 private fun AlbumGridScreen(page: BrowsePage, entries: List<Entry>, onHold: (Entry) -> Unit, onOpen: (Entry) -> Unit) {
-    // 項目の並び: 見出し（ボタン2つを含む）、「All Songs」など1行の項目、ジャケット2つで1項目
-    val first = entries.indexOfFirst { it is FolderEntry && it.doc.id in page.albums }.coerceAtLeast(2)
-    fun itemOf(sel: Int) = when {
-        sel < 2 -> 0
-        sel < first -> sel - 1
-        else -> first - 1 + (sel - first) / 2
-    }
-    FollowSelection(page.listState, itemOf(page.selected))
-    val artistPage = page.listing.dir.id.startsWith(Catalog.ARTIST)
+    val albums = entries.count { it is FolderEntry && it.doc.id in page.albums }
+    val others = entries.size - 2 - albums
     TagDb.statsRevision
     FavoriteAlbums.revision.intValue
-    LazyColumn(Modifier.fillMaxSize(), state = page.listState) {
-        item { GridHeader(page, (entries.getOrNull(first) as? FolderEntry)?.doc, onOpen) }
-        items(first - 2) { k ->
-            val i = 2 + k
-            val e = entries[i]
-            ListRow(labelOf(page, e), "›", i == page.selected) { page.selected = i; onOpen(e) }
-        }
-        items((entries.size - first + 1) / 2) { r ->
-            Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                for (k in 0..1) {
-                    val idx = first + r * 2 + k
-                    val e = entries.getOrNull(idx) as? FolderEntry
-                    if (e == null) Spacer(Modifier.weight(1f))
-                    else AlbumTile(e.doc, idx == page.selected, Modifier.weight(1f), onLongClick = { page.selected = idx; onHold(e) },
-                        sub = if (artistPage) yearOf(e.doc.id) else null) { page.selected = idx; onOpen(e) }
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        // 半分の高さは px で切り捨ててから dp に戻す（足すと画面の高さを超えないように）
+        val density = androidx.compose.ui.platform.LocalDensity.current
+        val half = with(density) { (constraints.maxHeight / 2).toDp() }
+        val side = minOf((maxWidth - 40.dp) / 2, half - TILE_LABEL - 12.dp)
+        val layout = GridLayout(albums, others, GridLayout.blockHalves(others, (OTHER_ROW * others) / half))
+        FollowSelection(page.listState, layout.itemOf(page.selected))
+        LazyColumn(Modifier.fillMaxSize(), state = page.listState) {
+            item { GridHeader(page, (entries.getOrNull(2) as? FolderEntry)?.doc, Modifier.height(half), onOpen) }
+            items(layout.tileRows) { r -> TileRow(page, entries, r, albums, side, Modifier.height(half), onHold, onOpen) }
+            // 一番下の1行ずつのフォルダは、まとめて半分か画面1つ分の高さの箱に入れる（ジャケットの段がずれないように）
+            if (layout.blockHalves > 0) item {
+                Column(Modifier.fillMaxWidth().height(half * layout.blockHalves)) {
+                    repeat(others) { OtherRow(page, entries, 2 + albums + it, onOpen) }
                 }
+            } else items(others) { OtherRow(page, entries, 2 + albums + it, onOpen) }
+        }
+    }
+}
+
+/**
+ * アルバムの画面の項目の並び: 見出し（ボタン2つ）、ジャケット2つで1段、一番下のフォルダ（箱1つか1行ずつ）。
+ * [blockHalves] は一番下のフォルダの箱の高さ（画面の半分がいくつ分か。0 なら箱にしない）
+ */
+private class GridLayout(val albums: Int, val others: Int, val blockHalves: Int) {
+    val tileRows = (albums + 1) / 2
+
+    /** ホイールで選んでいる番号 → 画面の項目の番号 */
+    fun itemOf(sel: Int) = when {
+        sel < 2 -> 0
+        sel < 2 + albums -> 1 + (sel - 2) / 2
+        blockHalves > 0 -> 1 + tileRows
+        else -> 1 + tileRows + (sel - 2 - albums)
+    }
+
+    companion object {
+        /** 一番下のフォルダの行の高さの合計が、画面の半分の [halves] 倍のとき、箱の高さ。画面1つに収まらなければ 0 */
+        fun blockHalves(others: Int, halves: Float): Int = when {
+            others == 0 -> 0
+            halves <= 1f -> 1
+            halves <= 2f -> 2
+            else -> 0
+        }
+    }
+}
+
+/** 一番下のフォルダの1行の高さ（行と区切り線） */
+private val OTHER_ROW = 53.dp
+
+@Composable
+private fun OtherRow(page: BrowsePage, entries: List<Entry>, i: Int, onOpen: (Entry) -> Unit) {
+    val e = entries[i]
+    ListRow(labelOf(page, e), "›", i == page.selected) { page.selected = i; onOpen(e) }
+}
+
+/** ジャケット2つの1段（[r] 段目） */
+@Composable
+private fun TileRow(page: BrowsePage, entries: List<Entry>, r: Int, albums: Int, side: androidx.compose.ui.unit.Dp,
+                    modifier: Modifier, onHold: (Entry) -> Unit, onOpen: (Entry) -> Unit) {
+    val artistPage = page.listing.dir.id.startsWith(Catalog.ARTIST)
+    Row(modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        for (k in 0..1) {
+            val idx = 2 + r * 2 + k
+            val e = if (r * 2 + k < albums) entries.getOrNull(idx) as? FolderEntry else null
+            Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                if (e != null) AlbumTile(e.doc, idx == page.selected, Modifier.width(side),
+                    onLongClick = { page.selected = idx; onHold(e) },
+                    sub = if (artistPage) yearOf(e.doc.id) else null) { page.selected = idx; onOpen(e) }
             }
         }
     }
 }
+
+/** ジャケットの下の文字（アルバム名と副題）の高さ */
+private val TILE_LABEL = 44.dp
 
 /** アルバムの年（1曲目のタグ）。なければ空 */
 private fun yearOf(albumId: String): String =
@@ -1459,27 +1510,28 @@ private fun yearOf(albumId: String): String =
 
 /** アルバムが並ぶ画面の上: 丸いジャケット（最初のアルバム）、名前、「再生」「シャッフル」のボタン */
 @Composable
-private fun GridHeader(page: BrowsePage, cover: Doc?, onOpen: (Entry) -> Unit) {
+private fun GridHeader(page: BrowsePage, cover: Doc?, modifier: Modifier, onOpen: (Entry) -> Unit) {
     val theme = ThemeStore.current
     val context = androidx.compose.ui.platform.LocalContext.current
     var art by remember(cover?.id) { mutableStateOf(cover?.let { ArtStore.cachedThumb(it.id) }) }
     LaunchedEffect(cover?.id) { if (art == null && cover != null) art = ArtStore.thumb(context, cover.id) }
-    Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.size(96.dp).clip(androidx.compose.foundation.shape.CircleShape).background(theme.art),
+    Column(modifier.fillMaxWidth().padding(horizontal = 14.dp), horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center) {
+        Box(Modifier.size(72.dp).clip(androidx.compose.foundation.shape.CircleShape).background(theme.art),
             contentAlignment = Alignment.Center) {
             val a = art
             if (a != null) androidx.compose.foundation.Image(a, null, Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
-            else Text("♪", fontSize = 32.sp, color = theme.artNote)
+            else Text("♪", fontSize = 28.sp, color = theme.artNote)
         }
-        Text(page.listing.dir.name, color = theme.ink, fontSize = 24.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
-            maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 10.dp, bottom = 12.dp))
+        Text(page.listing.dir.name, color = theme.ink, fontSize = 22.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
+            maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 8.dp, bottom = 12.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             listOf(PlayAllEntry to "▶  Play", ShuffleAllEntry to "⇄  Shuffle").forEachIndexed { i, (e, label) ->
                 val sel = page.selected == i
-                Box(Modifier.weight(1f).height(48.dp).clip(RoundedCornerShape(24.dp))
+                Box(Modifier.weight(1f).height(44.dp).clip(RoundedCornerShape(22.dp))
                     .background(if (sel) theme.accent else theme.divider)
                     .clickable { page.selected = i; onOpen(e) }, contentAlignment = Alignment.Center) {
-                    Text(label, color = if (sel) theme.onAccent else theme.accent, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                    Text(label, color = if (sel) theme.onAccent else theme.accent, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
