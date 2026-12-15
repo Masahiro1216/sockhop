@@ -468,6 +468,13 @@ private const val SETTINGS_COUNT = 11
 /** 曲情報の取得（Get Song Info）、曲名を手で変える（Rename a Song）、直前の1回を元に戻す（Undo Last Change） */
 private class SongInfoPage(val flow: SongInfoFlow) : Page
 
+/**
+ * 長押しのメニュー（Apple Music の長押しのように、その行でできること）。回して選び、真ん中で決める。MENU で閉じる
+ */
+private class ActionsPage(val title: String, val sub: String, val actions: List<Pair<String, () -> Unit>>) : Page {
+    var selected by mutableIntStateOf(0)
+}
+
 /** テーマ選び。回すとその場で切り替わり、真ん中で決定、MENU で元に戻す */
 private class ThemePage(val original: Int) : Page {
     var selected by mutableIntStateOf(original)
@@ -869,11 +876,15 @@ private fun WheelApp(
                 }
             }
             is SongInfoPage -> if (page.flow.scroll(dir)) feedback.tick()
+            is ActionsPage -> {
+                val next = step(page.selected, dir, page.actions.size)
+                if (next != page.selected) { page.selected = next; feedback.tick() }
+            }
             SetupPage, null -> Unit
         }
     }
 
-    fun songInfoFlow(t: Uri, mode: SongInfoFlow.Mode) = SongInfoFlow(
+    fun songInfoFlow(t: Uri, mode: SongInfoFlow.Mode, dir: Doc? = null, song: Doc? = null) = SongInfoFlow(
         context, t, scope,
         beforeWrite = { dirId ->
             // 書き換えるフォルダの曲を鳴らしていたら止める（名前が変わると、並びの曲が見つからなくなる）
@@ -883,13 +894,14 @@ private fun WheelApp(
             }
         },
         changed = { pendingRescan = true },
-        mode = mode,
+        begin = SongInfoFlow.Begin(mode, dir, song),
     )
 
     val onSelect: () -> Unit = {
         when (page) {
             SetupPage -> if (!pickRoot()) show("Parent: hold MENU 5 s → Choose Music Folder")
             is SongInfoPage -> { page.flow.select(); feedback.tick() }
+            is ActionsPage -> page.actions.getOrNull(page.selected)?.second?.invoke()
             is BrowsePage -> entries.getOrNull(page.selected)?.let(::open)
             is SettingsPage -> when (page.selected) {
                 0 -> {
@@ -954,6 +966,7 @@ private fun WheelApp(
     val onTapRow: (Int) -> Unit = { i ->
         when (page) {
             is SettingsPage -> page.selected = i
+            is ActionsPage -> page.selected = i
             is ThemePage -> { page.selected = i; ThemeStore.index.intValue = i }
             is EqPage -> { page.selected = i; EqState.select(context, i) }
             else -> Unit
@@ -983,10 +996,67 @@ private fun WheelApp(
         }
     }
 
+    /** 曲のフォルダ（アルバム）。曲の id はフォルダの id + 「/名前」 */
+    fun folderOf(id: String): Doc? {
+        val dirId = id.substringBeforeLast('/', "").ifEmpty { return null }
+        return Doc(dirId, dirId.substringAfterLast('/'), isDir = true)
+    }
+
+    /** 曲が直接入っているフォルダ。カタログのアルバム（Albums の行）なら、曲が1つのフォルダにまとまっているときだけ */
+    fun albumFolder(doc: Doc): Doc? = when {
+        doc.id.startsWith(Catalog.ALBUM) ->
+            Catalog.tracks(Catalog.rows(null), doc.id).map { it.dirId }.distinct().singleOrNull()?.let { folderOf("$it/x") }
+        Catalog.isVirtual(doc.id) || doc.id.startsWith("wheel:") -> null
+        WheelLibrary.index?.dirs?.get(doc.id)?.any { it.isTrack } == true -> doc
+        else -> null
+    }
+
+    /** 長押しのメニューを開く: 曲、アルバム、フォルダ。できることがなければ開かない */
+    fun openActions(e: Entry) {
+        val t = tree ?: return
+        val acts = mutableListOf<Pair<String, () -> Unit>>()
+        fun replaceWith(p: Page) { stack.removeAt(stack.lastIndex); stack.add(p) }
+        fun close() { if (stack.lastOrNull() is ActionsPage) stack.removeAt(stack.lastIndex) }
+        val title: String
+        val sub: String
+        when {
+            e is TrackEntry -> {
+                val row = Catalog.rows(null).firstOrNull { it.id == e.doc.id }
+                title = row?.label ?: e.doc.name.substringBeforeLast('.')
+                sub = row?.who.orEmpty()
+                val fav = Favorites.isFavorite(e.doc.id)
+                acts += (if (fav) "Remove from Favorites" else "Add to Favorites") to { close(); toggleFavorite(e.doc.id) }
+                folderOf(e.doc.id)?.let { d ->
+                    acts += "Rename" to { replaceWith(SongInfoPage(songInfoFlow(t, SongInfoFlow.Mode.RENAME, d, e.doc))) }
+                    acts += "Get Song Info & Artwork" to { replaceWith(SongInfoPage(songInfoFlow(t, SongInfoFlow.Mode.GET, d))) }
+                }
+            }
+            e is FolderEntry -> {
+                title = e.doc.name
+                sub = ""
+                if (FavoriteAlbums.canFavorite(e.doc)) {
+                    val fav = FavoriteAlbums.contains(e.doc.id)
+                    acts += (if (fav) "Remove from Favorites" else "Add to Favorites") to { close(); toggleEntry(e) }
+                }
+                albumFolder(e.doc)?.let { d ->
+                    acts += "Get Song Info & Artwork" to { replaceWith(SongInfoPage(songInfoFlow(t, SongInfoFlow.Mode.GET, d))) }
+                    acts += "Rename Songs" to { replaceWith(SongInfoPage(songInfoFlow(t, SongInfoFlow.Mode.RENAME, d))) }
+                }
+            }
+            else -> return
+        }
+        if (acts.isEmpty()) return
+        view.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
+        stack.add(ActionsPage(title, sub, acts))
+    }
+
+    /** 真ん中の長押し: 一覧で選んでいる行、または再生中の曲のメニュー */
     val onSelectHold: () -> Unit = {
         when (page) {
-            NowPlayingPage -> state?.currentId?.let(::toggleFavorite)
-            is BrowsePage -> entries.getOrNull(page.selected)?.let(::toggleEntry)
+            NowPlayingPage -> state?.currentId?.let { id ->
+                openActions(TrackEntry(-1, Doc(id, id.substringAfterLast('/'), isDir = false)))
+            }
+            is BrowsePage -> entries.getOrNull(page.selected)?.let(::openActions)
             else -> Unit
         }
     }
@@ -1073,10 +1143,11 @@ private fun WheelApp(
                     !loaded -> Message("Loading…")
                     page == SetupPage -> Message("No music folder yet\n\nParent: hold MENU for 5 s,\nthen Choose Music Folder\n(the Music folder on the microSD card)")
                     page is BrowsePage -> BrowseScreen(page, entries, state, fastAt, rootTiles,
-                        onHold = { e -> page.selected = entries.indexOf(e); toggleEntry(e) }) { feedback.tap(); open(it) }
+                        onHold = { e -> page.selected = entries.indexOf(e); openActions(e) }) { feedback.tap(); open(it) }
                     page == NowPlayingPage && state != null -> NowPlayingScreen(state, audio, volumeShownAt) { state.currentId?.let(::toggleFavorite) }
                     page == NowPlayingPage -> Message("Connecting…")
                     page is SettingsPage -> SettingsScreen(page, state, onTapRow)
+                    page is ActionsPage -> ActionsScreen(page, onTapRow)
                     page is ThemePage -> ThemeScreen(page, onTapRow)
                     page is EqPage -> EqScreen(page, onTapRow)
                     page is SongInfoPage -> SongInfoScreen(page.flow, onClose = { onMenu() }) { i -> feedback.tap(); onTapSongInfo(page, i) }
@@ -1552,6 +1623,22 @@ private fun SettingsScreen(page: SettingsPage, state: PlayerState?, onTap: (Int)
         TitleBar("Settings", "", false)
         LazyColumn(Modifier.fillMaxSize(), state = ls) {
             itemsIndexed(rows) { i, (label, value) -> ListRow(label, value, i == page.selected) { onTap(i) } }
+        }
+    }
+}
+
+@Composable
+private fun ActionsScreen(page: ActionsPage, onTap: (Int) -> Unit) {
+    val ls = rememberLazyListState()
+    FollowSelection(ls, page.selected)
+    Column(Modifier.fillMaxSize()) {
+        TitleBar(page.title, "", false)
+        LazyColumn(Modifier.fillMaxSize(), state = ls) {
+            if (page.sub.isNotEmpty()) item {
+                Text(page.sub, color = ThemeStore.current.subText, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+            }
+            itemsIndexed(page.actions) { i, (label, _) -> ListRow(label, "", i == page.selected) { onTap(i) } }
         }
     }
 }

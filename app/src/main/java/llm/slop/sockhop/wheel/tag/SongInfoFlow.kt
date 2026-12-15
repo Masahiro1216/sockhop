@@ -48,9 +48,19 @@ class SongInfoFlow(
     private val beforeWrite: (dirId: String) -> Unit,
     /** ファイルを書き換えたら呼ぶ（一覧を読み直す） */
     private val changed: () -> Unit,
-    mode: Mode = Mode.GET,
+    private val begin: Begin = Begin(),
 ) {
     enum class Mode { GET, RENAME, UNDO }
+
+    /**
+     * どこから始めるか。[dir] は長押しのメニューから来たとき、そのフォルダ（アルバム）で始める（MENU で戻ると画面を閉じる）。
+     * [song] はその曲の名前の入力で始める（[dir] はその曲のフォルダ）
+     */
+    class Begin(val mode: Mode = Mode.GET, val dir: Doc? = null, val song: Doc? = null)
+
+    private val mode = begin.mode
+    private val dir = begin.dir
+    private val song = begin.song
 
     class Row(val label: String, val trailing: String = "", val sub: String? = null)
 
@@ -66,7 +76,13 @@ class SongInfoFlow(
 
     private val renaming = mode == Mode.RENAME
     private val name = if (renaming) RENAME else GET
-    private var step: Step by mutableStateOf(if (mode == Mode.UNDO) undoStart() else Folders(folders()))
+    private var step: Step by mutableStateOf(
+        when {
+            mode == Mode.UNDO -> undoStart()
+            dir != null -> Busy("")
+            else -> Folders(folders())
+        }
+    )
     private var progress by mutableStateOf("")
     var selected by mutableIntStateOf(0)
         private set
@@ -135,7 +151,7 @@ class SongInfoFlow(
     fun submit(text: String?) {
         val s = step as? Edit ?: return
         val title = text?.trim().orEmpty()
-        if (title.isEmpty() || title == s.current) { openSongs(s.dir); return }
+        if (title.isEmpty() || title == s.current) { back(s.dir); return }
         beforeWrite(s.dir.id)
         writing = true
         go(Busy("Renaming…"))
@@ -165,6 +181,11 @@ class SongInfoFlow(
             return true
         }
         if (writing) return true // 書いている途中は閉じない（終わるまで待つ）
+        // メニューから来たときは、選ぶ画面に戻らずに閉じる
+        if (dir != null) return when (val s = step) {
+            is Edit -> if (song == null) { openSongs(s.dir); true } else false
+            else -> false
+        }
         return when (val s = step) {
             is Choose, is Changes, is Songs -> { go(Folders(folders())); true }
             is Edit -> { openSongs(s.dir); true }
@@ -220,6 +241,9 @@ class SongInfoFlow(
             }
         }
     }
+
+    /** 名前の入力をやめた: 曲の一覧へ。曲のメニューから来たときは画面を閉じる */
+    private fun back(d: Doc) { if (song != null) done = true else openSongs(d) }
 
     /** 名前を変える曲を選ぶ一覧。曲名はライブラリのもの（タグがなければファイル名） */
     private fun openSongs(dir: Doc) {
@@ -299,6 +323,20 @@ class SongInfoFlow(
     }
 
     private fun songs(n: Int) = if (n == 1) "song" else "songs"
+
+    init {
+        val d = dir
+        if (mode != Mode.UNDO && d != null) {
+            val s = song
+            when {
+                renaming && s != null -> {
+                    val title = Catalog.rows(null).firstOrNull { it.id == s.id }?.label ?: s.name.substringBeforeLast('.')
+                    go(Edit(d, Lookup.Song(s, llm.slop.sockhop.ui.MusicTree.docUri(tree, s.id)), title))
+                }
+                else -> start(d)
+            }
+        }
+    }
 
     companion object {
         const val GET = "Get Song Info"
