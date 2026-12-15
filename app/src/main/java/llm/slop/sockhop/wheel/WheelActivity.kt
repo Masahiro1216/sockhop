@@ -452,6 +452,8 @@ private enum class ListKind { Folder, Favorites, MostPlayed, Recent, Playlists }
 
 private class BrowsePage(val listing: Listing, val isRoot: Boolean, val kind: ListKind = ListKind.Folder) : Page {
     var selected by mutableIntStateOf(0)
+    /** アルバムだけが並ぶ画面（アーティスト、アルバムのフォルダ）なら、ジャケットを2列で並べ、上に「再生」「シャッフル」 */
+    val grid: Boolean by lazy { kind == ListKind.Folder && !isRoot && Catalog.isAlbumGrid(Catalog.rows(null), listing) }
     /** 入口で「再生中」の行を出しているか（出し入れで選択がずれないように合わせる） */
     var showsQueue = false
     val listState = LazyListState()
@@ -486,27 +488,26 @@ private class EqPage(val original: Int) : Page {
 }
 
 private sealed interface Entry
-private object NowPlayingEntry : Entry
-private object SettingsEntry : Entry
-private object FavoritesEntry : Entry
-private object MostPlayedEntry : Entry
-private object ArtistsEntry : Entry
-private object AlbumsEntry : Entry
-private object FoldersEntry : Entry
-private object PlaylistsEntry : Entry
-private object SongsEntry : Entry
-private object GenresEntry : Entry
-private object RecentEntry : Entry
-private object VisualizerEntry : Entry
+/** メニューの項目（名前が決まっているもの） */
+private sealed class MenuEntry(val label: String) : Entry
+private object NowPlayingEntry : MenuEntry("Now Playing")
+private object SettingsEntry : MenuEntry("Settings")
+private object FavoritesEntry : MenuEntry("Favorites")
+private object MostPlayedEntry : MenuEntry("Top 25 Most Played")
+private object ArtistsEntry : MenuEntry("Artists")
+private object AlbumsEntry : MenuEntry("Albums")
+private object FoldersEntry : MenuEntry("Folders")
+private object PlaylistsEntry : MenuEntry("Playlists")
+private object SongsEntry : MenuEntry("Songs")
+private object GenresEntry : MenuEntry("Genres")
+private object RecentEntry : MenuEntry("Recently Added")
+private object VisualizerEntry : MenuEntry("Visualizer")
+/** ジャケットの画面の上のボタン: 並んだアルバムを順に鳴らす・混ぜて鳴らす */
+private object PlayAllEntry : MenuEntry("Play")
+private object ShuffleAllEntry : MenuEntry("Shuffle")
 
-/** メニューの行の名前 */
-private fun menuLabel(e: Entry): String? = when (e) {
-    NowPlayingEntry -> "Now Playing"; SettingsEntry -> "Settings"; PlaylistsEntry -> "Playlists"
-    FavoritesEntry -> "Favorites"; MostPlayedEntry -> "Top 25 Most Played"; RecentEntry -> "Recently Added"
-    ArtistsEntry -> "Artists"; AlbumsEntry -> "Albums"; SongsEntry -> "Songs"; GenresEntry -> "Genres"; FoldersEntry -> "Folders"
-    VisualizerEntry -> "Visualizer"
-    is FolderEntry, is TrackEntry -> null
-}
+/** メニューの行の名前（アルバムや曲は null） */
+private fun menuLabel(e: Entry): String? = (e as? MenuEntry)?.label
 private class FolderEntry(val doc: Doc) : Entry
 private class TrackEntry(val index: Int, val doc: Doc) : Entry
 
@@ -524,6 +525,7 @@ private fun entriesFor(page: BrowsePage, tiles: RootTiles = RootTiles()): List<E
     }
     // プレイリスト: お気に入り・よく聴く25曲・最近入れた曲
     if (page.kind == ListKind.Playlists) { add(FavoritesEntry); add(MostPlayedEntry); add(RecentEntry); return@buildList }
+    if (page.grid) { add(PlayAllEntry); add(ShuffleAllEntry) }
     page.listing.folders.forEach { add(FolderEntry(it)) }
     page.listing.tracks.forEachIndexed { i, d -> add(TrackEntry(i, d)) }
 }
@@ -788,6 +790,17 @@ private fun WheelApp(
             NowPlayingEntry -> stack.add(NowPlayingPage)
             SettingsEntry -> stack.add(SettingsPage())
             VisualizerEntry -> { Visualizer.showing.value = true; EventLog.log("screen", "visualizer") }
+            PlayAllEntry, ShuffleAllEntry -> controller?.let { c ->
+                // 並んだアルバムの曲を全部。シャッフルは混ぜる設定を入れて、どこかの曲から
+                val rows = Catalog.gridTracks(Catalog.rows(present(t)), p.listing)
+                if (rows.isEmpty()) return
+                val mix = entry == ShuffleAllEntry
+                c.shuffleModeEnabled = mix
+                val items = Catalog.songListing(p.listing.dir, rows).items(t)
+                Queue.play(c, items, if (mix) kotlin.random.Random.nextInt(items.size) else 0)
+                EventLog.log("play", "${if (mix) "shuffle" else "all"} ${p.listing.dir.name}: ${items.size} songs")
+                stack.add(NowPlayingPage)
+            }
             FavoritesEntry, MostPlayedEntry -> {
                 val all = Favorites.rows(present(t))
                 val fav = entry == FavoritesEntry
@@ -1322,6 +1335,7 @@ private fun FollowSelection(ls: LazyListState, selected: Int) {
 private fun BrowseScreen(page: BrowsePage, entries: List<Entry>, state: PlayerState?, fastAt: Long, tiles: RootTiles,
                          onHold: (Entry) -> Unit = {}, onOpen: (Entry) -> Unit) {
     if (page.isRoot) { RootScreen(page, entries, tiles, onHold, onOpen); return }
+    if (page.grid) { AlbumGridScreen(page, entries, onHold, onOpen); return }
     // アルバム（タグのアルバムか、曲だけが入ったフォルダ）を開いたときは、上にジャケットと年・形式を出す
     val header = page.kind == ListKind.Folder && page.listing.folders.isEmpty() && page.listing.tracks.isNotEmpty() &&
         (page.listing.dir.id.startsWith(Catalog.ALBUM) || !page.listing.dir.id.startsWith("wheel:"))
@@ -1387,6 +1401,79 @@ private fun BrowseScreen(page: BrowsePage, entries: List<Entry>, state: PlayerSt
             Text(letter ?: "", color = Color.White, fontSize = 64.sp, fontWeight = FontWeight.Bold, maxLines = 1)
         }
     }
+    }
+}
+
+/**
+ * アルバムが並ぶ画面（Apple Music のアーティストの画面のように）: 上に丸いジャケットと名前、「再生」「シャッフル」、
+ * その下にジャケットを2列で並べる。ホイールはボタンからジャケットへ続けて動く。
+ * アーティストの画面では、ジャケットの下にアルバムの年。ほかの画面ではアーティスト
+ */
+@Composable
+private fun AlbumGridScreen(page: BrowsePage, entries: List<Entry>, onHold: (Entry) -> Unit, onOpen: (Entry) -> Unit) {
+    // 項目の並び: 見出し（ボタン2つを含む）、「All Songs」など1行の項目、ジャケット2つで1項目
+    val first = entries.indexOfFirst { it is FolderEntry && !it.doc.id.startsWith(Catalog.ARTIST_SONGS) }.coerceAtLeast(2)
+    fun itemOf(sel: Int) = when {
+        sel < 2 -> 0
+        sel < first -> sel - 1
+        else -> first - 1 + (sel - first) / 2
+    }
+    FollowSelection(page.listState, itemOf(page.selected))
+    val artistPage = page.listing.dir.id.startsWith(Catalog.ARTIST)
+    TagDb.statsRevision
+    FavoriteAlbums.revision.intValue
+    LazyColumn(Modifier.fillMaxSize(), state = page.listState) {
+        item { GridHeader(page, (entries.getOrNull(first) as? FolderEntry)?.doc, onOpen) }
+        items(first - 2) { k ->
+            val i = 2 + k
+            val e = entries[i]
+            ListRow(labelOf(page, e), "›", i == page.selected) { page.selected = i; onOpen(e) }
+        }
+        items((entries.size - first + 1) / 2) { r ->
+            Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                for (k in 0..1) {
+                    val idx = first + r * 2 + k
+                    val e = entries.getOrNull(idx) as? FolderEntry
+                    if (e == null) Spacer(Modifier.weight(1f))
+                    else AlbumTile(e.doc, idx == page.selected, Modifier.weight(1f), onLongClick = { page.selected = idx; onHold(e) },
+                        sub = if (artistPage) yearOf(e.doc.id) else null) { page.selected = idx; onOpen(e) }
+                }
+            }
+        }
+    }
+}
+
+/** アルバムの年（1曲目のタグ）。なければ空 */
+private fun yearOf(albumId: String): String =
+    Catalog.tileTracks(Catalog.rows(null), albumId).firstNotNullOfOrNull { r -> TagDb.track(r.id)?.year?.takeIf { it > 0 } }
+        ?.toString().orEmpty()
+
+/** アルバムが並ぶ画面の上: 丸いジャケット（最初のアルバム）、名前、「再生」「シャッフル」のボタン */
+@Composable
+private fun GridHeader(page: BrowsePage, cover: Doc?, onOpen: (Entry) -> Unit) {
+    val theme = ThemeStore.current
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var art by remember(cover?.id) { mutableStateOf(cover?.let { ArtStore.cachedThumb(it.id) }) }
+    LaunchedEffect(cover?.id) { if (art == null && cover != null) art = ArtStore.thumb(context, cover.id) }
+    Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(Modifier.size(96.dp).clip(androidx.compose.foundation.shape.CircleShape).background(theme.art),
+            contentAlignment = Alignment.Center) {
+            val a = art
+            if (a != null) androidx.compose.foundation.Image(a, null, Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+            else Text("♪", fontSize = 32.sp, color = theme.artNote)
+        }
+        Text(page.listing.dir.name, color = theme.ink, fontSize = 24.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
+            maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 10.dp, bottom = 12.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            listOf(PlayAllEntry to "▶  Play", ShuffleAllEntry to "⇄  Shuffle").forEachIndexed { i, (e, label) ->
+                val sel = page.selected == i
+                Box(Modifier.weight(1f).height(48.dp).clip(RoundedCornerShape(24.dp))
+                    .background(if (sel) theme.accent else theme.divider)
+                    .clickable { page.selected = i; onOpen(e) }, contentAlignment = Alignment.Center) {
+                    Text(label, color = if (sel) theme.onAccent else theme.accent, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
     }
 }
 
@@ -1555,7 +1642,8 @@ private fun MiniPlayer(state: PlayerState?, last: Catalog.Row?, current: Catalog
 /** ジャケットのタイル: 正方形のジャケット、下にアルバム名とアーティスト。選んでいると枠が付く */
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
-private fun AlbumTile(doc: Doc, selected: Boolean, modifier: Modifier, onLongClick: () -> Unit, onClick: () -> Unit) {
+private fun AlbumTile(doc: Doc, selected: Boolean, modifier: Modifier, onLongClick: () -> Unit, sub: String? = null,
+                      onClick: () -> Unit) {
     val theme = ThemeStore.current
     val context = androidx.compose.ui.platform.LocalContext.current
     var art by remember(doc.id) { mutableStateOf(ArtStore.cachedThumb(doc.id)) }
@@ -1572,8 +1660,8 @@ private fun AlbumTile(doc: Doc, selected: Boolean, modifier: Modifier, onLongCli
         }
         Text(doc.name, color = theme.ink, fontSize = 15.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
             maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
-        val sub = remember(doc.id) { Catalog.tileArtist(Catalog.rows(null), doc.id) }
-        Text(sub, color = theme.subText, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        val line = sub ?: remember(doc.id) { Catalog.tileArtist(Catalog.rows(null), doc.id) }
+        Text(line, color = theme.subText, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 

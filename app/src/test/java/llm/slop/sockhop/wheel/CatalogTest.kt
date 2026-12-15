@@ -70,4 +70,17 @@ class CatalogTest {
         assertEquals("5", Catalog.lastPlayed(rs)?.id)
         assertEquals(null, Catalog.lastPlayed(listOf(r("4", "Z", -1))))
     }
+
+    @Test fun artistPageIsAlbumGridAndPlaysAlbumsInOrder() {
+        val page = Catalog.listing(rows, Catalog.artists(rows).first { it.name == "YOASOBI" })
+        assertEquals(true, Catalog.isAlbumGrid(rows, page))
+        assertEquals(listOf("g.mp3", "a.mp3", "b.mp3"), Catalog.gridTracks(rows, page).map { it.id })
+        // 曲が並ぶ画面と、アルバムでないフォルダがある画面はジャケットにしない
+        assertEquals(false, Catalog.isAlbumGrid(rows, Catalog.listing(rows, page.folders[0])))
+        val real = llm.slop.sockhop.wheel.Listing(Doc("m", "Music", true), listOf(Doc("d", "D", true), Doc("nested", "N", true)), emptyList())
+        assertEquals(false, Catalog.isAlbumGrid(rows, real))
+        val albums = llm.slop.sockhop.wheel.Listing(Doc("m", "Music", true), listOf(Doc("d", "D", true)), emptyList())
+        assertEquals(true, Catalog.isAlbumGrid(rows, albums))
+        assertEquals(false, Catalog.isAlbumGrid(rows, llm.slop.sockhop.wheel.Listing(Doc("m", "M", true), emptyList(), emptyList())))
+    }
 }

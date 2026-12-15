@@ -131,6 +131,22 @@ object Catalog {
         Listing(dir, front + albums, emptyList(),
         subs = albums.filter { artistOf(it.id) != UNKNOWN_ARTIST }.associate { it.id to artistOf(it.id) }) // 「Unknown Artist」は副題に出さない
 
+    /**
+     * ジャケットを並べる画面にするか（Apple Music のアーティストの画面のように）: 曲がなく、中のフォルダが
+     * 全部アルバム（タグのアルバムか、曲が直接入ったフォルダ）のとき。アーティストの「All Songs」は数えない
+     */
+    fun isAlbumGrid(rows: List<Row>, l: Listing): Boolean {
+        if (l.tracks.isNotEmpty()) return false
+        val albums = l.folders.filterNot { it.id.startsWith(ARTIST_SONGS) }
+        if (albums.isEmpty()) return false
+        val dirs = rows.mapTo(HashSet()) { it.dirId }
+        return albums.all { it.id.startsWith(ALBUM) || it.id in dirs }
+    }
+
+    /** ジャケットを並べる画面の「再生」で鳴らす曲: 並んだアルバムを順に、それぞれ曲順で */
+    fun gridTracks(rows: List<Row>, l: Listing): List<Row> =
+        l.folders.filterNot { it.id.startsWith(ARTIST_SONGS) }.flatMap { tileTracks(rows, it.id) }
+
     /** 仮のフォルダ（アーティスト・アルバム・ジャンル・All Songs）を開いたときの一覧 */
     fun listing(rows: List<Row>, dir: Doc): Listing = when {
         dir.id.startsWith(ARTIST) -> {
