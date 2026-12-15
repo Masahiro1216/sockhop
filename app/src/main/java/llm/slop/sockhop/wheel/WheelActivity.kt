@@ -453,7 +453,10 @@ private enum class ListKind { Folder, Favorites, MostPlayed, Recent, Playlists }
 private class BrowsePage(val listing: Listing, val isRoot: Boolean, val kind: ListKind = ListKind.Folder) : Page {
     var selected by mutableIntStateOf(0)
     /** アルバムだけが並ぶ画面（アーティスト、アルバムのフォルダ）なら、ジャケットを2列で並べ、上に「再生」「シャッフル」 */
-    val grid: Boolean by lazy { kind == ListKind.Folder && !isRoot && Catalog.isAlbumGrid(Catalog.rows(null), listing) }
+    val albums: Set<String> by lazy {
+        if (kind != ListKind.Folder || isRoot) emptySet() else Catalog.albumIds(Catalog.rows(null), listing)
+    }
+    val grid: Boolean get() = Catalog.isAlbumGrid(listing, albums)
     /** 入口で「再生中」の行を出しているか（出し入れで選択がずれないように合わせる） */
     var showsQueue = false
     val listState = LazyListState()
@@ -525,7 +528,13 @@ private fun entriesFor(page: BrowsePage, tiles: RootTiles = RootTiles()): List<E
     }
     // プレイリスト: お気に入り・よく聴く25曲・最近入れた曲
     if (page.kind == ListKind.Playlists) { add(FavoritesEntry); add(MostPlayedEntry); add(RecentEntry); return@buildList }
-    if (page.grid) { add(PlayAllEntry); add(ShuffleAllEntry) }
+    if (page.grid) {
+        // ボタン、アルバムでないフォルダ（1行ずつ）、アルバム（ジャケット）の順
+        add(PlayAllEntry); add(ShuffleAllEntry)
+        page.listing.folders.filterNot { it.id in page.albums }.forEach { add(FolderEntry(it)) }
+        page.listing.folders.filter { it.id in page.albums }.forEach { add(FolderEntry(it)) }
+        return@buildList
+    }
     page.listing.folders.forEach { add(FolderEntry(it)) }
     page.listing.tracks.forEachIndexed { i, d -> add(TrackEntry(i, d)) }
 }
@@ -792,7 +801,7 @@ private fun WheelApp(
             VisualizerEntry -> { Visualizer.showing.value = true; EventLog.log("screen", "visualizer") }
             PlayAllEntry, ShuffleAllEntry -> controller?.let { c ->
                 // 並んだアルバムの曲を全部。シャッフルは混ぜる設定を入れて、どこかの曲から
-                val rows = Catalog.gridTracks(Catalog.rows(present(t)), p.listing)
+                val rows = Catalog.gridTracks(Catalog.rows(present(t)), p.albums)
                 if (rows.isEmpty()) return
                 val mix = entry == ShuffleAllEntry
                 c.shuffleModeEnabled = mix
@@ -1412,7 +1421,7 @@ private fun BrowseScreen(page: BrowsePage, entries: List<Entry>, state: PlayerSt
 @Composable
 private fun AlbumGridScreen(page: BrowsePage, entries: List<Entry>, onHold: (Entry) -> Unit, onOpen: (Entry) -> Unit) {
     // 項目の並び: 見出し（ボタン2つを含む）、「All Songs」など1行の項目、ジャケット2つで1項目
-    val first = entries.indexOfFirst { it is FolderEntry && !it.doc.id.startsWith(Catalog.ARTIST_SONGS) }.coerceAtLeast(2)
+    val first = entries.indexOfFirst { it is FolderEntry && it.doc.id in page.albums }.coerceAtLeast(2)
     fun itemOf(sel: Int) = when {
         sel < 2 -> 0
         sel < first -> sel - 1

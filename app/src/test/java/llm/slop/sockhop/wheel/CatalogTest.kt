@@ -71,16 +71,21 @@ class CatalogTest {
         assertEquals(null, Catalog.lastPlayed(listOf(r("4", "Z", -1))))
     }
 
-    @Test fun artistPageIsAlbumGridAndPlaysAlbumsInOrder() {
+    @Test fun albumGridNeedsTwoAlbumsAndPlaysThemInOrder() {
         val page = Catalog.listing(rows, Catalog.artists(rows).first { it.name == "YOASOBI" })
-        assertEquals(true, Catalog.isAlbumGrid(rows, page))
-        assertEquals(listOf("g.mp3", "a.mp3", "b.mp3"), Catalog.gridTracks(rows, page).map { it.id })
-        // 曲が並ぶ画面と、アルバムでないフォルダがある画面はジャケットにしない
-        assertEquals(false, Catalog.isAlbumGrid(rows, Catalog.listing(rows, page.folders[0])))
-        val real = llm.slop.sockhop.wheel.Listing(Doc("m", "Music", true), listOf(Doc("d", "D", true), Doc("nested", "N", true)), emptyList())
-        assertEquals(false, Catalog.isAlbumGrid(rows, real))
-        val albums = llm.slop.sockhop.wheel.Listing(Doc("m", "Music", true), listOf(Doc("d", "D", true)), emptyList())
-        assertEquals(true, Catalog.isAlbumGrid(rows, albums))
-        assertEquals(false, Catalog.isAlbumGrid(rows, llm.slop.sockhop.wheel.Listing(Doc("m", "M", true), emptyList(), emptyList())))
+        val albums = Catalog.albumIds(rows, page)
+        assertEquals(listOf("Single", "THE BOOK"), page.folders.filter { it.id in albums }.map { it.name })
+        assertEquals(true, Catalog.isAlbumGrid(page, albums))
+        assertEquals(listOf("g.mp3", "a.mp3", "b.mp3"), Catalog.gridTracks(rows, albums).map { it.id })
+        // アルバムが1つだけの画面と、曲が並ぶ画面は一覧のまま
+        val one = Catalog.listing(rows, Catalog.artists(rows).first { it.name == "あいみょん" })
+        assertEquals(false, Catalog.isAlbumGrid(one, Catalog.albumIds(rows, one)))
+        val songs = Catalog.listing(rows, page.folders[0])
+        assertEquals(false, Catalog.isAlbumGrid(songs, Catalog.albumIds(rows, songs)))
+        // アルバムでないフォルダが混ざっていても、アルバムが2つ以上ならジャケット（混ざったフォルダはアルバムに数えない）
+        val mixed = Listing(Doc("m", "Music", true), Catalog.albums(rows).take(2) + Doc("nested", "N", true), emptyList())
+        val mixedAlbums = Catalog.albumIds(rows, mixed)
+        assertEquals(2, mixedAlbums.size)
+        assertEquals(true, Catalog.isAlbumGrid(mixed, mixedAlbums))
     }
 }
