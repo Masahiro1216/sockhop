@@ -99,6 +99,29 @@ class AlbumMatcherTest {
             p.filter { it.enabled }.map { it.file })
     }
 
+    /**
+     * 実際にあったこと（The Strokes「Is This It」、2026-12-15）: 7 曲目のファイルに AcoustID が返した「Last Nite」の録音は、
+     * 選んだ盤に載っている録音と別の id だった。曲名で当てないと、一致度の低い別の曲（9 曲目）に当たり、9 曲目とぶつかる
+     */
+    @Test fun sameTitleOnAnotherRecordingStillMatches() {
+        val tracks = listOf(
+            Track(1, 7, "Last Nite", "The Strokes", "rec-ln-album", 197),
+            Track(1, 9, "New York City Cops", "The Strokes", "rec-nyc", 216),
+        )
+        val ed = ReleaseDetail("rel", "Is This It", "The Strokes", 2001, "JP", "Latn", "eng", "rg", tracks)
+        val ref = ReleaseRef("rel", "Is This It", "JP", 2001, 2, 1, "rg")
+        val other = ReleaseRef("single", "Last Nite", "GB", 2001, 2, 1, "rg2")
+        val files = listOf(
+            FileMatch("Track07.mp3", 198, listOf(
+                Hit(0.98, "rec-ln-single", "Last Nite", "The Strokes", listOf(other)),
+                Hit(0.6, "rec-nyc", "New York City Cops", "The Strokes", listOf(ref)))),
+            FileMatch("Track09.mp3", 216, listOf(Hit(0.99, "rec-nyc", "New York City Cops", "The Strokes", listOf(ref)))),
+        )
+        val p = AlbumMatcher.assign(files, ed)
+        assertEquals(listOf(7, 9), p.map { it.track?.number })
+        assertTrue(p.all { it.enabled })
+    }
+
     @Test fun fileWithoutMatchIsOffButOthersStay() {
         val s = load("simple")
         val files = s.files + FileMatch("unknown.mp3", 200, emptyList())

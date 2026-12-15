@@ -31,6 +31,8 @@ object AlbumMatcher {
     private const val JP_BONUS = 0.5
     /** 1位と2位の差がこれより小さければ、候補の一覧で選んでもらう（半ファイル分） */
     const val CLOSE = PER_FILE / 2
+    /** 録音は違うが曲名が同じ曲に当てたときの、一致度の掛け目 */
+    private const val TITLE_ONLY = 0.99
 
     /**
      * 盤ごとに「このフォルダの何ファイルを含むか（一致度つき）」と「曲数の差」で点を付け、
@@ -95,10 +97,16 @@ object AlbumMatcher {
      */
     fun assign(files: List<FileMatch>, release: ReleaseDetail): List<Proposal> {
         val byRecording = release.tracks.groupBy { it.recordingId }
+        val byTitle = release.tracks.groupBy { Lrclib.norm(it.title) }
         val first = files.map { f ->
-            val best = f.hits.filter { it.score >= MIN_HIT && it.recordingId in byRecording }.maxByOrNull { it.score }
-            val track = best?.let { byRecording.getValue(it.recordingId).first() }
-            Triple(f, track, best?.score ?: 0.0)
+            // 同じ録音がこの盤に載っていればそれ。なければ同じ曲名の曲（同じ歌の別の録音として登録されていることがある）。
+            // 曲名だけで当てたものは、少しだけ低く数える
+            val candidates = f.hits.filter { it.score >= MIN_HIT }.flatMap { h ->
+                byRecording[h.recordingId]?.map { it to h.score }
+                    ?: byTitle[Lrclib.norm(h.title)].orEmpty().map { it to h.score * TITLE_ONLY }
+            }
+            val best = candidates.maxByOrNull { it.second }
+            Triple(f, best?.first, best?.second ?: 0.0)
         }
         val dup = first.mapNotNull { it.second }.groupingBy { it }.eachCount().filterValues { it > 1 }.keys
         return first.map { (f, track, score) ->
