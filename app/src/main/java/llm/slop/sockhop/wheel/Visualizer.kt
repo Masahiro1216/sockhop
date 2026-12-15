@@ -47,7 +47,7 @@ import kotlin.math.PI
 import kotlin.math.sin
 
 /**
- * ビジュアライザー: 鳴っている音に合わせて、光の帯と光の玉がゆらめく全画面の模様。
+ * ビジュアライザー: 鳴っている音に合わせて、細い線を束ねた光の布がねじれながら流れる全画面の模様。
  * メニューの「Visualizer」で出す（自分からは出ない）。画面のどこかに触るか、戻るで閉じる。
  * 出している間は、曲が鳴っていれば画面をつけたままにする（止まると、ふつうの時間で消える）。
  * 画面が消えたら閉じる。音は再生画面のバーと同じ所（いまスピーカーから出ている音）から取る。
@@ -117,38 +117,43 @@ private fun LightStatusIcons() {
     }
 }
 
-/** 光の粒（高い音で湧いて、上へ漂って消える） */
-private class Spark(var x: Float, var y: Float, val vy: Float, var life: Float)
+/** ぼやけた光の玉（高い音で少し増え、ゆっくり漂って消える） */
+private class Mote(val x: Float, var y: Float, val r: Float, val vy: Float, var life: Float)
 
 /** 1フレームごとに書き換える音の様子 */
 private class SceneState {
     var t = 0f
+    /** 波が流れる量。音が大きいほど少し早く進む */
+    var flow = 0f
     var bass = 0f
     var mid = 0f
     var high = 0f
     var slowBass = 0f
     var kick = 0f
-    var hue = 220f
+    var hue = 215f
     val levels = FloatArray(16)
-    val sparks = ArrayList<Spark>()
+    val motes = ArrayList<Mote>()
     val rnd = java.util.Random()
 
     fun step(dt: Long, target: FloatArray) {
-        t += dt / 1000f
+        val sec = dt / 1000f
+        t += sec
         for (i in levels.indices) levels[i] = Spectrum.fall(levels[i], target[i], dt)
         val e = Visualizer.energies(levels)
-        bass = Visualizer.follow(bass, e[0], dt, 60f)
-        mid = Visualizer.follow(mid, e[1], dt, 120f)
-        high = Visualizer.follow(high, e[2], dt, 80f)
+        bass = Visualizer.follow(bass, e[0], dt, 90f)
+        mid = Visualizer.follow(mid, e[1], dt, 220f)
+        high = Visualizer.follow(high, e[2], dt, 120f)
         slowBass = Visualizer.follow(slowBass, e[0], dt, 900f)
-        kick = maxOf(Visualizer.kick(e[0], slowBass), kick - dt / 350f)
-        // 色はゆっくり一周する。音が大きいと少し早く回る
-        hue = (hue + dt / 1000f * (6f + 30f * mid)) % 360f
-        sparks.forEach { it.y -= it.vy * dt / 1000f; it.life -= dt / 1600f }
-        sparks.removeAll { it.life <= 0f }
-        val born = high * high * dt / 8f
-        repeat(born.toInt() + if (rnd.nextFloat() < born % 1f) 1 else 0) {
-            if (sparks.size < 120) sparks.add(Spark(rnd.nextFloat(), 0.35f + rnd.nextFloat() * 0.4f, 0.04f + rnd.nextFloat() * 0.12f, 1f))
+        kick = maxOf(Visualizer.kick(e[0], slowBass), kick - dt / 500f)
+        flow += sec * (0.45f + 0.9f * mid + 0.4f * bass)
+        // 色はとてもゆっくり変わる（数分で一回り）
+        hue = (hue + sec * 1.5f) % 360f
+        motes.forEach { it.y -= it.vy * sec; it.life -= sec / 9f }
+        motes.removeAll { it.life <= 0f || it.y < -0.1f }
+        val born = (0.8f + 2.5f * high * high) * sec
+        if (motes.size < MOTES && rnd.nextFloat() < born) {
+            motes.add(Mote(rnd.nextFloat(), 0.2f + rnd.nextFloat() * 0.8f, 0.015f + rnd.nextFloat() * 0.045f,
+                0.004f + rnd.nextFloat() * 0.012f, 1f))
         }
     }
 }
@@ -159,6 +164,7 @@ private fun Scene(isPlaying: () -> Boolean, modifier: Modifier) {
     val spectrum = remember { Spectrum(st.levels.size) }
     val buf = remember { ShortArray(Spectrum.N) }
     val frame = remember { mutableLongStateOf(0L) }
+    val sheets = remember { Array(SHEETS) { Sheet() } }
     LaunchedEffect(Unit) {
         var last = 0L
         while (true) {
@@ -175,65 +181,92 @@ private fun Scene(isPlaying: () -> Boolean, modifier: Modifier) {
     Canvas(modifier) {
         frame.longValue // フレームごとに描き直す
         drawBackground(st)
-        drawGlow(st)
-        for (i in 0 until RIBBONS) drawRibbon(st, i)
-        drawSparks(st)
+        drawMotes(st, far = true)
+        for (i in SHEETS - 1 downTo 0) drawSheet(st, i, sheets[i])
+        drawMotes(st, far = false)
     }
 }
 
-private const val RIBBONS = 4
+private const val SHEETS = 2
+private const val THREADS = 24
+private const val STEPS = 64
+private const val MOTES = 28
 
-private fun hsv(h: Float, s: Float, v: Float, a: Float = 1f) = Color.hsv(((h % 360f) + 360f) % 360f, s, v, a)
+private fun hsv(h: Float, s: Float, v: Float, a: Float = 1f) =
+    Color.hsv(((h % 360f) + 360f) % 360f, s, v, a.coerceIn(0f, 1f))
 
+/** 背景: 上と下は暗く、真ん中の少し下が明るい。斜めに淡い光が差す */
 private fun DrawScope.drawBackground(st: SceneState) {
-    drawRect(Brush.verticalGradient(listOf(hsv(st.hue, 0.7f, 0.24f), hsv(st.hue + 50f, 0.85f, 0.07f))))
+    drawRect(Brush.verticalGradient(
+        0f to hsv(st.hue + 8f, 0.70f, 0.08f),
+        0.55f to hsv(st.hue, 0.62f, 0.30f + 0.05f * st.bass),
+        1f to hsv(st.hue - 10f, 0.75f, 0.10f),
+    ))
+    val sheen = Color.White.copy(alpha = 0.035f + 0.05f * st.bass + 0.05f * st.kick)
+    drawRect(Brush.linearGradient(listOf(Color.Transparent, sheen, Color.Transparent),
+        Offset(0f, size.height * 0.15f), Offset(size.width, size.height * 0.85f)), blendMode = BlendMode.Plus)
 }
 
-/** 真ん中の光: 低音で膨らみ、太鼓の一打で明るくなる */
-private fun DrawScope.drawGlow(st: SceneState) {
-    val c = Offset(size.width / 2, size.height * 0.5f)
-    val r = size.minDimension * (0.45f + 0.35f * st.bass + 0.15f * st.kick)
-    val core = hsv(st.hue + 20f, 0.55f, 1f, 0.22f + 0.30f * st.bass + 0.35f * st.kick)
-    drawCircle(Brush.radialGradient(listOf(core, Color.Transparent), c, r), r, c, blendMode = BlendMode.Plus)
+/** 布の帯の、横の位置ごとの真ん中の高さと幅（毎フレーム使い回す） */
+private class Sheet {
+    val mid = FloatArray(STEPS + 1)
+    val half = FloatArray(STEPS + 1)
 }
 
-/** 光の帯: 2つの波の間を塗り、真ん中に細い線。中音で波打ち、低音で太る */
-private fun DrawScope.drawRibbon(st: SceneState, i: Int) {
+/**
+ * 光の布: 細い線をたくさん並べた、ねじれながら流れる薄い帯。
+ * 帯の幅は横に進むと符号が変わり、そこでくるっと裏返る。中音で大きく波打ち、低音で太る。太鼓の一打で明るくなる。
+ */
+private fun DrawScope.drawSheet(st: SceneState, i: Int, sh: Sheet) {
     val w = size.width
     val h = size.height
-    val steps = 48
-    val base = h * (0.47f + 0.09f * (i - 1.5f))
-    val amp = h * (0.05f + 0.14f * st.mid + 0.06f * st.bass) * (1f - i * 0.12f)
-    val thick = h * (0.025f + 0.06f * st.bass + 0.03f * st.kick)
-    val phase = i * 1.7f
-    val speed = 0.35f + i * 0.13f
-    fun y(x: Float, off: Float): Float {
-        val u = x / w * 2f * PI.toFloat()
-        return base + amp * (0.6f * sin(u * (1.1f + 0.2f * i) + st.t * speed + phase) + 0.4f * sin(u * 2.3f - st.t * speed * 1.4f + off))
+    val far = i * 0.45f
+    val base = h * (0.56f - 0.07f * i)
+    val amp = h * (0.06f + 0.10f * st.mid + 0.03f * st.bass) * (1f - far * 0.4f)
+    val width = h * (0.05f + 0.05f * st.bass + 0.03f * st.kick) * (1f - far * 0.3f)
+    val f = st.flow * (1f - far * 0.3f) + i * 2.1f
+    for (k in 0..STEPS) {
+        val u = k.toFloat() / STEPS * 2f * PI.toFloat()
+        sh.mid[k] = base + amp * (0.7f * sin(u * 0.9f + f) + 0.3f * sin(u * 1.9f - f * 0.7f + 1.3f))
+        sh.half[k] = width * sin(u * 0.75f - f * 0.55f + i * 1.1f) + width * 0.15f
     }
-    val top = Path()
-    val line = Path()
-    for (k in 0..steps) {
-        val x = w * k / steps
-        val y0 = y(x, 0f)
-        if (k == 0) { top.moveTo(x, y0); line.moveTo(x, y0) } else { top.lineTo(x, y0); line.lineTo(x, y0) }
+    val glow = (0.55f + 0.35f * st.mid + 0.45f * st.kick) * (1f - far * 0.55f)
+    // 帯の芯の淡いにじみ
+    val core = Path()
+    for (k in 0..STEPS) {
+        val x = w * k / STEPS
+        if (k == 0) core.moveTo(x, sh.mid[k]) else core.lineTo(x, sh.mid[k])
     }
-    for (k in steps downTo 0) {
-        val x = w * k / steps
-        top.lineTo(x, y(x, 0.8f) + thick * (0.6f + 0.4f * sin(x / w * 7f + st.t * 0.9f + phase)))
+    // 太さを変えて重ねると、縁がくっきりせずにぼやける
+    for (layer in 1..4) {
+        drawPath(core, hsv(st.hue + 20f, 0.35f, 1f, 0.018f * glow), style = Stroke(width = width * 0.5f * layer),
+            blendMode = BlendMode.Plus)
     }
-    top.close()
-    val c1 = hsv(st.hue + i * 28f, 0.7f, 1f, 0.32f + 0.20f * st.mid)
-    val c2 = hsv(st.hue + i * 28f + 60f, 0.8f, 1f, 0.12f + 0.15f * st.high)
-    drawPath(top, Brush.horizontalGradient(listOf(c2, c1, c2)), blendMode = BlendMode.Plus)
-    drawPath(line, hsv(st.hue + i * 28f, 0.3f, 1f, 0.45f + 0.35f * st.mid), style = Stroke(width = 1.5.dp.toPx()),
-        blendMode = BlendMode.Plus)
+    val line = Stroke(width = 1.dp.toPx())
+    for (n in 0 until THREADS) {
+        val s = n.toFloat() / (THREADS - 1) * 2f - 1f
+        val p = Path()
+        for (k in 0..STEPS) {
+            val x = w * k / STEPS
+            val y = sh.mid[k] + s * sh.half[k]
+            if (k == 0) p.moveTo(x, y) else p.lineTo(x, y)
+        }
+        // 縁の線は明るく、内側は淡く（布の端が光って見える）
+        val edge = s * s
+        val a = (0.05f + 0.20f * edge) * glow
+        drawPath(p, hsv(st.hue + 30f * s, 0.18f, 1f, a), style = line, blendMode = BlendMode.Plus)
+    }
 }
 
-private fun DrawScope.drawSparks(st: SceneState) {
-    val r = 2.dp.toPx()
-    for (s in st.sparks) {
-        drawCircle(hsv(st.hue + 180f * s.x, 0.25f, 1f, 0.8f * s.life), r * (0.6f + s.life), Offset(s.x * size.width, s.y * size.height),
+/** ぼやけた光の玉。奥の玉は小さく暗く、手前の玉は大きく淡い */
+private fun DrawScope.drawMotes(st: SceneState, far: Boolean) {
+    for ((n, m) in st.motes.withIndex()) {
+        if ((n % 2 == 0) != far) continue
+        val fade = (m.life * 4f).coerceAtMost(1f) * ((1f - m.life) * 6f).coerceAtMost(1f)
+        val r = size.minDimension * m.r * (if (far) 0.6f else 1.4f)
+        val c = Offset(m.x * size.width, m.y * size.height)
+        val a = fade * (if (far) 0.30f else 0.14f) * (0.7f + 0.6f * st.high)
+        drawCircle(Brush.radialGradient(listOf(hsv(st.hue + 25f, 0.25f, 1f, a), Color.Transparent), c, r), r, c,
             blendMode = BlendMode.Plus)
     }
 }
