@@ -16,7 +16,7 @@ import org.json.JSONObject
 
 /**
  * AcoustID と MusicBrainz の JSON を、判断に使う形（Model.kt）に読み替える。
- * AcoustID: /v2/lookup?meta=recordings+releases+releasegroups+tracks
+ * AcoustID: /v2/lookup?meta=recordings+releases+releasegroups+tracks+sources
  * MusicBrainz: /ws/2/release/{mbid}?inc=recordings+artist-credits+release-groups&fmt=json
  */
 object MbJson {
@@ -25,23 +25,40 @@ object MbJson {
         val results = acoustId.optJSONArray("results") ?: return out
         for (r in results.objects()) {
             val score = r.optDouble("score", 0.0)
-            for (rec in (r.optJSONArray("recordings") ?: continue).objects()) {
-                val releases = (rec.optJSONArray("releases") ?: JSONArray()).objects().map { rel ->
-                    val mediums = rel.optJSONArray("mediums")?.objects().orEmpty()
-                    ReleaseRef(
-                        id = rel.getString("id"),
-                        title = rel.optString("title"),
-                        country = rel.optString("country").ifEmpty { null },
-                        year = rel.optJSONObject("date")?.optInt("year", 0)?.takeIf { it > 0 },
-                        trackCount = rel.optInt("track_count", mediums.sumOf { it.optInt("track_count") }),
-                        mediumCount = rel.optInt("medium_count", mediums.size.coerceAtLeast(1)),
-                        releaseGroupId = rel.optJSONObject("releasegroup")?.optString("id")?.ifEmpty { null },
-                    )
+            val recs = r.optJSONArray("recordings")?.objects() ?: continue
+            // 1つの指紋の塊に付いた録音は、全部同じ一致度で返る。誤って付けられた別の曲も混ざるので、
+            // 登録された回数（meta=sources）が塊の中で一番多い録音に比べて少ないほど、一致度を下げる（最大で半分）
+            val most = recs.maxOfOrNull { it.optInt("sources", 0) } ?: 0
+            for (rec in recs) {
+                val support = if (most > 0) rec.optInt("sources", 0).toDouble() / most else 1.0
+                // meta に releasegroups を付けると、盤はアルバム（release group）の中に入って返る。付けなければ録音の直下
+                val grouped = rec.optJSONArray("releasegroups")?.objects().orEmpty().flatMap { rg ->
+                    rg.optJSONArray("releases")?.objects().orEmpty().map { releaseRef(it, rg.optString("id").ifEmpty { null }) }
                 }
-                out += Hit(score, rec.getString("id"), rec.optString("title"), artists(rec.optJSONArray("artists")), releases)
+                val direct = rec.optJSONArray("releases")?.objects().orEmpty().map {
+                    releaseRef(it, it.optJSONObject("releasegroup")?.optString("id")?.ifEmpty { null })
+                }
+                val weighted = score * (1 - SOURCE_WEIGHT + SOURCE_WEIGHT * support)
+                out += Hit(weighted, rec.getString("id"), rec.optString("title"), artists(rec.optJSONArray("artists")), grouped + direct)
             }
         }
         return out
+    }
+
+    /** 登録の回数が一致度に効く割合（回数が一番多い録音は 1 倍、ほとんどない録音は 1 - これ） */
+    private const val SOURCE_WEIGHT = 0.5
+
+    private fun releaseRef(rel: JSONObject, groupId: String?): ReleaseRef {
+        val mediums = rel.optJSONArray("mediums")?.objects().orEmpty()
+        return ReleaseRef(
+            id = rel.getString("id"),
+            title = rel.optString("title"),
+            country = rel.optString("country").ifEmpty { null },
+            year = rel.optJSONObject("date")?.optInt("year", 0)?.takeIf { it > 0 },
+            trackCount = rel.optInt("track_count", mediums.sumOf { it.optInt("track_count") }),
+            mediumCount = rel.optInt("medium_count", mediums.size.coerceAtLeast(1)),
+            releaseGroupId = groupId,
+        )
     }
 
     fun release(mb: JSONObject): ReleaseDetail {

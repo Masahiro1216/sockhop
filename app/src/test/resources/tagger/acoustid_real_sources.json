@@ -1,0 +1,295 @@
+{
+ "status": "ok",
+ "results": [
+  {
+   "id": "d2ad168f-0318-450e-a02c-82b17d4c32c4",
+   "recordings": [
+    {
+     "artists": [
+      {
+       "id": "f181961b-20f7-459e-89de-920ef03c7ed0",
+       "name": "The Strokes"
+      }
+     ],
+     "duration": 154.586,
+     "id": "824ec953-d221-4488-8c11-aff83ee7646e",
+     "releasegroups": [
+      {
+       "artists": [
+        {
+         "id": "f181961b-20f7-459e-89de-920ef03c7ed0",
+         "name": "The Strokes"
+        }
+       ],
+       "id": "efea26d1-a016-30f6-b8e2-bc8c02336b0a",
+       "releases": [
+        {
+         "artists": [
+          {
+           "id": "f181961b-20f7-459e-89de-920ef03c7ed0",
+           "name": "The Strokes"
+          }
+         ],
+         "country": "JP",
+         "date": {
+          "day": 22,
+          "month": 8,
+          "year": 2001
+         },
+         "id": "71c9b25d-f90a-3155-b037-24fb8a1a9b6e",
+         "medium_count": 1,
+         "mediums": [
+          {
+           "format": "CD",
+           "position": 1,
+           "track_count": 11,
+           "tracks": [
+            {
+             "artists": [
+              {
+               "id": "f181961b-20f7-459e-89de-920ef03c7ed0",
+               "name": "The Strokes"
+              }
+             ],
+             "id": "6b227067-b09c-3fa9-bf98-da00600657a1",
+             "position": 1,
+             "title": "Is This It"
+            }
+           ]
+          }
+         ],
+         "releaseevents": [
+          {
+           "country": "JP",
+           "date": {
+            "day": 22,
+            "month": 8,
+            "year": 2001
+           }
+          }
+         ],
+         "title": "Is This It",
+         "track_count": 11
+        }
+       ],
+       "title": "Is This It",
+       "type": "Album"
+      }
+     ],
+     "sources": 1049,
+     "title": "Is This It"
+    },
+    {
+     "artists": [
+      {
+       "id": "f181961b-20f7-459e-89de-920ef03c7ed0",
+       "name": "The Strokes"
+      }
+     ],
+     "id": "94733c8b-dbdc-4476-aa52-5c9c2dd308a7",
+     "releasegroups": [
+      {
+       "artists": [
+        {
+         "id": "f181961b-20f7-459e-89de-920ef03c7ed0",
+         "name": "The Strokes"
+        }
+       ],
+       "id": "4da5ad2e-61e2-3e7e-8f30-52e458ac5034",
+       "releases": [
+        {
+         "artists": [
+          {
+           "id": "f181961b-20f7-459e-89de-920ef03c7ed0",
+           "name": "The Strokes"
+          }
+         ],
+         "country": "US",
+         "date": {
+          "day": 27,
+          "month": 10,
+          "year": 2001
+         },
+         "id": "1416683d-219f-45ab-a5fd-d851b4929e20",
+         "medium_count": 1,
+         "mediums": [
+          {
+           "position": 1,
+           "track_count": 13,
+           "tracks": [
+            {
+             "artists": [
+              {
+               "id": "f181961b-20f7-459e-89de-920ef03c7ed0",
+               "name": "The Strokes"
+              }
+             ],
+             "id": "198fb629-7d36-3beb-af15-1e42ab7ec120",
+             "position": 2,
+             "title": "Is This It"
+            }
+           ]
+          }
+         ],
+         "releaseevents": [
+          {
+           "country": "US",
+           "date": {
+            "day": 27,
+            "month": 10,
+            "year": 2001
+           }
+          }
+         ],
+         "title": "2001-10-27: 40 Watt Club, Athens, GA, USA",
+         "track_count": 13
+        }
+       ],
+       "secondarytypes": [
+        "Live"
+       ],
+       "title": "2001-10-27: 40 Watt Club, Athens, GA, USA",
+       "type": "Album"
+      }
+     ],
+     "sources": 4,
+     "title": "Is This It"
+    },
+    {
+     "artists": [
+      {
+       "id": "417e523e-7211-4fa3-aacc-c756c07619bf",
+       "name": "The Blues Notions"
+      }
+     ],
+     "id": "cd8d6a1f-31b4-4f53-8f74-229a261136fd",
+     "releasegroups": [
+      {
+       "artists": [
+        {
+         "id": "417e523e-7211-4fa3-aacc-c756c07619bf",
+         "name": "The Blues Notions"
+        }
+       ],
+       "id": "c436047d-8365-3e8e-94a0-985b24cbea5e",
+       "releases": [
+        {
+         "artists": [
+          {
+           "id": "417e523e-7211-4fa3-aacc-c756c07619bf",
+           "name": "The Blues Notions"
+          }
+         ],
+         "id": "669ea58f-27d3-45fc-991e-51e75cda0cd6",
+         "medium_count": 1,
+         "mediums": [
+          {
+           "position": 1,
+           "track_count": 12,
+           "tracks": [
+            {
+             "artists": [
+              {
+               "id": "417e523e-7211-4fa3-aacc-c756c07619bf",
+               "name": "The Blues Notions"
+              }
+             ],
+             "id": "547f8519-3b71-3669-9af2-385772302317",
+             "position": 4,
+             "title": "This Is It"
+            }
+           ]
+          }
+         ],
+         "title": "This Is It!",
+         "track_count": 12
+        }
+       ],
+       "title": "This Is It!",
+       "type": "Album"
+      }
+     ],
+     "sources": 1,
+     "title": "This Is It"
+    },
+    {
+     "artists": [
+      {
+       "id": "f181961b-20f7-459e-89de-920ef03c7ed0",
+       "name": "The Strokes"
+      }
+     ],
+     "id": "d38d35fb-b5ba-40ce-9faa-8668a43aee0a",
+     "releasegroups": [
+      {
+       "artists": [
+        {
+         "id": "f181961b-20f7-459e-89de-920ef03c7ed0",
+         "name": "The Strokes"
+        }
+       ],
+       "id": "87b757c9-0737-36ba-85c2-bb556c894f3c",
+       "releases": [
+        {
+         "artists": [
+          {
+           "id": "f181961b-20f7-459e-89de-920ef03c7ed0",
+           "name": "The Strokes"
+          }
+         ],
+         "country": "US",
+         "date": {
+          "day": 13,
+          "month": 10,
+          "year": 2001
+         },
+         "id": "69d33fdc-ec6c-4616-be8b-7e9b2780ca14",
+         "medium_count": 1,
+         "mediums": [
+          {
+           "position": 1,
+           "track_count": 12,
+           "tracks": [
+            {
+             "artists": [
+              {
+               "id": "f181961b-20f7-459e-89de-920ef03c7ed0",
+               "name": "The Strokes"
+              }
+             ],
+             "id": "c7edf4c3-5d64-3047-89e2-ed899296d61e",
+             "position": 1,
+             "title": "Is This It"
+            }
+           ]
+          }
+         ],
+         "releaseevents": [
+          {
+           "country": "US",
+           "date": {
+            "day": 13,
+            "month": 10,
+            "year": 2001
+           }
+          }
+         ],
+         "title": "2001-10-13: Hammerstein Ballroom, New York, NY, USA",
+         "track_count": 12
+        }
+       ],
+       "secondarytypes": [
+        "Live"
+       ],
+       "title": "2001-10-13: Hammerstein Ballroom, New York, NY, USA",
+       "type": "Album"
+      }
+     ],
+     "sources": 6,
+     "title": "Is This It"
+    }
+   ],
+   "score": 0.9436048
+  }
+ ]
+}

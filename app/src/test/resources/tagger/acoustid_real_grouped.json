@@ -1,0 +1,246 @@
+{
+ "status": "ok",
+ "results": [
+  {
+   "id": "28b3a0fc-1167-4ae5-8128-c0dc136b2bed",
+   "score": 0.97650474,
+   "recordings": [
+    {
+     "artists": [
+      {
+       "id": "f181961b-20f7-459e-89de-920ef03c7ed0",
+       "name": "The Strokes"
+      }
+     ],
+     "duration": 154.586,
+     "id": "824ec953-d221-4488-8c11-aff83ee7646e",
+     "releasegroups": [
+      {
+       "artists": [
+        {
+         "id": "f181961b-20f7-459e-89de-920ef03c7ed0",
+         "name": "The Strokes"
+        }
+       ],
+       "id": "efea26d1-a016-30f6-b8e2-bc8c02336b0a",
+       "releases": [
+        {
+         "artists": [
+          {
+           "id": "f181961b-20f7-459e-89de-920ef03c7ed0",
+           "name": "The Strokes"
+          }
+         ],
+         "country": "JP",
+         "date": {
+          "day": 22,
+          "month": 8,
+          "year": 2001
+         },
+         "id": "71c9b25d-f90a-3155-b037-24fb8a1a9b6e",
+         "medium_count": 1,
+         "mediums": [
+          {
+           "format": "CD",
+           "position": 1,
+           "track_count": 11,
+           "tracks": [
+            {
+             "artists": [
+              {
+               "id": "f181961b-20f7-459e-89de-920ef03c7ed0",
+               "name": "The Strokes"
+              }
+             ],
+             "id": "6b227067-b09c-3fa9-bf98-da00600657a1",
+             "position": 1,
+             "title": "Is This It"
+            }
+           ]
+          }
+         ],
+         "releaseevents": [
+          {
+           "country": "JP",
+           "date": {
+            "day": 22,
+            "month": 8,
+            "year": 2001
+           }
+          }
+         ],
+         "title": "Is This It",
+         "track_count": 11
+        },
+        {
+         "artists": [
+          {
+           "id": "f181961b-20f7-459e-89de-920ef03c7ed0",
+           "name": "The Strokes"
+          }
+         ],
+         "country": "GB",
+         "date": {
+          "day": 27,
+          "month": 8,
+          "year": 2001
+         },
+         "id": "9920c28f-e1a6-36a5-9fb4-31fde24b2c43",
+         "medium_count": 1,
+         "mediums": [
+          {
+           "format": "CD",
+           "position": 1,
+           "track_count": 11,
+           "tracks": [
+            {
+             "artists": [
+              {
+               "id": "f181961b-20f7-459e-89de-920ef03c7ed0",
+               "name": "The Strokes"
+              }
+             ],
+             "id": "eb3f9d89-e7bc-3e99-b51e-28e4d0df14aa",
+             "position": 1,
+             "title": "Is This It"
+            }
+           ]
+          }
+         ],
+         "releaseevents": [
+          {
+           "country": "GB",
+           "date": {
+            "day": 27,
+            "month": 8,
+            "year": 2001
+           }
+          }
+         ],
+         "title": "Is This It",
+         "track_count": 11
+        }
+       ],
+       "title": "Is This It",
+       "type": "Album"
+      },
+      {
+       "artists": [
+        {
+         "id": "f181961b-20f7-459e-89de-920ef03c7ed0",
+         "name": "The Strokes"
+        }
+       ],
+       "id": "e07f47b4-598a-4750-b45e-bc7efeb3274d",
+       "releases": [
+        {
+         "artists": [
+          {
+           "id": "f181961b-20f7-459e-89de-920ef03c7ed0",
+           "name": "The Strokes"
+          }
+         ],
+         "country": "US",
+         "date": {
+          "day": 22,
+          "month": 2,
+          "year": 2011
+         },
+         "id": "b5b5e852-b4e3-4034-934d-55db7160f2f8",
+         "medium_count": 3,
+         "mediums": [
+          {
+           "format": "Digital Media",
+           "position": 1,
+           "track_count": 11,
+           "tracks": [
+            {
+             "artists": [
+              {
+               "id": "f181961b-20f7-459e-89de-920ef03c7ed0",
+               "name": "The Strokes"
+              }
+             ],
+             "id": "ee6a2a57-1021-397d-a8df-460ce9e89f7d",
+             "position": 1,
+             "title": "Is This It"
+            }
+           ]
+          }
+         ],
+         "releaseevents": [
+          {
+           "country": "US",
+           "date": {
+            "day": 22,
+            "month": 2,
+            "year": 2011
+           }
+          }
+         ],
+         "title": "The Strokes: The Collection",
+         "track_count": 36
+        },
+        {
+         "artists": [
+          {
+           "id": "f181961b-20f7-459e-89de-920ef03c7ed0",
+           "name": "The Strokes"
+          }
+         ],
+         "country": "US",
+         "date": {
+          "day": 26,
+          "month": 3,
+          "year": 2013
+         },
+         "id": "0f0429d1-f8d3-4663-b33b-62edc86a2ff9",
+         "medium_count": 4,
+         "mediums": [
+          {
+           "format": "Digital Media",
+           "position": 1,
+           "title": "Is This It",
+           "track_count": 11,
+           "tracks": [
+            {
+             "artists": [
+              {
+               "id": "f181961b-20f7-459e-89de-920ef03c7ed0",
+               "name": "The Strokes"
+              }
+             ],
+             "id": "f8e79a6a-2374-44c6-be7d-d039ae3d2fc2",
+             "position": 1,
+             "title": "Is This It"
+            }
+           ]
+          }
+         ],
+         "releaseevents": [
+          {
+           "country": "US",
+           "date": {
+            "day": 26,
+            "month": 3,
+            "year": 2013
+           }
+          }
+         ],
+         "title": "The Collection",
+         "track_count": 46
+        }
+       ],
+       "secondarytypes": [
+        "Compilation"
+       ],
+       "title": "The Collection",
+       "type": "Album"
+      }
+     ],
+     "title": "Is This It"
+    }
+   ]
+  }
+ ]
+}

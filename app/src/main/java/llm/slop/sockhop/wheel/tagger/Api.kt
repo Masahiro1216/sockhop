@@ -34,7 +34,7 @@ class Api(private val net: Net, private val acoustIdKey: String) {
 
     companion object {
         fun lookupUrl(key: String, fingerprint: String, durationSec: Int) =
-            "https://${Net.ACOUSTID}/v2/lookup?client=$key&meta=recordings+releases+releasegroups+tracks" +
+            "https://${Net.ACOUSTID}/v2/lookup?client=$key&meta=recordings+releases+releasegroups+tracks+sources" +
                 "&duration=$durationSec&fingerprint=$fingerprint&format=json"
 
         fun releaseUrl(id: String) = "https://${Net.MUSICBRAINZ}/ws/2/release/$id?inc=recordings+artist-credits+release-groups&fmt=json"
