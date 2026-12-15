@@ -117,7 +117,8 @@ class SongInfoFlow(
         is Changes -> listOf(Row("Write Changes", "${s.on.count { it }} songs")) + s.plan.proposals.mapIndexed { i, p ->
             val t = p.track
             val new = if (t == null) "not found" else "%02d %s".format(t.number, t.title)
-            Row(s.plan.songs[i].doc.name, if (s.on[i]) "✓" else "–", "→ $new" + if (s.plan.cover != null && s.on[i]) "  ▣" else "")
+            val marks = (if (s.plan.cover != null && s.on[i]) "  ▣" else "") + (if (s.plan.lyrics[i] != null && s.on[i]) "  ♪" else "")
+            Row(s.plan.songs[i].doc.name, if (s.on[i]) "✓" else "–", "→ $new$marks")
         }
         is ConfirmUndo -> listOf(Row("Undo", "", s.album), Row("Cancel"))
         is Songs -> s.songs.map { (song, title) -> Row(title, "›", song.doc.name) }
@@ -260,9 +261,14 @@ class SongInfoFlow(
         go(Busy("Getting the album…"))
         job = scope.launch {
             failSafe {
-                val plan = Lookup(ctx, tree).plan(scan, album)
+                val names = SafeRewrite(ctx, tree).names(dir.id)
+                val plan = Lookup(ctx, tree).plan(scan, album, names) { d, n ->
+                    if (step is Busy) step = Busy("Getting the lyrics…")
+                    progress = "$d / $n songs"
+                }
                 if (plan == null) { go(Message("Couldn't get this album.\nTry again later.")); return@failSafe }
-                EventLog.log("songinfo", "plan ${plan.release.title} (${plan.release.id}) cover=${plan.cover != null}")
+                EventLog.log("songinfo", "plan ${plan.release.title} (${plan.release.id}) cover=${plan.cover != null}" +
+                    " lyrics=${plan.lyrics.count { it != null }}")
                 go(Changes(dir, plan, BooleanArray(plan.proposals.size) { plan.proposals[it].enabled }))
             }
         }
@@ -277,9 +283,11 @@ class SongInfoFlow(
         job = scope.launch {
             failSafe {
                 val r = Retag(ctx, tree).write(s.dir.id, s.plan, on) { d, n -> progress = "$d / $n" }
-                EventLog.log("songinfo", "wrote ${r.written}, skipped ${r.skipped} (${s.plan.release.title})")
+                EventLog.log("songinfo", "wrote ${r.written}, skipped ${r.skipped}, lyrics ${r.lyrics} (${s.plan.release.title})")
                 changed()
-                go(Message("Updated ${r.written} ${songs(r.written)}." + if (r.skipped > 0) "\n${r.skipped} left as they were." else "", "Done"))
+                go(Message("Updated ${r.written} ${songs(r.written)}." +
+                    (if (r.lyrics > 0) "\nAdded lyrics for ${r.lyrics}." else "") +
+                    (if (r.skipped > 0) "\n${r.skipped} left as they were." else ""), "Done"))
             }
             writing = false
         }

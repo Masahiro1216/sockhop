@@ -16,6 +16,7 @@ import android.net.Uri
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import llm.slop.sockhop.wheel.tagger.FileNames
+import llm.slop.sockhop.wheel.tagger.LyricsFiles
 import llm.slop.sockhop.wheel.tagger.ReleaseDetail
 import llm.slop.sockhop.wheel.tagger.Track
 import java.io.File
@@ -27,13 +28,16 @@ import java.io.IOException
  * フォルダには cover.jpg も置く（Rockbox が読む）
  */
 class Retag(private val ctx: Context, private val tree: Uri) {
-    class Result(val written: Int, val skipped: Int)
+    /** [lyrics] は新しく保存した歌詞の数 */
+    class Result(val written: Int, val skipped: Int, val lyrics: Int)
 
     suspend fun write(dirId: String, plan: Lookup.Plan, enabled: Set<Int>, progress: (Int, Int) -> Unit): Result {
         val work = File(ctx.cacheDir, "retag").apply { deleteRecursively(); mkdirs() }
         val rewrite = SafeRewrite(ctx, tree)
-        val taken = rewrite.names(dirId).toMutableSet()
+        val children = rewrite.children(dirId)
+        val taken = children.keys.toMutableSet()
         val steps = mutableListOf<SafeRewrite.Step>()
+        val created = mutableListOf<SafeRewrite.NewFile>()
         try {
             val chosen = plan.proposals.indices.filter { it in enabled && plan.proposals[it].track != null }
             // 名前を付ける前に、置き換える曲の今の名前は空くものとして扱う
@@ -52,11 +56,20 @@ class Retag(private val ctx: Context, private val tree: Uri) {
                 val name = FileNames.unique(FileNames.of(track, plan.release.mediumCount, ext), taken)
                 taken += name
                 steps += SafeRewrite.Step(song.doc.id, song.doc.name, name, copy)
+                steps += withContext(Dispatchers.IO) { rewrite.lyricsSteps(work, children, taken, song.doc.name, name) }
+                plan.lyrics.getOrNull(i)?.let { found ->
+                    val lyricsName = LyricsFiles.renamed("x" + found.ext, name)
+                    if (lyricsName !in taken && LyricsFiles.of(song.doc.name, children.keys).isEmpty()) {
+                        taken += lyricsName
+                        val f = File(work, "l$k${found.ext}").apply { writeText(found.text.trimEnd() + "\n") }
+                        created += SafeRewrite.NewFile(lyricsName, f)
+                    }
+                }
             }
-            rewrite.run(dirId, steps, plan.cover, keepAsUndo = true, title = plan.release.title) { d, n ->
+            rewrite.run(dirId, steps, plan.cover, keepAsUndo = true, title = plan.release.title, created = created) { d, n ->
                 progress(chosen.size + d, chosen.size + n)
             }
-            return Result(steps.size, plan.proposals.size - steps.size)
+            return Result(chosen.size, plan.proposals.size - chosen.size, created.size)
         } finally {
             work.deleteRecursively()
         }

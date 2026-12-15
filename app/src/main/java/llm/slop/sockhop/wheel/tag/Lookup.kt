@@ -24,6 +24,8 @@ import llm.slop.sockhop.wheel.tagger.AlbumCandidate
 import llm.slop.sockhop.wheel.tagger.AlbumMatcher
 import llm.slop.sockhop.wheel.tagger.Api
 import llm.slop.sockhop.wheel.tagger.FileMatch
+import llm.slop.sockhop.wheel.tagger.Lrclib
+import llm.slop.sockhop.wheel.tagger.LyricsFiles
 import llm.slop.sockhop.wheel.tagger.Net
 import llm.slop.sockhop.wheel.tagger.Proposal
 import llm.slop.sockhop.wheel.tagger.ReleaseDetail
@@ -41,8 +43,9 @@ class Lookup(private val ctx: Context, private val tree: Uri) {
     /** 調べた結果。[matches] は [songs] と同じ順 */
     class Scan(val songs: List<Song>, val matches: List<FileMatch>, val unreadable: Int, val candidates: List<AlbumCandidate>)
 
-    /** 書き換えの案 */
-    class Plan(val songs: List<Song>, val release: ReleaseDetail, val proposals: List<Proposal>, val cover: ByteArray?)
+    /** 書き換えの案。[lyrics] は [proposals] と同じ順（取れなかった曲・もう歌詞のファイルがある曲は null） */
+    class Plan(val songs: List<Song>, val release: ReleaseDetail, val proposals: List<Proposal>, val cover: ByteArray?,
+               val lyrics: List<Lrclib.Found?> = proposals.map { null })
 
     private val net = Net(USER_AGENT, File(ctx.cacheDir, "tagger"))
     private val api = Api(net, BuildConfig.ACOUSTID_KEY)
@@ -67,13 +70,25 @@ class Lookup(private val ctx: Context, private val tree: Uri) {
         return Scan(songs, matches, unreadable, AlbumMatcher.rank(matches))
     }
 
-    /** 選んだアルバムで、曲順・各ファイルへの割り当て・ジャケットを決める */
-    suspend fun plan(scan: Scan, album: AlbumCandidate): Plan? {
+    /**
+     * 選んだアルバムで、曲順・各ファイルへの割り当て・ジャケット・歌詞を決める。
+     * 歌詞は、見つかった曲のうち、まだ歌詞のファイルが横にない曲だけ取る（自分で置いた歌詞は上書きしない）。
+     * [names] はフォルダの中の名前。[progress] は歌詞を取っている間の（取り終えた数, 全部の数）
+     */
+    suspend fun plan(scan: Scan, album: AlbumCandidate, names: Set<String>, progress: (Int, Int) -> Unit): Plan? {
         val details = album.releaseIds.take(MAX_EDITIONS).mapNotNull { api.release(it) }
         val release = AlbumMatcher.chooseEdition(details) ?: return null
         val proposals = AlbumMatcher.assign(scan.matches, release)
         val cover = api.cover(release.id, release.releaseGroupId)?.let { toJpeg(it) }
-        return Plan(scan.songs, release, proposals, cover)
+        val want = proposals.indices.filter { i ->
+            proposals[i].track != null && LyricsFiles.of(scan.songs[i].doc.name, names).isEmpty()
+        }
+        val lyrics = MutableList<Lrclib.Found?>(proposals.size) { null }
+        want.forEachIndexed { k, i ->
+            progress(k, want.size)
+            lyrics[i] = api.lyrics(proposals[i].track!!, release.title)
+        }
+        return Plan(scan.songs, release, proposals, cover, lyrics)
     }
 
     companion object {

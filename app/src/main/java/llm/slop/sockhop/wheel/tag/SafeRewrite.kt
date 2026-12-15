@@ -17,6 +17,7 @@ import android.provider.DocumentsContract
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import llm.slop.sockhop.ui.MusicTree
+import llm.slop.sockhop.wheel.tagger.LyricsFiles
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -36,6 +37,9 @@ class SafeRewrite(private val ctx: Context, private val tree: Uri) {
     /** 1ファイル分: 今のファイル → [content] の中身にして、名前を [endName] に */
     class Step(val docId: String, val name: String, val endName: String, val content: File)
 
+    /** 新しく作るファイル（歌詞）。元に戻すときは消す */
+    class NewFile(val name: String, val content: File)
+
     private val root = File(ctx.filesDir, "tagger")
     private val opDir = File(root, "op")
     private val undoDir = File(root, "undo")
@@ -43,9 +47,11 @@ class SafeRewrite(private val ctx: Context, private val tree: Uri) {
 
     /**
      * [steps] を行う。[cover] が null でなければ、フォルダの cover.jpg をその中身にする（空の配列なら消す）。
-     * [keepAsUndo] なら、終わったあと退避を「元に戻す」の材料として残す。[title] は記録に残すアルバム名
+     * [keepAsUndo] なら、終わったあと退避を「元に戻す」の材料として残す。[title] は記録に残すアルバム名。
+     * [created] は新しく作るファイル（同じ名前のファイルがない前提。途中で止まったら消す）
      */
     suspend fun run(dirId: String, steps: List<Step>, cover: ByteArray?, keepAsUndo: Boolean, title: String,
+                    created: List<NewFile> = emptyList(),
                     progress: (Int, Int) -> Unit) = withContext(Dispatchers.IO) {
         recover()
         opDir.deleteRecursively()
@@ -58,8 +64,9 @@ class SafeRewrite(private val ctx: Context, private val tree: Uri) {
             items.put(JSONObject().put("docId", s.docId).put("name", s.name).put("endName", s.endName))
         }
         if (coverDoc != null) copyOut(MusicTree.docUri(tree, coverDoc), File(opDir, COVER_BACKUP))
+        val made = JSONArray()
         val j = JSONObject().put("dirId", dirId).put("title", title).put("items", items)
-            .put("cover", cover != null).put("coverExisted", coverDoc != null)
+            .put("cover", cover != null).put("coverExisted", coverDoc != null).put("created", made)
         save(j)
         // 2. 1つずつ置き換える
         steps.forEachIndexed { i, s ->
@@ -71,6 +78,14 @@ class SafeRewrite(private val ctx: Context, private val tree: Uri) {
             save(j)
         }
         if (cover != null) writeCover(dirId, coverDoc, cover)
+        // 新しいファイル: 作る前に名前を記録する（作ったところで止まっても、名前で探して消せるように）
+        created.forEach { f ->
+            val entry = JSONObject().put("name", f.name)
+            made.put(entry)
+            save(j)
+            entry.put("id", create(dirId, f))
+            save(j)
+        }
         progress(steps.size, steps.size)
         // 3. 終わり
         journal.delete()
@@ -88,7 +103,7 @@ class SafeRewrite(private val ctx: Context, private val tree: Uri) {
     fun undoTitle(): String? = File(undoDir, "undo.json").takeIf { it.exists() }
         ?.let { runCatching { JSONObject(it.readText()).optString("title") }.getOrNull() }
 
-    /** 直前の取得を元に戻す: 取得の前の中身と名前に、同じ「操作」の仕組みで戻す。戻したファイルの数 */
+    /** 直前の取得を元に戻す: 取得の前の中身と名前に、同じ「操作」の仕組みで戻し、新しく作った歌詞は消す。戻した曲の数 */
     suspend fun undo(progress: (Int, Int) -> Unit): Int = withContext(Dispatchers.IO) {
         val u = JSONObject(File(undoDir, "undo.json").readText())
         val dirId = u.getString("dirId")
@@ -107,6 +122,7 @@ class SafeRewrite(private val ctx: Context, private val tree: Uri) {
             else -> ByteArray(0)
         }
         try {
+            deleteCreated(dirId, u.optJSONArray("created"))
             run(dirId, steps, cover, keepAsUndo = false, title = u.optString("title"), progress = progress)
         } catch (e: IOException) {
             // 元に戻せなかった: 取得したあとの状態に戻し、元に戻す材料も残す（もう一度試せるように）
@@ -115,7 +131,7 @@ class SafeRewrite(private val ctx: Context, private val tree: Uri) {
             throw e
         }
         material.deleteRecursively()
-        steps.size
+        steps.count { !LyricsFiles.isLyrics(it.name) }
     }
 
     /** 途中で止まった操作があれば、退避から元に戻す（起動時と、次の操作の前に呼ぶ）。戻したら true */
@@ -130,6 +146,7 @@ class SafeRewrite(private val ctx: Context, private val tree: Uri) {
         val items = j.getJSONArray("items")
         for (i in 0 until items.length()) restoreItem(dirId, items.getJSONObject(i), File(opDir, "b$i"))
         if (j.optBoolean("cover")) restoreCover(dirId, j.optBoolean("coverExisted"))
+        deleteCreated(dirId, j.optJSONArray("created"))
         opDir.deleteRecursively()
         true
     }
@@ -142,6 +159,29 @@ class SafeRewrite(private val ctx: Context, private val tree: Uri) {
         val uri = MusicTree.docUri(tree, id)
         copyIn(backup, uri)
         if (displayName(uri) != it.getString("name")) rename(uri, it.getString("name"))
+    }
+
+    /** 新しく作ったファイルを消す（id がなければ名前で探す。もうなければ何もしない） */
+    private fun deleteCreated(dirId: String, made: JSONArray?) {
+        if (made == null) return
+        for (i in 0 until made.length()) {
+            val f = made.getJSONObject(i)
+            val id = f.optString("id").takeIf { it.isNotEmpty() && exists(it) } ?: findChild(dirId, f.getString("name")) ?: continue
+            DocumentsContract.deleteDocument(ctx.contentResolver, MusicTree.docUri(tree, id))
+        }
+    }
+
+    /**
+     * ファイルを作って中身を入れる。返すのは id。.lrc などを text/plain で作ると .txt が足されることがあるので、
+     * .txt 以外は種類を決めずに作り、名前が違ったら付け直す
+     */
+    private fun create(dirId: String, f: NewFile): String {
+        val mime = if (f.name.endsWith(".txt", ignoreCase = true)) "text/plain" else "application/octet-stream"
+        var uri = DocumentsContract.createDocument(ctx.contentResolver, MusicTree.docUri(tree, dirId), mime, f.name)
+            ?: throw IOException("can't create ${f.name}")
+        if (displayName(uri) != f.name) uri = MusicTree.docUri(tree, rename(uri, f.name))
+        copyIn(f.content, uri)
+        return DocumentsContract.getDocumentId(uri)
     }
 
     private fun restoreCover(dirId: String, existed: Boolean) {
@@ -206,6 +246,32 @@ class SafeRewrite(private val ctx: Context, private val tree: Uri) {
             while (found == null && c.moveToNext()) if (c.getString(1).equals(name, ignoreCase = true)) found = c.getString(0)
             found
         }
+    }
+
+    /**
+     * 曲の名前が [old] から [new] に変わるとき、横にある歌詞のファイルも同じ名前にする手順（中身は今のまま。
+     * 写しを [work] に作る）。新しい名前がもう使われていたら、その歌詞はそのまま。[taken] は使っている名前（書き換える）
+     */
+    fun lyricsSteps(work: File, children: Map<String, String>, taken: MutableSet<String>, old: String, new: String): List<Step> {
+        if (old == new) return emptyList()
+        return LyricsFiles.of(old, children.keys).mapNotNull { l ->
+            val to = LyricsFiles.renamed(l, new)
+            if (to in taken && !to.equals(l, ignoreCase = true)) return@mapNotNull null
+            val id = children.getValue(l)
+            val copy = File(work, "lyrics-${taken.size}-${l.hashCode()}")
+            copyOut(MusicTree.docUri(tree, id), copy)
+            taken -= l
+            taken += to
+            Step(id, l, to, copy)
+        }
+    }
+
+    /** フォルダの中の名前と id */
+    fun children(dirId: String): Map<String, String> {
+        val children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, dirId)
+        val cols = arrayOf(DocumentsContract.Document.COLUMN_DISPLAY_NAME, DocumentsContract.Document.COLUMN_DOCUMENT_ID)
+        return ctx.contentResolver.query(children, cols, null, null, null)
+            ?.use { c -> buildMap { while (c.moveToNext()) put(c.getString(0), c.getString(1)) } }.orEmpty()
     }
 
     /** フォルダの中の名前（ぶつからない名前を決めるため） */

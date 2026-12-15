@@ -39,9 +39,13 @@ class Rename(private val ctx: Context, private val tree: Uri) {
                 retitle(copy, title)
             }
             val rewrite = SafeRewrite(ctx, tree)
-            val taken = rewrite.names(dirId) - song.doc.name
+            val children = rewrite.children(dirId)
+            val taken = (children.keys - song.doc.name).toMutableSet()
             val name = FileNames.unique(fileName(song.doc.name, title), taken)
-            rewrite.run(dirId, listOf(SafeRewrite.Step(song.doc.id, song.doc.name, name, copy)), null,
+            taken += name
+            // 歌詞のファイルも曲と同じ名前にする（そうしないと歌詞が出なくなる）
+            val lyrics = withContext(Dispatchers.IO) { rewrite.lyricsSteps(work, children, taken, song.doc.name, name) }
+            rewrite.run(dirId, listOf(SafeRewrite.Step(song.doc.id, song.doc.name, name, copy)) + lyrics, null,
                 keepAsUndo = true, title = title) { _, _ -> }
             return Result(name)
         } finally {
