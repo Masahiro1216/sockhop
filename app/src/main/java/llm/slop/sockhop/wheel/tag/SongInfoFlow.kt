@@ -104,7 +104,8 @@ class SongInfoFlow(
 
     /** 行のない画面では、真ん中に出す文 */
     val message: String? get() = when (val s = step) {
-        is Busy -> s.text + (if (progress.isNotEmpty()) "\n\n$progress" else "") + "\n\nMENU: stop"
+        is Busy -> s.text + (if (progress.isNotEmpty()) "\n\n$progress" else "") +
+            (if (canRunInBackground) "\n\nMENU: do other things\n(it keeps going)\nCenter: stop" else "")
         is Message -> s.text
         else -> null
     }
@@ -123,6 +124,19 @@ class SongInfoFlow(
         is ConfirmUndo -> listOf(Row("Undo", "", s.album), Row("Cancel"))
         is Songs -> s.songs.map { (song, title) -> Row(title, "›", song.doc.name) }
         else -> emptyList()
+    }
+
+    /**
+     * 調べている途中（書いている途中ではない）。MENU で画面を離れても、裏で続けられる（音楽を選んだり、ほかの画面を
+     * 見たりしながら待てる）。続きは下の帯から開く
+     */
+    val canRunInBackground: Boolean get() = mode == Mode.GET && step is Busy && !writing && job?.isActive == true
+
+    /** 裏で続けているときに、下の帯に出す一行 */
+    val status: String get() = when (val s = step) {
+        is Busy -> "${s.text} $progress".trim()
+        is Message -> "Song info finished · tap to see"
+        else -> "Song info is ready · tap to see"
     }
 
     /** 画面の行をタップした: その行を選ぶ（続けて select を呼ぶ） */
@@ -144,8 +158,16 @@ class SongInfoFlow(
             is Changes -> if (selected == 0) write(s) else toggle(s, selected - 1)
             is ConfirmUndo -> if (selected == 0) undo(s.album) else done = true
             is Songs -> s.songs.getOrNull(selected)?.let { (song, title) -> go(Edit(s.dir, song, title)) }
+            is Busy -> if (canRunInBackground) stop()
             else -> Unit
         }
+    }
+
+    /** 調べるのをやめる（真ん中）。長押しのメニューから来たときは画面を閉じる */
+    private fun stop() {
+        job?.cancel()
+        EventLog.log("songinfo", "stopped")
+        if (dir != null) done = true else go(Folders(folders()))
     }
 
     /** 名前の入力を終えた。[text] が null（やめた）・空・今と同じなら、曲の一覧へ戻る */

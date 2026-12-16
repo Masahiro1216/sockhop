@@ -641,6 +641,8 @@ private fun WheelApp(
     // 曲情報を書き換えたあと、その画面を閉じたら一覧を読み直す（開いている間に読み直すと、入口に戻ってしまう）
     var rescanAt by remember { mutableLongStateOf(0L) }
     var pendingRescan by remember { mutableStateOf(false) }
+    // 裏で続けている曲情報の取得（MENU で画面を離れたもの）。下の帯に進み具合を出し、タップで開く
+    var background by remember { mutableStateOf<SongInfoFlow?>(null) }
     var noticeAt by remember { mutableLongStateOf(0L) }
     fun show(text: String) { notice = text; noticeAt = System.currentTimeMillis() }
     LaunchedEffect(noticeAt) {
@@ -907,7 +909,7 @@ private fun WheelApp(
         }
     }
 
-    fun songInfoFlow(t: Uri, mode: SongInfoFlow.Mode, dir: Doc? = null, song: Doc? = null) = SongInfoFlow(
+    fun newSongInfoFlow(t: Uri, mode: SongInfoFlow.Mode, dir: Doc?, song: Doc?) = SongInfoFlow(
         context, t, scope,
         beforeWrite = { dirId ->
             // 書き換えるフォルダの曲を鳴らしていたら止める（名前が変わると、並びの曲が見つからなくなる）
@@ -919,6 +921,12 @@ private fun WheelApp(
         changed = { pendingRescan = true },
         begin = SongInfoFlow.Begin(mode, dir, song),
     )
+
+    /** 裏で曲情報を取っているときは、新しく始めずにその続きを開く */
+    fun songInfoFlow(t: Uri, mode: SongInfoFlow.Mode, dir: Doc? = null, song: Doc? = null): SongInfoFlow {
+        if (mode == SongInfoFlow.Mode.GET) background?.let { background = null; return it }
+        return newSongInfoFlow(t, mode, dir, song)
+    }
 
     val onSelect: () -> Unit = {
         when (page) {
@@ -1101,6 +1109,13 @@ private fun WheelApp(
 
     val onMenu: () -> Unit = menu@{
         val top0 = stack.lastOrNull()
+        if (top0 is SongInfoPage && top0.flow.canRunInBackground) {
+            background = top0.flow
+            stack.removeAt(stack.lastIndex)
+            EventLog.log("songinfo", "continues in the background")
+            show("Still getting song info.\nTap the bar below to see it.")
+            return@menu
+        }
         if (top0 is SongInfoPage && top0.flow.menu()) return@menu
         if (top0 is SongInfoPage && pendingRescan) { pendingRescan = false; rescanAt = System.currentTimeMillis() }
         when (val top = stack.lastOrNull()) {
@@ -1119,6 +1134,16 @@ private fun WheelApp(
                 playbackState == Player.STATE_ENDED -> { seekTo(0, 0L); play() }
                 else -> play()
             }
+        }
+    }
+
+    // 裏の曲情報の取得が終わったら（候補選び・変更の一覧・お知らせの画面になったら）、ブルブルと知らせる
+    val backgroundBusy = background?.canRunInBackground
+    LaunchedEffect(background, backgroundBusy) {
+        if (background != null && backgroundBusy == false) {
+            Guard.buzz(context, locked = false)
+            EventLog.log("songinfo", "background finished")
+            show("Song info is ready.\nTap the bar below.")
         }
     }
 
@@ -1217,7 +1242,9 @@ private fun WheelApp(
             val fromQueue = state != null && state.count > 0 && (state.isPlaying || queueRow != null)
             Box {
                 MiniPlayer(state.takeIf { fromQueue }, lastPlayed, queueRow,
-                    onOpen = { feedback.tap(); if (page != NowPlayingPage) openMini(lastPlayed, fromQueue) }, onPlayPause = onPlayPause)
+                    onOpen = { feedback.tap(); if (page != NowPlayingPage) openMini(lastPlayed, fromQueue) }, onPlayPause = onPlayPause,
+                    task = background?.status,
+                    onTask = { feedback.tap(); background?.let { f -> background = null; stack.add(SongInfoPage(f)) } })
                 if (Guard.locked.value) LockShade(false) { show(LOCKED_NOTICE) }
             }
         }
@@ -1655,48 +1682,75 @@ private fun AlbumHeader(l: Listing) {
 /** トップのジャケットの並び: 最近聴いたアルバムと、最近入ったアルバム */
 private class RootTiles(val played: List<Doc> = emptyList(), val added: List<Doc> = emptyList())
 
+/** 下の帯に出す文字。[sub] は2行目（アーティスト・「Last played」・裏の曲情報の進み具合） */
+private class BarText(val title: String, val sub: String, val key: String?, val queued: Boolean, val playing: Boolean)
+
 /**
- * 下の帯（Apple Music の画面の下の、再生中の曲の帯）。ジャケット・曲名・アーティストと、再生／一時停止。
- * 鳴らす曲がないときは、最後に聴いた曲を出す（タップでその続きから鳴らす）。どちらもなければ出さない。
+ * 曲名とアーティストはタグ（データベース）から。立ち上げ直したあとの再生の並びは、ファイル名しか持っていないため。
+ * 止まっているときの再生の並びの今の曲は、最後に聴いた曲。出すものがなければ null
  */
+private fun barText(state: PlayerState?, last: Catalog.Row?, current: Catalog.Row?, task: String?): BarText? {
+    if (state != null && state.count > 0) {
+        val artist = (current?.byline ?: state.artist).takeIf { it != Catalog.UNKNOWN_ARTIST }.orEmpty()
+        val sub = task ?: if (state.isPlaying) artist else listOf("Last played", artist).filter { it.isNotEmpty() }.joinToString(" · ")
+        return BarText(current?.label ?: state.title, sub, state.currentId, queued = true, playing = state.isPlaying)
+    }
+    if (last == null && task == null) return null
+    val artist = last?.byline?.takeIf { it != Catalog.UNKNOWN_ARTIST }.orEmpty()
+    val sub = task ?: listOf("Last played", artist).filter { it.isNotEmpty() }.joinToString(" · ")
+    return BarText(last?.label ?: SongInfoFlow.GET, sub, last?.id, queued = false, playing = false)
+}
+
+/** 下の帯のジャケット（再生の並びの今の曲か、最後に聴いた曲） */
 @Composable
-private fun MiniPlayer(state: PlayerState?, last: Catalog.Row?, current: Catalog.Row?, onOpen: () -> Unit, onPlayPause: () -> Unit) {
+private fun BarArt(state: PlayerState?, last: Catalog.Row?, text: BarText) {
     val theme = ThemeStore.current
     val context = androidx.compose.ui.platform.LocalContext.current
-    val queued = (state?.count ?: 0) > 0
-    val playing = queued && state!!.isPlaying
-    // 曲名とアーティストはタグ（データベース）から。立ち上げ直したあとの再生の並びは、ファイル名しか持っていないため。
-    // 止まっているときの再生の並びの今の曲は、最後に聴いた曲
-    val title = if (queued) current?.label ?: state!!.title else last?.label ?: return
-    val artist = (if (queued) current?.byline ?: state!!.artist else last!!.byline).takeIf { it != Catalog.UNKNOWN_ARTIST } ?: ""
-    val key = if (queued) state!!.currentId else last!!.id
-    var art by remember(key) { mutableStateOf(key?.let(ArtStore::cachedFull)?.image) }
-    LaunchedEffect(key) {
+    var art by remember(text.key) { mutableStateOf(text.key?.let(ArtStore::cachedFull)?.image) }
+    LaunchedEffect(text.key) {
         val tree = WheelLibrary.tree(context) ?: return@LaunchedEffect
-        val item = if (queued) state!!.currentItem else last?.let {
+        val item = if (text.queued) state?.currentItem else last?.let {
             llm.slop.sockhop.ui.MusicTree.item(tree, Doc(it.id, it.name, isDir = false), Doc(it.dirId, it.dirName, isDir = true))
         }
         item ?: return@LaunchedEffect
         art = ArtStore.full(context, item)?.image
     }
+    Box(Modifier.size(44.dp).clip(RoundedCornerShape(6.dp)).background(theme.art), contentAlignment = Alignment.Center) {
+        val a = art
+        if (a != null) androidx.compose.foundation.Image(a, null, Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+        else Text("♪", fontSize = 18.sp, color = theme.artNote)
+    }
+}
+
+/**
+ * 下の帯（Apple Music の画面の下の、再生中の曲の帯）。ジャケット・曲名・アーティストと、再生／一時停止。
+ * 鳴らす曲がないときは、最後に聴いた曲を出す（タップでその続きから鳴らす）。どちらもなければ出さない。
+ * 裏で曲情報を取っている間（[task]）は、2行目にその進み具合を出し、帯のタップでその画面を開く
+ */
+@Composable
+private fun MiniPlayer(state: PlayerState?, last: Catalog.Row?, current: Catalog.Row?, onOpen: () -> Unit, onPlayPause: () -> Unit,
+                       task: String? = null, onTask: () -> Unit = {}) {
+    val theme = ThemeStore.current
+    val text = barText(state, last, current, task) ?: return
     Row(Modifier.fillMaxWidth().shadow(10.dp, RoundedCornerShape(16.dp)).clip(RoundedCornerShape(16.dp)).background(theme.screen)
         .border(1.dp, theme.bezel, RoundedCornerShape(16.dp))
-        .clickable(onClick = onOpen).padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(44.dp).clip(RoundedCornerShape(6.dp)).background(theme.art), contentAlignment = Alignment.Center) {
-            val a = art
-            if (a != null) androidx.compose.foundation.Image(a, null, Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
-            else Text("♪", fontSize = 18.sp, color = theme.artNote)
-        }
+        .clickable(onClick = if (task != null) onTask else onOpen).padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        BarArt(state, last, text)
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
-            Text(title, color = theme.ink, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(if (playing) artist else listOf("Last played", artist).filter { it.isNotEmpty() }.joinToString(" · "),
-                color = theme.subText, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(text.title, color = theme.ink, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(text.sub, color = if (task != null) theme.accent else theme.subText, fontSize = 13.sp, maxLines = 1,
+                overflow = TextOverflow.Ellipsis)
         }
         // 再生／一時停止（鳴らす曲がないときは ▶ で最後に聴いた曲を鳴らす）
+        val onButton = when {
+            text.queued -> onPlayPause
+            last == null -> onTask
+            else -> onOpen
+        }
         Box(Modifier.size(44.dp).clip(androidx.compose.foundation.shape.CircleShape)
-            .clickable(onClick = if (queued) onPlayPause else onOpen), contentAlignment = Alignment.Center) {
-            Text(if (playing) "❚❚" else "▶", color = theme.ink, fontSize = 18.sp)
+            .clickable(onClick = onButton), contentAlignment = Alignment.Center) {
+            Text(if (text.playing) "❚❚" else "▶", color = theme.ink, fontSize = 18.sp)
         }
     }
 }
