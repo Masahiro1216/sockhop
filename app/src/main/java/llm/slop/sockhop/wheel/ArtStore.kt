@@ -103,11 +103,15 @@ object ArtStore {
 
     fun cachedFull(trackId: String): Full? = full.get(albumOf(trackId))
 
-    /** 曲のジャケット（アルバムで覚えたもの、なければ読む）。絵のない曲は null */
+    /**
+     * 曲のジャケット（アルバムで覚えたもの、なければ読む）。曲に絵がなければ、アルバムのタイルの絵
+     * （一覧に絵が出ているのに、アルバムの画面・下の帯では出ない、を避ける。2026-12-16）。どちらもなければ null
+     */
     suspend fun full(ctx: Context, item: MediaItem): Full? {
         val key = albumOf(item.mediaId)
         full.get(key)?.let { return it }
-        val read = runCatching { TagReader.read(ctx, item, withArt = true).art }.getOrNull() ?: return null
+        val read = runCatching { TagReader.read(ctx, item, withArt = true).art }.getOrNull()
+            ?: thumb(ctx, key)?.let(::software) ?: return null
         val made = withContext(Dispatchers.Default) {
             val small = shrink(read, FULL_PX)
             val (top, bottom) = backgroundOf(small)
@@ -217,6 +221,10 @@ object ArtStore {
     }
 
     /** 画面用のメモリへ移す（移せなければそのまま）。移したあとは色を読めないので、色は先に取る */
+    /** 色を読めるようにする（タイルの絵は HARDWARE で、そのままでは背景の色を取れない） */
+    private fun software(i: ImageBitmap): ImageBitmap? =
+        runCatching { i.asAndroidBitmap().copy(Bitmap.Config.ARGB_8888, false)?.asImageBitmap() }.getOrNull()
+
     private fun hardware(i: ImageBitmap): ImageBitmap =
         runCatching { i.asAndroidBitmap().copy(Bitmap.Config.HARDWARE, false)?.asImageBitmap() }.getOrNull() ?: i
 }
