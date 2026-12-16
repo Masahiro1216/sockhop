@@ -17,11 +17,9 @@ class GuardTest {
 }
 
 class GuardSleepTest {
-    @org.junit.Test fun sleepsAfterScreenTimeout() {
-        org.junit.Assert.assertEquals(62_000L, Guard.sleepAfterMs(60_000))
-        org.junit.Assert.assertEquals(32_000L, Guard.sleepAfterMs(30_000))
-        org.junit.Assert.assertEquals(62_000L, Guard.sleepAfterMs(null))
-        org.junit.Assert.assertEquals(62_000L, Guard.sleepAfterMs(0))
+    @org.junit.Test fun sleepsSoonButNotOnABriefWave() {
+        // 一瞬手が近づいただけ（1秒ほど）では眠らせず、ポケットに入れたら数秒で眠らせる
+        assertTrue(Guard.POCKET_SLEEP_MS in 2_000L..5_000L)
     }
 
     @Test fun screenStaysOnFiveMinutesOrWhilePlayingWithoutPocketGuard() {

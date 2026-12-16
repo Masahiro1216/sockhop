@@ -17,16 +17,15 @@ import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
-import android.os.PowerManager
 import androidx.compose.runtime.mutableStateOf
 
 /**
  * ポケット対策と軽いロック（iPod のホールドのように）。
  * - ロック: ▶❚❚ を [PLAY_HOLD_MS] 押し続けると掛かる・外れる。掛かっている間は、ホイールも画面も効かない
  *   （▶❚❚ の長押しだけ効く）。Auto Lock が On なら、画面が消えるたびに掛かる。
- * - ポケット: 近接センサーが「近い」間は、画面を消して（通話中の電話と同じ仕組み）、触っても効かない。
- *   近いままが画面の消える時間（端末の設定）より長く続いたら（服が乗りっぱなし・ポケットに入れっぱなし）、
- *   その仕組みを手放して、ふつうに眠らせる。眠るとロックが掛かり、どけただけでは画面が点かない。
+ * - ポケット: 近接センサーが「近い」間は、触っても効かない。近いままが [POCKET_SLEEP_MS] 続いたら
+ *   （ポケットに入れた・服が乗った）、管理役に眠らせてもらう。眠るとロックが掛かり、どけただけでは画面が点かない。
+ *   一瞬手が近づいただけでは、画面は消えない。
  */
 object Guard {
     /** 最後に触ってから画面をつけておく時間 */
@@ -76,36 +75,42 @@ object Guard {
             .apply()
     }
 
-    /** 近いままこれだけ続いたら、ふつうに眠らせる: 画面が消える時間（端末の設定）＋少し。設定が読めなければ1分 */
-    fun sleepAfterMs(screenOffTimeoutMs: Int?): Long = (screenOffTimeoutMs?.takeIf { it > 0 } ?: 60_000).toLong() + 2_000
+    /** 近いままこれだけ続いたら眠らせる（一瞬手が近づいただけでは眠らせない） */
+    const val POCKET_SLEEP_MS = 3_000L
 
     /** 近接センサーの値から「近い」か（センサーの最大の距離より手前、ただし 5 cm まで） */
     fun isNear(distance: Float, maxRange: Float): Boolean = distance < minOf(maxRange, 5f)
 }
-
-/** 近接センサーを見る。画面に出ている間だけ動かす（[start]・[stop]） */
-private const val WAKELOCK_MAX_MS = 12 * 60 * 60_000L
-private const val RELEASE_AFTER_MS = 1_000L
-
+/**
+ * 近接センサーを見る。画面に出ている間だけ動かす（[start]・[stop]）。
+ * 近くなっても、すぐには画面を消さない（前面カメラに手が近づいただけで消えて、つらかった。2026-12-16）。
+ * 近い間は触っても効かず（画面側で捨てる）、[Guard.POCKET_SLEEP_MS] 続いたら管理役に眠らせてもらう
+ */
 class PocketSensor(private val context: Context) : SensorEventListener {
     private val main = android.os.Handler(android.os.Looper.getMainLooper())
-    /** 近いままが長く続いた: 画面を消す仕組みを手放して、ふつうに眠らせる */
-    private val sleep = Runnable { letSleep("covered too long") }
+    private val sleep = Runnable { letSleep("covered") }
     /**
-     * 同じことを目覚まし（AlarmManager）でも。nubia S2 は、近接で画面が消えていて再生していないアプリを凍らせる
-     * （凍るとこちらの時計もセンサーも止まり、眠らせられない）。目覚ましは端末が届けるので、届くときに解かれる
+     * 同じことを目覚まし（AlarmManager）でも。nubia S2 は、裏に回ったアプリを凍らせることがある
+     * （凍るとこちらの時計が止まる）。目覚ましは端末が届けるので、届くときに解かれる
      */
     private val alarms = context.getSystemService(AlarmManager::class.java)
-    private val sleepAlarm = AlarmManager.OnAlarmListener { letSleep("covered too long (alarm)") }
+    private val sleepAlarm = AlarmManager.OnAlarmListener { letSleep("covered (alarm)") }
+
+    /** 近い・遠いが変わったら、すぐ呼ぶ（画面をつけておく印を、その場で付け直してもらう） */
+    var onNearChanged: (() -> Unit)? = null
+    /** 眠らせる前に呼ぶ（画面をつけておく印を外してもらう。管理役が受けなかったときも、端末の設定の時間で眠る） */
+    var beforeSleep: (() -> Unit)? = null
+    /** 眠らせた（覆われたまま、もう一度は頼まない。遠くなったら戻す） */
+    private var asked = false
 
     private fun sleepLater() {
-        main.removeCallbacks(sleep)
-        main.postDelayed(sleep, timeoutMs())
+        cancelSleep()
+        main.postDelayed(sleep, Guard.POCKET_SLEEP_MS)
         val exactOk = android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.S ||
             alarms?.canScheduleExactAlarms() == true
         if (alarms != null && exactOk) {
             alarms.setExact(AlarmManager.ELAPSED_REALTIME_WAKEUP,
-                android.os.SystemClock.elapsedRealtime() + timeoutMs(), "wheelplayer:pocket", sleepAlarm, main)
+                android.os.SystemClock.elapsedRealtime() + Guard.POCKET_SLEEP_MS, "wheelplayer:pocket", sleepAlarm, main)
         }
     }
 
@@ -114,86 +119,27 @@ class PocketSensor(private val context: Context) : SensorEventListener {
         alarms?.cancel(sleepAlarm)
     }
 
-    /**
-     * 近い・遠いが変わったら、すぐ呼ぶ（画面をつけておく印を、その場で付け直してもらう）。
-     * 数秒ごとの見回りを待つと、その前に nubia S2 がプレーヤーを凍らせたとき、印が付いたまま残る
-     */
-    var onNearChanged: (() -> Unit)? = null
-    /** 眠らせる前に呼ぶ（画面をつけておく印を外してもらう。外さないと、手放したとたんに画面が点く） */
-    var beforeSleep: (() -> Unit)? = null
-    private var offSince = 0L
-    /** 近接で画面が消されている（センサーの知らせが来なくても） */
-    val heldOff get() = offSince != 0L
-
-    /** 近接の仕組みを手放すのは、管理役が画面を消してから（[RELEASE_AFTER_MS] 後。眠るとその前に stop で手放す） */
-    private val release = Runnable { releasing = false; if (wakeLock?.isHeld == true) wakeLock.release() }
-    /** 眠らせている途中（時計と目覚ましの両方から呼ばれるので、1回だけにする） */
-    private var releasing = false
-
-    /**
-     * 近接の仕組みを手放すだけだと、端末は「遠くなった」とみなして画面を点け、端末の設定の時間（1分）光ったまま
-     * になる（実機の記録、2026-12-15）。先に管理役に画面を消してもらい、少し待ってから手放す。
-     * 管理役が受けなかったときも、手放せば前と同じく1分後には眠る
-     */
     private fun letSleep(why: String) {
-        if (wakeLock?.isHeld != true) return
-        if (releasing) return
-        releasing = true
-        EventLog.log("pocket", "$why; letting the phone sleep")
+        if (asked || !Guard.near.value) return
+        asked = true
         cancelSleep()
+        EventLog.log("pocket", "$why; letting the phone sleep")
         beforeSleep?.invoke()
         AdminLink.sleep(context)
-        main.removeCallbacks(release)
-        main.postDelayed(release, RELEASE_AFTER_MS)
     }
 
-    private fun timeoutMs() = Guard.sleepAfterMs(runCatching {
-        android.provider.Settings.System.getInt(context.contentResolver, android.provider.Settings.System.SCREEN_OFF_TIMEOUT)
-    }.getOrNull())
-
-    /**
-     * 画面に出ている間、数秒ごとに呼ぶ。センサーの知らせは画面が消えていると届かないことがある（nubia S2 で、
-     * 覆われたまま5分以上点かず眠りもしなかった）ので、端末の画面そのものが「起きているのに消えている」
-     * （＝近接で消している）時間でも数える
-     */
-    fun check() {
-        if (wakeLock?.isHeld != true) { offSince = 0L; return }
-        val off = runCatching {
-            context.getSystemService(android.hardware.display.DisplayManager::class.java)
-                .getDisplay(android.view.Display.DEFAULT_DISPLAY).state == android.view.Display.STATE_OFF
-        }.getOrDefault(false)
-        val now = android.os.SystemClock.elapsedRealtime()
-        if (!off) { offSince = 0L; return }
-        if (offSince == 0L) {
-            offSince = now
-            EventLog.log("pocket", "screen held off by the sensor")
-        } else if (now - offSince >= timeoutMs()) {
-            offSince = 0L
-            letSleep("screen held off too long")
-        }
-    }
     private val sm = context.getSystemService(SensorManager::class.java)
     private val sensor: Sensor? = sm?.getDefaultSensor(Sensor.TYPE_PROXIMITY)
-    private val wakeLock: PowerManager.WakeLock? = context.getSystemService(PowerManager::class.java)
-        ?.takeIf { it.isWakeLockLevelSupported(PowerManager.PROXIMITY_SCREEN_OFF_WAKE_LOCK) }
-        ?.newWakeLock(PowerManager.PROXIMITY_SCREEN_OFF_WAKE_LOCK, "wheelplayer:pocket")
-        ?.apply { setReferenceCounted(false) }
 
     fun start() {
         if (!Guard.pocket.value || sensor == null) return
         sm.registerListener(this, sensor, SensorManager.SENSOR_DELAY_NORMAL)
-        // 近いと画面を消す（時間がたつと消える、ふつうの消え方はそのまま）
-        // 画面に出ている間だけ持つ（stop で離す）。離し忘れても半日で切れるように時間を付ける
-        wakeLock?.acquire(WAKELOCK_MAX_MS)
     }
 
     fun stop() {
         cancelSleep()
-        main.removeCallbacks(release)
-        releasing = false
-        offSince = 0L
+        asked = false
         sm?.unregisterListener(this)
-        if (wakeLock?.isHeld == true) wakeLock.release()
         Guard.near.value = false
     }
 
@@ -202,13 +148,11 @@ class PocketSensor(private val context: Context) : SensorEventListener {
     override fun onSensorChanged(e: SensorEvent) {
         val s = sensor ?: return
         val near = Guard.isNear(e.values.firstOrNull() ?: s.maximumRange, s.maximumRange)
-        if (near != Guard.near.value) {
-            EventLog.log("pocket", if (near) "covered" else "uncovered")
-            if (near) sleepLater() else cancelSleep()
-            Guard.near.value = near
-            onNearChanged?.invoke()
-        }
+        if (near == Guard.near.value) return
+        EventLog.log("pocket", if (near) "covered" else "uncovered")
         Guard.near.value = near
+        if (near) sleepLater() else { cancelSleep(); asked = false }
+        onNearChanged?.invoke()
     }
 
     override fun onAccuracyChanged(s: Sensor?, accuracy: Int) = Unit

@@ -306,7 +306,7 @@ class WheelActivity : ComponentActivity() {
         keyHandler.removeCallbacks(screenTick)
         screenTick.run()
         applySystemBars() // 画面を戻したら、フォーカスが来るのを待たずにすぐ隠す
-        pocket?.start() // ポケットの中（近接センサーが近い）では画面を消して、触っても効かなくする
+        pocket?.start() // ポケットの中（近接センサーが近い）では触っても効かず、続いたら眠らせる
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -389,16 +389,15 @@ class WheelActivity : ComponentActivity() {
     }
 
     // 画面をつけておく: 最後に触ってから SCREEN_ON_MS（5分）。再生中で Pocket Guard が Off なら、ずっと。
-    // ポケットの中（近い）のときはつけない（近接センサーの仕組みに任せる）。そのあとは端末の設定の時間で消える
+    // ポケットの中（近い）のときはつけない（眠らせるのは PocketSensor）。そのあとは端末の設定の時間で消える
     private var lastTouchAt = 0L
     private var keptOn: Boolean? = null
     private val screenTick = object : Runnable {
         override fun run() {
-            pocket?.check()
             val playing = controller?.isPlaying == true
             val on = Guard.keepScreenOn(
                 android.os.SystemClock.elapsedRealtime() - lastTouchAt, playing, Guard.pocket.value,
-                Guard.near.value || pocket?.heldOff == true, visualizer = Visualizer.showing.value)
+                Guard.near.value, visualizer = Visualizer.showing.value)
             if (on != keptOn) {
                 keptOn = on
                 val flag = android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
