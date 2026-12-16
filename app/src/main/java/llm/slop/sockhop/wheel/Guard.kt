@@ -85,6 +85,7 @@ object Guard {
 
 /** 近接センサーを見る。画面に出ている間だけ動かす（[start]・[stop]） */
 private const val WAKELOCK_MAX_MS = 12 * 60 * 60_000L
+private const val RELEASE_AFTER_MS = 1_000L
 
 class PocketSensor(private val context: Context) : SensorEventListener {
     private val main = android.os.Handler(android.os.Looper.getMainLooper())
@@ -113,17 +114,37 @@ class PocketSensor(private val context: Context) : SensorEventListener {
         alarms?.cancel(sleepAlarm)
     }
 
+    /**
+     * 近い・遠いが変わったら、すぐ呼ぶ（画面をつけておく印を、その場で付け直してもらう）。
+     * 数秒ごとの見回りを待つと、その前に nubia S2 がプレーヤーを凍らせたとき、印が付いたまま残る
+     */
+    var onNearChanged: (() -> Unit)? = null
     /** 眠らせる前に呼ぶ（画面をつけておく印を外してもらう。外さないと、手放したとたんに画面が点く） */
     var beforeSleep: (() -> Unit)? = null
     private var offSince = 0L
     /** 近接で画面が消されている（センサーの知らせが来なくても） */
     val heldOff get() = offSince != 0L
 
+    /** 近接の仕組みを手放すのは、管理役が画面を消してから（[RELEASE_AFTER_MS] 後。眠るとその前に stop で手放す） */
+    private val release = Runnable { releasing = false; if (wakeLock?.isHeld == true) wakeLock.release() }
+    /** 眠らせている途中（時計と目覚ましの両方から呼ばれるので、1回だけにする） */
+    private var releasing = false
+
+    /**
+     * 近接の仕組みを手放すだけだと、端末は「遠くなった」とみなして画面を点け、端末の設定の時間（1分）光ったまま
+     * になる（実機の記録、2026-12-15）。先に管理役に画面を消してもらい、少し待ってから手放す。
+     * 管理役が受けなかったときも、手放せば前と同じく1分後には眠る
+     */
     private fun letSleep(why: String) {
         if (wakeLock?.isHeld != true) return
+        if (releasing) return
+        releasing = true
         EventLog.log("pocket", "$why; letting the phone sleep")
+        cancelSleep()
         beforeSleep?.invoke()
-        wakeLock.release()
+        AdminLink.sleep(context)
+        main.removeCallbacks(release)
+        main.postDelayed(release, RELEASE_AFTER_MS)
     }
 
     private fun timeoutMs() = Guard.sleepAfterMs(runCatching {
@@ -168,6 +189,8 @@ class PocketSensor(private val context: Context) : SensorEventListener {
 
     fun stop() {
         cancelSleep()
+        main.removeCallbacks(release)
+        releasing = false
         offSince = 0L
         sm?.unregisterListener(this)
         if (wakeLock?.isHeld == true) wakeLock.release()
@@ -182,6 +205,8 @@ class PocketSensor(private val context: Context) : SensorEventListener {
         if (near != Guard.near.value) {
             EventLog.log("pocket", if (near) "covered" else "uncovered")
             if (near) sleepLater() else cancelSleep()
+            Guard.near.value = near
+            onNearChanged?.invoke()
         }
         Guard.near.value = near
     }

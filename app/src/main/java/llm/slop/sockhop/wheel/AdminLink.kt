@@ -33,7 +33,23 @@ object AdminLink {
     const val ADMIN_PACKAGE = "io.github.masahiro1216.wheeladmin"
     const val ACTION_READY = "io.github.masahiro1216.wheeladmin.action.PLAYER_READY"
     const val ACTION_FOLDER_DONE = "io.github.masahiro1216.wheeladmin.action.FOLDER_DONE"
+    const val ACTION_SLEEP = "io.github.masahiro1216.wheeladmin.action.SLEEP"
     private var sent = false
+
+    /**
+     * 管理役に、すぐ画面を消してもらう（ポケットの中で覆われたまま時間がたったとき）。
+     * 送り主が分かるようにして送る（管理役はプレーヤーからの頼みだけ受ける）
+     */
+    fun sleep(c: Context) {
+        val i = Intent(ACTION_SLEEP).setPackage(ADMIN_PACKAGE)
+        runCatching {
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                c.sendBroadcast(i, null, android.app.BroadcastOptions.makeBasic().setShareIdentityEnabled(true).toBundle())
+            } else {
+                c.sendBroadcast(i)
+            }
+        }.onFailure { EventLog.log("pocket", "sleep request failed: ${it.javaClass.simpleName}") }
+    }
 
     /** 音楽フォルダを選び終わった（選ばずに戻った場合も） */
     fun folderDone(c: Context, ok: Boolean) {

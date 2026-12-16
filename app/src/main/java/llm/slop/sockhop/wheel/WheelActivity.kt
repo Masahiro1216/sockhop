@@ -196,6 +196,7 @@ class WheelActivity : ComponentActivity() {
         ArtStore.init(this) // 端末のメモリに合わせて、絵の置き場の大きさを決める
         pocket = PocketSensor(this)
         Guard.onPocketChanged = { pocket?.restart() }
+        pocket?.onNearChanged = { keyHandler.removeCallbacks(screenTick); screenTick.run() }
         pocket?.beforeSleep = {
             lastTouchAt = 0L
             keptOn = false
