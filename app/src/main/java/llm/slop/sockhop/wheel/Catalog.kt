@@ -71,6 +71,10 @@ object Catalog {
         .sortedWith(compareBy<Pair<String, String>, String>(order(UNKNOWN_ALBUM)) { it.second }.thenBy(NaturalOrder) { it.first })
         .map { (who, album) -> Doc(ALBUM + who + SEP + album, album, isDir = true) }
 
+    /** Albums の画面: アーティストの順（「Unknown Artist」は後ろ）、その中はアルバム名の順 */
+    fun albumsByArtist(rows: List<Row>): List<Doc> =
+        albums(rows).sortedWith(compareBy<Doc, String>(order(UNKNOWN_ARTIST)) { artistOf(it.id) })
+
     /** そのアーティストのアルバム（アーティストのページ） */
     fun albums(rows: List<Row>, artist: String): List<Doc> = albums(rows) { it.who == artist }
 

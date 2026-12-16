@@ -57,6 +57,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
@@ -457,6 +458,8 @@ private class BrowsePage(val listing: Listing, val isRoot: Boolean, val kind: Li
         if (kind != ListKind.Folder || isRoot) emptySet() else Catalog.albumIds(Catalog.rows(null), listing)
     }
     val grid: Boolean get() = Catalog.isAlbumGrid(listing, albums)
+    /** Albums の画面: アーティストごとに見出しを付けて並べる（2026-12-16） */
+    val byArtist: Boolean get() = listing.dir.id == ALBUMS_ID
     /** 入口で「再生中」の行を出しているか（出し入れで選択がずれないように合わせる） */
     var showsQueue = false
     val listState = LazyListState()
@@ -469,6 +472,7 @@ private class SettingsPage : Page {
     var selected by mutableIntStateOf(0)
 }
 private const val SETTINGS_COUNT = 11
+private const val ALBUMS_ID = "wheel:albums"
 
 /** 曲情報の取得（Get Song Info）、曲名を手で変える（Rename a Song）、直前の1回を元に戻す（Undo Last Change） */
 private class SongInfoPage(val flow: SongInfoFlow) : Page
@@ -841,8 +845,8 @@ private fun WheelApp(
             FoldersEntry -> stack.add(BrowsePage(Listing(p.listing.dir.copy(name = "Folders"), p.listing.folders, p.listing.tracks), isRoot = false))
             ArtistsEntry -> stack.add(BrowsePage(Listing(Doc("wheel:artists", "Artists", isDir = true),
                 Catalog.artists(Catalog.rows(present(t))), emptyList()), isRoot = false))
-            AlbumsEntry -> stack.add(BrowsePage(Catalog.albumListing(Doc("wheel:albums", "Albums", isDir = true),
-                Catalog.albums(Catalog.rows(present(t)))), isRoot = false))
+            AlbumsEntry -> stack.add(BrowsePage(Catalog.albumListing(Doc(ALBUMS_ID, "Albums", isDir = true),
+                Catalog.albumsByArtist(Catalog.rows(present(t)))), isRoot = false))
             SongsEntry -> stack.add(BrowsePage(Catalog.songListing(Doc("wheel:songs", "Songs", isDir = true),
                 Catalog.songs(Catalog.rows(present(t)))), isRoot = false))
             GenresEntry -> stack.add(BrowsePage(Listing(Doc("wheel:genres", "Genres", isDir = true),
@@ -1457,44 +1461,23 @@ private fun AlbumGridScreen(page: BrowsePage, entries: List<Entry>, onHold: (Ent
         // 半分の高さは px で切り捨ててから dp に戻す（足すと画面の高さを超えないように）
         val density = androidx.compose.ui.platform.LocalDensity.current
         val half = with(density) { (constraints.maxHeight / 2).toDp() }
-        val side = minOf((maxWidth - 40.dp) / 2, half - TILE_LABEL - 12.dp)
-        val layout = GridLayout(albums, others, GridLayout.blockHalves(others, (OTHER_ROW * others) / half))
+        // 見出しの付く画面は、見出しの分だけジャケットを小さくして、段の高さを半分のままにする（端で切れないように）
+        val side = minOf((maxWidth - 40.dp) / 2, half - TILE_LABEL - 12.dp - (if (page.byArtist) SECTION_TITLE else 0.dp))
+        val sections = if (page.byArtist) GridLayout.byArtist(entries.drop(2).take(albums).map { (it as FolderEntry).doc.id })
+            else listOf(null to albums)
+        val layout = GridLayout(sections, others, GridLayout.blockHalves(others, (OTHER_ROW * others) / half))
         FollowSelection(page.listState, layout.itemOf(page.selected))
         LazyColumn(Modifier.fillMaxSize(), state = page.listState) {
             item { GridHeader(page, (entries.getOrNull(2) as? FolderEntry)?.doc, Modifier.height(half), onOpen) }
-            items(layout.tileRows) { r -> TileRow(page, entries, r, albums, side, Modifier.height(half), onHold, onOpen) }
+            items(layout.tiles) { r ->
+                TileRow(page, entries, r, side, Modifier.height(half), onHold, onOpen)
+            }
             // 一番下の1行ずつのフォルダは、まとめて半分か画面1つ分の高さの箱に入れる（ジャケットの段がずれないように）
             if (layout.blockHalves > 0) item {
                 Column(Modifier.fillMaxWidth().height(half * layout.blockHalves)) {
                     repeat(others) { OtherRow(page, entries, 2 + albums + it, onOpen) }
                 }
             } else items(others) { OtherRow(page, entries, 2 + albums + it, onOpen) }
-        }
-    }
-}
-
-/**
- * アルバムの画面の項目の並び: 見出し（ボタン2つ）、ジャケット2つで1段、一番下のフォルダ（箱1つか1行ずつ）。
- * [blockHalves] は一番下のフォルダの箱の高さ（画面の半分がいくつ分か。0 なら箱にしない）
- */
-private class GridLayout(val albums: Int, val others: Int, val blockHalves: Int) {
-    val tileRows = (albums + 1) / 2
-
-    /** ホイールで選んでいる番号 → 画面の項目の番号 */
-    fun itemOf(sel: Int) = when {
-        sel < 2 -> 0
-        sel < 2 + albums -> 1 + (sel - 2) / 2
-        blockHalves > 0 -> 1 + tileRows
-        else -> 1 + tileRows + (sel - 2 - albums)
-    }
-
-    companion object {
-        /** 一番下のフォルダの行の高さの合計が、画面の半分の [halves] 倍のとき、箱の高さ。画面1つに収まらなければ 0 */
-        fun blockHalves(others: Int, halves: Float): Int = when {
-            others == 0 -> 0
-            halves <= 1f -> 1
-            halves <= 2f -> 2
-            else -> 0
         }
     }
 }
@@ -1508,23 +1491,37 @@ private fun OtherRow(page: BrowsePage, entries: List<Entry>, i: Int, onOpen: (En
     ListRow(labelOf(page, e), "›", i == page.selected) { page.selected = i; onOpen(e) }
 }
 
-/** ジャケット2つの1段（[r] 段目） */
+/** ジャケット2つの1段（[r]）。まとまりの最初の段なら、上に見出し（アーティスト名） */
 @Composable
-private fun TileRow(page: BrowsePage, entries: List<Entry>, r: Int, albums: Int, side: androidx.compose.ui.unit.Dp,
+private fun TileRow(page: BrowsePage, entries: List<Entry>, r: GridLayout.Tiles, side: androidx.compose.ui.unit.Dp,
                     modifier: Modifier, onHold: (Entry) -> Unit, onOpen: (Entry) -> Unit) {
-    val artistPage = page.listing.dir.id.startsWith(Catalog.ARTIST)
-    Row(modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-        for (k in 0..1) {
-            val idx = 2 + r * 2 + k
-            val e = if (r * 2 + k < albums) entries.getOrNull(idx) as? FolderEntry else null
-            Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                if (e != null) AlbumTile(e.doc, idx == page.selected, Modifier.width(side),
-                    onLongClick = { page.selected = idx; onHold(e) },
-                    sub = if (artistPage) yearOf(e.doc.id) else null) { page.selected = idx; onOpen(e) }
+    val withYear = page.byArtist || page.listing.dir.id.startsWith(Catalog.ARTIST)
+    Column(modifier.fillMaxWidth()) {
+        if (r.title != null) SectionTitle(r.title)
+        Row(Modifier.fillMaxWidth().weight(1f).padding(horizontal = 14.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            for (k in 0..1) {
+                val idx = 2 + r.first + k
+                val e = if (k < r.count) entries.getOrNull(idx) as? FolderEntry else null
+                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                    if (e != null) AlbumTile(e.doc, idx == page.selected, Modifier.width(side),
+                        onLongClick = { page.selected = idx; onHold(e) },
+                        sub = if (withYear) yearOf(e.doc.id) else null) { page.selected = idx; onOpen(e) }
+                }
             }
         }
     }
+}
+
+/** ジャケットのまとまりの見出しの高さ */
+private val SECTION_TITLE = 36.dp
+
+@Composable
+private fun SectionTitle(title: String) {
+    val theme = ThemeStore.current
+    Text(title, color = theme.ink, fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.fillMaxWidth().height(SECTION_TITLE).padding(start = 18.dp, end = 18.dp, top = 10.dp))
 }
 
 /** ジャケットの下の文字（アルバム名と副題）の高さ */
