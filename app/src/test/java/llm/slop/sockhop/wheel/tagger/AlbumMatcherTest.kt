@@ -132,6 +132,30 @@ class AlbumMatcherTest {
         assertEquals(10, p.count { it.enabled })
     }
 
+    @Test fun partOfAnAlbumBeatsSingleAndBestOf() {
+        // フォルダに Room on Fire（11曲）の3曲だけ。Reptilia はシングル（3曲）にも、3曲ともベスト盤（46曲）にも載っている
+        val album = ReleaseRef("rel-album", "Room on Fire", "GB", 2003, 11, 1, "rg-album")
+        val single = ReleaseRef("rel-single", "Reptilia", "GB", 2004, 3, 1, "rg-single")
+        val best = ReleaseRef("rel-best", "The Collection", "US", 2013, 46, 5, "rg-best")
+        fun file(name: String, vararg on: ReleaseRef) = FileMatch(name, 200, listOf(Hit(0.95, "rec-$name", name, "The Strokes", on.toList())))
+        val ranked = AlbumMatcher.rank(listOf(file("Reptilia", album, single, best), file("12:51", album, best), file("Automatic Stop", album, best)))
+        assertEquals(listOf("Room on Fire", "Reptilia", "The Collection"), ranked.map { it.title })
+        assertFalse(AlbumMatcher.needsChoice(ranked))
+    }
+
+    @Test fun wholeAlbumBeatsABestOfWithOneMoreMatch() {
+        // 11曲のフォルダ。1曲だけ指紋がベスト盤（46曲）にしか結びつかなくても、アルバムを選ぶ
+        val album = ReleaseRef("rel-album", "Room on Fire", "GB", 2003, 11, 1, "rg-album")
+        val best = ReleaseRef("rel-best", "The Collection", "US", 2013, 46, 5, "rg-best")
+        val files = (1..11).map { i ->
+            val on = if (i == 11) listOf(best) else listOf(album, best)
+            FileMatch("t$i", 200, listOf(Hit(0.95, "rec-$i", "song $i", "The Strokes", on)))
+        }
+        val ranked = AlbumMatcher.rank(files)
+        assertEquals("Room on Fire", ranked[0].title)
+        assertFalse(AlbumMatcher.needsChoice(ranked))
+    }
+
     @Test fun closeAlbumsAskTheUser() {
         val (ranked, _, _) = decide(load("close"))
         assertEquals(2, ranked.size)

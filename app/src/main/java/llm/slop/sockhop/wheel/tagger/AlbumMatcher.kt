@@ -28,6 +28,9 @@ object AlbumMatcher {
     /** 1ファイル分の重み。曲数の差1つは MISMATCH_COST 分の減点 */
     private const val PER_FILE = 10.0
     private const val MISMATCH_COST = 3.0
+    /** 曲数の差のうち、MISMATCH_COST で減点するのはここまで。その先は MISMATCH_TAIL で軽く減点する */
+    private const val MISMATCH_FULL = 2
+    private const val MISMATCH_TAIL = 1.0
     private const val JP_BONUS = 0.5
     /** 1位と2位の差がこれより小さければ、候補の一覧で選んでもらう（半ファイル分） */
     const val CLOSE = PER_FILE / 2
@@ -57,8 +60,6 @@ object AlbumMatcher {
             }
         }
         val n = files.size
-        fun points(a: Agg) = a.sum * PER_FILE - abs(a.ref.trackCount - n) * MISMATCH_COST +
-            (if (a.ref.country == "JP") JP_BONUS else 0.0)
         // 同じアルバムの再発盤（同じ release group・同じ曲数・同じファイルを含む）は1つにまとめる
         val groups = byRelease.values.groupBy { Triple(it.ref.releaseGroupId ?: it.ref.id, it.ref.trackCount, it.files.toSortedSet().toList()) }
         return groups.values.map { members ->
@@ -74,10 +75,20 @@ object AlbumMatcher {
                 country = top.ref.country,
                 trackCount = top.ref.trackCount,
                 matchedFiles = top.files.size,
-                points = ordered.maxOf { points(it) },
+                points = ordered.maxOf { points(it.sum, it.ref, n) },
             )
         }.sortedWith(compareByDescending<AlbumCandidate> { it.points }.thenBy { it.releaseIds.first() })
     }
+
+    /** 盤の点: 載っているファイルの一致度の合計から、曲数の差の分を引く（日本盤は少し足す） */
+    private fun points(sum: Double, ref: ReleaseRef, files: Int) =
+        sum * PER_FILE - mismatch(abs(ref.trackCount - files)) + (if (ref.country == "JP") JP_BONUS else 0.0)
+
+    /**
+     * 曲数の差の減点。差が大きくなると軽くする。フォルダにアルバムの一部しかなくても、
+     * その曲が入ったシングルに負けず、曲数がずっと多いベスト盤にはやはり勝つ
+     */
+    private fun mismatch(d: Int) = minOf(d, MISMATCH_FULL) * MISMATCH_COST + maxOf(d - MISMATCH_FULL, 0) * MISMATCH_TAIL
 
     /** 1位と2位が近く、使う人に選んでもらうべきか */
     fun needsChoice(ranked: List<AlbumCandidate>): Boolean =
