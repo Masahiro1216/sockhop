@@ -131,6 +131,22 @@ object Playlists {
         return now.toMutableList().also { val x = it[i]; it[i] = it[j]; it[j] = x }
     }
 
+    /**
+     * 足したあとの知らせ。[done] は プレイリストの名前 → 足した曲の数（-1 は書けなかった）
+     */
+    internal fun addedMessage(done: List<Pair<String, Int>>): String {
+        val failed = done.count { it.second < 0 }
+        val added = done.filter { it.second > 0 }
+        val songs = added.maxOfOrNull { it.second } ?: 0
+        val what = if (songs == 1) "" else "$songs songs "
+        return when {
+            failed > 0 -> "Couldn't write to the card"
+            added.isEmpty() -> if (done.size == 1) "Already in ${done[0].first}" else "Already in those playlists"
+            added.size == 1 -> "Added ${what}to ${added[0].first}"
+            else -> "Added ${what}to ${added.size} playlists"
+        }
+    }
+
     /** 名前が変わった曲の場所を書き換える */
     internal fun renamed(now: List<String>, changes: Map<String, String>): List<String> = now.map { changes[it] ?: it }
 

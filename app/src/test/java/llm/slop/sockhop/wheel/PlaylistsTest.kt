@@ -44,4 +44,15 @@ class PlaylistsTest {
         assertEquals("A_B.m3u8", Playlists.fileName("A/B", emptyList()))
         assertEquals("Playlist.m3u8", Playlists.fileName("  ", emptyList()))
     }
+
+    @Test fun messageAfterAdding() {
+        assertEquals("Added to Drive", Playlists.addedMessage(listOf("Drive" to 1)))
+        assertEquals("Added 14 songs to Drive", Playlists.addedMessage(listOf("Drive" to 14)))
+        assertEquals("Added to 2 playlists", Playlists.addedMessage(listOf("Drive" to 1, "聴き流し" to 1)))
+        // 片方にはもう入っていた: 足せたほうだけ
+        assertEquals("Added to 聴き流し", Playlists.addedMessage(listOf("Drive" to 0, "聴き流し" to 1)))
+        assertEquals("Already in Drive", Playlists.addedMessage(listOf("Drive" to 0)))
+        assertEquals("Already in those playlists", Playlists.addedMessage(listOf("Drive" to 0, "聴き流し" to 0)))
+        assertEquals("Couldn't write to the card", Playlists.addedMessage(listOf("Drive" to -1, "聴き流し" to 1)))
+    }
 }

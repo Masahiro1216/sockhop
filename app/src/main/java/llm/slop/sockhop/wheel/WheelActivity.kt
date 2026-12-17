@@ -473,6 +473,27 @@ private class SettingsPage : Page {
 private const val SETTINGS_COUNT = 11
 private const val ALBUMS_ID = "wheel:albums"
 
+/**
+ * 曲を足すプレイリストを選ぶ画面（Masahiro が見せた音楽アプリの「プレイリストに追加」と同じ形）。
+ * 行はジャケット（1曲目のアルバム）と名前、左に ○。いくつでも ○ を付けて、✓ でまとめて足す。× か MENU でやめる。
+ * ホイールでは、プレイリストの下の2行が「＋ New Playlist…」と「✓ Add」
+ */
+private class PickPage(val title: String, val ids: List<String>, lists: List<Doc>, firsts: Map<String, String>,
+                       full: Set<String>) : Page {
+    var selected by mutableIntStateOf(0)
+    var lists by mutableStateOf(lists); private set
+    /** プレイリストの id → 1曲目の曲の id（絵に使う） */
+    var firsts by mutableStateOf(firsts); private set
+    /** もう全部の曲が入っているプレイリストの id（「Added」と出す） */
+    var full by mutableStateOf(full); private set
+    val checked = androidx.compose.runtime.mutableStateListOf<String>()
+    val rows get() = lists.size + 2
+
+    fun reload(lists: List<Doc>, firsts: Map<String, String>, full: Set<String>) {
+        this.lists = lists; this.firsts = firsts; this.full = full
+    }
+}
+
 /** 名前を入れる画面（新しいプレイリスト・プレイリストの名前の変更）。キーボードの ✓ か Save で [done] */
 private class NamePage(val title: String, val initial: String, val done: (String) -> Unit) : Page
 
@@ -839,40 +860,75 @@ private fun WheelApp(
         }
     }
 
-    /** 曲をプレイリストに足して、知らせる */
-    fun addToPlaylist(t: Uri, doc: Doc, ids: List<String>) = scope.launch {
-        val n = Playlists.add(context, t, doc, ids.map(Playlists::pathOf))
-        val name = Playlists.nameOf(doc)
-        show(when {
-            n < 0 -> "Couldn't write to the card"
-            n == 0 -> "Already in $name"
-            n == 1 -> "Added to $name"
-            else -> "Added $n songs to $name"
-        })
-        if (n > 0) EventLog.log("playlist", "added $n to ${doc.name}")
+    /** 曲をいくつかのプレイリストに足して、知らせる */
+    suspend fun addToPlaylists(t: Uri, docs: List<Doc>, ids: List<String>) {
+        val paths = ids.map(Playlists::pathOf)
+        val done = docs.map { d -> Playlists.nameOf(d) to Playlists.add(context, t, d, paths) }
+        show(Playlists.addedMessage(done))
+        EventLog.log("playlist", "added ${ids.size} songs to " + done.joinToString { "${it.first}=${it.second}" })
         refreshPlaylists(t)
     }
 
-    /** 新しいプレイリストを作る（名前はキーボードで）。[ids] があれば、作ったプレイリストに足す */
-    fun newPlaylist(t: Uri, ids: List<String>) {
+    /** 新しいプレイリストを作る（名前はキーボードで）。作れたら [after] */
+    fun newPlaylist(t: Uri, after: suspend (Doc) -> Unit) {
         stack.add(NamePage("New Playlist", "") { name ->
             scope.launch {
                 val doc = Playlists.create(context, t, name.trim())
                 if (stack.lastOrNull() is NamePage) stack.removeAt(stack.lastIndex)
-                if (doc == null) { show("Couldn't make the playlist"); return@launch }
-                if (ids.isNotEmpty()) addToPlaylist(t, doc, ids).join() else show("Made ${Playlists.nameOf(doc)}")
-                refreshPlaylists(t)
+                if (doc == null) show("Couldn't make the playlist") else after(doc)
             }
         })
     }
 
-    /** プレイリストを選んで曲を足す画面（長押しのメニューの「Add to Playlist…」） */
-    fun pickPlaylist(t: Uri, title: String, ids: List<String>): Page {
-        val lists = Playlists.all(context, t)
-        fun close() { if (stack.lastOrNull() is ActionsPage) stack.removeAt(stack.lastIndex) }
-        return ActionsPage("Add to Playlist", title,
-            lists.map { d -> Playlists.nameOf(d) to { close(); addToPlaylist(t, d, ids); Unit } } +
-                ("New Playlist…" to { close(); newPlaylist(t, ids) }))
+    /** 足す先を選ぶ画面の中身: プレイリスト、それぞれの1曲目の id（絵に使う）、もう全部の曲が入っているもの */
+    suspend fun pickLists(t: Uri, ids: List<String>): Triple<List<Doc>, Map<String, String>, Set<String>> {
+        val lists = withContext(Dispatchers.IO) { Playlists.all(context, t) }
+        val want = ids.map(Playlists::pathOf).toSet()
+        val firsts = mutableMapOf<String, String>()
+        val full = mutableSetOf<String>()
+        for (d in lists) {
+            val paths = Playlists.paths(context, t, d)
+            paths.firstOrNull()?.let { firsts[d.id] = Playlists.docsOf(t, it).first.id }
+            if (paths.containsAll(want)) full += d.id
+        }
+        return Triple(lists, firsts, full)
+    }
+
+    /** 長押しのメニューの「Add to Playlist…」: 足す先を選ぶ画面を開く（メニューと入れ替える） */
+    fun pickPlaylist(t: Uri, title: String, ids: List<String>) = scope.launch {
+        val (lists, firsts, full) = pickLists(t, ids)
+        if (stack.lastOrNull() is ActionsPage) stack.removeAt(stack.lastIndex)
+        stack.add(PickPage(title, ids, lists, firsts, full))
+    }
+
+    /** 足す先を選ぶ画面で「＋」: 新しいプレイリストを作って、選んだ印を付けた状態で戻る */
+    fun pickNew(t: Uri, page: PickPage) = newPlaylist(t) { doc ->
+        val (lists, firsts, full) = pickLists(t, page.ids)
+        page.reload(lists, firsts, full)
+        page.checked += doc.id
+        page.selected = lists.indexOfFirst { it.id == doc.id }.coerceAtLeast(0)
+    }
+
+    /** 足す先を選ぶ画面で「✓」: 印を付けたプレイリストに足して閉じる。印がなければ知らせるだけ */
+    fun pickDone(t: Uri, page: PickPage) {
+        val docs = page.lists.filter { it.id in page.checked }
+        if (docs.isEmpty()) { show("Choose a playlist first"); return }
+        if (stack.lastOrNull() === page) stack.removeAt(stack.lastIndex)
+        scope.launch { addToPlaylists(t, docs, page.ids) }
+    }
+
+    /** 足す先を選ぶ画面で真ん中（またはタップ）: プレイリストなら印を付け外し、下の2行は「＋」と「✓」 */
+    fun pickSelect(t: Uri, page: PickPage) {
+        val i = page.selected
+        when {
+            i < page.lists.size -> {
+                val id = page.lists[i].id
+                if (id in page.checked) page.checked -= id else page.checked += id
+                feedback.tick()
+            }
+            i == page.lists.size -> pickNew(t, page)
+            else -> pickDone(t, page)
+        }
     }
 
     fun open(entry: Entry) {
@@ -929,7 +985,7 @@ private fun WheelApp(
             GenresEntry -> stack.add(BrowsePage(Listing(Doc("wheel:genres", "Genres", isDir = true),
                 Catalog.genres(Catalog.rows(present(t))), emptyList()), isRoot = false))
             PlaylistsEntry -> scope.launch { stack.add(playlistsPage(t)) }
-            NewPlaylistEntry -> newPlaylist(t, emptyList())
+            NewPlaylistEntry -> newPlaylist(t) { doc -> show("Made ${Playlists.nameOf(doc)}"); refreshPlaylists(t) }
             is PlaylistEntry -> scope.launch { stack.add(playlistPage(t, entry.doc)) }
             RecentEntry -> stack.add(BrowsePage(Catalog.songListing(Doc("wheel:recent", "Recently Added", isDir = true),
                 Catalog.recent(Catalog.rows(present(t)))), isRoot = false, kind = ListKind.Recent))
@@ -989,6 +1045,10 @@ private fun WheelApp(
                 val next = step(page.selected, dir, page.actions.size)
                 if (next != page.selected) { page.selected = next; feedback.tick() }
             }
+            is PickPage -> {
+                val next = step(page.selected, dir, page.rows)
+                if (next != page.selected) { page.selected = next; feedback.tick() }
+            }
             is NamePage, SetupPage, null -> Unit
         }
     }
@@ -1017,6 +1077,7 @@ private fun WheelApp(
             SetupPage -> if (!pickRoot()) show("Parent: hold MENU 5 s → Choose Music Folder")
             is SongInfoPage -> { page.flow.select(); feedback.tick() }
             is ActionsPage -> page.actions.getOrNull(page.selected)?.second?.invoke()
+            is PickPage -> tree?.let { pickSelect(it, page) }
             is BrowsePage -> entries.getOrNull(page.selected)?.let(::open)
             is SettingsPage -> when (page.selected) {
                 0 -> {
@@ -1082,6 +1143,7 @@ private fun WheelApp(
         when (page) {
             is SettingsPage -> page.selected = i
             is ActionsPage -> page.selected = i
+            is PickPage -> page.selected = i
             is ThemePage -> { page.selected = i; ThemeStore.index.intValue = i }
             is EqPage -> { page.selected = i; EqState.select(context, i) }
             else -> Unit
@@ -1187,7 +1249,7 @@ private fun WheelApp(
                 sub = row?.who.orEmpty()
                 val fav = Favorites.isFavorite(e.doc.id)
                 acts += (if (fav) "Remove from Favorites" else "Add to Favorites") to { close(); toggleFavorite(e.doc.id) }
-                acts += "Add to Playlist…" to { replaceWith(pickPlaylist(t, title, listOf(e.doc.id))) }
+                acts += "Add to Playlist…" to { pickPlaylist(t, title, listOf(e.doc.id)); Unit }
                 // 自分で作ったプレイリストの中なら、外す・動かす
                 val inList = (page as? BrowsePage)?.takeIf { it.kind == ListKind.Playlist && e.index >= 0 }
                 if (inList != null) acts += inPlaylistActions(t, inList, e.index, ::close)
@@ -1203,7 +1265,7 @@ private fun WheelApp(
                     val fav = FavoriteAlbums.contains(e.doc.id)
                     acts += (if (fav) "Remove from Favorites" else "Add to Favorites") to { close(); toggleEntry(e) }
                     val ids = Catalog.tileTracks(Catalog.rows(present(t)), e.doc.id).map { it.id }
-                    if (ids.isNotEmpty()) acts += "Add to Playlist…" to { replaceWith(pickPlaylist(t, title, ids)) }
+                    if (ids.isNotEmpty()) acts += "Add to Playlist…" to { pickPlaylist(t, title, ids); Unit }
                 }
                 albumFolder(e.doc)?.let { d ->
                     acts += "Get Song Info & Artwork" to { replaceWith(SongInfoPage(songInfoFlow(t, SongInfoFlow.Mode.GET, d))) }
@@ -1346,6 +1408,9 @@ private fun WheelApp(
                     page == NowPlayingPage -> Message("Connecting…")
                     page is SettingsPage -> SettingsScreen(page, state, onTapRow)
                     page is ActionsPage -> ActionsScreen(page, onTapRow)
+                    page is PickPage -> PickScreen(page, onTapRow, onCancel = { onMenu() },
+                        onNew = { feedback.tap(); tree?.let { pickNew(it, page) } },
+                        onDone = { feedback.tap(); tree?.let { pickDone(it, page) } })
                     page is ThemePage -> ThemeScreen(page, onTapRow)
                     page is EqPage -> EqScreen(page, onTapRow)
                     page is NamePage -> Column(Modifier.fillMaxSize()) {
@@ -1964,6 +2029,85 @@ private fun SettingsScreen(page: SettingsPage, state: PlayerState?, onTap: (Int)
             itemsIndexed(rows) { i, (label, value) -> ListRow(label, value, i == page.selected) { onTap(i) } }
         }
     }
+}
+
+/** 足す先を選ぶ画面: 上に × ＋（左）と ✓（右）、プレイリストの行（○・ジャケット・名前）、下に「New Playlist…」「Add」と数 */
+@Composable
+private fun PickScreen(page: PickPage, onTap: (Int) -> Unit, onCancel: () -> Unit, onNew: () -> Unit, onDone: () -> Unit) {
+    val theme = ThemeStore.current
+    val ls = rememberLazyListState()
+    FollowSelection(ls, page.selected)
+    Column(Modifier.fillMaxSize()) {
+        Row(Modifier.fillMaxWidth().height(48.dp).background(theme.titleBar).padding(horizontal = 6.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            BarButton("✕", onCancel)
+            BarButton("＋", onNew)
+            Text("Add to Playlist", Modifier.weight(1f), fontSize = 17.sp, fontWeight = FontWeight.Bold, color = theme.ink,
+                textAlign = TextAlign.Center, maxLines = 1)
+            Spacer(Modifier.width(44.dp))
+            BarButton("✓", onDone, strong = page.checked.isNotEmpty())
+        }
+        LazyColumn(Modifier.fillMaxSize(), state = ls) {
+            item {
+                Text(page.title, color = theme.subText, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+            }
+            itemsIndexed(page.lists, key = { _, d -> d.id }) { i, d ->
+                PickRow(d, page.firsts[d.id], d.id in page.checked, d.id in page.full, i == page.selected) { onTap(i) }
+            }
+            item { ListRow("New Playlist…", "＋", page.selected == page.lists.size) { onTap(page.lists.size) } }
+            item {
+                val n = page.checked.size
+                ListRow(if (n == 0) "Add" else "Add to $n", "✓", page.selected == page.lists.size + 1) { onTap(page.lists.size + 1) }
+            }
+            item {
+                Text("Playlists (${page.lists.size})", color = theme.subText, fontSize = 14.sp, textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().padding(16.dp))
+            }
+        }
+    }
+}
+
+/** 上の帯の丸いボタン（✕ ＋ ✓） */
+@Composable
+private fun BarButton(label: String, onClick: () -> Unit, strong: Boolean = false) {
+    val theme = ThemeStore.current
+    Box(Modifier.size(44.dp).clip(CircleShape).background(if (strong) theme.accent else theme.screen).clickable(onClick = onClick),
+        contentAlignment = Alignment.Center) {
+        Text(label, fontSize = 20.sp, color = if (strong) theme.onAccent else theme.ink)
+    }
+}
+
+/** 足す先の行: ○（印を付けると ●に ✓）、ジャケット、名前。もう入っていれば下に「Added」 */
+@Composable
+private fun PickRow(doc: Doc, first: String?, checked: Boolean, full: Boolean, selected: Boolean, onClick: () -> Unit) {
+    val theme = ThemeStore.current
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val album = remember(first) { first?.let(ArtStore::albumOf) }
+    var art by remember(album) { mutableStateOf(album?.let(ArtStore::cachedThumb)) }
+    LaunchedEffect(album) { if (art == null && album != null) art = ArtStore.thumb(context, album) }
+    val ink = if (selected) theme.onAccent else theme.ink
+    Row(Modifier.fillMaxWidth().height(64.dp).background(if (selected) theme.accent else theme.screen)
+        .clickable(onClick = onClick).padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(26.dp).clip(CircleShape).background(if (checked) theme.accent else Color.White)
+            .border(2.dp, if (selected) theme.onAccent else theme.divider, CircleShape), contentAlignment = Alignment.Center) {
+            if (checked) Text("✓", color = theme.onAccent, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+        }
+        Spacer(Modifier.width(14.dp))
+        Box(Modifier.size(44.dp).clip(RoundedCornerShape(6.dp)).background(theme.art), contentAlignment = Alignment.Center) {
+            val a = art
+            if (a != null) androidx.compose.foundation.Image(a, null, Modifier.fillMaxSize(),
+                contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+            else Text("♪", fontSize = 20.sp, color = theme.artNote)
+        }
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f)) {
+            Text(Playlists.nameOf(doc), color = ink, fontSize = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal)
+            if (full) Text("Added", color = if (selected) theme.onAccent.copy(alpha = 0.8f) else theme.subText, fontSize = 13.sp)
+        }
+    }
+    Box(Modifier.fillMaxWidth().height(1.dp).background(theme.divider))
 }
 
 @Composable
