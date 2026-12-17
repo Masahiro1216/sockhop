@@ -56,13 +56,17 @@ class Rename(private val ctx: Context, private val tree: Uri) {
     companion object {
         private val NUMBER = Regex("^(\\d{1,3}(?:-\\d{1,3})?)[ ._-]+")
 
-        /** 新しいファイル名: 今の名前の頭の番号 + 新しい曲名 + 今の拡張子 */
+        /**
+         * 新しいファイル名: 今の名前の頭の番号 + 新しい曲名 + 今の拡張子。曲名がもう同じ番号で始まっていたら足さない
+         * （タグのない曲では、ファイル名「01 Song」が曲名として入っているので、そのまま Save すると「01 01 Song」になった）
+         */
         fun fileName(old: String, title: String): String {
             val dot = old.lastIndexOf('.')
             val base = if (dot > 0) old.substring(0, dot) else old
             val ext = if (dot > 0) old.substring(dot).lowercase() else ""
             val num = NUMBER.find(base)?.groupValues?.get(1)
-            return FileNames.clean(if (num != null) "$num $title" else title) + ext
+            val numbered = num == null || NUMBER.find(title)?.groupValues?.get(1) == num
+            return FileNames.clean(if (numbered) title else "$num $title") + ext
         }
 
         /** TITLE だけを変える（ほかのタグと絵はそのまま）。タグを読めない形式なら何もしない */

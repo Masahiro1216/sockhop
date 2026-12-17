@@ -30,4 +30,14 @@ class RenameTest {
 
     @Test fun japaneseTitle() =
         assertEquals("05 夜に駆ける.mp3", Rename.fileName("05 x.mp3", "夜に駆ける"))
+
+    // タグのない曲: 曲名の欄にファイル名「01 Hard To Explain」が入っている。番号を二重にしない
+    @Test fun titleThatAlreadyHasTheNumber() {
+        assertEquals("01 Hard to Explain.wav", Rename.fileName("01 Hard To Explain.wav", "01 Hard to Explain"))
+        assertEquals("1-07 Soma.m4a", Rename.fileName("1-07 x.m4a", "1-07 Soma"))
+    }
+
+    // 番号が違えば、曲名の一部として残す
+    @Test fun titleWithAnotherNumber() =
+        assertEquals("03 12 Monkeys.mp3", Rename.fileName("03 x.mp3", "12 Monkeys"))
 }
