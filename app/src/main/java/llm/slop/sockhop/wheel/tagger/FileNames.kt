@@ -31,6 +31,20 @@ object FileNames {
         return cut.trimEnd('.', ' ').ifEmpty { "_" }
     }
 
+    /**
+     * 名前を [from] から [to] に付け替える手順（付ける名前を順に）。大文字小文字だけが違うときは、
+     * SD カード（FAT・exFAT）が同じ名前とみなして「 (1)」を足してしまうので、いったん別の名前を経由する
+     * （「Hard To Explain」→「Hard to Explain」が「Hard to Explain (1)」になり、歌詞と名前がずれた。2026-12-17）
+     */
+    fun renameSteps(from: String, to: String): List<String> = when {
+        from == to -> emptyList()
+        from.equals(to, ignoreCase = true) -> listOf(renaming(to), to)
+        else -> listOf(to)
+    }
+
+    /** 付け替えの途中の名前（隠しファイルなので一覧には出ない） */
+    fun renaming(name: String) = ".$name.renaming"
+
     /** 同じフォルダの名前とぶつかったら「 (2)」「 (3)」…を足す（大文字小文字は同じとみなす） */
     fun unique(name: String, taken: Set<String>): String {
         val lower = taken.map { it.lowercase() }.toSet()

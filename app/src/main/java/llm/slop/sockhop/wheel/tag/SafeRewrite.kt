@@ -17,6 +17,7 @@ import android.provider.DocumentsContract
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import llm.slop.sockhop.ui.MusicTree
+import llm.slop.sockhop.wheel.tagger.FileNames
 import llm.slop.sockhop.wheel.tagger.LyricsFiles
 import org.json.JSONArray
 import org.json.JSONObject
@@ -151,11 +152,15 @@ class SafeRewrite(private val ctx: Context, private val tree: Uri) {
         true
     }
 
-    /** 1ファイルを退避の中身と元の名前に戻す。名前を変えたあとなら新しい id、変える前なら元の id、どちらもなければ名前で探す */
+    /**
+     * 1ファイルを退避の中身と元の名前に戻す。名前を変えたあとなら新しい id、変える前なら元の id、
+     * どちらもなければ名前で探す（付け替えの途中の名前でも）
+     */
     private fun restoreItem(dirId: String, it: JSONObject, backup: File) {
         if (!backup.exists()) return
         val id = listOf(it.optString("doneId"), it.getString("docId")).firstOrNull { id -> id.isNotEmpty() && exists(id) }
-            ?: findChild(dirId, it.getString("endName")) ?: findChild(dirId, it.getString("name")) ?: return
+            ?: listOf(it.getString("endName"), it.getString("name")).flatMap { n -> listOf(n, FileNames.renaming(n)) }
+                .firstNotNullOfOrNull { n -> findChild(dirId, n) } ?: return
         val uri = MusicTree.docUri(tree, id)
         copyIn(backup, uri)
         if (displayName(uri) != it.getString("name")) rename(uri, it.getString("name"))
@@ -214,9 +219,14 @@ class SafeRewrite(private val ctx: Context, private val tree: Uri) {
         if (size != from.length()) throw IOException("size differs after writing $uri: $size != ${from.length()}")
     }
 
+    /** 名前を [name] にする（大文字小文字だけの違いは、途中の名前を経由して）。付いた名前が違えば失敗にする。返すのは新しい id */
     private fun rename(uri: Uri, name: String): String {
-        val renamed = DocumentsContract.renameDocument(ctx.contentResolver, uri, name) ?: throw IOException("can't rename to $name")
-        return DocumentsContract.getDocumentId(renamed)
+        var u = uri
+        for (step in FileNames.renameSteps(displayName(uri).orEmpty(), name))
+            u = DocumentsContract.renameDocument(ctx.contentResolver, u, step) ?: throw IOException("can't rename to $step")
+        val got = displayName(u)
+        if (got != name) throw IOException("renamed to $got instead of $name")
+        return DocumentsContract.getDocumentId(u)
     }
 
     private fun writeCover(dirId: String, existing: String?, bytes: ByteArray) {

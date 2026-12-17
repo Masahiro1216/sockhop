@@ -2,6 +2,7 @@
 package llm.slop.sockhop.wheel.tagger
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -43,5 +44,26 @@ class FileNamesTest {
         assertEquals("01 Song (2).mp3", FileNames.unique("01 Song.mp3", setOf("01 song.MP3")))
         assertEquals("01 Song (3).mp3", FileNames.unique("01 Song.mp3", setOf("01 Song.mp3", "01 Song (2).mp3")))
         assertEquals("01 Song.mp3", FileNames.unique("01 Song.mp3", setOf("02 Song.mp3")))
+    }
+
+    @Test fun caseOnlyRenameGoesThroughAnotherName() {
+        // 実機の SD カードで「Hard To Explain」→「Hard to Explain」が「(1)」付きになったもの
+        val to = "08 Hard to Explain.mp3"
+        val steps = FileNames.renameSteps("08 Hard To Explain.mp3", to)
+        assertEquals(listOf(FileNames.renaming(to), to), steps)
+        // 途中の名前は、元の名前とも新しい名前とも大文字小文字を無視してぶつからない隠しファイル
+        val mid = steps.first()
+        assertTrue(mid.startsWith("."))
+        assertFalse(mid.equals(to, ignoreCase = true))
+        assertFalse(mid.equals("08 Hard To Explain.mp3", ignoreCase = true))
+        // 拡張子だけの違いも同じ扱い
+        assertEquals(2, FileNames.renameSteps("01 a.MP3", "01 a.mp3").size)
+    }
+
+    @Test fun otherRenamesAreOneStep() {
+        assertEquals(listOf("02 Reptilia.m4a"), FileNames.renameSteps("Track02.m4a", "02 Reptilia.m4a"))
+        assertEquals(emptyList<String>(), FileNames.renameSteps("02 Reptilia.m4a", "02 Reptilia.m4a"))
+        // 名前が分からないとき（空）は、そのまま付ける
+        assertEquals(listOf("02 Reptilia.m4a"), FileNames.renameSteps("", "02 Reptilia.m4a"))
     }
 }
