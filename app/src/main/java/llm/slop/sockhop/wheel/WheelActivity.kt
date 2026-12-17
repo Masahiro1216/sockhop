@@ -448,10 +448,11 @@ class WheelActivity : ComponentActivity() {
 
 private sealed interface Page
 
-/** 一覧の種類: フォルダ、お気に入り、よく聴く曲 */
-private enum class ListKind { Folder, Favorites, MostPlayed, Recent, Playlists }
+/** 一覧の種類: フォルダ、お気に入り、よく聴く曲、プレイリストの入口、自分で作ったプレイリスト（[BrowsePage.playlist]） */
+private enum class ListKind { Folder, Favorites, MostPlayed, Recent, Playlists, Playlist }
 
-private class BrowsePage(val listing: Listing, val isRoot: Boolean, val kind: ListKind = ListKind.Folder) : Page {
+private class BrowsePage(val listing: Listing, val isRoot: Boolean, val kind: ListKind = ListKind.Folder,
+                         val playlist: Doc? = null) : Page {
     var selected by mutableIntStateOf(0)
     /** アルバムだけが並ぶ画面（アーティスト、アルバムのフォルダ）なら、ジャケットを2列で並べ、上に「再生」「シャッフル」 */
     val albums: Set<String> by lazy {
@@ -471,6 +472,9 @@ private class SettingsPage : Page {
 }
 private const val SETTINGS_COUNT = 11
 private const val ALBUMS_ID = "wheel:albums"
+
+/** 名前を入れる画面（新しいプレイリスト・プレイリストの名前の変更）。キーボードの ✓ か Save で [done] */
+private class NamePage(val title: String, val initial: String, val done: (String) -> Unit) : Page
 
 /** 曲情報の取得（Get Song Info）、曲名を手で変える（Rename a Song）、直前の1回を元に戻す（Undo Last Change） */
 private class SongInfoPage(val flow: SongInfoFlow) : Page
@@ -508,13 +512,19 @@ private object GenresEntry : MenuEntry("Genres")
 private object RecentEntry : MenuEntry("Recently Added")
 private object VisualizerEntry : MenuEntry("Visualizer")
 /** ジャケットの画面の上のボタン: 並んだアルバムを順に鳴らす・混ぜて鳴らす */
+private object NewPlaylistEntry : MenuEntry("New Playlist…")
 private object PlayAllEntry : MenuEntry("Play")
 private object ShuffleAllEntry : MenuEntry("Shuffle")
+
+/** 長押しのメニューがある行: 曲、プレイリスト、アルバム */
+private fun holdable(e: Entry): Boolean = e is TrackEntry || e is PlaylistEntry || (e is FolderEntry && FavoriteAlbums.canFavorite(e.doc))
 
 /** メニューの行の名前（アルバムや曲は null） */
 private fun menuLabel(e: Entry): String? = (e as? MenuEntry)?.label
 private class FolderEntry(val doc: Doc) : Entry
 private class TrackEntry(val index: Int, val doc: Doc) : Entry
+/** 自分で作ったプレイリスト（Playlists の中の行） */
+private class PlaylistEntry(val doc: Doc) : Entry
 
 private fun entriesFor(page: BrowsePage, tiles: RootTiles = RootTiles()): List<Entry> = buildList {
     // トップはメニューだけ。並びは Apple Music のライブラリ（Playlists・Artists・Albums・Songs・Genres）に合わせ、
@@ -528,8 +538,13 @@ private fun entriesFor(page: BrowsePage, tiles: RootTiles = RootTiles()): List<E
         tiles.added.forEach { add(FolderEntry(it)) }
         return@buildList
     }
-    // プレイリスト: お気に入り・よく聴く25曲・最近入れた曲
-    if (page.kind == ListKind.Playlists) { add(FavoritesEntry); add(MostPlayedEntry); add(RecentEntry); return@buildList }
+    // プレイリスト: お気に入り・よく聴く25曲・最近入れた曲、自分で作ったもの（listing.folders に入れてある）、新しく作る
+    if (page.kind == ListKind.Playlists) {
+        add(FavoritesEntry); add(MostPlayedEntry); add(RecentEntry)
+        page.listing.folders.forEach { add(PlaylistEntry(it)) }
+        add(NewPlaylistEntry)
+        return@buildList
+    }
     if (page.grid) {
         // ボタン、アルバム（ジャケット）、アルバムでないフォルダ（一番下に1行ずつ）の順
         add(PlayAllEntry); add(ShuffleAllEntry)
@@ -796,6 +811,70 @@ private fun WheelApp(
     fun present(t: android.net.Uri): Set<String>? =
         WheelLibrary.index?.takeIf { it.tree == t }?.dirs?.values?.flatten()?.map { it.id }?.toSet()
 
+    /** Playlists の画面（自分で作ったプレイリストはカードから読む） */
+    suspend fun playlistsPage(t: Uri, selected: Int = 0) = BrowsePage(
+        Listing(Doc("wheel:playlists", "Playlists", isDir = true), withContext(Dispatchers.IO) { Playlists.all(context, t) }, emptyList()),
+        isRoot = false, kind = ListKind.Playlists).also { it.selected = selected }
+
+    /** 自分で作ったプレイリストの曲の画面（ファイルの順。曲名はタグの曲名） */
+    suspend fun playlistPage(t: Uri, doc: Doc, selected: Int = 0): BrowsePage {
+        val docs = Playlists.paths(context, t, doc).map { Playlists.docsOf(t, it) }
+        val rows = Catalog.rows(present(t)).associateBy { it.id }
+        val tracks = docs.map { it.first }
+        val l = Listing(Doc(doc.id, Playlists.nameOf(doc), isDir = true), emptyList(), tracks, docs.map { it.second },
+            names = tracks.mapNotNull { d -> rows[d.id]?.let { d.id to it.label } }.toMap(),
+            subs = tracks.mapNotNull { d -> rows[d.id]?.takeIf { it.byline != Catalog.UNKNOWN_ARTIST }?.let { d.id to it.byline } }.toMap())
+        return BrowsePage(l, isRoot = false, kind = ListKind.Playlist, playlist = doc).also { it.selected = selected }
+    }
+
+    /** 積んである Playlists とプレイリストの画面を、カードの中身で作り直す（作る・消す・名前を変える・曲を足すと呼ぶ） */
+    suspend fun refreshPlaylists(t: Uri, renamed: Pair<Doc, Doc>? = null) {
+        for (i in stack.indices) {
+            val p = stack[i] as? BrowsePage
+            val doc = p?.playlist?.let { if (it.id == renamed?.first?.id) renamed.second else it }
+            when {
+                p?.kind == ListKind.Playlists -> stack[i] = playlistsPage(t, p.selected)
+                p != null && doc != null -> stack[i] = playlistPage(t, doc, p.selected)
+            }
+        }
+    }
+
+    /** 曲をプレイリストに足して、知らせる */
+    fun addToPlaylist(t: Uri, doc: Doc, ids: List<String>) = scope.launch {
+        val n = Playlists.add(context, t, doc, ids.map(Playlists::pathOf))
+        val name = Playlists.nameOf(doc)
+        show(when {
+            n < 0 -> "Couldn't write to the card"
+            n == 0 -> "Already in $name"
+            n == 1 -> "Added to $name"
+            else -> "Added $n songs to $name"
+        })
+        if (n > 0) EventLog.log("playlist", "added $n to ${doc.name}")
+        refreshPlaylists(t)
+    }
+
+    /** 新しいプレイリストを作る（名前はキーボードで）。[ids] があれば、作ったプレイリストに足す */
+    fun newPlaylist(t: Uri, ids: List<String>) {
+        stack.add(NamePage("New Playlist", "") { name ->
+            scope.launch {
+                val doc = Playlists.create(context, t, name.trim())
+                if (stack.lastOrNull() is NamePage) stack.removeAt(stack.lastIndex)
+                if (doc == null) { show("Couldn't make the playlist"); return@launch }
+                if (ids.isNotEmpty()) addToPlaylist(t, doc, ids).join() else show("Made ${Playlists.nameOf(doc)}")
+                refreshPlaylists(t)
+            }
+        })
+    }
+
+    /** プレイリストを選んで曲を足す画面（長押しのメニューの「Add to Playlist…」） */
+    fun pickPlaylist(t: Uri, title: String, ids: List<String>): Page {
+        val lists = Playlists.all(context, t)
+        fun close() { if (stack.lastOrNull() is ActionsPage) stack.removeAt(stack.lastIndex) }
+        return ActionsPage("Add to Playlist", title,
+            lists.map { d -> Playlists.nameOf(d) to { close(); addToPlaylist(t, d, ids); Unit } } +
+                ("New Playlist…" to { close(); newPlaylist(t, ids) }))
+    }
+
     fun open(entry: Entry) {
         val t = tree ?: return
         val p = page as? BrowsePage ?: return
@@ -849,8 +928,9 @@ private fun WheelApp(
                 Catalog.songs(Catalog.rows(present(t)))), isRoot = false))
             GenresEntry -> stack.add(BrowsePage(Listing(Doc("wheel:genres", "Genres", isDir = true),
                 Catalog.genres(Catalog.rows(present(t))), emptyList()), isRoot = false))
-            PlaylistsEntry -> stack.add(BrowsePage(Listing(Doc("wheel:playlists", "Playlists", isDir = true), emptyList(), emptyList()),
-                isRoot = false, kind = ListKind.Playlists))
+            PlaylistsEntry -> scope.launch { stack.add(playlistsPage(t)) }
+            NewPlaylistEntry -> newPlaylist(t, emptyList())
+            is PlaylistEntry -> scope.launch { stack.add(playlistPage(t, entry.doc)) }
             RecentEntry -> stack.add(BrowsePage(Catalog.songListing(Doc("wheel:recent", "Recently Added", isDir = true),
                 Catalog.recent(Catalog.rows(present(t)))), isRoot = false, kind = ListKind.Recent))
             is TrackEntry -> controller?.let { c ->
@@ -909,7 +989,7 @@ private fun WheelApp(
                 val next = step(page.selected, dir, page.actions.size)
                 if (next != page.selected) { page.selected = next; feedback.tick() }
             }
-            SetupPage, null -> Unit
+            is NamePage, SetupPage, null -> Unit
         }
     }
 
@@ -1046,6 +1126,52 @@ private fun WheelApp(
         else -> null
     }
 
+    /** 自分で作ったプレイリストの中の曲の長押し: 外す・1つ上へ・1つ下へ */
+    fun inPlaylistActions(t: Uri, here: BrowsePage, i: Int, close: () -> Unit): List<Pair<String, () -> Unit>> {
+        val pl = here.playlist ?: return emptyList()
+        fun edit(change: (List<String>) -> List<String>, select: Int): () -> Unit = {
+            close()
+            scope.launch {
+                val now = Playlists.paths(context, t, pl)
+                val next = change(now)
+                if (next != now && !Playlists.save(context, t, pl, next)) show("Couldn't write to the card")
+                here.selected = select.coerceIn(0, (next.size - 1).coerceAtLeast(0))
+                refreshPlaylists(t)
+            }
+        }
+        return buildList {
+            add("Remove from Playlist" to edit({ Playlists.removed(it, i) }, i))
+            if (i > 0) add("Move Up" to edit({ Playlists.moved(it, i, -1) }, i - 1))
+            if (i < here.listing.tracks.size - 1) add("Move Down" to edit({ Playlists.moved(it, i, 1) }, i + 1))
+        }
+    }
+
+    /** プレイリストの行の長押し: 名前を変える・消す（消すのは確かめてから） */
+    fun playlistActions(t: Uri, doc: Doc, replaceWith: (Page) -> Unit, close: () -> Unit): List<Pair<String, () -> Unit>> {
+        val name = Playlists.nameOf(doc)
+        val rename: () -> Unit = {
+            replaceWith(NamePage("Rename Playlist", name) { newName ->
+                scope.launch {
+                    val renamed = Playlists.rename(context, t, doc, newName.trim())
+                    if (stack.lastOrNull() is NamePage) stack.removeAt(stack.lastIndex)
+                    if (renamed == null) show("Couldn't rename the playlist") else refreshPlaylists(t, doc to renamed)
+                }
+            })
+        }
+        val delete: () -> Unit = {
+            close()
+            scope.launch {
+                show(if (Playlists.delete(context, t, doc)) "Deleted $name" else "Couldn't delete the playlist")
+                refreshPlaylists(t)
+            }
+        }
+        // 上を「Cancel」にして、うっかり真ん中を押しても消えないように
+        val confirm: () -> Unit = {
+            replaceWith(ActionsPage("Delete $name?", "The songs stay on the card", listOf("Cancel" to close, "Delete" to delete)))
+        }
+        return listOf("Rename Playlist" to rename, "Delete Playlist" to confirm)
+    }
+
     /** 長押しのメニューを開く: 曲、アルバム、フォルダ。できることがなければ開かない */
     fun openActions(e: Entry) {
         val t = tree ?: return
@@ -1061,6 +1187,10 @@ private fun WheelApp(
                 sub = row?.who.orEmpty()
                 val fav = Favorites.isFavorite(e.doc.id)
                 acts += (if (fav) "Remove from Favorites" else "Add to Favorites") to { close(); toggleFavorite(e.doc.id) }
+                acts += "Add to Playlist…" to { replaceWith(pickPlaylist(t, title, listOf(e.doc.id))) }
+                // 自分で作ったプレイリストの中なら、外す・動かす
+                val inList = (page as? BrowsePage)?.takeIf { it.kind == ListKind.Playlist && e.index >= 0 }
+                if (inList != null) acts += inPlaylistActions(t, inList, e.index, ::close)
                 folderOf(e.doc.id)?.let { d ->
                     acts += "Rename" to { replaceWith(SongInfoPage(songInfoFlow(t, SongInfoFlow.Mode.RENAME, d, e.doc))) }
                     acts += "Get Song Info & Artwork" to { replaceWith(SongInfoPage(songInfoFlow(t, SongInfoFlow.Mode.GET, d))) }
@@ -1072,11 +1202,18 @@ private fun WheelApp(
                 if (FavoriteAlbums.canFavorite(e.doc)) {
                     val fav = FavoriteAlbums.contains(e.doc.id)
                     acts += (if (fav) "Remove from Favorites" else "Add to Favorites") to { close(); toggleEntry(e) }
+                    val ids = Catalog.tileTracks(Catalog.rows(present(t)), e.doc.id).map { it.id }
+                    if (ids.isNotEmpty()) acts += "Add to Playlist…" to { replaceWith(pickPlaylist(t, title, ids)) }
                 }
                 albumFolder(e.doc)?.let { d ->
                     acts += "Get Song Info & Artwork" to { replaceWith(SongInfoPage(songInfoFlow(t, SongInfoFlow.Mode.GET, d))) }
                     acts += "Rename Songs" to { replaceWith(SongInfoPage(songInfoFlow(t, SongInfoFlow.Mode.RENAME, d))) }
                 }
+            }
+            e is PlaylistEntry -> {
+                title = Playlists.nameOf(e.doc)
+                sub = ""
+                acts += playlistActions(t, e.doc, ::replaceWith, ::close)
             }
             else -> return
         }
@@ -1211,6 +1348,10 @@ private fun WheelApp(
                     page is ActionsPage -> ActionsScreen(page, onTapRow)
                     page is ThemePage -> ThemeScreen(page, onTapRow)
                     page is EqPage -> EqScreen(page, onTapRow)
+                    page is NamePage -> Column(Modifier.fillMaxSize()) {
+                        TitleBar(page.title, "", false)
+                        NameField(page.initial) { name -> if (!name.isNullOrBlank()) page.done(name) }
+                    }
                     page is SongInfoPage -> SongInfoScreen(page.flow, onClose = { onMenu() }) { i -> feedback.tap(); onTapSongInfo(page, i) }
                 }
                 // ロック中は画面に触っても効かない（上に錠の印）
@@ -1411,6 +1552,7 @@ private fun BrowseScreen(page: BrowsePage, entries: List<Entry>, state: PlayerSt
                 ListKind.Favorites -> "No favorites yet\n\nHold the center button\non a song or album to add it"
                 ListKind.MostPlayed -> "Nothing played yet"
                 ListKind.Recent, ListKind.Playlists -> "No songs"
+                ListKind.Playlist -> "No songs yet\n\nHold the center button\non a song or album\nand choose Add to Playlist"
                 ListKind.Folder -> "No songs\n\nPut music in the Music folder\non the microSD card"
             })
             return@Column
@@ -1423,6 +1565,7 @@ private fun BrowseScreen(page: BrowsePage, entries: List<Entry>, state: PlayerSt
                 val label = labelOf(page, entry)
                 val trailing = when (entry) {
                     is FolderEntry -> if (FavoriteAlbums.contains(entry.doc.id)) "♥  ›" else "›"
+                    is PlaylistEntry -> "›"
                     is TrackEntry -> when {
                         // よく聴く曲では回数を必ず出す（再生中なら ♪ も）
                         // よく聴く曲では回数を必ず出す（再生中の印は左の小さなバー）
@@ -1440,7 +1583,7 @@ private fun BrowseScreen(page: BrowsePage, entries: List<Entry>, state: PlayerSt
                 val current = entry is TrackEntry && entry.doc.id == state?.currentId
                 ListRow(label, trailing, i == page.selected, sub = sub, lead = lead,
                     playing = if (current) state?.isPlaying == true else null,
-                    onLongClick = if (entry is TrackEntry || (entry is FolderEntry && FavoriteAlbums.canFavorite(entry.doc))) ({ onHold(entry) }) else null) { page.selected = i; onOpen(entry) }
+                    onLongClick = if (holdable(entry)) ({ onHold(entry) }) else null) { page.selected = i; onOpen(entry) }
             }
         }
     }
@@ -1776,6 +1919,7 @@ private fun AlbumTile(doc: Doc, selected: Boolean, modifier: Modifier, onLongCli
 private fun labelOf(page: BrowsePage, e: Entry): String = menuLabel(e) ?: when (e) {
     is FolderEntry -> page.listing.names[e.doc.id] ?: e.doc.name
     is TrackEntry -> page.listing.names[e.doc.id] ?: e.doc.name.substringBeforeLast('.')
+    is PlaylistEntry -> Playlists.nameOf(e.doc)
     else -> ""
 }
 
