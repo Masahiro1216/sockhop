@@ -458,8 +458,6 @@ private class BrowsePage(val listing: Listing, val isRoot: Boolean, val kind: Li
         if (kind != ListKind.Folder || isRoot) emptySet() else Catalog.albumIds(Catalog.rows(null), listing)
     }
     val grid: Boolean get() = Catalog.isAlbumGrid(listing, albums)
-    /** Albums の画面: アーティストごとに見出しを付けて並べる（2026-12-16） */
-    val byArtist: Boolean get() = listing.dir.id == ALBUMS_ID
     /** 入口で「再生中」の行を出しているか（出し入れで選択がずれないように合わせる） */
     var showsQueue = false
     val listState = LazyListState()
@@ -846,7 +844,7 @@ private fun WheelApp(
             ArtistsEntry -> stack.add(BrowsePage(Listing(Doc("wheel:artists", "Artists", isDir = true),
                 Catalog.artists(Catalog.rows(present(t))), emptyList()), isRoot = false))
             AlbumsEntry -> stack.add(BrowsePage(Catalog.albumListing(Doc(ALBUMS_ID, "Albums", isDir = true),
-                Catalog.albumsByArtist(Catalog.rows(present(t)))), isRoot = false))
+                Catalog.albums(Catalog.rows(present(t)))), isRoot = false))
             SongsEntry -> stack.add(BrowsePage(Catalog.songListing(Doc("wheel:songs", "Songs", isDir = true),
                 Catalog.songs(Catalog.rows(present(t)))), isRoot = false))
             GenresEntry -> stack.add(BrowsePage(Listing(Doc("wheel:genres", "Genres", isDir = true),
@@ -1473,11 +1471,8 @@ private fun AlbumGridScreen(page: BrowsePage, entries: List<Entry>, onHold: (Ent
         // 半分の高さは px で切り捨ててから dp に戻す（足すと画面の高さを超えないように）
         val density = androidx.compose.ui.platform.LocalDensity.current
         val half = with(density) { (constraints.maxHeight / 2).toDp() }
-        // 見出しの付く画面は、見出しの分だけジャケットを小さくして、段の高さを半分のままにする（端で切れないように）
-        val side = minOf((maxWidth - 40.dp) / 2, half - TILE_LABEL - 12.dp - (if (page.byArtist) SECTION_TITLE else 0.dp))
-        val sections = if (page.byArtist) GridLayout.byArtist(entries.drop(2).take(albums).map { (it as FolderEntry).doc.id })
-            else listOf(null to albums)
-        val layout = GridLayout(sections, others, GridLayout.blockHalves(others, (OTHER_ROW * others) / half))
+        val side = minOf((maxWidth - 40.dp) / 2, half - TILE_LABEL - 12.dp)
+        val layout = GridLayout(albums, others, GridLayout.blockHalves(others, (OTHER_ROW * others) / half))
         FollowSelection(page.listState, layout.itemOf(page.selected))
         LazyColumn(Modifier.fillMaxSize(), state = page.listState) {
             item { GridHeader(page, (entries.getOrNull(2) as? FolderEntry)?.doc, Modifier.height(half), onOpen) }
@@ -1503,13 +1498,12 @@ private fun OtherRow(page: BrowsePage, entries: List<Entry>, i: Int, onOpen: (En
     ListRow(labelOf(page, e), "›", i == page.selected) { page.selected = i; onOpen(e) }
 }
 
-/** ジャケット2つの1段（[r]）。まとまりの最初の段なら、上に見出し（アーティスト名） */
+/** ジャケット2つの1段（[r]） */
 @Composable
 private fun TileRow(page: BrowsePage, entries: List<Entry>, r: GridLayout.Tiles, side: androidx.compose.ui.unit.Dp,
                     modifier: Modifier, onHold: (Entry) -> Unit, onOpen: (Entry) -> Unit) {
-    val withYear = page.byArtist || page.listing.dir.id.startsWith(Catalog.ARTIST)
+    val withYear = page.listing.dir.id.startsWith(Catalog.ARTIST)
     Column(modifier.fillMaxWidth()) {
-        if (r.title != null) SectionTitle(r.title)
         Row(Modifier.fillMaxWidth().weight(1f).padding(horizontal = 14.dp, vertical = 6.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             for (k in 0..1) {
@@ -1523,17 +1517,6 @@ private fun TileRow(page: BrowsePage, entries: List<Entry>, r: GridLayout.Tiles,
             }
         }
     }
-}
-
-/** ジャケットのまとまりの見出しの高さ */
-private val SECTION_TITLE = 36.dp
-
-@Composable
-private fun SectionTitle(title: String) {
-    val theme = ThemeStore.current
-    Text(title, color = theme.ink, fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-        modifier = Modifier.fillMaxWidth().height(SECTION_TITLE).padding(start = 18.dp, end = 18.dp, top = 10.dp))
 }
 
 /** ジャケットの下の文字（アルバム名と副題）の高さ */
