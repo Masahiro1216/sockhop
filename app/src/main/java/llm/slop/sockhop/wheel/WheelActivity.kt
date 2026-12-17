@@ -1195,7 +1195,15 @@ private fun WheelApp(
                     page == SetupPage -> Message("No music folder yet\n\nParent: hold MENU for 5 s,\nthen Choose Music Folder\n(the Music folder on the microSD card)")
                     page is BrowsePage -> BrowseScreen(page, entries, state, fastAt, rootTiles,
                         onHold = { e -> page.selected = entries.indexOf(e); openActions(e) }) { feedback.tap(); open(it) }
-                    page == NowPlayingPage && state != null -> NowPlayingScreen(state, audio, volumeShownAt) { state.currentId?.let(::toggleFavorite) }
+                    page == NowPlayingPage && state != null -> NowPlayingScreen(
+                        state, audio, volumeShownAt, onHeart = { state.currentId?.let(::toggleFavorite) },
+                    ) { v ->
+                        if (v != audio.getStreamVolume(AudioManager.STREAM_MUSIC)) {
+                            audio.setStreamVolume(AudioManager.STREAM_MUSIC, v, 0)
+                            feedback.tick()
+                        }
+                        volumeShownAt = System.currentTimeMillis()
+                    }
                     page == NowPlayingPage -> Message("Connecting…")
                     page is SettingsPage -> SettingsScreen(page, state, onTapRow)
                     page is ActionsPage -> ActionsScreen(page, onTapRow)

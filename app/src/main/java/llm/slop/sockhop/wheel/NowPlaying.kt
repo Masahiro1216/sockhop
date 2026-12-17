@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -42,6 +43,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -64,6 +68,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import androidx.compose.ui.unit.sp
@@ -79,11 +84,11 @@ import androidx.compose.foundation.lazy.rememberLazyListState
  * 再生中の画面。スマホの音楽アプリのような形:
  * 背景はジャケットの色、大きなジャケット（一時停止中は少し小さく）、太字の曲名とアーティスト（左寄せ、
  * 長いときは流す）、細い進み具合のバー、いつも出ている音量のバー。
- * 操作はホイールだけなので、画面にボタンは置かない。
+ * 操作はおもにホイール。音量だけは画面のバーでも変えられる（[VolumeRow]）。
  */
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
-internal fun NowPlayingScreen(state: PlayerState, audio: AudioManager, volumeShownAt: Long, onHeart: () -> Unit = {}) {
+internal fun NowPlayingScreen(state: PlayerState, audio: AudioManager, volumeShownAt: Long, onHeart: () -> Unit = {},
+                              onVolume: (Int) -> Unit = {}) {
     llm.slop.sockhop.ui.db.TagDb.statsRevision // お気に入りが変わったら描き直す
     val fav = state.currentId?.let { Favorites.isFavorite(it) } == true
     val theme = ThemeStore.current
@@ -112,89 +117,149 @@ internal fun NowPlayingScreen(state: PlayerState, audio: AudioManager, volumeSho
     BoxWithConstraints(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(top, bottom)))) {
         // ジャケットは、幅いっぱい（左右の余白を除く）と、下の文字の分を残した高さの小さいほう
         val artSize = min(maxWidth - 40.dp, maxHeight - 168.dp).coerceAtLeast(80.dp)
-        val scale by animateFloatAsState(if (state.isPlaying) 1f else 0.82f,
-            spring(dampingRatio = 0.65f, stiffness = 300f), label = "art")
         val lyrics = WheelLyrics.current.value
         val lyricsOn = WheelLyrics.showing.value && lyrics != null
         Column(Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 14.dp)) {
-            Row(Modifier.fillMaxWidth()) {
-                // 歌詞がある曲の印（真ん中で歌詞を出せる）
-                if (lyrics != null) Text(if (lyricsOn) "LYRICS ✓" else "LYRICS", fontSize = 11.sp, fontWeight = FontWeight.Bold,
-                    color = if (lyricsOn) ink else sub,
-                    modifier = Modifier.clip(RoundedCornerShape(4.dp)).background(track).padding(horizontal = 6.dp, vertical = 1.dp))
-                Spacer(Modifier.weight(1f))
-                // ランダム・繰り返しの印
-                val modes = listOfNotNull(if (state.shuffle) "⇄" else null,
-                    when (state.repeat) { Player.REPEAT_MODE_ALL -> "↻"; Player.REPEAT_MODE_ONE -> "↻1"; else -> null })
-                if (modes.isNotEmpty()) Text(modes.joinToString(" ") + "   ", fontSize = 12.sp, color = ink, fontWeight = FontWeight.Bold)
-                if (state.count > 0) Text("${state.index + 1} of ${state.count}", fontSize = 12.sp, color = sub)
-            }
+            TopRow(state, lyrics != null, lyricsOn, ink, sub, track)
             if (lyricsOn) {
                 // 歌詞: 上に小さなジャケットと曲名、その下に歌詞（今の行を白く、曲に合わせて流す）
                 Spacer(Modifier.height(8.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(44.dp).clip(RoundedCornerShape(5.dp)).background(theme.art), contentAlignment = Alignment.Center) {
-                        val a = art
-                        if (a != null) Image(a, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-                        else Text("♪", fontSize = 18.sp, color = theme.artNote)
-                    }
-                    Spacer(Modifier.width(10.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(state.title, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        if (state.artist.isNotBlank()) Text(state.artist, fontSize = 13.sp, color = sub, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
-                }
+                LyricsHeader(state, art, ink, sub)
                 LyricsView(lyrics!!, state.position, state.duration, ink, sub, Modifier.fillMaxWidth().weight(1f), state::seekTo)
             } else {
-            Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
-                Box(
-                    Modifier.size(artSize).scale(scale)
-                        .shadow(if (state.isPlaying) 18.dp else 6.dp, RoundedCornerShape(10.dp))
-                        .clip(RoundedCornerShape(10.dp)).background(theme.art),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    val a = art
-                    if (a != null) Image(a, "Album art", Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-                    else Text("♪", fontSize = 64.sp, color = theme.artNote)
-                }
-            }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(state.title, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = ink, maxLines = 1,
-                        modifier = Modifier.fillMaxWidth().basicMarquee(initialDelayMillis = 2000))
-                    // アーティストとアルバム（タグがなければ行ごと出さない）
-                    val byline = listOf(state.artist, state.album).filter { it.isNotBlank() }.joinToString(" — ")
-                    if (byline.isNotEmpty()) Text(byline, fontSize = 15.sp, color = sub, maxLines = 1,
-                        overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth())
-                }
-                // お気に入りのハート（タップか、真ん中の長押しで付け外し）
-                Heart(fav, sub, onHeart)
-            }
-            // 音に合わせて動くバー
-            LevelBars(state.isPlaying, theme.accent, track, Modifier.fillMaxWidth().padding(top = 10.dp).height(30.dp))
+                ArtAndTitle(state, art, artSize, fav, ink, sub, track, onHeart)
             }
             Spacer(Modifier.height(14.dp))
 
-            // 進み具合
-            val fraction = if (state.duration > 0) state.position.toFloat() / state.duration else 0f
-            Bar(fraction, ink, track, 4.dp)
-            Row(Modifier.fillMaxWidth().padding(top = 4.dp)) {
-                Text(fmtTime(state.position), fontSize = 11.sp, color = sub)
-                Spacer(Modifier.weight(1f))
-                Text("-" + fmtTime((state.duration - state.position).coerceAtLeast(0)), fontSize = 11.sp, color = sub)
-            }
+            Progress(state, ink, sub, track)
             Spacer(Modifier.height(10.dp))
 
-            // 音量（ホイールを回しているあいだは太く明るくする）
-            val turning = System.currentTimeMillis() - volumeShownAt < 1500
-            val max = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1)
-            val vol = audio.getStreamVolume(AudioManager.STREAM_MUSIC).toFloat() / max
-            val barHeight by animateFloatAsState(if (turning) 8f else 4f, label = "vol")
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("🔈", fontSize = 11.sp, color = sub, modifier = Modifier.width(16.dp))
-                Box(Modifier.weight(1f)) { Bar(vol, if (turning) ink else sub, track, barHeight.dp) }
-                Text("🔊", fontSize = 11.sp, color = sub, modifier = Modifier.width(16.dp))
-            }
+            VolumeRow(audio, volumeShownAt, ink, sub, track, onVolume)
+        }
+    }
+}
+
+/** 上の行: 歌詞がある曲の印（真ん中で歌詞を出せる）、ランダム・繰り返しの印、何曲目か */
+@Composable
+private fun TopRow(state: PlayerState, hasLyrics: Boolean, lyricsOn: Boolean, ink: Color, sub: Color, track: Color) {
+    Row(Modifier.fillMaxWidth()) {
+        // 歌詞がある曲の印（真ん中で歌詞を出せる）
+        if (hasLyrics) Text(if (lyricsOn) "LYRICS ✓" else "LYRICS", fontSize = 11.sp, fontWeight = FontWeight.Bold,
+            color = if (lyricsOn) ink else sub,
+            modifier = Modifier.clip(RoundedCornerShape(4.dp)).background(track).padding(horizontal = 6.dp, vertical = 1.dp))
+        Spacer(Modifier.weight(1f))
+        // ランダム・繰り返しの印
+        val modes = listOfNotNull(if (state.shuffle) "⇄" else null,
+            when (state.repeat) { Player.REPEAT_MODE_ALL -> "↻"; Player.REPEAT_MODE_ONE -> "↻1"; else -> null })
+        if (modes.isNotEmpty()) Text(modes.joinToString(" ") + "   ", fontSize = 12.sp, color = ink, fontWeight = FontWeight.Bold)
+        if (state.count > 0) Text("${state.index + 1} of ${state.count}", fontSize = 12.sp, color = sub)
+    }
+}
+
+/** 歌詞を出しているときの上: 小さなジャケットと曲名 */
+@Composable
+private fun LyricsHeader(state: PlayerState, art: ImageBitmap?, ink: Color, sub: Color) {
+    val theme = ThemeStore.current
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(44.dp).clip(RoundedCornerShape(5.dp)).background(theme.art), contentAlignment = Alignment.Center) {
+            val a = art
+            if (a != null) Image(a, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            else Text("♪", fontSize = 18.sp, color = theme.artNote)
+        }
+        Spacer(Modifier.width(10.dp))
+        Column(Modifier.weight(1f)) {
+            Text(state.title, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (state.artist.isNotBlank()) Text(state.artist, fontSize = 13.sp, color = sub, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
+
+/** 歌詞を出していないとき: 大きなジャケット（止めると少し縮む）、曲名とアーティスト、ハート、音に合わせて動くバー */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun ColumnScope.ArtAndTitle(state: PlayerState, art: ImageBitmap?, artSize: Dp, fav: Boolean, ink: Color, sub: Color,
+                                    track: Color, onHeart: () -> Unit) {
+    val theme = ThemeStore.current
+    val scale by animateFloatAsState(if (state.isPlaying) 1f else 0.82f,
+        spring(dampingRatio = 0.65f, stiffness = 300f), label = "art")
+    Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+        Box(
+            Modifier.size(artSize).scale(scale)
+                .shadow(if (state.isPlaying) 18.dp else 6.dp, RoundedCornerShape(10.dp))
+                .clip(RoundedCornerShape(10.dp)).background(theme.art),
+            contentAlignment = Alignment.Center,
+        ) {
+            val a = art
+            if (a != null) Image(a, "Album art", Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            else Text("♪", fontSize = 64.sp, color = theme.artNote)
+        }
+    }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(state.title, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = ink, maxLines = 1,
+                modifier = Modifier.fillMaxWidth().basicMarquee(initialDelayMillis = 2000))
+            // アーティストとアルバム（タグがなければ行ごと出さない）
+            val byline = listOf(state.artist, state.album).filter { it.isNotBlank() }.joinToString(" — ")
+            if (byline.isNotEmpty()) Text(byline, fontSize = 15.sp, color = sub, maxLines = 1,
+                overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth())
+        }
+        // お気に入りのハート（タップか、真ん中の長押しで付け外し）
+        Heart(fav, sub, onHeart)
+    }
+    // 音に合わせて動くバー
+    LevelBars(state.isPlaying, theme.accent, track, Modifier.fillMaxWidth().padding(top = 10.dp).height(30.dp))
+}
+
+/** 進み具合のバーと、経った時間・残りの時間 */
+@Composable
+private fun Progress(state: PlayerState, ink: Color, sub: Color, track: Color) {
+    // 進み具合
+    val fraction = if (state.duration > 0) state.position.toFloat() / state.duration else 0f
+    Bar(fraction, ink, track, 4.dp)
+    Row(Modifier.fillMaxWidth().padding(top = 4.dp)) {
+        Text(fmtTime(state.position), fontSize = 11.sp, color = sub)
+        Spacer(Modifier.weight(1f))
+        Text("-" + fmtTime((state.duration - state.position).coerceAtLeast(0)), fontSize = 11.sp, color = sub)
+    }
+}
+
+/**
+ * 音量（ホイールを回しているあいだは太く明るくする）。
+ * 画面でも変えられる: 🔈・🔊 で1段ずつ、バーのタップでその側へ1段、なぞると動かした分だけ
+ * （触ったところへ飛ばさない。イヤホンでいきなり大きくならないように）
+ */
+@Composable
+private fun VolumeRow(audio: AudioManager, volumeShownAt: Long, ink: Color, sub: Color, track: Color, onVolume: (Int) -> Unit) {
+    val turning = System.currentTimeMillis() - volumeShownAt < 1500
+    val max = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1)
+    val level = audio.getStreamVolume(AudioManager.STREAM_MUSIC)
+    val barHeight by animateFloatAsState(if (turning) 8f else 4f, label = "vol")
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        Box(Modifier.size(32.dp).clickable { onVolume((level - 1).coerceAtLeast(0)) }, contentAlignment = Alignment.Center) {
+            Text("🔈", fontSize = 11.sp, color = sub)
+        }
+        Box(
+            Modifier.weight(1f).height(32.dp)
+                .pointerInput(max) {
+                    detectTapGestures { o ->
+                        val now = audio.getStreamVolume(AudioManager.STREAM_MUSIC)
+                        onVolume(VolumeTouch.stepToward(now, o.x, size.width.toFloat(), max))
+                    }
+                }
+                .pointerInput(max) {
+                    var start = 0
+                    var dx = 0f
+                    detectHorizontalDragGestures(
+                        onDragStart = { start = audio.getStreamVolume(AudioManager.STREAM_MUSIC); dx = 0f },
+                    ) { _, d ->
+                        dx += d
+                        onVolume(VolumeTouch.dragged(start, dx, size.width.toFloat(), max))
+                    }
+                },
+            contentAlignment = Alignment.Center,
+        ) { Bar(level.toFloat() / max, if (turning) ink else sub, track, barHeight.dp) }
+        Box(Modifier.size(32.dp).clickable { onVolume((level + 1).coerceAtMost(max)) }, contentAlignment = Alignment.Center) {
+            Text("🔊", fontSize = 11.sp, color = sub)
         }
     }
 }
