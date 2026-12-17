@@ -62,8 +62,7 @@ object ArtStore {
     private fun bytesOf(i: ImageBitmap) = i.width * i.height * 4
     @Volatile private var full = fullCache(16 shl 20)
     @Volatile private var thumbs = thumbCache(16 shl 20)
-    private val lyrics = android.util.LruCache<String, Found>(64)
-    private class Found(val l: Lrc.Lyrics?)
+    private val lyrics = Memo<Lrc.Lyrics?>(64)
 
     private fun fullCache(max: Int) = object : android.util.LruCache<String, Full>(max) {
         override fun sizeOf(key: String, value: Full) = bytesOf(value.image)
@@ -186,11 +185,13 @@ object ArtStore {
 
     // ---------- 歌詞 ----------
 
+    /** 曲の歌詞（なければ null）。曲目が変わるまで覚える（[Memo]） */
     suspend fun lyrics(ctx: Context, uri: Uri): Lrc.Lyrics? {
         val key = uri.toString()
-        lyrics.get(key)?.let { return it.l }
+        val at = WheelLibrary.index?.signature
+        lyrics.get(key, at)?.let { return it.value }
         val l = WheelLyrics.find(ctx, uri)
-        lyrics.put(key, Found(l))
+        lyrics.put(key, at, l)
         return l
     }
 
