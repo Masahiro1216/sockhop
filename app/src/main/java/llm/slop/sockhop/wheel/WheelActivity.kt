@@ -868,6 +868,14 @@ private fun WheelApp(
 
     fun step(selected: Int, delta: Int, size: Int): Int = (selected + delta).coerceIn(0, (size - 1).coerceAtLeast(0))
 
+    /** 音量をホイールの1目盛り上げる・下げる（画面の 🔈・🔊 も同じ） */
+    fun volumeStep(dir: Int) {
+        audio.adjustStreamVolume(AudioManager.STREAM_MUSIC,
+            if (dir > 0) AudioManager.ADJUST_RAISE else AudioManager.ADJUST_LOWER, 0)
+        volumeShownAt = System.currentTimeMillis()
+        feedback.tick()
+    }
+
     val onScroll: (Int, Int) -> Unit = { dir, accel ->
         when (page) {
             is BrowsePage -> {
@@ -877,12 +885,7 @@ private fun WheelApp(
                 if (next != page.selected) { page.selected = next; feedback.tick() }
                 if (n > 1) fastAt = System.currentTimeMillis() // 頭文字を出す
             }
-            NowPlayingPage -> {
-                audio.adjustStreamVolume(AudioManager.STREAM_MUSIC,
-                    if (dir > 0) AudioManager.ADJUST_RAISE else AudioManager.ADJUST_LOWER, 0)
-                volumeShownAt = System.currentTimeMillis()
-                feedback.tick()
-            }
+            NowPlayingPage -> volumeStep(dir)
             is SettingsPage -> {
                 val next = step(page.selected, dir, SETTINGS_COUNT)
                 if (next != page.selected) { page.selected = next; feedback.tick() }
@@ -1197,13 +1200,14 @@ private fun WheelApp(
                         onHold = { e -> page.selected = entries.indexOf(e); openActions(e) }) { feedback.tap(); open(it) }
                     page == NowPlayingPage && state != null -> NowPlayingScreen(
                         state, audio, volumeShownAt, onHeart = { state.currentId?.let(::toggleFavorite) },
-                    ) { v ->
-                        if (v != audio.getStreamVolume(AudioManager.STREAM_MUSIC)) {
-                            audio.setStreamVolume(AudioManager.STREAM_MUSIC, v, 0)
-                            feedback.tick()
-                        }
-                        volumeShownAt = System.currentTimeMillis()
-                    }
+                        onVolume = VolumeInput(step = { dir -> if (dir != 0) volumeStep(dir) }) { v ->
+                            if (v != audio.getStreamVolume(AudioManager.STREAM_MUSIC)) {
+                                audio.setStreamVolume(AudioManager.STREAM_MUSIC, v, 0)
+                                feedback.tick()
+                            }
+                            volumeShownAt = System.currentTimeMillis()
+                        },
+                    )
                     page == NowPlayingPage -> Message("Connecting…")
                     page is SettingsPage -> SettingsScreen(page, state, onTapRow)
                     page is ActionsPage -> ActionsScreen(page, onTapRow)

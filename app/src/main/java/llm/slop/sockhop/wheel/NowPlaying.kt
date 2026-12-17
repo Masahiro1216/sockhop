@@ -88,7 +88,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
  */
 @Composable
 internal fun NowPlayingScreen(state: PlayerState, audio: AudioManager, volumeShownAt: Long, onHeart: () -> Unit = {},
-                              onVolume: (Int) -> Unit = {}) {
+                              onVolume: VolumeInput = VolumeInput({}, {})) {
     llm.slop.sockhop.ui.db.TagDb.statsRevision // お気に入りが変わったら描き直す
     val fav = state.currentId?.let { Favorites.isFavorite(it) } == true
     val theme = ThemeStore.current
@@ -223,19 +223,22 @@ private fun Progress(state: PlayerState, ink: Color, sub: Color, track: Color) {
     }
 }
 
+/** 画面で音量を変えたとき: [step] はホイールの1目盛り分（1 上げる・-1 下げる・0 何もしない）、[set] はその段にする */
+internal class VolumeInput(val step: (Int) -> Unit, val set: (Int) -> Unit)
+
 /**
  * 音量（ホイールを回しているあいだは太く明るくする）。
- * 画面でも変えられる: 🔈・🔊 で1段ずつ、バーのタップでその側へ1段、なぞると動かした分だけ
+ * 画面でも変えられる: 🔈・🔊 でホイールの1目盛りずつ、バーのタップでその側へ1目盛り、なぞると動かした分だけ
  * （触ったところへ飛ばさない。イヤホンでいきなり大きくならないように）
  */
 @Composable
-private fun VolumeRow(audio: AudioManager, volumeShownAt: Long, ink: Color, sub: Color, track: Color, onVolume: (Int) -> Unit) {
+private fun VolumeRow(audio: AudioManager, volumeShownAt: Long, ink: Color, sub: Color, track: Color, onVolume: VolumeInput) {
     val turning = System.currentTimeMillis() - volumeShownAt < 1500
     val max = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1)
     val level = audio.getStreamVolume(AudioManager.STREAM_MUSIC)
     val barHeight by animateFloatAsState(if (turning) 8f else 4f, label = "vol")
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        Box(Modifier.size(32.dp).clickable { onVolume((level - 1).coerceAtLeast(0)) }, contentAlignment = Alignment.Center) {
+        Box(Modifier.size(32.dp).clickable { onVolume.step(-1) }, contentAlignment = Alignment.Center) {
             Text("🔈", fontSize = 11.sp, color = sub)
         }
         Box(
@@ -243,7 +246,7 @@ private fun VolumeRow(audio: AudioManager, volumeShownAt: Long, ink: Color, sub:
                 .pointerInput(max) {
                     detectTapGestures { o ->
                         val now = audio.getStreamVolume(AudioManager.STREAM_MUSIC)
-                        onVolume(VolumeTouch.stepToward(now, o.x, size.width.toFloat(), max))
+                        onVolume.step(VolumeTouch.direction(now, o.x, size.width.toFloat(), max))
                     }
                 }
                 .pointerInput(max) {
@@ -253,12 +256,12 @@ private fun VolumeRow(audio: AudioManager, volumeShownAt: Long, ink: Color, sub:
                         onDragStart = { start = audio.getStreamVolume(AudioManager.STREAM_MUSIC); dx = 0f },
                     ) { _, d ->
                         dx += d
-                        onVolume(VolumeTouch.dragged(start, dx, size.width.toFloat(), max))
+                        onVolume.set(VolumeTouch.dragged(start, dx, size.width.toFloat(), max))
                     }
                 },
             contentAlignment = Alignment.Center,
         ) { Bar(level.toFloat() / max, if (turning) ink else sub, track, barHeight.dp) }
-        Box(Modifier.size(32.dp).clickable { onVolume((level + 1).coerceAtMost(max)) }, contentAlignment = Alignment.Center) {
+        Box(Modifier.size(32.dp).clickable { onVolume.step(1) }, contentAlignment = Alignment.Center) {
             Text("🔊", fontSize = 11.sp, color = sub)
         }
     }
