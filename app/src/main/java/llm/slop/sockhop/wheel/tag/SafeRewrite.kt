@@ -90,6 +90,10 @@ class SafeRewrite(private val ctx: Context, private val tree: Uri) {
         progress(steps.size, steps.size)
         // 3. 終わり
         journal.delete()
+        // 名前が変わった曲は、プレイリストの中の場所も書き換える（できなくても書き換え自体は終わっている）
+        val base = llm.slop.sockhop.PlaylistFiles.pathOf(dirId)
+        val renames = steps.filter { it.name != it.endName }.associate { "$base/${it.name}" to "$base/${it.endName}" }
+        runCatching { llm.slop.sockhop.wheel.Playlists.followRenames(ctx, tree, renames) }
         if (keepAsUndo) {
             undoDir.deleteRecursively()
             j.put("finished", System.currentTimeMillis())
