@@ -75,6 +75,7 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -1111,18 +1112,24 @@ private fun WheelApp(
                     feedback.tick()
                 }
                 6 -> {
+                    FeedbackSettings.wheel.value = !FeedbackSettings.wheel.value
+                    FeedbackSettings.save(context)
+                    feedback.tick()
+                    EventLog.log("setting", "wheel=${FeedbackSettings.wheel.value}")
+                }
+                7 -> {
                     Guard.autoLock.value = !Guard.autoLock.value; Guard.save(context); feedback.tick()
                     EventLog.log("setting", "autoLock=${Guard.autoLock.value}")
                 }
-                8, 9, 10 -> tree?.let { t ->
+                9, 10, 11 -> tree?.let { t ->
                     val mode = when (page.selected) {
-                        8 -> SongInfoFlow.Mode.GET
-                        9 -> SongInfoFlow.Mode.RENAME
+                        9 -> SongInfoFlow.Mode.GET
+                        10 -> SongInfoFlow.Mode.RENAME
                         else -> SongInfoFlow.Mode.UNDO
                     }
                     stack.add(SongInfoPage(songInfoFlow(t, mode)))
                 }
-                7 -> {
+                8 -> {
                     Guard.pocket.value = !Guard.pocket.value
                     Guard.save(context)
                     EventLog.log("setting", "pocket=${Guard.pocket.value}")
@@ -1386,11 +1393,18 @@ private fun WheelApp(
         // ホイールの直径: 画面幅の78%。正方形に近い画面では高さの40%で抑える
         // ホイールの下に再生中の帯（約64dp）を置くので、高さの36%まで
         val wheelSize = min(maxWidth * 0.78f, maxHeight * 0.36f)
+        // ホイールを出すか（Settings → Click Wheel）。曲のフォルダがまだないときは、親が MENU の長押しを使えるよう出す
+        val showWheel = FeedbackSettings.wheel.value || page == SetupPage
+        // なぞりの見張りは最初に作ったままなので、戻る処理はいつも今のものを呼ぶ
+        val swipeBack by rememberUpdatedState { feedback.tap(); onMenu() }
         Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
             Box(
                 Modifier
                     .fillMaxWidth()
                     .weight(1f)
+                    // 右へなぞると1つ上へ（ロック中・一番上では何もしない）。再生中（音量のバー）と名前の入力では左端からだけ
+                    .edgeSwipeBack({ !Guard.locked.value && stack.size > 1 },
+                        anywhere = { stack.last() != NowPlayingPage && stack.last() !is NamePage }) { swipeBack() }
                     .clip(RoundedCornerShape(16.dp))
                     .border(6.dp, theme.bezel, RoundedCornerShape(16.dp))
                     .background(theme.screen)
@@ -1436,15 +1450,23 @@ private fun WheelApp(
                     ) { Text(notice, color = Color.White, fontSize = 15.sp) }
                 }
             }
-            Spacer(Modifier.height(20.dp))
-            ClickWheel(
+            Spacer(Modifier.height(if (showWheel) 20.dp else 14.dp))
+            val menuHold = {
+                view.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
+                if (!openAdmin()) show("Admin app not installed")
+            }
+            if (!showWheel) Box {
+                TouchBar(
+                    onMenu = { feedback.tap(); onMenu() }, onMenuHold = menuHold,
+                    onPrev = { feedback.tap(); controller?.seekToPrevious() },
+                    onNext = { feedback.tap(); controller?.seekToNext() },
+                )
+                if (Guard.locked.value) LockShade(false) { show(LOCKED_NOTICE) }
+            } else ClickWheel(
                 onScroll = onScroll,
                 onSelect = onSelect,
                 onMenu = onMenu,
-                onMenuHold = {
-                    view.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
-                    if (!openAdmin()) show("Admin app not installed")
-                },
+                onMenuHold = menuHold,
                 onPrev = { controller?.seekToPrevious() },
                 onNext = { controller?.seekToNext() },
                 onPlayPause = onPlayPause,
@@ -2019,6 +2041,8 @@ private fun SettingsScreen(page: SettingsPage, state: PlayerState?, onTap: (Int)
         "EQ" to EqPresets[EqState.index.intValue].name,
         "Clicker" to onOff(FeedbackSettings.sound.value),
         "Vibration" to onOff(FeedbackSettings.vibration.value),
+        // 画面の下のホイール。Off ならタップと下の帯で操作する
+        "Click Wheel" to onOff(FeedbackSettings.wheel.value),
         // 画面が消えたらロック（▶❚❚ の長押しで外す）、ポケットの中では効かない
         "Auto Lock" to onOff(Guard.autoLock.value),
         "Pocket Guard" to onOff(Guard.pocket.value),

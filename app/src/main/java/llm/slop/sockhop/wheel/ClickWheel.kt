@@ -64,7 +64,7 @@ private const val CENTER = 0.373f
 private const val DEAD_ZONE = 0.12f
 
 /** MENU を長押しして管理役を開くまでの時間 */
-private const val MENU_HOLD_MS = 5000L
+internal const val MENU_HOLD_MS = 5000L
 
 /** 真ん中の長押し（お気に入りの付け外し） */
 private const val CENTER_HOLD_MS = 700L

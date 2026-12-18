@@ -96,17 +96,21 @@ object ThemeStore {
 object FeedbackSettings {
     val sound = mutableStateOf(true)
     val vibration = mutableStateOf(true)
+    /** 画面の下にホイールを出すか。Off ならタップと下の帯（[TouchBar]）で操作する */
+    val wheel = mutableStateOf(true)
 
     fun load(c: Context) {
         val p = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         sound.value = p.getBoolean("sound", true)
         vibration.value = p.getBoolean("vibration", true)
+        wheel.value = p.getBoolean("wheel", true)
     }
 
     fun save(c: Context) {
         c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
             .putBoolean("sound", sound.value)
             .putBoolean("vibration", vibration.value)
+            .putBoolean("wheel", wheel.value)
             .apply()
     }
 }
