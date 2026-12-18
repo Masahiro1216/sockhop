@@ -1003,6 +1003,15 @@ private fun WheelApp(
     fun step(selected: Int, delta: Int, size: Int): Int = (selected + delta).coerceIn(0, (size - 1).coerceAtLeast(0))
 
     /** 音量をホイールの1目盛り上げる・下げる（画面の 🔈・🔊 も同じ） */
+    /** 歌詞とジャケットを切り替える（ホイールの真ん中・画面のジャケットや LYRICS をタップ） */
+    fun toggleLyrics() {
+        when {
+            WheelLyrics.showing.value -> WheelLyrics.showing.value = false
+            WheelLyrics.current.value != null -> WheelLyrics.showing.value = true
+            else -> show("No lyrics for this song")
+        }
+    }
+
     fun volumeStep(dir: Int) {
         audio.adjustStreamVolume(AudioManager.STREAM_MUSIC,
             if (dir > 0) AudioManager.ADJUST_RAISE else AudioManager.ADJUST_LOWER, 0)
@@ -1129,11 +1138,7 @@ private fun WheelApp(
                 EventLog.log("setting", "eq ${EqPresets[EqState.index.intValue].name}")
             }
             // 再生中の画面: 真ん中で歌詞とジャケットを切り替える
-            NowPlayingPage -> when {
-                WheelLyrics.showing.value -> WheelLyrics.showing.value = false
-                WheelLyrics.current.value != null -> WheelLyrics.showing.value = true
-                else -> show("No lyrics for this song")
-            }
+            NowPlayingPage -> toggleLyrics()
             else -> Unit
         }
     }
@@ -1397,6 +1402,7 @@ private fun WheelApp(
                         onHold = { e -> page.selected = entries.indexOf(e); openActions(e) }) { feedback.tap(); open(it) }
                     page == NowPlayingPage && state != null -> NowPlayingScreen(
                         state, audio, volumeShownAt, onHeart = { state.currentId?.let(::toggleFavorite) },
+                        onLyrics = { feedback.tap(); toggleLyrics() },
                         onVolume = VolumeInput(step = { dir -> if (dir != 0) volumeStep(dir) }) { v ->
                             if (v != audio.getStreamVolume(AudioManager.STREAM_MUSIC)) {
                                 audio.setStreamVolume(AudioManager.STREAM_MUSIC, v, 0)

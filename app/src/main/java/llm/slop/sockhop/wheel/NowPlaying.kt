@@ -88,7 +88,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
  */
 @Composable
 internal fun NowPlayingScreen(state: PlayerState, audio: AudioManager, volumeShownAt: Long, onHeart: () -> Unit = {},
-                              onVolume: VolumeInput = VolumeInput({}, {})) {
+                              onLyrics: () -> Unit = {}, onVolume: VolumeInput = VolumeInput({}, {})) {
     llm.slop.sockhop.ui.db.TagDb.statsRevision // お気に入りが変わったら描き直す
     val fav = state.currentId?.let { Favorites.isFavorite(it) } == true
     val theme = ThemeStore.current
@@ -120,14 +120,14 @@ internal fun NowPlayingScreen(state: PlayerState, audio: AudioManager, volumeSho
         val lyrics = WheelLyrics.current.value
         val lyricsOn = WheelLyrics.showing.value && lyrics != null
         Column(Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 14.dp)) {
-            TopRow(state, lyrics != null, lyricsOn, ink, sub, track)
+            TopRow(state, lyrics != null, lyricsOn, ink, sub, track, onLyrics)
             if (lyricsOn) {
                 // 歌詞: 上に小さなジャケットと曲名、その下に歌詞（今の行を白く、曲に合わせて流す）
                 Spacer(Modifier.height(8.dp))
-                LyricsHeader(state, art, ink, sub)
+                LyricsHeader(state, art, ink, sub, onLyrics)
                 LyricsView(lyrics!!, state.position, state.duration, ink, sub, Modifier.fillMaxWidth().weight(1f), state::seekTo)
             } else {
-                ArtAndTitle(state, art, artSize, fav, ink, sub, track, onHeart)
+                ArtAndTitle(state, art, artSize, fav, ink, sub, track, onHeart, onLyrics)
             }
             Spacer(Modifier.height(14.dp))
 
@@ -139,14 +139,16 @@ internal fun NowPlayingScreen(state: PlayerState, audio: AudioManager, volumeSho
     }
 }
 
-/** 上の行: 歌詞がある曲の印（真ん中で歌詞を出せる）、ランダム・繰り返しの印、何曲目か */
+/** 上の行: 歌詞がある曲の印（真ん中かタップで歌詞を出せる）、ランダム・繰り返しの印、何曲目か */
 @Composable
-private fun TopRow(state: PlayerState, hasLyrics: Boolean, lyricsOn: Boolean, ink: Color, sub: Color, track: Color) {
+private fun TopRow(state: PlayerState, hasLyrics: Boolean, lyricsOn: Boolean, ink: Color, sub: Color, track: Color,
+                   onLyrics: () -> Unit) {
     Row(Modifier.fillMaxWidth()) {
         // 歌詞がある曲の印（真ん中で歌詞を出せる）
         if (hasLyrics) Text(if (lyricsOn) "LYRICS ✓" else "LYRICS", fontSize = 11.sp, fontWeight = FontWeight.Bold,
             color = if (lyricsOn) ink else sub,
-            modifier = Modifier.clip(RoundedCornerShape(4.dp)).background(track).padding(horizontal = 6.dp, vertical = 1.dp))
+            modifier = Modifier.clip(RoundedCornerShape(4.dp)).background(track).clickable(onClick = onLyrics)
+                .padding(horizontal = 6.dp, vertical = 1.dp))
         Spacer(Modifier.weight(1f))
         // ランダム・繰り返しの印
         val modes = listOfNotNull(if (state.shuffle) "⇄" else null,
@@ -158,9 +160,10 @@ private fun TopRow(state: PlayerState, hasLyrics: Boolean, lyricsOn: Boolean, in
 
 /** 歌詞を出しているときの上: 小さなジャケットと曲名 */
 @Composable
-private fun LyricsHeader(state: PlayerState, art: ImageBitmap?, ink: Color, sub: Color) {
+private fun LyricsHeader(state: PlayerState, art: ImageBitmap?, ink: Color, sub: Color, onLyrics: () -> Unit) {
     val theme = ThemeStore.current
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    // タップでジャケットに戻る
+    Row(Modifier.clickable(onClick = onLyrics), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(44.dp).clip(RoundedCornerShape(5.dp)).background(theme.art), contentAlignment = Alignment.Center) {
             val a = art
             if (a != null) Image(a, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
@@ -178,7 +181,7 @@ private fun LyricsHeader(state: PlayerState, art: ImageBitmap?, ink: Color, sub:
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun ColumnScope.ArtAndTitle(state: PlayerState, art: ImageBitmap?, artSize: Dp, fav: Boolean, ink: Color, sub: Color,
-                                    track: Color, onHeart: () -> Unit) {
+                                    track: Color, onHeart: () -> Unit, onLyrics: () -> Unit) {
     val theme = ThemeStore.current
     val scale by animateFloatAsState(if (state.isPlaying) 1f else 0.82f,
         spring(dampingRatio = 0.65f, stiffness = 300f), label = "art")
@@ -186,7 +189,8 @@ private fun ColumnScope.ArtAndTitle(state: PlayerState, art: ImageBitmap?, artSi
         Box(
             Modifier.size(artSize).scale(scale)
                 .shadow(if (state.isPlaying) 18.dp else 6.dp, RoundedCornerShape(10.dp))
-                .clip(RoundedCornerShape(10.dp)).background(theme.art),
+                .clip(RoundedCornerShape(10.dp)).background(theme.art)
+                .clickable(onClick = onLyrics), // タップで歌詞（ないときは「No lyrics」）
             contentAlignment = Alignment.Center,
         ) {
             val a = art
