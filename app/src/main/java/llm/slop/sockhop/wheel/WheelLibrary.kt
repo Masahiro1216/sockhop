@@ -101,22 +101,32 @@ object WheelLibrary {
             dirs[id] = all.map { it.first }
             for ((e, size) in all) {
                 val p = "$path/${e.name}"
-                if (e.isDir) { lines += "d\t$p\t${e.modified}"; go(e.id, p, depth + 1) }
+                if (e.isDir) { lines += dirLine(p, e.modified); go(e.id, p, depth + 1) }
                 else {
-                    lines += "f\t$p\t$size\t${e.modified}"
+                    lines += fileLine(p, size, e.modified)
                     if (e.isTrack) n++
                 }
             }
         }
         go(MusicTree.rootId(tree), "", 0)
-        lines.sort()
-        val md = java.security.MessageDigest.getInstance("MD5")
-        for (l in lines) md.update((l + "\n").toByteArray())
-        val idx = Index(tree, dirs, hex(md.digest()), n)
+        val idx = Index(tree, dirs, signature(lines), n)
         index = idx
-        if (n > 0) save(ctx, idx) // カードが抜かれているとき（0曲）は前のを残す
+        if (keepsSaved(n)) save(ctx, idx)
         idx
     }
+
+    internal fun dirLine(path: String, modified: Long) = "d\t$path\t$modified"
+    internal fun fileLine(path: String, size: Long, modified: Long) = "f\t$path\t$size\t$modified"
+
+    /** 指紋: 行を場所の順に並べた MD5（読んだ順には左右されない） */
+    internal fun signature(lines: List<String>): String {
+        val md = java.security.MessageDigest.getInstance("MD5")
+        for (l in lines.sorted()) md.update((l + "\n").toByteArray())
+        return hex(md.digest())
+    }
+
+    /** 読んだ木を保存するか。カードが抜かれている・空（0曲）のときは前のを残す */
+    internal fun keepsSaved(songs: Int) = songs > 0
 
     private fun hex(b: ByteArray) = b.joinToString("") { "%02x".format(it) }
 

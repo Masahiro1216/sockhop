@@ -106,6 +106,30 @@ WheelPlayer は、その答えとして作りました。電源を入れると�
 > - 変わったかどうかは MD5 で見る: 全部のファイルとフォルダの「場所・大きさ・更新日時」を場所の順に並べた MD5（中身は読まない。3000曲だと数 GB になるため）。実機で、ファイルを足す・同じ名前で大きさを変える・消す、のどれでも MD5 が変わり、変えないときは同じになることを確認。フォルダの更新日時も入れているので、足して消すと元の曲目でも1回読み直しになる（害はない）。保存した一覧ファイル（`files/library-index`）にも本文の MD5 を付け、合わないときは使わずに読み直す。合っているときに使えることは実機で確認、壊れたときの動きは未確認（本番版ではアプリのファイルを書き換えられない）
 > - エミュレータで確認したこと: ホイールで一覧をたどって再生、音量、テーマの切り替えと取り消し、EQ が Rockbox の設定に入ること、仮想 SD の抜き差し、MENU 長押し
 
+## バグとテスト
+
+前に見つかったバグは、また起きたらテストで落ちるようにしてある（`./gradlew :app:testDebugUnitTest`）。新しいバグを直したら、ここに1行足す。テストはどれも JVM で動き、端末はいらない。
+
+| いつ | どう壊れていたか | テスト |
+|---|---|---|
+| 2026-12-18（92） | 再生画面でジャケットをタップしても何も起きず、歌詞が出ないと思われた | `RegressionTest.tapShowsLyricsWhenThereAreSome` |
+| 2026-12-17 | Auto Lock を Off にしても画面が消えるとロックが掛かる、を防ぐ | `RegressionTest.autoLockOffDoesNotLockWhenTheScreenGoesOff` |
+| 2026-12-17（87） | 画面の音量のバーのタップが端末の1目盛り（150段の1）しか動かず、効かないように見えた | `VolumeTouchTest.wheelStepMatchesTheDevice` |
+| 2026-12-17 | Rename a Song で曲番号が二重になった | `RenameTest.titleThatAlreadyHasTheNumber` |
+| 2026-12-17 | 大文字小文字だけ違う名前に変えると「 (1)」が付き、歌詞の名前とずれて出なかった | `FileNamesTest.caseOnlyRenameGoesThroughAnotherName` |
+| 2026-12-17 | Get Song Info で歌詞を入れても、前に鳴らした曲では起動し直すまで出なかった | `MemoTest.remembersNothingFoundUntilTheLibraryChanges`・`aResultFoundWithAnOldLibraryIsNotKept` |
+| 2026-12-16 | 曲にもフォルダにも絵がないアルバムで、一覧には絵が出るのにほかの画面は ♪ | `RegressionTest.songWithoutArtUsesTheAlbumTile` |
+| 2026-12-16 | アルバムの一部しかないフォルダで、1曲だけ合うシングルが上に来た | `AlbumMatcherTest.partOfAnAlbumBeatsSingleAndBestOf` |
+| 2026-12-16 | 前面カメラに手が近づいただけで画面が消えた | `GuardTest.sleepsSoonButNotOnABriefWave` |
+| 2026-12-15 | AcoustID の本物の答えでは盤がアルバムの中にあり、1枚も見つからなかった | `MbJsonRealTest.releasesInsideReleaseGroupsAreRead` |
+| 2026-12-15 | 録音の id が違うと、同じ曲名でも合わないとされた | `AlbumMatcherTest.sameTitleOnAnotherRecordingStillMatches` |
+| v69 | 画面を離れて戻ると、つけておく印が付かず1分で画面が消えた | `RegressionTest.keepOnFlagIsPutBackAfterLeaving`・`keepOnFlagIsOffBeforeSleeping` |
+| v66 | 更新や落ちたあとの立ち上がりでもロゴが出た | `IntroTest.showsOncePerBoot` |
+| v59 | 消えた曲が再生の並びに残り、▶ やイヤホンのボタンで何も鳴らなかった | `RegressionTest.goneSongInTheQueueIsReplacedOnlyWhenPaused` |
+| v26・v27 | 曲の足し引き・差し替え・名前の変更を見落とさない。カードが抜かれているときに一覧を空で上書きしない | `RegressionTest.librarySignatureNoticesEveryChange`・`emptyCardKeepsTheSavedLibrary` |
+
+`RegressionTest` の 8 件は、直す前の書き方にわざと戻すと落ちることを確かめた（2026-12-18、7 か所を戻して 7 件が落ちた。`keepOnFlagIsOffBeforeSleeping` は戻した所と関係しない）。画面の見た目・端末のセンサー・ZTE の機能（「画面上部を覆わないでください」）のように、JVM で試せないものは表に入れていない。
+
 ## 本家 Sockhop について
 
 An Android music player with Rockbox's "more is more" approach: every

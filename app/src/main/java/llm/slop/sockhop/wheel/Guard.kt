@@ -27,9 +27,36 @@ import androidx.compose.runtime.mutableStateOf
  *   （ポケットに入れた・服が乗った）、管理役に眠らせてもらう。眠るとロックが掛かり、どけただけでは画面が点かない。
  *   一瞬手が近づいただけでは、画面は消えない。
  */
+/**
+ * 画面をつけておく印（FLAG_KEEP_SCREEN_ON）を、いま付けているか。変わるときだけ付け外しする。
+ * 画面を離れたら（onPause で外したら）[forget] で忘れる。v69 まで、忘れずに「付いている」と思ったままで、
+ * 戻ったときに付け直さず、端末の設定の1分で画面が消えていた
+ */
+class KeepOnFlag {
+    private var kept: Boolean? = null
+
+    /** [on] にしたい。付け外しが要れば true */
+    fun change(on: Boolean): Boolean = (on != kept).also { kept = on }
+
+    /** 外した（画面を離れた） */
+    fun forget() { kept = null }
+
+    /** 外したと分かっている（眠らせる前） */
+    fun markOff() { kept = false }
+
+    /** いま外しているか（触ったらすぐ付け直す） */
+    val isOff get() = kept == false
+}
+
 object Guard {
     /** 最後に触ってから画面をつけておく時間 */
     const val SCREEN_ON_MS = 5 * 60_000L
+
+    /**
+     * 画面が消えたあとのロック。Auto Lock が On なら掛け、Off なら今のまま（自分で掛けたものは残す）。
+     * 2026-12-17: Off にしても画面が消えるたびに掛かってはいけない
+     */
+    fun lockedAfterScreenOff(autoLock: Boolean, locked: Boolean) = autoLock || locked
 
     /** 画面をつけておくか。ポケットの中（[near]）ではつけない。ビジュアライザーを出していて鳴っている間はつけておく */
     fun keepScreenOn(sinceTouchMs: Long, playing: Boolean, pocketGuard: Boolean, near: Boolean, visualizer: Boolean = false) =

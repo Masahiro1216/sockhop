@@ -32,6 +32,19 @@ object WheelLyrics {
     /** 今の曲の歌詞（なければ null）。真ん中を押したときに、切り替えられるかを見る */
     val current = mutableStateOf<Lrc.Lyrics?>(null)
 
+    /** 真ん中・ジャケット・LYRICS を押したときにすること */
+    enum class Tap { HIDE, SHOW, NONE }
+
+    /**
+     * 押したときにすること。出していれば戻す、歌詞があれば出す、なければ「No lyrics」。
+     * 2026-12-18: ジャケットをタップしても何も起きず、歌詞が出ないと思われた（切り替えが真ん中だけだった）
+     */
+    fun tap(showing: Boolean, hasLyrics: Boolean): Tap = when {
+        showing -> Tap.HIDE
+        hasLyrics -> Tap.SHOW
+        else -> Tap.NONE
+    }
+
     private val TYPES = listOf(Lrc.Type.LRC, Lrc.Type.LRC8, Lrc.Type.SNC, Lrc.Type.TXT)
 
     suspend fun find(ctx: Context, uri: Uri): Lrc.Lyrics? = withContext(Dispatchers.IO) {

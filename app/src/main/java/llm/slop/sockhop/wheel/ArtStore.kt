@@ -106,11 +106,19 @@ object ArtStore {
      * 曲のジャケット（アルバムで覚えたもの、なければ読む）。曲に絵がなければ、アルバムのタイルの絵
      * （一覧に絵が出ているのに、アルバムの画面・下の帯では出ない、を避ける。2026-12-16）。どちらもなければ null
      */
+    /**
+     * 曲の絵、なければアルバムのタイルの絵（曲の絵があればタイルは読まない）。
+     * 2026-12-16: 一覧には絵が出るのに、アルバムの画面・再生中・下の帯では ♪ になるアルバムがあった
+     */
+    internal inline fun <T> songOrTile(song: () -> T?, tile: () -> T?): T? = song() ?: tile()
+
     suspend fun full(ctx: Context, item: MediaItem): Full? {
         val key = albumOf(item.mediaId)
         full.get(key)?.let { return it }
-        val read = runCatching { TagReader.read(ctx, item, withArt = true).art }.getOrNull()
-            ?: thumb(ctx, key)?.let(::software) ?: return null
+        val read = songOrTile(
+            { runCatching { TagReader.read(ctx, item, withArt = true).art }.getOrNull() },
+            { thumb(ctx, key)?.let(::software) },
+        ) ?: return null
         val made = withContext(Dispatchers.Default) {
             val small = shrink(read, FULL_PX)
             val (top, bottom) = backgroundOf(small)

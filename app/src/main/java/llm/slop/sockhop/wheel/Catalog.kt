@@ -113,6 +113,14 @@ object Catalog {
             .takeIf { it != UNKNOWN_ARTIST }.orEmpty()
 
     /** 最後に聴いた曲（下の再生中の帯に、何も鳴っていないときに出す） */
+    /**
+     * 再生の並びを、カードにある最後に聴いた曲の並びへ差し替えるか。止まっていて、今の曲が最後に聴いた曲でなく、
+     * カードから消えているときだけ（鳴っている曲は触らない）。
+     * v59: 消えた曲が並びに残ったままで、▶ やイヤホンのボタンで何も鳴らなかった
+     */
+    fun replaceStaleQueue(playing: Boolean, currentId: String?, lastId: String, gone: Boolean): Boolean =
+        !playing && currentId != null && currentId != lastId && gone
+
     fun lastPlayed(rows: List<Row>): Row? = rows.filter { it.played >= 0 }.maxByOrNull { it.played }
 
     /** 最近入ったアルバム（アルバムの中でいちばん新しい曲の順）。トップのジャケットの並びに使う */

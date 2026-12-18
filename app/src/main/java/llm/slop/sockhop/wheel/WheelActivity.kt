@@ -200,7 +200,7 @@ class WheelActivity : ComponentActivity() {
         pocket?.onNearChanged = { keyHandler.removeCallbacks(screenTick); screenTick.run() }
         pocket?.beforeSleep = {
             lastTouchAt = 0L
-            keptOn = false
+            keptOn.markOff()
             window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         }
         val firstStart = savedInstanceState == null
@@ -236,7 +236,7 @@ class WheelActivity : ComponentActivity() {
             Visualizer.showing.value = false // 画面が消えたらビジュアライザーは閉じる（次に点けたら元の画面）
             val lock = Guard.autoLock.value && !Guard.locked.value
             EventLog.log("screen", "off" + if (lock) ", locked" else "")
-            if (Guard.autoLock.value) Guard.locked.value = true
+            Guard.locked.value = Guard.lockedAfterScreenOff(Guard.autoLock.value, Guard.locked.value)
         }
     }
 
@@ -260,7 +260,7 @@ class WheelActivity : ComponentActivity() {
         pocket?.stop()
         keyHandler.removeCallbacks(screenTick)
         window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        keptOn = null // 外したことを覚えておく（覚えていないと、戻ったときに付け直さない）
+        keptOn.forget() // 外したことを覚えておく（覚えていないと、戻ったときに付け直さない）
         super.onPause()
     }
 
@@ -392,15 +392,14 @@ class WheelActivity : ComponentActivity() {
     // 画面をつけておく: 最後に触ってから SCREEN_ON_MS（5分）。再生中で Pocket Guard が Off なら、ずっと。
     // ポケットの中（近い）のときはつけない（眠らせるのは PocketSensor）。そのあとは端末の設定の時間で消える
     private var lastTouchAt = 0L
-    private var keptOn: Boolean? = null
+    private val keptOn = KeepOnFlag()
     private val screenTick = object : Runnable {
         override fun run() {
             val playing = controller?.isPlaying == true
             val on = Guard.keepScreenOn(
                 android.os.SystemClock.elapsedRealtime() - lastTouchAt, playing, Guard.pocket.value,
                 Guard.near.value, visualizer = Visualizer.showing.value)
-            if (on != keptOn) {
-                keptOn = on
+            if (keptOn.change(on)) {
                 val flag = android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
                 if (on) window.addFlags(flag) else window.clearFlags(flag)
             }
@@ -410,7 +409,7 @@ class WheelActivity : ComponentActivity() {
 
     private fun touched() {
         lastTouchAt = android.os.SystemClock.elapsedRealtime()
-        if (keptOn == false) { keyHandler.removeCallbacks(screenTick); screenTick.run() }
+        if (keptOn.isOff) { keyHandler.removeCallbacks(screenTick); screenTick.run() }
     }
 
     /** 画面に触ったら、スリープタイマーなどの「操作した」に数える（Sockhop と同じ） */
@@ -792,9 +791,11 @@ private fun WheelApp(
         val t = tree ?: return@LaunchedEffect
         val id = state?.currentId ?: return@LaunchedEffect
         val last = lastPlayed ?: return@LaunchedEffect
-        if (c.isPlaying || id == last.id) return@LaunchedEffect
+        // まず消えたかを確かめずに見る（確かめるのはカードを読むので重い）
+        if (!Catalog.replaceStaleQueue(c.isPlaying, id, last.id, gone = true)) return@LaunchedEffect
         val gone = withContext(Dispatchers.IO) { !docExists(context, llm.slop.sockhop.ui.MusicTree.docUri(t, id)) }
-        if (!gone || c.isPlaying || c.currentMediaItem?.mediaId != id) return@LaunchedEffect
+        // 確かめている間に鳴らし始めた・曲が変わったなら触らない
+        if (c.currentMediaItem?.mediaId != id || !Catalog.replaceStaleQueue(c.isPlaying, id, last.id, gone)) return@LaunchedEffect
         val l = runCatching { WheelLibrary.list(context, t, Doc(last.dirId, last.dirName, isDir = true)) }.getOrNull()
             ?: return@LaunchedEffect
         val i = l.tracks.indexOfFirst { it.id == last.id }
@@ -1005,10 +1006,10 @@ private fun WheelApp(
     /** 音量をホイールの1目盛り上げる・下げる（画面の 🔈・🔊 も同じ） */
     /** 歌詞とジャケットを切り替える（ホイールの真ん中・画面のジャケットや LYRICS をタップ） */
     fun toggleLyrics() {
-        when {
-            WheelLyrics.showing.value -> WheelLyrics.showing.value = false
-            WheelLyrics.current.value != null -> WheelLyrics.showing.value = true
-            else -> show("No lyrics for this song")
+        when (WheelLyrics.tap(WheelLyrics.showing.value, WheelLyrics.current.value != null)) {
+            WheelLyrics.Tap.HIDE -> WheelLyrics.showing.value = false
+            WheelLyrics.Tap.SHOW -> WheelLyrics.showing.value = true
+            WheelLyrics.Tap.NONE -> show("No lyrics for this song")
         }
     }
 
