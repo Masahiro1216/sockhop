@@ -507,6 +507,11 @@ private class NamePage(val title: String, val initial: String, val done: (String
 /** 曲情報の取得（Get Song Info）、曲名を手で変える（Rename a Song）、直前の1回を元に戻す（Undo Last Change） */
 private class SongInfoPage(val flow: SongInfoFlow) : Page
 
+/** 日ごとの聴いた回数のカレンダー（Play History）。回すと1日ずつ動く */
+private class HistoryPage : Page {
+    var selected by mutableStateOf(java.time.LocalDate.now())
+}
+
 /**
  * 長押しのメニュー（Apple Music の長押しのように、その行でできること）。回して選び、真ん中で決める。MENU で閉じる
  */
@@ -539,6 +544,7 @@ private object SongsEntry : MenuEntry("Songs")
 private object GenresEntry : MenuEntry("Genres")
 private object RecentEntry : MenuEntry("Recently Added")
 private object VisualizerEntry : MenuEntry("Visualizer")
+private object HistoryEntry : MenuEntry("Play History")
 /** ジャケットの画面の上のボタン: 並んだアルバムを順に鳴らす・混ぜて鳴らす */
 private object NewPlaylistEntry : MenuEntry("New Playlist…")
 private object PlayAllEntry : MenuEntry("Play")
@@ -560,7 +566,7 @@ private fun entriesFor(page: BrowsePage, tiles: RootTiles = RootTiles()): List<E
     if (page.isRoot) {
         // 再生中の曲はホイールの下の帯に出すので、Now Playing の行は置かない
         // Playlists にお気に入り・よく聴く25曲・最近入れた曲
-        add(PlaylistsEntry); add(ArtistsEntry); add(AlbumsEntry); add(FoldersEntry); add(VisualizerEntry); add(SettingsEntry)
+        add(PlaylistsEntry); add(ArtistsEntry); add(AlbumsEntry); add(FoldersEntry); add(HistoryEntry); add(VisualizerEntry); add(SettingsEntry)
         // 下に「Recently Played」と「Recently Added」のジャケット（RootScreen）
         tiles.played.forEach { add(FolderEntry(it)) }
         tiles.added.forEach { add(FolderEntry(it)) }
@@ -954,6 +960,7 @@ private fun WheelApp(
             NowPlayingEntry -> stack.add(NowPlayingPage)
             SettingsEntry -> stack.add(SettingsPage())
             VisualizerEntry -> { Visualizer.showing.value = true; EventLog.log("screen", "visualizer") }
+            HistoryEntry -> { PlayDiary.load(context); stack.add(HistoryPage()); EventLog.log("screen", "play history") }
             PlayAllEntry, ShuffleAllEntry -> controller?.let { c ->
                 // 並んだアルバムの曲を全部。シャッフルは混ぜる設定を入れて、どこかの曲から
                 val rows = Catalog.gridTracks(Catalog.rows(present(t)), p.albums)
@@ -1075,6 +1082,11 @@ private fun WheelApp(
                 }
             }
             is SongInfoPage -> if (page.flow.scroll(dir)) feedback.tick()
+            is HistoryPage -> {
+                // 1日ずつ（速く回すと1週間まで）。記録を始めた年の1月1日から今日まで
+                val next = History.step(page.selected, dir * accel.coerceAtMost(History.MAX_STEP), History.start(), java.time.LocalDate.now())
+                if (next != page.selected) { page.selected = next; feedback.tick() }
+            }
             is ActionsPage -> {
                 val next = step(page.selected, dir, page.actions.size)
                 if (next != page.selected) { page.selected = next; feedback.tick() }
@@ -1110,6 +1122,8 @@ private fun WheelApp(
         when (page) {
             SetupPage -> if (!pickRoot()) show("Parent: hold MENU 5 s → Choose Music Folder")
             is SongInfoPage -> { page.flow.select(); feedback.tick() }
+            // 真ん中: 今日へ戻る
+            is HistoryPage -> { page.selected = java.time.LocalDate.now(); feedback.tick() }
             is ActionsPage -> page.actions.getOrNull(page.selected)?.second?.invoke()
             is PickPage -> tree?.let { pickSelect(it, page) }
             is BrowsePage -> entries.getOrNull(page.selected)?.let(::open)
@@ -1282,7 +1296,8 @@ private fun WheelApp(
             e is TrackEntry -> {
                 val row = Catalog.rows(null).firstOrNull { it.id == e.doc.id }
                 title = row?.label ?: e.doc.name.substringBeforeLast('.')
-                sub = row?.who.orEmpty()
+                // アーティストと聴いた回数
+                sub = listOfNotNull(row?.who?.takeIf { it.isNotEmpty() }, PlayDiary.timesLabel(Favorites.plays(e.doc.id))).joinToString("  ·  ")
                 val fav = Favorites.isFavorite(e.doc.id)
                 acts += (if (fav) "Remove from Favorites" else "Add to Favorites") to { close(); toggleFavorite(e.doc.id) }
                 acts += "Add to Playlist…" to { pickPlaylist(t, title, listOf(e.doc.id)); Unit }
@@ -1457,6 +1472,7 @@ private fun WheelApp(
                         onDone = { feedback.tap(); tree?.let { pickDone(it, page) } })
                     page is ThemePage -> ThemeScreen(page, onTapRow)
                     page is EqPage -> EqScreen(page, onTapRow)
+                    page is HistoryPage -> HistoryScreen(page) { day -> feedback.tap(); page.selected = day }
                     page is NamePage -> Column(Modifier.fillMaxSize()) {
                         TitleBar(page.title, "", false)
                         NameField(page.initial) { name -> if (!name.isNullOrBlank()) page.done(name) }
@@ -1828,7 +1844,8 @@ private const val RECENT_TILES = 6
 private fun iconOf(e: Entry): MenuIcon? = when (e) {
     NowPlayingEntry -> MenuIcon.NowPlaying; PlaylistsEntry -> MenuIcon.Playlists; ArtistsEntry -> MenuIcon.Artists
     AlbumsEntry -> MenuIcon.Albums; SongsEntry -> MenuIcon.Songs; GenresEntry -> MenuIcon.Genres
-    FoldersEntry -> MenuIcon.Folders; SettingsEntry -> MenuIcon.Settings; VisualizerEntry -> MenuIcon.Visualizer; else -> null
+    FoldersEntry -> MenuIcon.Folders; HistoryEntry -> MenuIcon.History; SettingsEntry -> MenuIcon.Settings
+    VisualizerEntry -> MenuIcon.Visualizer; else -> null
 }
 
 /**
@@ -2181,6 +2198,62 @@ private fun ActionsScreen(page: ActionsPage, onTap: (Int) -> Unit) {
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
             }
             itemsIndexed(page.actions) { i, (label, _) -> ListRow(label, "", i == page.selected) { onTap(i) } }
+        }
+    }
+}
+
+/**
+ * Play History: 日ごとの聴いた回数を、GitHub の草のように色の濃さで。縦のカレンダー（横に月〜日、下へ週）。
+ * 下の帯に、選んだ日の回数と、その月・その年の合計
+ */
+@Composable
+private fun HistoryScreen(page: HistoryPage, onTap: (java.time.LocalDate) -> Unit) {
+    PlayDiary.revision // 数が変わったら描き直す
+    val theme = ThemeStore.current
+    val today = java.time.LocalDate.now()
+    val start = History.start()
+    val firstMonday = History.monday(start)
+    val weeks = History.weekIndex(firstMonday, today) + 1
+    val sel = page.selected
+    val ls = rememberLazyListState(History.weekIndex(firstMonday, sel))
+    FollowSelection(ls, History.weekIndex(firstMonday, sel))
+    val best = PlayDiary.best(sel.year)
+    Column(Modifier.fillMaxSize()) {
+        TitleBar("Play History", "", false)
+        Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp)) {
+            Spacer(Modifier.width(History.LABEL_DP.dp))
+            History.WEEKDAYS.forEach {
+                Text(it, Modifier.weight(1f), color = theme.subText, fontSize = 12.sp, textAlign = TextAlign.Center)
+            }
+        }
+        LazyColumn(Modifier.weight(1f).padding(horizontal = 10.dp), state = ls) {
+            items(weeks) { w ->
+                val monday = firstMonday.plusWeeks(w.toLong())
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(History.weekLabel(monday), Modifier.width(History.LABEL_DP.dp), color = theme.subText, fontSize = 12.sp,
+                        maxLines = 1)
+                    for (i in 0L until History.DAYS) {
+                        val d = monday.plusDays(i)
+                        val inRange = !d.isBefore(start) && !d.isAfter(today)
+                        val color = if (inRange) History.color(PlayDiary.level(PlayDiary.plays(d), best), theme.accent, theme.subText)
+                            else Color.Transparent
+                        val shape = RoundedCornerShape(5.dp)
+                        Box(Modifier.weight(1f).aspectRatio(1f).padding(2.dp).clip(shape).background(color)
+                            .then(if (d == sel) Modifier.border(2.5.dp, theme.ink, shape) else Modifier)
+                            .then(if (inRange) Modifier.clickable { onTap(d) } else Modifier))
+                    }
+                }
+            }
+        }
+        Column(Modifier.fillMaxWidth().background(theme.titleBar).padding(horizontal = 14.dp, vertical = 8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(History.dayLabel(sel), Modifier.weight(1f), color = theme.ink, fontSize = 17.sp, fontWeight = FontWeight.Bold,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(History.playsLabel(PlayDiary.plays(sel)), color = theme.ink, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+            }
+            Text("${History.monthLabel(sel)}: ${History.playsLabel(PlayDiary.month(sel.year, sel.monthValue))}" +
+                "   ·   ${sel.year}: ${History.playsLabel(PlayDiary.total(sel.year))}",
+                color = theme.subText, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }

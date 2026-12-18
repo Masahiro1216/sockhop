@@ -27,7 +27,7 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 /** トップのメニューの行のアイコン（Apple Music のライブラリのように、行の左に線の絵）。24 の方眼で描く */
-enum class MenuIcon { NowPlaying, Playlists, Artists, Albums, Songs, Genres, Folders, Visualizer, Settings }
+enum class MenuIcon { NowPlaying, Playlists, Artists, Albums, Songs, Genres, Folders, History, Visualizer, Settings }
 
 @Composable
 fun MenuIconView(icon: MenuIcon, color: Color, modifier: Modifier) {
@@ -65,9 +65,25 @@ fun MenuIconView(icon: MenuIcon, color: Color, modifier: Modifier) {
                 }
                 drawPath(path, color, style = st)
             }
-            MenuIcon.Visualizer -> visualizerIcon(color, u, st)
-            MenuIcon.Settings -> gearIcon(color, u, st)
+            // 線と形だけの印は、下の関数で
+            MenuIcon.History, MenuIcon.Visualizer, MenuIcon.Settings -> shapeIcon(icon, color, u, st)
         }
+    }
+}
+
+private fun DrawScope.shapeIcon(icon: MenuIcon, color: Color, u: Float, st: Stroke) = when (icon) {
+    MenuIcon.Visualizer -> visualizerIcon(color, u, st)
+    MenuIcon.Settings -> gearIcon(color, u, st)
+    else -> historyIcon(color, u)
+}
+
+/** カレンダーのマス（濃いマスと薄いマス。Play History） */
+private fun DrawScope.historyIcon(color: Color, u: Float) {
+    for (r in 0 until 3) for (c in 0 until 3) {
+        val tl = Offset((3.5f + c * 6f) * u, (3.5f + r * 6f) * u)
+        val sz = Size(5f * u, 5f * u)
+        if ((r + c * 2) % 3 == 0) drawRoundRect(color, tl, sz, CornerRadius(1.2f * u))
+        else drawRoundRect(color, tl, sz, CornerRadius(1.2f * u), style = Stroke(1.3f * u))
     }
 }
 
