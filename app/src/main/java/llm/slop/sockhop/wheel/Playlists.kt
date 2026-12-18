@@ -153,4 +153,20 @@ object Playlists {
     /** プレイリストのファイル名: FAT で使える形 + 拡張子。[taken] とぶつかれば「 (2)」…（大文字小文字は同じとみなす） */
     internal fun fileName(name: String, taken: Collection<String>, ext: String = "m3u8"): String =
         FileNames.unique(FileNames.clean(name.ifBlank { "Playlist" }) + "." + ext, taken.toSet())
+
+    /**
+     * ファイルが見つからない曲を飛ばして鳴らす: 残す曲の番号と、その中で [start] が何番目か。
+     * 2026-12-18: 消えた曲は黙って次へ飛ばされていた（一覧でも見分けがつかなかった）
+     */
+    fun skipMissing(size: Int, missing: (Int) -> Boolean, start: Int): Pair<List<Int>, Int> {
+        val kept = (0 until size).filterNot(missing)
+        return kept to kept.indexOf(start).coerceAtLeast(0)
+    }
+
+    /** 飛ばしたことの案内 */
+    fun skippedMessage(n: Int) = if (n == 1) "Skipping 1 missing song" else "Skipping $n missing songs"
+
+    /** 消えた曲の行の副題と、選んだときの案内 */
+    const val NOT_FOUND = "File not found"
+    const val CANT_FIND = "Can't find this song's file"
 }

@@ -94,6 +94,16 @@ class RegressionTest {
         assertEquals(listOf(a, pl), WheelLibrary.withoutPlaylistDir(listOf(a, pl), null))
     }
 
+    // 2026-12-18: プレイリストの中の消えた曲は、一覧で見分けがつかず、選ぶと黙って次の曲へ飛ばされた
+    @Test fun missingSongsAreLeftOutOfTheQueue() {
+        val (kept, at) = Playlists.skipMissing(3, { it == 1 }, start = 2)
+        assertEquals(listOf(0, 2), kept)
+        assertEquals(1, at) // 3曲目は、飛ばしたあとの並びでは2曲目
+        assertEquals(listOf(0, 1, 2) to 0, Playlists.skipMissing(3, { false }, start = 0))
+        assertEquals("Skipping 1 missing song", Playlists.skippedMessage(1))
+        assertEquals("Skipping 2 missing songs", Playlists.skippedMessage(2))
+    }
+
     // カードが抜かれている（0曲）ときに、覚えていた一覧を空で上書きしない
     @Test fun emptyCardKeepsTheSavedLibrary() {
         assertFalse(WheelLibrary.keepsSaved(0))

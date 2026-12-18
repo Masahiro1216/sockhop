@@ -80,6 +80,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
@@ -453,7 +454,9 @@ private sealed interface Page
 private enum class ListKind { Folder, Favorites, MostPlayed, Recent, Playlists, Playlist }
 
 private class BrowsePage(val listing: Listing, val isRoot: Boolean, val kind: ListKind = ListKind.Folder,
-                         val playlist: Doc? = null, val files: Boolean = false) : Page {
+                         val playlist: Doc? = null, val files: Boolean = false,
+                         /** ファイルが見つからない曲（プレイリストに書いてあるのにカードにない）の id */
+                         val missing: Set<String> = emptySet()) : Page {
     var selected by mutableIntStateOf(0)
     /**
      * アルバムだけが並ぶ画面（アーティスト、アルバムのフォルダ）なら、ジャケットを2列で並べ、上に「再生」「シャッフル」。
@@ -848,10 +851,13 @@ private fun WheelApp(
         val docs = Playlists.paths(context, t, doc).map { Playlists.docsOf(t, it) }
         val rows = Catalog.rows(present(t)).associateBy { it.id }
         val tracks = docs.map { it.first }
+        // カードにない曲（パソコンで名前を変えた・消した）は、薄くして「File not found」
+        val missing = tracks.filter { WheelLibrary.exists(t, it.id) == false }.mapTo(HashSet()) { it.id }
         val l = Listing(Doc(doc.id, Playlists.nameOf(doc), isDir = true), emptyList(), tracks, docs.map { it.second },
             names = tracks.mapNotNull { d -> rows[d.id]?.let { d.id to it.label } }.toMap(),
-            subs = tracks.mapNotNull { d -> rows[d.id]?.takeIf { it.byline != Catalog.UNKNOWN_ARTIST }?.let { d.id to it.byline } }.toMap())
-        return BrowsePage(l, isRoot = false, kind = ListKind.Playlist, playlist = doc).also { it.selected = selected }
+            subs = tracks.mapNotNull { d -> rows[d.id]?.takeIf { it.byline != Catalog.UNKNOWN_ARTIST }?.let { d.id to it.byline } }.toMap() +
+                missing.associateWith { Playlists.NOT_FOUND })
+        return BrowsePage(l, isRoot = false, kind = ListKind.Playlist, playlist = doc, missing = missing).also { it.selected = selected }
     }
 
     /** 積んである Playlists とプレイリストの画面を、カードの中身で作り直す（作る・消す・名前を変える・曲を足すと呼ぶ） */
@@ -1003,10 +1009,16 @@ private fun WheelApp(
             RecentEntry -> stack.add(BrowsePage(Catalog.songListing(Doc("wheel:recent", "Recently Added", isDir = true),
                 Catalog.recent(Catalog.rows(present(t)))), isRoot = false, kind = ListKind.Recent))
             is TrackEntry -> controller?.let { c ->
+                val missing = p.missing
+                if (entry.doc.id in missing) { show(Playlists.CANT_FIND); return@let }
                 if (c.currentMediaItem?.mediaId == entry.doc.id) {
                     if (!c.isPlaying) c.play()
                 } else {
-                    Queue.play(c, p.listing.items(t), entry.index)
+                    // 見つからない曲は並びに入れない（入れると黙って飛ばされる）
+                    val all = p.listing.items(t)
+                    val (kept, at) = Playlists.skipMissing(all.size, { p.listing.tracks[it].id in missing }, entry.index)
+                    Queue.play(c, kept.map { all[it] }, at)
+                    if (kept.size < all.size) show(Playlists.skippedMessage(all.size - kept.size))
                 }
                 stack.add(NowPlayingPage)
             }
@@ -1556,10 +1568,13 @@ private fun Message(text: String) {
     }
 }
 
+/** 薄い行の濃さ */
+private const val DIM_ALPHA = 0.45f
+
 @Composable
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 private fun ListRow(label: String, trailing: String, selected: Boolean, height: Int = 52, sub: String? = null,
-                    icon: MenuIcon? = null, lead: String? = null, playing: Boolean? = null,
+                    icon: MenuIcon? = null, lead: String? = null, playing: Boolean? = null, dim: Boolean = false,
                     onLongClick: (() -> Unit)? = null, onClick: (() -> Unit)? = null) {
     val theme = ThemeStore.current
     Row(
@@ -1575,7 +1590,8 @@ private fun ListRow(label: String, trailing: String, selected: Boolean, height: 
             MenuIconView(icon, if (selected) theme.onAccent else theme.accent, Modifier.size(26.dp))
             Spacer(Modifier.width(16.dp))
         }
-        Column(Modifier.weight(1f)) {
+        // 薄い行（ファイルが見つからない曲）。選んでいる間は読めるように濃く
+        Column(Modifier.weight(1f).alpha(if (dim && !selected) DIM_ALPHA else 1f)) {
             Text(label, color = if (selected) theme.onAccent else theme.ink,
                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
                 fontSize = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -1688,6 +1704,7 @@ private fun BrowseScreen(page: BrowsePage, entries: List<Entry>, state: PlayerSt
                 val current = entry is TrackEntry && entry.doc.id == state?.currentId
                 ListRow(label, trailing, i == page.selected, sub = sub, lead = lead,
                     playing = if (current) state?.isPlaying == true else null,
+                    dim = entry is TrackEntry && entry.doc.id in page.missing,
                     onLongClick = if (holdable(entry)) ({ onHold(entry) }) else null) { page.selected = i; onOpen(entry) }
             }
         }

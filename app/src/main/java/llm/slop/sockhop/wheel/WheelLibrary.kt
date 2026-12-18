@@ -52,7 +52,13 @@ object WheelLibrary {
      * 起動したときと、カードの抜き差し・フォルダの選び直しのときに [scan] で作り直す。
      * 一覧はここから出すので、フォルダを開くたびにカードを読みに行かない。
      */
-    class Index(val tree: Uri, val dirs: Map<String, List<Doc>>, val signature: String, val count: Int)
+    class Index(val tree: Uri, val dirs: Map<String, List<Doc>>, val signature: String, val count: Int) {
+        /** 全部のファイルとフォルダの id（小文字。カードは大文字小文字を区別しないので） */
+        val ids: Set<String> by lazy { dirs.values.flatMapTo(HashSet()) { d -> d.map { it.id.lowercase() } } }
+    }
+
+    /** そのファイルがカードにあるか。木をまだ読んでいなければ null（分からない） */
+    fun exists(tree: Uri, id: String): Boolean? = index?.takeIf { it.tree == tree }?.let { id.lowercase() in it.ids }
 
     @Volatile var index: Index? = null
         private set
