@@ -190,13 +190,25 @@ object WheelLibrary {
         )
     }
 
-    /** 入口：曲がなくフォルダが1つだけなら、その中へ進む（"Music" だけ、のような階層を飛ばす） */
+    /**
+     * 入口: 選んだフォルダの中身を、実際のフォルダの並びのまま。題は「Music」。
+     * カードそのもの（中に Music フォルダだけ）を選んだときだけ、その Music の中へ進む。
+     * 2026-12-18 まで、曲がなくフォルダが1つの段を何段でも飛ばしていて、アーティストが1組だとその段も消え、
+     * 2組目を入れると入口の形が変わっていた
+     */
     suspend fun root(ctx: Context, tree: Uri): Listing {
         var l = list(ctx, tree, rootDoc(tree))
-        var guard = 0
-        while (l.tracks.isEmpty() && l.folders.size == 1 && guard++ < 8) l = list(ctx, tree, l.folders[0])
+        if (intoMusic(l.folders.map { it.name }, l.tracks.size)) l = list(ctx, tree, l.folders[0])
         return Listing(l.dir.copy(name = "Music"), l.folders, l.tracks)
     }
+
+    /** 曲がなく、フォルダが「Music」1つだけ（カードそのものを選んだ）なら、その中へ進む */
+    internal fun intoMusic(folders: List<String>, tracks: Int) =
+        tracks == 0 && folders.size == 1 && folders[0].equals("Music", ignoreCase = true)
+
+    /** Folders に出さないフォルダを除く（プレイリストの置き場。プレイリストは Playlists から開く） */
+    internal fun withoutPlaylistDir(folders: List<Doc>, playlistDirId: String?) =
+        if (playlistDirId == null) folders else folders.filterNot { it.id == playlistDirId }
 }
 
 /** "2.mp3" < "10.mp3" になる自然順。数字以外は日本語の照合順。 */

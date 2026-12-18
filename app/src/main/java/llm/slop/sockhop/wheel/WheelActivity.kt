@@ -121,6 +121,7 @@ import kotlinx.coroutines.withContext
 import llm.slop.sockhop.PlaybackService
 import llm.slop.sockhop.PowerMgmt
 import llm.slop.sockhop.SettingsStore
+import llm.slop.sockhop.PlaylistFiles
 import llm.slop.sockhop.ui.Doc
 import llm.slop.sockhop.ui.MusicTree
 import llm.slop.sockhop.ui.Queue
@@ -452,11 +453,14 @@ private sealed interface Page
 private enum class ListKind { Folder, Favorites, MostPlayed, Recent, Playlists, Playlist }
 
 private class BrowsePage(val listing: Listing, val isRoot: Boolean, val kind: ListKind = ListKind.Folder,
-                         val playlist: Doc? = null) : Page {
+                         val playlist: Doc? = null, val files: Boolean = false) : Page {
     var selected by mutableIntStateOf(0)
-    /** アルバムだけが並ぶ画面（アーティスト、アルバムのフォルダ）なら、ジャケットを2列で並べ、上に「再生」「シャッフル」 */
+    /**
+     * アルバムだけが並ぶ画面（アーティスト、アルバムのフォルダ）なら、ジャケットを2列で並べ、上に「再生」「シャッフル」。
+     * Folders（[files]）の中は、実際のフォルダの並びをフォルダ名の一覧で出す（ジャケットで探すのは Albums・Artists）
+     */
     val albums: Set<String> by lazy {
-        if (kind != ListKind.Folder || isRoot) emptySet() else Catalog.albumIds(Catalog.rows(null), listing)
+        if (kind != ListKind.Folder || isRoot || files) emptySet() else Catalog.albumIds(Catalog.rows(null), listing)
     }
     val grid: Boolean get() = Catalog.isAlbumGrid(listing, albums)
     /** 入口で「再生中」の行を出しているか（出し入れで選択がずれないように合わせる） */
@@ -933,6 +937,10 @@ private fun WheelApp(
         }
     }
 
+    /** プレイリストの置き場（Sockhop の PlaylistFiles と同じ場所。設定で変えていればそこ） */
+    fun playlistDirId(t: Uri): String = PlaylistFiles.customCatalog(context)?.let { PlaylistFiles.docIdOf(t, it.trimEnd('/')) }
+        ?: (llm.slop.sockhop.ui.MusicTree.rootId(t).trimEnd('/') + "/" + PlaylistFiles.CATALOG_DIR)
+
     fun open(entry: Entry) {
         val t = tree ?: return
         val p = page as? BrowsePage ?: return
@@ -972,12 +980,15 @@ private fun WheelApp(
             }
             is FolderEntry -> scope.launch {
                 // アーティスト・アルバムの仮のフォルダは、タグから一覧を作る
-                val l = if (Catalog.isVirtual(entry.doc.id)) Catalog.listing(Catalog.rows(present(t)), entry.doc)
+                val virtual = Catalog.isVirtual(entry.doc.id)
+                val l = if (virtual) Catalog.listing(Catalog.rows(present(t)), entry.doc)
                     else WheelLibrary.list(context, t, entry.doc)
-                stack.add(BrowsePage(l, isRoot = false))
+                // Folders の中から開いたフォルダは、そのままフォルダの並びで出す
+                stack.add(BrowsePage(l, isRoot = false, files = !virtual && p.files))
             }
-            // 入口のフォルダ一覧（カードの Music の中）
-            FoldersEntry -> stack.add(BrowsePage(Listing(p.listing.dir.copy(name = "Folders"), p.listing.folders, p.listing.tracks), isRoot = false))
+            // 入口のフォルダ一覧（カードの Music の中を、実際のフォルダの並びのまま。題は「Music」）
+            FoldersEntry -> stack.add(BrowsePage(Listing(p.listing.dir.copy(name = "Music"),
+                WheelLibrary.withoutPlaylistDir(p.listing.folders, playlistDirId(t)), p.listing.tracks), isRoot = false, files = true))
             ArtistsEntry -> stack.add(BrowsePage(Listing(Doc("wheel:artists", "Artists", isDir = true),
                 Catalog.artists(Catalog.rows(present(t))), emptyList()), isRoot = false))
             AlbumsEntry -> stack.add(BrowsePage(Catalog.albumListing(Doc(ALBUMS_ID, "Albums", isDir = true),

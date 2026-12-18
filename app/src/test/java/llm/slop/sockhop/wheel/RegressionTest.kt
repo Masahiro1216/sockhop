@@ -77,6 +77,23 @@ class RegressionTest {
         assertNotEquals(sig, WheelLibrary.signature(base.dropLast(1) + WheelLibrary.fileLine("/A/02 Y.mp3", 200L, 5L)))
     }
 
+    // 2026-12-18: Folders が、曲がなくフォルダが1つの段を飛ばしていた（アーティストが1組だと Music もアーティストも出ず、
+    // 2組目を入れると入口の形が変わる）。飛ばすのは、カードそのものを選んで中に Music だけがあるときだけ
+    @Test fun foldersKeepTheRealLevels() {
+        assertFalse(WheelLibrary.intoMusic(listOf("The strokes"), tracks = 0))
+        assertTrue(WheelLibrary.intoMusic(listOf("Music"), tracks = 0))
+        assertTrue(WheelLibrary.intoMusic(listOf("music"), tracks = 0))
+        assertFalse(WheelLibrary.intoMusic(listOf("Music", "DCIM"), tracks = 0))
+        assertFalse(WheelLibrary.intoMusic(listOf("Music"), tracks = 1))
+    }
+
+    @Test fun foldersHideOnlyThePlaylistFolder() {
+        val a = llm.slop.sockhop.ui.Doc("v:Music/A", "A", isDir = true)
+        val pl = llm.slop.sockhop.ui.Doc("v:Music/Playlists", "Playlists", isDir = true)
+        assertEquals(listOf(a), WheelLibrary.withoutPlaylistDir(listOf(a, pl), "v:Music/Playlists"))
+        assertEquals(listOf(a, pl), WheelLibrary.withoutPlaylistDir(listOf(a, pl), null))
+    }
+
     // カードが抜かれている（0曲）ときに、覚えていた一覧を空で上書きしない
     @Test fun emptyCardKeepsTheSavedLibrary() {
         assertFalse(WheelLibrary.keepsSaved(0))
