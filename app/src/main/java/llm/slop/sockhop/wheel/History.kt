@@ -17,6 +17,7 @@ object History {
     const val LABEL_DP = 44
     val WEEKDAYS = listOf("M", "T", "W", "T", "F", "S", "S")
     private val DAY = DateTimeFormatter.ofPattern("EEE, MMM d, yyyy", Locale.US)
+    private val SHORT = DateTimeFormatter.ofPattern("MMM d, yyyy", Locale.US)
     private val ALPHAS = floatArrayOf(0.3f, 0.55f, 0.8f, 1f)
     private const val EMPTY_ALPHA = 0.14f
 
@@ -46,6 +47,11 @@ object History {
     }
 
     fun dayLabel(d: LocalDate): String = DAY.format(d)
+    /** その日の曲目の題 */
+    fun shortDay(d: LocalDate): String = SHORT.format(d)
+
+    /** その日の曲目の、1曲の回数 */
+    fun timesShort(n: Int) = if (n == 1) "1 time" else "$n times"
     fun monthLabel(d: LocalDate): String = d.month.getDisplayName(TextStyle.SHORT, Locale.US)
 
     fun playsLabel(n: Int) = when (n) {

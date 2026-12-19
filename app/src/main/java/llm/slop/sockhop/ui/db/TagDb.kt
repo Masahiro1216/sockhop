@@ -282,7 +282,7 @@ object TagDb {
         }
         changed(ctx)
         // WheelPlayer: その日の回数も1つ（Play History のカレンダー）
-        llm.slop.sockhop.wheel.PlayDiary.count(ctx)
+        llm.slop.sockhop.wheel.PlayDiary.count(ctx, id)
     }
 
     /** Rockbox set_rating_inline(): 0 to 10. */

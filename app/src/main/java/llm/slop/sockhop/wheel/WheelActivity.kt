@@ -451,7 +451,7 @@ class WheelActivity : ComponentActivity() {
 private sealed interface Page
 
 /** 一覧の種類: フォルダ、お気に入り、よく聴く曲、プレイリストの入口、自分で作ったプレイリスト（[BrowsePage.playlist]） */
-private enum class ListKind { Folder, Favorites, MostPlayed, Recent, Playlists, Playlist }
+private enum class ListKind { Folder, Favorites, MostPlayed, Recent, Playlists, Playlist, Day }
 
 private class BrowsePage(val listing: Listing, val isRoot: Boolean, val kind: ListKind = ListKind.Folder,
                          val playlist: Doc? = null, val files: Boolean = false,
@@ -953,6 +953,31 @@ private fun WheelApp(
     fun playlistDirId(t: Uri): String = PlaylistFiles.customCatalog(context)?.let { PlaylistFiles.docIdOf(t, it.trimEnd('/')) }
         ?: (llm.slop.sockhop.ui.MusicTree.rootId(t).trimEnd('/') + "/" + PlaylistFiles.CATALOG_DIR)
 
+    /**
+     * その日に聴いた曲目（多く聴いた順）。あとで名前を変えた・消した曲も、聴いたときの曲名で残し、
+     * 薄くして「File not found」（鳴らせないだけ）
+     */
+    fun openDay(day: java.time.LocalDate) {
+        val t = tree ?: return
+        val played = PlayDiary.songsOn(day)
+        if (played.isEmpty()) {
+            show(if (PlayDiary.plays(day) > 0) "Songs weren't recorded on this day" else "No plays on this day")
+            return
+        }
+        feedback.tick()
+        val docs = played.map { Playlists.docsOf(t, it.path) }
+        val tracks = docs.map { it.first }
+        val missing = tracks.filter { WheelLibrary.exists(t, it.id) == false }.mapTo(HashSet()) { it.id }
+        val l = Listing(Doc("wheel:day:$day", History.shortDay(day), isDir = true), emptyList(), tracks, docs.map { it.second },
+            names = tracks.zip(played).associate { (d, s) -> d.id to s.title },
+            subs = tracks.zip(played).associate { (d, s) ->
+                d.id to listOf(if (d.id in missing) Playlists.NOT_FOUND else s.artist, History.timesShort(s.count))
+                    .filter { it.isNotEmpty() }.joinToString("  ·  ")
+            })
+        stack.add(BrowsePage(l, isRoot = false, kind = ListKind.Day, missing = missing))
+        EventLog.log("screen", "play history $day: ${played.size} songs")
+    }
+
     fun open(entry: Entry) {
         val t = tree ?: return
         val p = page as? BrowsePage ?: return
@@ -1122,8 +1147,8 @@ private fun WheelApp(
         when (page) {
             SetupPage -> if (!pickRoot()) show("Parent: hold MENU 5 s → Choose Music Folder")
             is SongInfoPage -> { page.flow.select(); feedback.tick() }
-            // 真ん中: 今日へ戻る
-            is HistoryPage -> { page.selected = java.time.LocalDate.now(); feedback.tick() }
+            // 真ん中: その日に聴いた曲目
+            is HistoryPage -> openDay(page.selected)
             is ActionsPage -> page.actions.getOrNull(page.selected)?.second?.invoke()
             is PickPage -> tree?.let { pickSelect(it, page) }
             is BrowsePage -> entries.getOrNull(page.selected)?.let(::open)
@@ -1292,6 +1317,8 @@ private fun WheelApp(
         fun close() { if (stack.lastOrNull() is ActionsPage) stack.removeAt(stack.lastIndex) }
         val title: String
         val sub: String
+        // その日の曲目の、見つからない曲には何もしない（記録として見せるだけ）
+        if (e is TrackEntry && (page as? BrowsePage)?.let { it.kind == ListKind.Day && e.doc.id in it.missing } == true) return
         when {
             e is TrackEntry -> {
                 val row = Catalog.rows(null).firstOrNull { it.id == e.doc.id }
@@ -1472,7 +1499,11 @@ private fun WheelApp(
                         onDone = { feedback.tap(); tree?.let { pickDone(it, page) } })
                     page is ThemePage -> ThemeScreen(page, onTapRow)
                     page is EqPage -> EqScreen(page, onTapRow)
-                    page is HistoryPage -> HistoryScreen(page) { day -> feedback.tap(); page.selected = day }
+                    // マスをタップで選ぶ。選んでいるマスをもう一度タップで、その日の曲目
+                    page is HistoryPage -> HistoryScreen(page) { day ->
+                        feedback.tap()
+                        if (day == page.selected) openDay(day) else page.selected = day
+                    }
                     page is NamePage -> Column(Modifier.fillMaxSize()) {
                         TitleBar(page.title, "", false)
                         NameField(page.initial) { name -> if (!name.isNullOrBlank()) page.done(name) }
@@ -1688,7 +1719,7 @@ private fun BrowseScreen(page: BrowsePage, entries: List<Entry>, state: PlayerSt
             Message(when (page.kind) {
                 ListKind.Favorites -> "No favorites yet\n\nHold the center button\non a song or album to add it"
                 ListKind.MostPlayed -> "Nothing played yet"
-                ListKind.Recent, ListKind.Playlists -> "No songs"
+                ListKind.Recent, ListKind.Playlists, ListKind.Day -> "No songs"
                 ListKind.Playlist -> "No songs yet\n\nHold the center button\non a song or album\nand choose Add to Playlist"
                 ListKind.Folder -> "No songs\n\nPut music in the Music folder\non the microSD card"
             })
@@ -2249,7 +2280,9 @@ private fun HistoryScreen(page: HistoryPage, onTap: (java.time.LocalDate) -> Uni
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(History.dayLabel(sel), Modifier.weight(1f), color = theme.ink, fontSize = 17.sp, fontWeight = FontWeight.Bold,
                     maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(History.playsLabel(PlayDiary.plays(sel)), color = theme.ink, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                // 曲目が残っている日は「›」（真ん中で開く）
+                val more = if (PlayDiary.songsOn(sel).isNotEmpty()) "  ›" else ""
+                Text(History.playsLabel(PlayDiary.plays(sel)) + more, color = theme.ink, fontSize = 17.sp, fontWeight = FontWeight.Bold)
             }
             Text("${History.monthLabel(sel)}: ${History.playsLabel(PlayDiary.month(sel.year, sel.monthValue))}" +
                 "   ·   ${sel.year}: ${History.playsLabel(PlayDiary.total(sel.year))}",

@@ -64,4 +64,29 @@ class PlayHistoryTest {
         assertEquals(d("2026-12-12"), History.step(today, -7, start, today))
         assertEquals(start, History.step(d("2026-01-02"), -7, start, today))
     }
+
+    // その日の曲目: 曲名も残すので、あとで名前を変えた曲も記録には残る
+    @Test fun songsOfTheDayRoundTrip() {
+        var day = emptyMap<String, SongPlay>()
+        day = SongLog.add(day, "/Music/A/01 x.m4a", "Reptilia", "The Strokes")
+        day = SongLog.add(day, "/Music/A/01 x.m4a", "Reptilia", "The Strokes")
+        day = SongLog.add(day, "/Music/B/02 y.mp3", "Tab\tName", "")
+        val all = mapOf(d("2026-12-19") to day, d("2027-01-01") to day)
+        val text = SongLog.format(all, 2026)
+        assertEquals("date\tplays\tpath\ttitle\tartist\n" +
+            "2026-12-19\t2\t/Music/A/01 x.m4a\tReptilia\tThe Strokes\n" +
+            "2026-12-19\t1\t/Music/B/02 y.mp3\tTab Name\t\n", text)
+        val back = SongLog.parse(text)
+        assertEquals(listOf("Reptilia", "Tab Name"), SongLog.ordered(back.getValue(d("2026-12-19"))).map { it.title })
+        assertEquals(2, back.getValue(d("2026-12-19")).getValue("/Music/A/01 x.m4a").count)
+        assertEquals("songs-2026.tsv", SongLog.fileName(2026))
+    }
+
+    @Test fun songsMergeByTheLarger() {
+        val a = mapOf(d("2026-12-19") to mapOf("/p" to SongPlay("/p", "T", "A", 3)))
+        val b = mapOf(d("2026-12-19") to mapOf("/p" to SongPlay("/p", "T", "A", 2), "/q" to SongPlay("/q", "U", "", 1)))
+        val m = SongLog.merge(a, b).getValue(d("2026-12-19"))
+        assertEquals(3, m.getValue("/p").count)
+        assertEquals(1, m.getValue("/q").count)
+    }
 }

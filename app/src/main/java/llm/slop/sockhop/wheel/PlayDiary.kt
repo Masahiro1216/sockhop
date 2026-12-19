@@ -9,7 +9,9 @@ import android.provider.DocumentsContract
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
+import llm.slop.sockhop.PlaylistFiles
 import llm.slop.sockhop.ui.MusicTree
+import llm.slop.sockhop.ui.db.TagDb
 import java.io.File
 import java.time.LocalDate
 import java.util.concurrent.ConcurrentHashMap
@@ -20,6 +22,8 @@ import java.util.concurrent.Executors
  * 1回の数え方は曲ごとの回数（Rockbox の playcount）と同じで、そちらが1つ増えたときに、その日の分も1つ増やす。
  *
  * 年ごとのファイル `plays-2026.csv`（1行に `2026-12-18,12`）にして、消さずに持ち続ける。
+ * その日に聴いた曲目は `songs-2026.tsv`（日付・回数・カードの中の場所・曲名・アーティスト）。曲名も残すので、
+ * あとで名前を変えた・消した曲も記録には残る（鳴らせないだけ）。
  * 置き場は2つ: 本体の中（`files/plays/`）と、カードの `Music/.wheelplayer/`。
  * アプリを入れ直しても、端末を替えても、カードから戻せる（読むときは2つを合わせ、同じ日は多い方）。
  * `.` で始まるフォルダなので、Folders や曲の読み込みには出ない。
@@ -28,9 +32,13 @@ object PlayDiary {
     private const val DIR = "plays"
     const val CARD_DIR = ".wheelplayer"
     private const val HEADER = "date,plays"
+    private const val PLAYS = "plays-"
+    private const val SONGS = "songs-"
     private const val LEVELS = 4
 
     private val days = ConcurrentHashMap<LocalDate, Int>()
+    /** その日の曲目（カードの中の場所 → 曲と回数）。日ごとに丸ごと差し替える */
+    private val songs = ConcurrentHashMap<LocalDate, Map<String, SongPlay>>()
     /** 読み書きは1本の糸で順に（数える・読む・書くが重ならないように） */
     private val io by lazy { Executors.newSingleThreadExecutor() }
     private val main by lazy { Handler(Looper.getMainLooper()) }
@@ -48,12 +56,20 @@ object PlayDiary {
     /** その年で一番多い日の回数（色の濃さの目安） */
     fun best(year: Int): Int = days.entries.maxOfOrNull { if (it.key.year == year) it.value else 0 } ?: 0
 
+    /** その日の曲目（多く聴いた順） */
+    fun songsOn(day: LocalDate): List<SongPlay> = SongLog.ordered(songs[day].orEmpty())
+
     /** 1曲聴いた（再生の部品の糸から呼ばれる。ファイルの読み書きは裏で） */
-    fun count(ctx: Context, day: LocalDate = LocalDate.now()) {
+    fun count(ctx: Context, id: String, day: LocalDate = LocalDate.now()) {
         val app = ctx.applicationContext
+        val path = PlaylistFiles.pathOf(id)
+        val track = TagDb.track(id)
+        val title = track?.title?.trim()?.ifEmpty { null } ?: path.substringAfterLast('/').substringBeforeLast('.')
+        val artist = track?.artist?.trim().orEmpty()
         io.execute {
             ensureLoaded(app)
             days.merge(day, 1, Int::plus)
+            songs[day] = SongLog.add(songs[day].orEmpty(), path, title, artist)
             changed()
             save(app, day.year)
         }
@@ -69,27 +85,36 @@ object PlayDiary {
 
     private fun ensureLoaded(ctx: Context) {
         if (loaded) return
-        val mine = File(ctx.filesDir, DIR).listFiles { f -> isYearFile(f.name) }
-            ?.map { runCatching { parse(it.readText()) }.getOrDefault(emptyMap()) } ?: emptyList()
-        val card = runCatching { readCard(ctx) }.getOrDefault(emptyList())
-        val all = (mine + card).fold(emptyMap<LocalDate, Int>(), ::merge)
+        val all = texts(ctx, PLAYS).map(::parse).fold(emptyMap<LocalDate, Int>(), ::merge)
+        val titles = texts(ctx, SONGS).map(SongLog::parse).fold(emptyMap<LocalDate, Map<String, SongPlay>>(), SongLog::merge)
         days.putAll(all)
+        songs.putAll(titles)
         loaded = true
         // カードにしかなかった年（入れ直したあと）は本体にも書く。本体にしかなかった年はカードにも
-        all.keys.map { it.year }.toSet().forEach { save(ctx, it) }
+        (all.keys + titles.keys).map { it.year }.toSet().forEach { save(ctx, it) }
         changed()
     }
 
+    /** 本体の中とカードの、[prefix] で始まる年ごとのファイルの中身 */
+    private fun texts(ctx: Context, prefix: String): List<String> {
+        val mine = File(ctx.filesDir, DIR).listFiles { f -> isYearFile(f.name, prefix) }
+            ?.mapNotNull { runCatching { it.readText() }.getOrNull() } ?: emptyList()
+        return mine + runCatching { readCard(ctx, prefix) }.getOrDefault(emptyList())
+    }
+
     private fun save(ctx: Context, year: Int) {
-        val text = format(days, year)
-        val name = fileName(year)
+        write(ctx, fileName(year), format(days, year), "text/csv")
+        write(ctx, SongLog.fileName(year), SongLog.format(songs, year), "text/tab-separated-values")
+    }
+
+    private fun write(ctx: Context, name: String, text: String, mime: String) {
         runCatching {
             val dir = File(ctx.filesDir, DIR).apply { mkdirs() }
             val tmp = File(dir, "$name.tmp")
             tmp.writeText(text)
             tmp.renameTo(File(dir, name))
         }.onFailure { android.util.Log.w("PlayDiary", "save $name failed", it) }
-        runCatching { writeCard(ctx, name, text) }.onFailure { android.util.Log.w("PlayDiary", "card $name failed", it) }
+        runCatching { writeCard(ctx, name, text, mime) }.onFailure { android.util.Log.w("PlayDiary", "card $name failed", it) }
     }
 
     // ---- カード（SAF） ----
@@ -107,34 +132,34 @@ object PlayDiary {
             null, null, null)?.use { it.count > 0 } ?: false
     }.getOrDefault(false)
 
-    private fun readCard(ctx: Context): List<Map<LocalDate, Int>> {
+    private fun readCard(ctx: Context, prefix: String): List<String> {
         val tree = WheelLibrary.tree(ctx) ?: return emptyList()
         val dir = cardDir(ctx, tree, create = false) ?: return emptyList()
         val files = mutableListOf<String>()
         ctx.contentResolver.query(DocumentsContract.buildChildDocumentsUriUsingTree(tree, dir),
             arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME),
             null, null, null)?.use { c ->
-            while (c.moveToNext()) if (isYearFile(c.getString(1).orEmpty())) files += c.getString(0)
+            while (c.moveToNext()) if (isYearFile(c.getString(1).orEmpty(), prefix)) files += c.getString(0)
         }
         return files.mapNotNull { id ->
-            ctx.contentResolver.openInputStream(MusicTree.docUri(tree, id))?.use { parse(it.readBytes().toString(Charsets.UTF_8)) }
+            ctx.contentResolver.openInputStream(MusicTree.docUri(tree, id))?.use { it.readBytes().toString(Charsets.UTF_8) }
         }
     }
 
-    private fun isYearFile(name: String) = name.startsWith("plays-") && name.endsWith(".csv")
+    private fun isYearFile(name: String, prefix: String) = name.startsWith(prefix) && (name.endsWith(".csv") || name.endsWith(".tsv"))
 
-    private fun writeCard(ctx: Context, name: String, text: String) {
+    private fun writeCard(ctx: Context, name: String, text: String, mime: String) {
         val tree = WheelLibrary.tree(ctx) ?: return
         val dir = cardDir(ctx, tree, create = true) ?: return
         val id = "$dir/$name"
         val uri = if (exists(ctx, tree, id)) MusicTree.docUri(tree, id)
-            else DocumentsContract.createDocument(ctx.contentResolver, MusicTree.docUri(tree, dir), "text/csv", name) ?: return
+            else DocumentsContract.createDocument(ctx.contentResolver, MusicTree.docUri(tree, dir), mime, name) ?: return
         ctx.contentResolver.openOutputStream(uri, "wt")?.use { it.write(text.toByteArray(Charsets.UTF_8)) }
     }
 
     // ---- 形（テストできる部分） ----
 
-    fun fileName(year: Int) = "plays-$year.csv"
+    fun fileName(year: Int) = "$PLAYS$year.csv"
 
     /** `2026-12-18,12` の行を読む。読めない行は飛ばす */
     fun parse(text: String): Map<LocalDate, Int> = text.lineSequence().mapNotNull { line ->
@@ -168,4 +193,54 @@ object PlayDiary {
         1 -> "Played once"
         else -> "Played $n times"
     }
+}
+
+/** その日に聴いた1曲: カードの中の場所（`/Music/…`）、聴いたときの曲名とアーティスト、その日の回数 */
+data class SongPlay(val path: String, val title: String, val artist: String, val count: Int)
+
+/** その日の曲目のファイル（`songs-2026.tsv`）の形 */
+object SongLog {
+    private const val HEADER = "date\tplays\tpath\ttitle\tartist"
+    private const val FIELDS = 5
+
+    fun fileName(year: Int) = "songs-$year.tsv"
+
+    /** 1曲足す。曲名とアーティストは新しい方にする */
+    fun add(day: Map<String, SongPlay>, path: String, title: String, artist: String): Map<String, SongPlay> =
+        day + (path to SongPlay(path, title, artist, (day[path]?.count ?: 0) + 1))
+
+    /** 多く聴いた順、同じなら曲名の順 */
+    fun ordered(day: Map<String, SongPlay>): List<SongPlay> =
+        day.values.sortedWith(compareByDescending<SongPlay> { it.count }.thenBy(NaturalOrder) { it.title })
+
+    fun format(days: Map<LocalDate, Map<String, SongPlay>>, year: Int): String = buildString {
+        append(HEADER).append('\n')
+        days.entries.filter { it.key.year == year }.sortedBy { it.key }.forEach { (day, list) ->
+            list.values.filter { it.count > 0 }.sortedBy { it.path }.forEach {
+                append(day).append('\t').append(it.count).append('\t').append(clean(it.path)).append('\t')
+                    .append(clean(it.title)).append('\t').append(clean(it.artist)).append('\n')
+            }
+        }
+    }
+
+    /** 読めない行は飛ばす */
+    fun parse(text: String): Map<LocalDate, Map<String, SongPlay>> {
+        val out = mutableMapOf<LocalDate, MutableMap<String, SongPlay>>()
+        text.lineSequence().map { it.trimEnd('\r').split('\t') }.filter { it.size >= FIELDS }.forEach { f ->
+            val day = runCatching { LocalDate.parse(f[0]) }.getOrNull()
+            val n = f[1].toIntOrNull()?.takeIf { it > 0 && f[2].isNotEmpty() }
+            if (day != null && n != null) out.getOrPut(day) { mutableMapOf() }[f[2]] = SongPlay(f[2], f[3], f[4], n)
+        }
+        return out
+    }
+
+    /** 本体とカードを合わせる。同じ日の同じ曲は多い方 */
+    fun merge(a: Map<LocalDate, Map<String, SongPlay>>, b: Map<LocalDate, Map<String, SongPlay>>): Map<LocalDate, Map<String, SongPlay>> =
+        (a.keys + b.keys).associateWith { day ->
+            val x = a[day].orEmpty()
+            val y = b[day].orEmpty()
+            (x.keys + y.keys).associateWith { p -> listOfNotNull(x[p], y[p]).maxBy { it.count } }
+        }
+
+    private fun clean(s: String) = s.replace('\t', ' ').replace('\n', ' ').replace('\r', ' ')
 }
