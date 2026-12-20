@@ -5,6 +5,7 @@ import android.content.Context
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ensureActive
 import llm.slop.sockhop.wheel.EventLog
+import llm.slop.sockhop.wheel.tag.LyricsFetch
 import llm.slop.sockhop.wheel.tag.Retag
 import java.io.File
 import java.io.IOException
@@ -41,6 +42,7 @@ class Ripper(private val ctx: Context, private val drive: Mmc) {
             val reader = TrackReader(drive, album.toc.leadout, offset)
             val d = files.albumDir(album).also { dir = it }
             val results = album.toc.audioTracks.mapIndexed { i, t -> track(album, reader, ar.getOrNull(i).orEmpty(), i, t, files, d) }
+            lyrics(album, d)
             val setup = RipLog.Setup("WheelPlayer 3.0.0", LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")),
                 album.release.artist, album.release.title, drive.name, offset, offsetFrom, album.discId,
                 ids.url.substringAfterLast('/'), ar.any { it.isNotEmpty() })
@@ -63,6 +65,23 @@ class Ripper(private val ctx: Context, private val drive: Mmc) {
     }
 
     /** オフセット: 覚えていればそれ。なければ AccurateRip に載っている曲を、前後に余分に読んで探す */
+    /**
+     * 曲を書き終えたら、歌詞を取って横に置く（[LyricsFetch]）。MusicBrainz で分かった CD だけ（曲名がないと探せない）。
+     * 取れなくても取り込みは成功のまま（記録に残すだけ）
+     */
+    private suspend fun lyrics(album: CdAlbum, dir: String) {
+        if (!album.known) return
+        val last = album.tracks.lastIndex.coerceAtLeast(0)
+        show(last, 0, "Getting lyrics…")
+        try {
+            LyricsFetch(ctx).run(dir, album.release.title, album.tracks.map { LyricsFetch.Song(album.fileName(it), it) }) { k, n ->
+                if (k < n) show(last, 0, "Getting lyrics… ${k + 1} of $n")
+            }
+        } catch (e: IOException) {
+            EventLog.log("cd", "lyrics failed: ${e.message}")
+        }
+    }
+
     private suspend fun offset(album: CdAlbum, ar: List<List<AccurateRip.Entry>>): Pair<Int, String> {
         DriveOffsets.get(ctx, drive.name)?.let { return it to "remembered for this drive" }
         val audio = album.toc.audioTracks

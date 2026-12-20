@@ -1030,6 +1030,33 @@ private fun WheelApp(
         TagDb.scan(context, t, full = false)
     }
 
+    /**
+     * 長押しの「Get Lyrics」: フォルダ [dir] の曲（[only] があればその1曲）の歌詞を LRCLIB から取って横に置く。
+     * 曲名・アーティスト・アルバム・長さはデータベースのタグから。置いたら木を読み直す（再生画面の歌詞に出るように）
+     */
+    fun getLyrics(t: Uri, dir: Doc, only: String?) {
+        val songs = WheelLibrary.index?.dirs?.get(dir.id).orEmpty().filter { it.isTrack && (only == null || it.id == only) }
+            .mapNotNull { d ->
+                val row = Catalog.row(d.id) ?: return@mapNotNull null
+                val sec = TagDb.track(d.id)?.lengthMs?.takeIf { it > 0 }?.let { (it / 1000).toInt() }
+                d.name to llm.slop.sockhop.wheel.tagger.Track(row.disc, row.track, row.label,
+                    row.byline.takeIf { it != Catalog.UNKNOWN_ARTIST }.orEmpty(), "", sec) to row.album.trim()
+            }
+        if (songs.isEmpty()) { show("No song info to look up"); return }
+        scope.launch {
+            show("Getting lyrics…")
+            val album = songs.first().second
+            val result = runCatching {
+                llm.slop.sockhop.wheel.tag.LyricsFetch(context).run(dir.id, album,
+                    songs.map { (p, _) -> llm.slop.sockhop.wheel.tag.LyricsFetch.Song(p.first, p.second) }) { k, n ->
+                    if (n > 1 && k < n) show("Getting lyrics… ${k + 1} of $n")
+                }
+            }.getOrElse { show("Couldn't get lyrics"); return@launch }
+            if (result.added > 0) refreshFolders(t)
+            show(result.message())
+        }
+    }
+
     fun doMove(t: Uri, src: Doc, fromId: String, dir: Doc, merge: Boolean = false) {
         if (!merge && !Mover.canMove(src, fromId, dir.id)) { show("It's already in ${dir.name}"); return }
         scope.launch {
@@ -1476,6 +1503,7 @@ private fun WheelApp(
                 folderOf(e.doc.id)?.let { d ->
                     acts += "Rename" to { replaceWith(SongInfoPage(songInfoFlow(t, SongInfoFlow.Mode.RENAME, d, e.doc))) }
                     acts += "Get Song Info & Artwork" to { replaceWith(SongInfoPage(songInfoFlow(t, SongInfoFlow.Mode.GET, d))) }
+                    acts += "Get Lyrics" to { close(); getLyrics(t, d, e.doc.id) }
                 }
             }
             e is FolderEntry -> {
@@ -1490,6 +1518,7 @@ private fun WheelApp(
                 movable(e)?.let { (from, root) -> acts += "Move…" to { openMove(t, e.doc, from, root) } }
                 albumFolder(e.doc)?.let { d ->
                     acts += "Get Song Info & Artwork" to { replaceWith(SongInfoPage(songInfoFlow(t, SongInfoFlow.Mode.GET, d))) }
+                    acts += "Get Lyrics" to { close(); getLyrics(t, d, null) }
                     acts += "Rename Songs" to { replaceWith(SongInfoPage(songInfoFlow(t, SongInfoFlow.Mode.RENAME, d))) }
                 }
             }

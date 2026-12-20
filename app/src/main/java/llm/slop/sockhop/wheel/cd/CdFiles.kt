@@ -49,6 +49,9 @@ class CdFiles(private val ctx: Context) {
         }
     }
 
+    /** フォルダ [dir] の中の名前 */
+    fun names(dir: String): Set<String> = children(dir).keys
+
     /** 書きかけの名前（「.」で始まる）で書く */
     private fun writePart(dir: String, name: String, from: File): Uri {
         val part = DocumentsContract.createDocument(resolver, MusicTree.docUri(tree, dir), "application/octet-stream", ".$name.part")
