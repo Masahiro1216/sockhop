@@ -61,6 +61,18 @@ object MbJson {
         )
     }
 
+    /**
+     * Disc ID で引いた答え（/ws/2/discid）から、その CD が入っている盤と、盤の中の何枚目か。
+     * 日本盤を先に（ほかは答えの順）
+     */
+    fun discReleases(mb: JSONObject, discId: String): List<Pair<String, Int>> =
+        (mb.optJSONArray("releases") ?: JSONArray()).objects().mapNotNull { r ->
+            val medium = (r.optJSONArray("media") ?: JSONArray()).objects().firstOrNull { m ->
+                (m.optJSONArray("discs") ?: JSONArray()).objects().any { it.optString("id") == discId }
+            } ?: return@mapNotNull null
+            Triple(r.optString("id"), medium.optInt("position", 1), r.optString("country") == "JP")
+        }.filter { it.first.isNotEmpty() }.sortedByDescending { it.third }.map { it.first to it.second }
+
     fun release(mb: JSONObject): ReleaseDetail {
         val tracks = mutableListOf<Track>()
         for (m in (mb.optJSONArray("media") ?: JSONArray()).objects()) {

@@ -49,7 +49,7 @@ android {
         targetSdk = 36
         // WheelPlayer: 配信で出した最後の版（本番 R2 に 70 = 2.0.0）。次に出すときはここを上げる。試験用に -PwheelVersionCode=N でも上書きできる
         versionCode = (project.findProperty("wheelVersionCode") as String?)?.toInt() ?: 70
-        versionName = "2.0.0"
+        versionName = "3.0.0"
         // 試験用: -PwheelNoReady で「正常」の知らせを送らない版を作り、自動ロールバックを確かめる
         buildConfigField("boolean", "WHEEL_SEND_READY", (!project.hasProperty("wheelNoReady")).toString())
         buildConfigField("String", "ACOUSTID_KEY", "\"" + taggerValue("ACOUSTID_KEY", "acoustidKey", "") + "\"")

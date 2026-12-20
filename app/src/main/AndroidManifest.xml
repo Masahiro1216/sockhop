@@ -15,6 +15,8 @@
     <!-- WheelPlayer: ポケットの中で止まっているとき、端末にアプリを凍らされても眠らせられるように（目覚ましで起こしてもらう） -->
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
 
+    <uses-feature android:name="android.hardware.usb.host" android:required="false" />
+
     <application
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
@@ -51,6 +53,13 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- USB の CD ドライブをつないだとき（「いつも開く」にすると、次から使う許可を聞かない） -->
+            <intent-filter>
+                <action android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED"
+                android:resource="@xml/cd_drives" />
         </activity>
 
         <!-- WheelPlayer: 管理役が更新の前に設定を退避し、ロールバックのあとに戻す（呼べるのは管理役だけ） -->

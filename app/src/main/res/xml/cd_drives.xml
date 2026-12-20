@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- WheelPlayer: USB の CD ドライブ（Mass Storage の口があるもの。CD ドライブかどうかは開いてから確かめる） -->
+<resources>
+    <usb-device class="8" />
+</resources>

@@ -27,7 +27,7 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 /** トップのメニューの行のアイコン（Apple Music のライブラリのように、行の左に線の絵）。24 の方眼で描く */
-enum class MenuIcon { NowPlaying, Playlists, Artists, Albums, Songs, Genres, Folders, History, Visualizer, Settings }
+enum class MenuIcon { NowPlaying, Playlists, Artists, Albums, Songs, Genres, Folders, History, Cd, Visualizer, Settings }
 
 @Composable
 fun MenuIconView(icon: MenuIcon, color: Color, modifier: Modifier) {
@@ -66,7 +66,7 @@ fun MenuIconView(icon: MenuIcon, color: Color, modifier: Modifier) {
                 drawPath(path, color, style = st)
             }
             // 線と形だけの印は、下の関数で
-            MenuIcon.History, MenuIcon.Visualizer, MenuIcon.Settings -> shapeIcon(icon, color, u, st)
+            MenuIcon.History, MenuIcon.Cd, MenuIcon.Visualizer, MenuIcon.Settings -> shapeIcon(icon, color, u, st)
         }
     }
 }
@@ -74,6 +74,11 @@ fun MenuIconView(icon: MenuIcon, color: Color, modifier: Modifier) {
 private fun DrawScope.shapeIcon(icon: MenuIcon, color: Color, u: Float, st: Stroke) = when (icon) {
     MenuIcon.Visualizer -> visualizerIcon(color, u, st)
     MenuIcon.Settings -> gearIcon(color, u, st)
+    // CD: 円盤と真ん中の穴
+    MenuIcon.Cd -> {
+        drawCircle(color, 9.5f * u, Offset(12f * u, 12f * u), style = st)
+        drawCircle(color, 2.5f * u, Offset(12f * u, 12f * u), style = st)
+    }
     else -> historyIcon(color, u)
 }
 

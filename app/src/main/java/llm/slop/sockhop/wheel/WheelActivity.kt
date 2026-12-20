@@ -123,6 +123,9 @@ import llm.slop.sockhop.PlaybackService
 import llm.slop.sockhop.PowerMgmt
 import llm.slop.sockhop.SettingsStore
 import llm.slop.sockhop.PlaylistFiles
+import llm.slop.sockhop.wheel.cd.Cd
+import llm.slop.sockhop.wheel.cd.CdAlbum
+import llm.slop.sockhop.wheel.cd.CdState
 import llm.slop.sockhop.ui.Doc
 import llm.slop.sockhop.ui.MusicTree
 import llm.slop.sockhop.ui.Queue
@@ -198,6 +201,8 @@ class WheelActivity : ComponentActivity() {
         registerReceiver(screenOffReceiver, IntentFilter(Intent.ACTION_SCREEN_OFF).apply { addAction(Intent.ACTION_SCREEN_ON) },
             Context.RECEIVER_NOT_EXPORTED)
         ArtStore.init(this) // 端末のメモリに合わせて、絵の置き場の大きさを決める
+        Cd.start(this) // USB の CD ドライブの抜き差しを聞く
+        Cd.onIntent(intent)
         pocket = PocketSensor(this)
         Guard.onPocketChanged = { pocket?.restart() }
         pocket?.onNearChanged = { keyHandler.removeCallbacks(screenTick); screenTick.run() }
@@ -271,6 +276,7 @@ class WheelActivity : ComponentActivity() {
         volumeWatch?.let { SafeVolume.unwatch(this, it) }
         runCatching { unregisterReceiver(cardReceiver) }
         runCatching { unregisterReceiver(screenOffReceiver) }
+        Cd.stop()
         Guard.onPocketChanged = null
         super.onDestroy()
     }
@@ -278,6 +284,7 @@ class WheelActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         handlePickFolder(intent)
+        Cd.onIntent(intent)
     }
 
     /** 管理役のメニュー「音楽フォルダを選び直す」から来たら、フォルダ選びの画面を開く */
@@ -507,6 +514,11 @@ private class NamePage(val title: String, val initial: String, val done: (String
 /** 曲情報の取得（Get Song Info）、曲名を手で変える（Rename a Song）、直前の1回を元に戻す（Undo Last Change） */
 private class SongInfoPage(val flow: SongInfoFlow) : Page
 
+/** CD の取り込み（USB の CD ドライブ） */
+private class CdPage : Page {
+    var selected by mutableIntStateOf(0)
+}
+
 /** 日ごとの聴いた回数のカレンダー（Play History）。回すと1日ずつ動く */
 private class HistoryPage : Page {
     var selected by mutableStateOf(java.time.LocalDate.now())
@@ -545,6 +557,7 @@ private object GenresEntry : MenuEntry("Genres")
 private object RecentEntry : MenuEntry("Recently Added")
 private object VisualizerEntry : MenuEntry("Visualizer")
 private object HistoryEntry : MenuEntry("Play History")
+private object CdEntry : MenuEntry("CD")
 /** ジャケットの画面の上のボタン: 並んだアルバムを順に鳴らす・混ぜて鳴らす */
 private object NewPlaylistEntry : MenuEntry("New Playlist…")
 private object PlayAllEntry : MenuEntry("Play")
@@ -566,6 +579,8 @@ private fun entriesFor(page: BrowsePage, tiles: RootTiles = RootTiles()): List<E
     if (page.isRoot) {
         // 再生中の曲はホイールの下の帯に出すので、Now Playing の行は置かない
         // Playlists にお気に入り・よく聴く25曲・最近入れた曲
+        // CD ドライブがつながっている間は、一番上に「CD」
+        if (Cd.state != CdState.None) add(CdEntry)
         add(PlaylistsEntry); add(ArtistsEntry); add(AlbumsEntry); add(FoldersEntry); add(HistoryEntry); add(VisualizerEntry); add(SettingsEntry)
         // 下に「Recently Played」と「Recently Added」のジャケット（RootScreen）
         tiles.played.forEach { add(FolderEntry(it)) }
@@ -720,6 +735,18 @@ private fun WheelApp(
             }.getOrDefault(false)
             if (!readable) { stop(); clearMediaItems() }
         }
+    }
+
+    // CD を取り込んだら一覧を読み直す。CD が読めたら CD の画面を出し、ドライブが抜かれたら閉じる
+    LaunchedEffect(Cd.importedAt) { if (Cd.importedAt > 0) rescanAt = System.currentTimeMillis() }
+    val cdState = Cd.state
+    LaunchedEffect(cdState::class) {
+        val top = stack.lastOrNull()
+        when {
+            cdState is CdState.Ready && top !is CdPage -> stack.add(CdPage())
+            cdState == CdState.None -> stack.removeAll { it is CdPage }
+        }
+        (stack.lastOrNull() as? CdPage)?.selected = 0
     }
 
     // 起動時と、フォルダの選び直し・カードの抜き差しのたびに読み直す。
@@ -985,6 +1012,7 @@ private fun WheelApp(
             NowPlayingEntry -> stack.add(NowPlayingPage)
             SettingsEntry -> stack.add(SettingsPage())
             VisualizerEntry -> { Visualizer.showing.value = true; EventLog.log("screen", "visualizer") }
+            CdEntry -> stack.add(CdPage())
             HistoryEntry -> { PlayDiary.load(context); stack.add(HistoryPage()); EventLog.log("screen", "play history") }
             PlayAllEntry, ShuffleAllEntry -> controller?.let { c ->
                 // 並んだアルバムの曲を全部。シャッフルは混ぜる設定を入れて、どこかの曲から
@@ -1107,6 +1135,10 @@ private fun WheelApp(
                 }
             }
             is SongInfoPage -> if (page.flow.scroll(dir)) feedback.tick()
+            is CdPage -> {
+                val next = step(page.selected, dir, cdActions(Cd.state) {}.size)
+                if (next != page.selected) { page.selected = next; feedback.tick() }
+            }
             is HistoryPage -> {
                 // 1日ずつ（速く回すと1週間まで）。記録を始めた年の1月1日から今日まで
                 val next = History.step(page.selected, dir * accel.coerceAtMost(History.MAX_STEP), History.start(), java.time.LocalDate.now())
@@ -1147,6 +1179,7 @@ private fun WheelApp(
         when (page) {
             SetupPage -> if (!pickRoot()) show("Parent: hold MENU 5 s → Choose Music Folder")
             is SongInfoPage -> { page.flow.select(); feedback.tick() }
+            is CdPage -> cdActions(Cd.state) { stack.removeAt(stack.lastIndex) }.getOrNull(page.selected)?.second?.invoke()
             // 真ん中: その日に聴いた曲目
             is HistoryPage -> openDay(page.selected)
             is ActionsPage -> page.actions.getOrNull(page.selected)?.second?.invoke()
@@ -1218,6 +1251,7 @@ private fun WheelApp(
         when (page) {
             is SettingsPage -> page.selected = i
             is ActionsPage -> page.selected = i
+            is CdPage -> page.selected = i
             is PickPage -> page.selected = i
             is ThemePage -> { page.selected = i; ThemeStore.index.intValue = i }
             is EqPage -> { page.selected = i; EqState.select(context, i) }
@@ -1500,6 +1534,7 @@ private fun WheelApp(
                     page is ThemePage -> ThemeScreen(page, onTapRow)
                     page is EqPage -> EqScreen(page, onTapRow)
                     // マスをタップで選ぶ。選んでいるマスをもう一度タップで、その日の曲目
+                    page is CdPage -> CdScreen(page, cdActions(Cd.state) { stack.removeAt(stack.lastIndex) }, onTapRow)
                     page is HistoryPage -> HistoryScreen(page) { day ->
                         feedback.tap()
                         if (day == page.selected) openDay(day) else page.selected = day
@@ -1875,7 +1910,7 @@ private const val RECENT_TILES = 6
 private fun iconOf(e: Entry): MenuIcon? = when (e) {
     NowPlayingEntry -> MenuIcon.NowPlaying; PlaylistsEntry -> MenuIcon.Playlists; ArtistsEntry -> MenuIcon.Artists
     AlbumsEntry -> MenuIcon.Albums; SongsEntry -> MenuIcon.Songs; GenresEntry -> MenuIcon.Genres
-    FoldersEntry -> MenuIcon.Folders; HistoryEntry -> MenuIcon.History; SettingsEntry -> MenuIcon.Settings
+    FoldersEntry -> MenuIcon.Folders; HistoryEntry -> MenuIcon.History; CdEntry -> MenuIcon.Cd; SettingsEntry -> MenuIcon.Settings
     VisualizerEntry -> MenuIcon.Visualizer; else -> null
 }
 
@@ -2231,6 +2266,97 @@ private fun ActionsScreen(page: ActionsPage, onTap: (Int) -> Unit) {
             itemsIndexed(page.actions) { i, (label, _) -> ListRow(label, "", i == page.selected) { onTap(i) } }
         }
     }
+}
+
+/** CD の画面の行: できること（名前と動き） */
+private fun cdActions(s: CdState, close: () -> Unit): List<Pair<String, () -> Unit>> = when (s) {
+    is CdState.Ready -> listOf((if (s.already) "Import Again" else "Import CD") to { Cd.import() }, "Eject" to { Cd.eject() })
+    is CdState.Importing -> listOf("Stop Importing" to { Cd.cancel() })
+    is CdState.Done -> listOf("OK" to close)
+    is CdState.Failed -> listOf("Try Again" to { Cd.retry() }, "Eject" to { Cd.eject() })
+    else -> emptyList()
+}
+
+/** CD の画面の真ん中の案内（行がないとき） */
+private fun cdMessage(s: CdState): String = when (s) {
+    CdState.None -> "Connect a CD drive"
+    CdState.Asking -> "Allow WheelPlayer to use\nthe CD drive"
+    CdState.Denied -> "The CD drive wasn't allowed\n\nUnplug it and plug it in again"
+    CdState.NoDisc -> "Insert a music CD"
+    is CdState.Reading -> s.what
+    else -> ""
+}
+
+private fun cdLength(ms: Long): String = "%d:%02d".format(ms / 60_000, ms / 1000 % 60)
+
+/**
+ * CD の画面: 上にジャケットとアルバム名、その下に「Import CD」などの行と曲目。
+ * 取り込み中は、何曲目かと進み具合の棒
+ */
+@Composable
+private fun CdScreen(page: CdPage, actions: List<Pair<String, () -> Unit>>, onTap: (Int) -> Unit) {
+    val s = Cd.state
+    val album = cdAlbumOf(s)
+    val ls = rememberLazyListState()
+    FollowSelection(ls, if (album != null) page.selected + 1 else page.selected)
+    Column(Modifier.fillMaxSize()) {
+        TitleBar("CD", album?.tracks?.size?.toString().orEmpty(), false)
+        if (album == null && actions.isEmpty()) { Message(cdMessage(s)); return@Column }
+        LazyColumn(Modifier.fillMaxSize(), state = ls) {
+            if (album != null) item { CdHeader(album, s) }
+            itemsIndexed(actions) { i, (label, _) -> ListRow(label, "", i == page.selected) { onTap(i) } }
+            if (s is CdState.Failed) item { Message(s.message) }
+            if (album != null) itemsIndexed(album.tracks) { i, _ -> CdTrackRow(album, i, s) }
+        }
+    }
+}
+
+private fun cdAlbumOf(s: CdState): CdAlbum? = when (s) {
+    is CdState.Ready -> s.album
+    is CdState.Importing -> s.album
+    is CdState.Done -> s.album
+    else -> null
+}
+
+/** CD の曲目の1行: 番号、曲名、長さ（取り込んだら ✓、取り込み中は左に動くバー） */
+@Composable
+private fun CdTrackRow(album: CdAlbum, i: Int, s: CdState) {
+    val t = album.tracks[i]
+    val now = s is CdState.Importing && s.index == i
+    val done = s is CdState.Done || (s is CdState.Importing && i < s.index)
+    ListRow(t.title, if (done) "✓" else cdLength(album.toc.lengthMs(album.toc.audioTracks[i])), false,
+        sub = t.artist.takeIf { it.isNotEmpty() && it != album.release.artist }, lead = t.number.toString(), playing = if (now) true else null)
+}
+
+@Composable
+private fun CdHeader(album: CdAlbum, s: CdState) {
+    val theme = ThemeStore.current
+    val art = remember(album) { album.cover?.let { android.graphics.BitmapFactory.decodeByteArray(it, 0, it.size)?.asImageBitmap() } }
+    val total = album.toc.audioTracks.sumOf { album.toc.lengthMs(it) }
+    Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(Modifier.size(120.dp).clip(RoundedCornerShape(8.dp)).background(theme.art), contentAlignment = Alignment.Center) {
+            if (art != null) androidx.compose.foundation.Image(art, album.release.title, Modifier.fillMaxSize(),
+                contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+            else Text("◎", fontSize = 48.sp, color = theme.artNote)
+        }
+        Spacer(Modifier.height(8.dp))
+        Text(album.release.title, color = theme.ink, fontSize = 18.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
+            maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(album.release.artist, color = theme.accent, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        val line = when (s) {
+            is CdState.Importing -> "Importing song ${s.index + 1} of ${album.tracks.size} · ${(s.fraction * 100).toInt()}%"
+            is CdState.Done -> "Imported ${s.songs} songs" + if (s.errors > 0) " · ${s.errors} unreadable sectors" else ""
+            is CdState.Ready -> if (s.already) "Already on the card" else "${album.tracks.size} songs · ${cdLength(total)}"
+            else -> ""
+        }
+        Text(line, color = theme.subText, fontSize = 13.sp, modifier = Modifier.padding(top = 2.dp))
+        if (s is CdState.Importing) {
+            Box(Modifier.padding(top = 6.dp).fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)).background(theme.divider)) {
+                Box(Modifier.fillMaxWidth(s.fraction).fillMaxHeight().background(theme.accent))
+            }
+        }
+    }
+    Box(Modifier.fillMaxWidth().height(1.dp).background(theme.divider))
 }
 
 /**

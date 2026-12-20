@@ -24,6 +24,10 @@ class Api(private val net: Net, private val acoustIdKey: String) {
         return MbJson.hits(o)
     }
 
+    /** CD の Disc ID から、その CD が入っている盤（盤の id と、何枚目か）。見つからなければ空 */
+    suspend fun discReleases(discId: String): List<Pair<String, Int>> =
+        net.get(discIdUrl(discId))?.let { MbJson.discReleases(JSONObject(String(it, Charsets.UTF_8)), discId) }.orEmpty()
+
     /** 盤の詳しい情報（曲順つき）。なければ null */
     suspend fun release(id: String): ReleaseDetail? =
         net.get(releaseUrl(id))?.let { MbJson.release(JSONObject(String(it, Charsets.UTF_8))) }
@@ -55,6 +59,7 @@ class Api(private val net: Net, private val acoustIdKey: String) {
 
         fun releaseUrl(id: String) = "https://${Net.MUSICBRAINZ}/ws/2/release/$id?inc=recordings+artist-credits+release-groups&fmt=json"
 
+        fun discIdUrl(id: String) = "https://${Net.MUSICBRAINZ}/ws/2/discid/$id?cdstubs=no&fmt=json"
         fun coverUrl(kind: String, id: String) = "https://${Net.COVERART}/$kind/$id/front-500"
     }
 }
