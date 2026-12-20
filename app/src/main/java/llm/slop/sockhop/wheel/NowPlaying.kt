@@ -89,7 +89,8 @@ import androidx.compose.foundation.lazy.rememberLazyListState
  */
 @Composable
 internal fun NowPlayingScreen(state: PlayerState, audio: AudioManager, volumeShownAt: Long, onHeart: () -> Unit = {},
-                              onLyrics: () -> Unit = {}, onVolume: VolumeInput = VolumeInput({}, {}), full: Boolean = false) {
+                              onLyrics: () -> Unit = {}, onVolume: VolumeInput = VolumeInput({}, {}), full: Boolean = false,
+                              onSpectrum: () -> Unit = {}) {
     llm.slop.sockhop.ui.db.TagDb.statsRevision // お気に入りが変わったら描き直す
     val fav = state.currentId?.let { Favorites.isFavorite(it) } == true
     val shown = remember(state.currentId, state.title, state.artist, state.album, llm.slop.sockhop.ui.db.TagDb.tracks) {
@@ -138,7 +139,7 @@ internal fun NowPlayingScreen(state: PlayerState, audio: AudioManager, volumeSho
                 Box(side) { LyricsHeader(shown, art, ink, sub, onLyrics) }
                 LyricsView(lyrics!!, state.position, state.duration, ink, sub, side.fillMaxWidth().weight(1f), state::seekTo)
             } else {
-                ArtAndTitle(state, shown, art, artSize, fav, ink, sub, track, onHeart, onLyrics, full)
+                ArtAndTitle(state, shown, art, artSize, fav, ink, sub, track, onHeart, onLyrics, full, onSpectrum)
             }
             Spacer(Modifier.height(14.dp))
 
@@ -193,7 +194,8 @@ private fun LyricsHeader(shown: Shown, art: ImageBitmap?, ink: Color, sub: Color
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun ColumnScope.ArtAndTitle(state: PlayerState, shown: Shown, art: ImageBitmap?, artSize: Dp, fav: Boolean, ink: Color, sub: Color,
-                                    track: Color, onHeart: () -> Unit, onLyrics: () -> Unit, full: Boolean = false) {
+                                    track: Color, onHeart: () -> Unit, onLyrics: () -> Unit, full: Boolean = false,
+                                    onSpectrum: () -> Unit = {}) {
     val scale by animateFloatAsState(if (state.isPlaying) 1f else if (full) FULL_PAUSED else PAUSED,
         spring(dampingRatio = 0.65f, stiffness = 300f), label = "art")
     if (full) {
@@ -220,12 +222,19 @@ private fun ColumnScope.ArtAndTitle(state: PlayerState, shown: Shown, art: Image
             if (byline.isNotEmpty()) Text(byline, fontSize = 15.sp, color = sub, maxLines = 1,
                 overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth())
         }
+        // 音に合わせて動く細かいバー（曲名の右）。タップで大きなバーの画面
+        LevelBars(state.isPlaying, ThemeStore.current.accent, track,
+            Modifier.padding(start = 10.dp).size(width = LEVEL_W.dp, height = LEVEL_H.dp).clickable(onClick = onSpectrum),
+            bands = LEVEL_BANDS)
         // お気に入りのハート（タップか、真ん中の長押しで付け外し）
         Heart(fav, sub, onHeart)
     }
-    // 音に合わせて動くバー
-    LevelBars(state.isPlaying, ThemeStore.current.accent, track, side.fillMaxWidth().padding(top = 10.dp).height(30.dp))
 }
+
+/** 曲名の右の細かいバー: 本数と大きさ（dp） */
+private const val LEVEL_BANDS = 48
+private const val LEVEL_W = 120
+private const val LEVEL_H = 34
 
 /**
  * 再生画面の余白。枠の中: 全体に余白。全画面: ジャケットだけ端から端まで、ほかの行（[side]）は左右に余白
@@ -504,11 +513,11 @@ private fun Heart(fav: Boolean, sub: Color, onClick: () -> Unit) {
  * 毎フレーム描く。上がるときはすぐ、下がるときはゆっくり。止めると0まで下がって止まる。
  */
 @Composable
-internal fun LevelBars(playing: Boolean, color: Color, base: Color, modifier: Modifier) {
-    val spectrum = remember { Spectrum(16) }
+internal fun LevelBars(playing: Boolean, color: Color, base: Color, modifier: Modifier, bands: Int = 16) {
+    val spectrum = remember(bands) { Spectrum(bands) }
     val buf = remember { ShortArray(Spectrum.N) }
-    val levels = remember { androidx.compose.runtime.mutableStateListOf<Float>().apply { repeat(spectrum.bands) { add(0f) } } }
-    LaunchedEffect(playing) {
+    val levels = remember(bands) { androidx.compose.runtime.mutableStateListOf<Float>().apply { repeat(spectrum.bands) { add(0f) } } }
+    LaunchedEffect(playing, spectrum) {
         var last = 0L
         while (true) {
             androidx.compose.runtime.withFrameMillis { now ->
@@ -522,7 +531,8 @@ internal fun LevelBars(playing: Boolean, color: Color, base: Color, modifier: Mo
     }
     androidx.compose.foundation.Canvas(modifier) {
         val n = levels.size
-        val gap = 3.dp.toPx()
+        // 本数が多いときは隙間を細くする
+        val gap = (if (n > 24) 1.dp else 3.dp).toPx()
         val w = (size.width - gap * (n - 1)) / n
         val r = androidx.compose.ui.geometry.CornerRadius(w / 4, w / 4)
         for (i in 0 until n) {

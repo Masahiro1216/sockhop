@@ -480,6 +480,8 @@ private class BrowsePage(val listing: Listing, val isRoot: Boolean, val kind: Li
 }
 
 private object NowPlayingPage : Page
+/** 音のバーだけの画面（再生画面の小さなバーをタップで開く） */
+private object SpectrumPage : Page
 private object SetupPage : Page
 
 private class SettingsPage : Page {
@@ -1231,7 +1233,7 @@ private fun WheelApp(
                 if (next != page.selected) { page.selected = next; feedback.tick() }
                 if (n > 1) fastAt = System.currentTimeMillis() // 頭文字を出す
             }
-            NowPlayingPage -> volumeStep(dir)
+            NowPlayingPage, SpectrumPage -> volumeStep(dir)
             is SettingsPage -> {
                 val next = step(page.selected, dir, SETTINGS_COUNT)
                 if (next != page.selected) { page.selected = next; feedback.tick() }
@@ -1610,7 +1612,7 @@ private fun WheelApp(
     }
 
     // 再生画面は枠を外して全画面（ジャケットを端から端まで、背景はジャケットの色）
-    val full = page == NowPlayingPage && state != null
+    val full = (page == NowPlayingPage || page == SpectrumPage) && state != null
     // 本体の色が暗いテーマでは、上端の時計や電池のアイコンを白くする（全画面の再生画面は暗いので白）
     val bodyIsLight = theme.body.luminance() > 0.5f && !full
     LaunchedEffect(bodyIsLight) {
@@ -1668,8 +1670,10 @@ private fun WheelApp(
                             volumeShownAt = System.currentTimeMillis()
                         },
                         full = true,
+                        onSpectrum = { feedback.tap(); stack.add(SpectrumPage) },
                     )
-                    page == NowPlayingPage -> Message("Connecting…")
+                    page == SpectrumPage && state != null -> SpectrumScreen(state) { feedback.tap(); onMenu() }
+                    page == NowPlayingPage || page == SpectrumPage -> Message("Connecting…")
                     page is SettingsPage -> SettingsScreen(page, state, onTapRow)
                     page is ActionsPage -> ActionsScreen(page, onTapRow)
                     page is PickPage -> PickScreen(page, onTapRow, onCancel = { onMenu() },

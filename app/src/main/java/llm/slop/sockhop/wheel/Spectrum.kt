@@ -23,26 +23,40 @@ import kotlin.math.sqrt
  * いま鳴っている [N] サンプルにハン窓をかけて FFT し、60 Hz〜16 kHz を対数の間隔で [bands] 本に分け、
  * それぞれの強さを 0〜1（-60 dB〜0 dB）で返す。曲は高い音ほど弱いので、ふつうのスペクトラム表示と同じく
  * 1 kHz を境に 1 オクターブあたり 3 dB 持ち上げる（高い方のバーがいつも寝ていないように）。
+ * バーを細かくすると、低い音のバーは FFT の1目盛りより狭くなる。そのときは隣の目盛りとの間を按分する
+ * （同じ高さのバーが階段のように並ばないように）。細かい表示では [size] を大きくして低い音を細かく分ける。
  */
-class Spectrum(val bands: Int = 16) {
-    private val re = DoubleArray(N)
-    private val im = DoubleArray(N)
-    private val window = DoubleArray(N) { 0.5 - 0.5 * cos(2 * PI * it / (N - 1)) }
+class Spectrum(val bands: Int = 16, val size: Int = N) {
+    private val re = DoubleArray(size)
+    private val im = DoubleArray(size)
+    private val window = DoubleArray(size) { 0.5 - 0.5 * cos(2 * PI * it / (size - 1)) }
+    private val edges = DoubleArray(bands + 1) { LOW * (HIGH / LOW).pow(it.toDouble() / bands) }
+
+    /** 目盛り [k] の強さ */
+    private fun mag(k: Int) = sqrt(re[k] * re[k] + im[k] * im[k])
 
     fun levels(pcm: ShortArray, rate: Int): FloatArray {
         val out = FloatArray(bands)
-        if (rate <= 0 || pcm.size < N) return out
-        for (i in 0 until N) { re[i] = pcm[i] / 32768.0 * window[i]; im[i] = 0.0 }
+        if (rate <= 0 || pcm.size < size) return out
+        for (i in 0 until size) { re[i] = pcm[i] / 32768.0 * window[i]; im[i] = 0.0 }
         fft(re, im)
-        val edges = DoubleArray(bands + 1) { LOW * (HIGH / LOW).pow(it.toDouble() / bands) }
         for (b in 0 until bands) {
-            val lo = (edges[b] * N / rate).toInt().coerceIn(1, N / 2 - 1)
-            val hi = (edges[b + 1] * N / rate).toInt().coerceIn(lo + 1, N / 2)
-            var peak = 0.0
-            for (k in lo until hi) peak = maxOf(peak, sqrt(re[k] * re[k] + im[k] * im[k]))
-            // 窓をかけた正弦波（振幅 1）の山は N/4。それを 0 dB とする
+            val from = edges[b] * size / rate
+            val to = edges[b + 1] * size / rate
+            val peak = if (to - from < 1.0) {
+                // 1目盛りより狭い: 真ん中の周波数の強さを、両隣の目盛りから按分
+                val c = ((from + to) / 2).coerceIn(1.0, size / 2.0 - 1)
+                val k = c.toInt()
+                val t = c - k
+                mag(k) * (1 - t) + mag(k + 1) * t
+            } else {
+                val lo = from.toInt().coerceIn(1, size / 2 - 1)
+                val hi = to.toInt().coerceIn(lo + 1, size / 2)
+                (lo until hi).maxOf(::mag)
+            }
+            // 窓をかけた正弦波（振幅 1）の山は size/4。それを 0 dB とする
             val tilt = TILT_DB * kotlin.math.ln(sqrt(edges[b] * edges[b + 1]) / 1000.0) / kotlin.math.ln(2.0)
-            val db = 20 * log10(peak / (N / 4.0) + 1e-9) + tilt
+            val db = 20 * log10(peak / (size / 4.0) + 1e-9) + tilt
             out[b] = ((db + RANGE_DB) / RANGE_DB).toFloat().coerceIn(0f, 1f)
         }
         return out
@@ -50,6 +64,8 @@ class Spectrum(val bands: Int = 16) {
 
     companion object {
         const val N = 1024
+        /** 細かい表示で使う長さ（低い音を細かく分ける）。エンジンが渡せるのは 4096 まで */
+        const val FINE_N = 4096
         private const val LOW = 60.0
         private const val HIGH = 16000.0
         private const val RANGE_DB = 60.0
@@ -68,12 +84,15 @@ class Spectrum(val bands: Int = 16) {
             var len = 2
             while (len <= n) {
                 val ang = -2 * PI / len
-                for (i in 0 until n step len) for (k in 0 until len / 2) {
+                // 回転の値は k ごとに1回だけ求める（長い FFT でも毎コマ回せるように）
+                for (k in 0 until len / 2) {
                     val wr = cos(ang * k); val wi = sin(ang * k)
-                    val a = i + k; val b = a + len / 2
-                    val xr = re[b] * wr - im[b] * wi; val xi = re[b] * wi + im[b] * wr
-                    re[b] = re[a] - xr; im[b] = im[a] - xi
-                    re[a] += xr; im[a] += xi
+                    for (i in 0 until n step len) {
+                        val a = i + k; val b = a + len / 2
+                        val xr = re[b] * wr - im[b] * wi; val xi = re[b] * wi + im[b] * wr
+                        re[b] = re[a] - xr; im[b] = im[a] - xi
+                        re[a] += xr; im[a] += xi
+                    }
                 }
                 len = len shl 1
             }
@@ -82,5 +101,16 @@ class Spectrum(val bands: Int = 16) {
         /** 前の高さから: 上がるときはすぐ、下がるときはゆっくり（デッキのメーターのように） */
         fun fall(prev: Float, now: Float, dtMs: Long): Float =
             if (now >= prev) now else maxOf(now, prev - dtMs / 600f)
+
+        /**
+         * なめらかに追う（大きな表示用）: 上がるときは [RISE_MS] で追いつき（一瞬で跳ねない）、
+         * 下がるときはゆっくり落ちる
+         */
+        fun glide(prev: Float, now: Float, dtMs: Long): Float =
+            if (now >= prev) prev + (now - prev) * (1 - kotlin.math.exp(-dtMs / RISE_MS))
+            else maxOf(now, prev - dtMs / GLIDE_FALL_MS)
+
+        private const val RISE_MS = 40f
+        private const val GLIDE_FALL_MS = 900f
     }
 }
