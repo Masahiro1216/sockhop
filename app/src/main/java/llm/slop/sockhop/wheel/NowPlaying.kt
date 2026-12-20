@@ -307,10 +307,14 @@ private fun VolumeRow(audio: AudioManager, volumeShownAt: Long, ink: Color, sub:
     val turning = System.currentTimeMillis() - volumeShownAt < 1500
     val max = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1)
     val level = audio.getStreamVolume(AudioManager.STREAM_MUSIC)
-    val barHeight by animateFloatAsState(if (turning) 8f else 4f, label = "vol")
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+    // Apple Music のように: 角の丸い太めのバー。変えている間は太く・白くなり、行が少し横に伸びる
+    val barHeight by animateFloatAsState(if (turning) VOL_ACTIVE else VOL_IDLE, label = "vol")
+    val stretch by animateFloatAsState(if (turning) 1.03f else 1f, label = "volStretch")
+    val icon = if (turning) ink else sub
+    Row(Modifier.graphicsLayer { scaleX = stretch }, verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Box(Modifier.size(32.dp).clickable { onVolume.step(-1) }, contentAlignment = Alignment.Center) {
-            Text("🔈", fontSize = 11.sp, color = sub)
+            Speaker(waves = 0, color = icon)
         }
         Box(
             Modifier.weight(1f).height(32.dp)
@@ -333,7 +337,35 @@ private fun VolumeRow(audio: AudioManager, volumeShownAt: Long, ink: Color, sub:
             contentAlignment = Alignment.Center,
         ) { Bar(level.toFloat() / max, if (turning) ink else sub, track, barHeight.dp) }
         Box(Modifier.size(32.dp).clickable { onVolume.step(1) }, contentAlignment = Alignment.Center) {
-            Text("🔊", fontSize = 11.sp, color = sub)
+            Speaker(waves = 3, color = icon)
+        }
+    }
+}
+
+/** 音量のバーの太さ（dp）: ふだんと、変えている間 */
+private const val VOL_IDLE = 7f
+private const val VOL_ACTIVE = 12f
+
+/** スピーカーの絵（Apple Music の音量の両端のような）。[waves] は右に出す音の弧の数 */
+@Composable
+private fun Speaker(waves: Int, color: Color) {
+    androidx.compose.foundation.Canvas(Modifier.size(width = 20.dp, height = 16.dp)) {
+        val h = size.height
+        val u = h / 16f
+        // 本体: 小さな四角と、右へ広がる台形
+        val body = androidx.compose.ui.graphics.Path().apply {
+            moveTo(0f, 5.5f * u); lineTo(3.5f * u, 5.5f * u); lineTo(8f * u, 1.5f * u)
+            lineTo(8f * u, 14.5f * u); lineTo(3.5f * u, 10.5f * u); lineTo(0f, 10.5f * u); close()
+        }
+        drawPath(body, color)
+        // 音の弧
+        for (i in 1..waves) {
+            val r = (2.6f + 2.9f * i) * u
+            drawArc(color, startAngle = -45f, sweepAngle = 90f, useCenter = false,
+                topLeft = androidx.compose.ui.geometry.Offset(8f * u - r, h / 2 - r),
+                size = androidx.compose.ui.geometry.Size(r * 2, r * 2),
+                style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.6f * u,
+                    cap = androidx.compose.ui.graphics.StrokeCap.Round))
         }
     }
 }
