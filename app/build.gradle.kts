@@ -46,6 +46,7 @@ android {
         applicationId = "io.github.masahiro1216.wheelplayer"
         // 28: AAudio with usage/content type (Android 9).
         minSdk = 28
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         targetSdk = 36
         // WheelPlayer: 配信で出した最後の版（本番 R2 に 70 = 2.0.0）。次に出すときはここを上げる。試験用に -PwheelVersionCode=N でも上書きできる
         versionCode = (project.findProperty("wheelVersionCode") as String?)?.toInt() ?: 70
@@ -77,6 +78,8 @@ android {
         }
     }
 
+    // 端末で動かすテスト（androidTest）は、ふだんは debug。入っている本番の署名の版に対して動かすときは -PwheelTestBuildType=release
+    testBuildType = (project.findProperty("wheelTestBuildType") as String?) ?: "debug"
     buildTypes {
         release {
             // findByName: F-Droid strips the signingConfigs block and builds unsigned.
@@ -154,6 +157,8 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     debugImplementation(libs.androidx.compose.ui.tooling)
     testImplementation(libs.junit)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.test.ext.junit)
     // 本物の org.json（Android の android.jar にあるのは中身のない型だけ）。曲情報の取得のテストで使う
     testImplementation("org.json:json:20240303")
 }

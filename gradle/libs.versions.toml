@@ -3,6 +3,8 @@ agp = "8.8.0"
 kotlin = "2.0.21"
 coreKtx = "1.13.1"
 junit = "4.13.2"
+testRunner = "1.6.2"
+testExtJunit = "1.2.1"
 lifecycle = "2.8.6"
 activity = "1.9.3"
 composeBom = "2024.09.00"
@@ -11,6 +13,8 @@ media3 = "1.4.1"
 detekt = "1.23.7"
 
 [libraries]
+androidx-test-runner = { group = "androidx.test", name = "runner", version.ref = "testRunner" }
+androidx-test-ext-junit = { group = "androidx.test.ext", name = "junit", version.ref = "testExtJunit" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 androidx-lifecycle-runtime-ktx = { group = "androidx.lifecycle", name = "lifecycle-runtime-ktx", version.ref = "lifecycle" }
 androidx-lifecycle-viewmodel-compose = { group = "androidx.lifecycle", name = "lifecycle-viewmodel-compose", version.ref = "lifecycle" }

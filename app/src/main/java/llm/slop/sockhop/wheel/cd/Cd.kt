@@ -82,7 +82,7 @@ object Cd {
             when (i.action) {
                 UsbManager.ACTION_USB_DEVICE_ATTACHED -> attached(d)
                 UsbManager.ACTION_USB_DEVICE_DETACHED -> if (d.deviceName == device?.deviceName) detached()
-                ACTION_PERMISSION -> if (i.getBooleanExtra(UsbManager.EXTRA_PERMISSION_GRANTED, false)) open(d) else denied()
+                ACTION_PERMISSION -> answered(d, i.getBooleanExtra(UsbManager.EXTRA_PERMISSION_GRANTED, false))
             }
         }
     }
@@ -151,15 +151,33 @@ object Cd {
         device = d
         EventLog.log("cd", "usb storage attached: ${d.manufacturerName} ${d.productName}")
         if (usb().hasPermission(d)) { open(d); return }
+        request(d)
+    }
+
+    /**
+     * 許可の答え。前の申し込み（ロック中で画面が出ずに終わったものなど）の「だめ」が、あとから許したあとに届くことがあるので、
+     * 答えより今の許可を信じる。もう開いていれば何もしない
+     */
+    private fun answered(d: UsbDevice, granted: Boolean) {
+        if (drive != null || !(state == CdState.Asking || state == CdState.Denied)) return
+        if (granted || usb().hasPermission(d)) { open(d); return }
+        EventLog.log("cd", "permission denied")
+        state = CdState.Denied
+    }
+
+    /** もう一度、使う許可を求める（「Allow」の行） */
+    fun ask() {
+        val d = device ?: return
+        if (drive != null) return
+        if (usb().hasPermission(d)) { open(d); return }
+        request(d)
+    }
+
+    private fun request(d: UsbDevice) {
         state = CdState.Asking
         val pi = PendingIntent.getBroadcast(app, 0, Intent(ACTION_PERMISSION).setPackage(app.packageName),
             PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         usb().requestPermission(d, pi)
-    }
-
-    private fun denied() {
-        EventLog.log("cd", "permission denied")
-        state = CdState.Denied
     }
 
     private fun open(d: UsbDevice) = scope.launch {

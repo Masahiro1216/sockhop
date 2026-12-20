@@ -15,6 +15,8 @@ object FlacCheck {
     private const val WAIT_US = 10_000L
     /** 何も出てこない回数がこれを超えたら、止まったとみなす（10 秒） */
     private const val MAX_IDLE = 1000
+    /** 展開済みの音を1回に読む量（FLAC の1フレームは長くても数百 KB） */
+    private const val RAW_BUFFER = 1 shl 20
 
     /** 読み戻した音の MD5 とバイト数。読めなければ null */
     fun decode(f: File): Pair<ByteArray, Long>? {
@@ -22,10 +24,11 @@ object FlacCheck {
         var codec: MediaCodec? = null
         return try {
             ex.setDataSource(f.path)
-            val index = (0 until ex.trackCount)
-                .firstOrNull { ex.getTrackFormat(it).getString(MediaFormat.KEY_MIME) == MediaFormat.MIMETYPE_AUDIO_FLAC } ?: return null
+            val index = (0 until ex.trackCount).firstOrNull { mimeOf(ex, it) in MIMES } ?: return null
             val format = ex.getTrackFormat(index)
             ex.selectTrack(index)
+            // Android の読み出し部品（FLACExtractor）は、FLAC を自分で展開して生の音で返す。そのときは部品を通さずに読む
+            if (format.getString(MediaFormat.KEY_MIME) == MediaFormat.MIMETYPE_AUDIO_RAW) return raw(ex, format)
             val c = MediaCodec.createDecoderByType(MediaFormat.MIMETYPE_AUDIO_FLAC).also { codec = it }
             c.configure(format, null, null, 0)
             c.start()
@@ -41,6 +44,32 @@ object FlacCheck {
             runCatching { codec?.release() }
             ex.release()
         }
+    }
+
+    private val MIMES = setOf(MediaFormat.MIMETYPE_AUDIO_FLAC, MediaFormat.MIMETYPE_AUDIO_RAW)
+
+    private fun mimeOf(ex: MediaExtractor, i: Int) = ex.getTrackFormat(i).getString(MediaFormat.KEY_MIME)
+
+    /** 展開済みの音（16 bit でなければ比べられないので null） */
+    private fun raw(ex: MediaExtractor, format: MediaFormat): Pair<ByteArray, Long>? {
+        val enc = if (format.containsKey(MediaFormat.KEY_PCM_ENCODING)) format.getInteger(MediaFormat.KEY_PCM_ENCODING)
+            else android.media.AudioFormat.ENCODING_PCM_16BIT
+        if (enc != android.media.AudioFormat.ENCODING_PCM_16BIT) return null
+        val md5 = MessageDigest.getInstance("MD5")
+        val buf = java.nio.ByteBuffer.allocate(RAW_BUFFER)
+        val b = ByteArray(RAW_BUFFER)
+        var bytes = 0L
+        var n = ex.readSampleData(buf, 0)
+        while (n > 0) {
+            buf.position(0)
+            buf.get(b, 0, n)
+            md5.update(b, 0, n)
+            bytes += n
+            buf.clear()
+            ex.advance()
+            n = ex.readSampleData(buf, 0)
+        }
+        return md5.digest() to bytes
     }
 
     private fun run(ex: MediaExtractor, c: MediaCodec): Pair<ByteArray, Long> {

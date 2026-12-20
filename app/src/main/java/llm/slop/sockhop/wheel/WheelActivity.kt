@@ -2360,6 +2360,8 @@ private fun cdActions(s: CdState, close: () -> Unit): List<Pair<String, () -> Un
     is CdState.Importing -> listOf("Stop Importing" to { Cd.cancel() })
     is CdState.Done -> listOf("OK" to close)
     is CdState.Failed -> listOf("Try Again" to { Cd.retry() }, "Eject" to { Cd.eject() })
+    // 許可の画面が出なかった・閉じてしまったときに、もう一度出す
+    CdState.Asking, CdState.Denied -> listOf("Allow the CD Drive…" to { Cd.ask() })
     else -> emptyList()
 }
 
@@ -2367,7 +2369,7 @@ private fun cdActions(s: CdState, close: () -> Unit): List<Pair<String, () -> Un
 private fun cdMessage(s: CdState): String = when (s) {
     CdState.None -> "Connect a CD drive"
     CdState.Asking -> "Allow WheelPlayer to use\nthe CD drive"
-    CdState.Denied -> "The CD drive wasn't allowed\n\nUnplug it and plug it in again"
+    CdState.Denied -> "The CD drive wasn't allowed"
     CdState.NoDisc -> "Insert a music CD"
     is CdState.Reading -> s.what
     else -> ""
@@ -2410,7 +2412,7 @@ private fun CdScreen(page: CdPage, actions: List<Pair<String, () -> Unit>>, onTa
         LazyColumn(Modifier.fillMaxSize(), state = ls) {
             if (album != null) item { CdHeader(album, s) }
             itemsIndexed(actions) { i, (label, _) -> ListRow(label, "", i == page.selected) { onTap(i) } }
-            if (s is CdState.Failed) item { Message(s.message) }
+            if (s is CdState.Failed) item { Message(s.message) } else if (album == null) item { Message(cdMessage(s)) }
             if (album != null) itemsIndexed(album.tracks) { i, _ -> CdTrackRow(album, i, s) }
         }
     }
