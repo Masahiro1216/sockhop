@@ -527,7 +527,9 @@ private class HistoryPage : Page {
 /**
  * 長押しのメニュー（Apple Music の長押しのように、その行でできること）。回して選び、真ん中で決める。MENU で閉じる
  */
-private class ActionsPage(val title: String, val sub: String, val actions: List<Pair<String, () -> Unit>>) : Page {
+private class ActionsPage(val title: String, val sub: String, val actions: List<Pair<String, () -> Unit>>,
+                          /** 行の右に出す印（移す先を選ぶ画面のフォルダの「›」） */
+                          val marks: List<String> = emptyList()) : Page {
     var selected by mutableIntStateOf(0)
 }
 
@@ -980,6 +982,71 @@ private fun WheelApp(
     fun playlistDirId(t: Uri): String = PlaylistFiles.customCatalog(context)?.let { PlaylistFiles.docIdOf(t, it.trimEnd('/')) }
         ?: (llm.slop.sockhop.ui.MusicTree.rootId(t).trimEnd('/') + "/" + PlaylistFiles.CATALOG_DIR)
 
+    // ---------- Folders の「Move…」: 曲やフォルダを別のフォルダへ ----------
+
+    /**
+     * 動かしたあと: 木を読み直し、開いている Folders の画面を作り直す（入口に戻さない）。
+     * なくなったフォルダの画面は閉じる。データベースも読み直す（聴いた回数とお気に入りは引き継がれる）
+     */
+    suspend fun refreshFolders(t: Uri) {
+        val idx = WheelLibrary.scan(context, t)
+        signature = idx.signature
+        val plDir = playlistDirId(t)
+        // なくなったフォルダの画面から上は閉じる
+        val gone = stack.indexOfFirst { it is BrowsePage && it.files && idx.dirs[it.listing.dir.id] == null }
+        if (gone >= 0) while (stack.size > gone) stack.removeAt(stack.lastIndex)
+        for (i in stack.indices) {
+            val p = stack[i] as? BrowsePage
+            if (p == null || !p.files) continue
+            val l = WheelLibrary.list(context, t, p.listing.dir)
+            val fresh = BrowsePage(Listing(p.listing.dir, WheelLibrary.withoutPlaylistDir(l.folders, plDir), l.tracks),
+                isRoot = false, files = true)
+            fresh.selected = p.selected.coerceIn(0, (fresh.listing.size - 1).coerceAtLeast(0))
+            stack[i] = fresh
+        }
+        TagDb.scan(context, t, full = false)
+    }
+
+    fun doMove(t: Uri, src: Doc, fromId: String, dir: Doc, merge: Boolean = false) {
+        if (!merge && !Mover.canMove(src, fromId, dir.id)) { show("It's already in ${dir.name}"); return }
+        scope.launch {
+            show("Moving…")
+            val out = Mover.move(context, t, src, fromId, dir.id, merge)
+            while (stack.lastOrNull() is ActionsPage) stack.removeAt(stack.lastIndex)
+            refreshFolders(t)
+            show(out.message)
+        }
+    }
+
+    /** 移す先を選ぶ画面の1段（[dir] の中のフォルダ）。一番上に「Move Here」と「New Folder…」 */
+    suspend fun moveLevel(t: Uri, src: Doc, fromId: String, dir: Doc): ActionsPage {
+        val l = WheelLibrary.list(context, t, dir)
+        val folders = WheelLibrary.withoutPlaylistDir(l.folders, playlistDirId(t)).filterNot { it.id == src.id }
+        val acts = mutableListOf<Pair<String, () -> Unit>>()
+        acts += "Move Here" to { doMove(t, src, fromId, dir) }
+        // フォルダは、中身だけをここへまとめることもできる（少し違う名前で2つできたアーティスト・アルバムを1つに）
+        val merge = Mover.canMerge(src, dir.id) && dir.id != fromId
+        if (merge) acts += "Merge Contents Here" to { doMove(t, src, fromId, dir, merge = true) }
+        // 新しいフォルダを作って、その中を開く（「Move Here」で入れる）
+        acts += "New Folder…" to {
+            stack.add(NamePage("New Folder", "") { name ->
+                scope.launch {
+                    val made = Mover.mkdir(context, t, dir.id, name)
+                    if (stack.lastOrNull() is NamePage) stack.removeAt(stack.lastIndex)
+                    if (made == null) { show("Couldn't make the folder"); return@launch }
+                    // 今の段を作り直して（新しいフォルダを出す）、新しいフォルダの段を開く
+                    if (stack.lastOrNull() is ActionsPage) stack.removeAt(stack.lastIndex)
+                    stack.add(moveLevel(t, src, fromId, dir))
+                    stack.add(moveLevel(t, src, fromId, made))
+                }
+            })
+        }
+        folders.forEach { f -> acts += f.name to { scope.launch { stack.add(moveLevel(t, src, fromId, f)) }; Unit } }
+        return ActionsPage(dir.name, "Move “${src.name.substringBeforeLast('.').ifEmpty { src.name }}” to…", acts,
+            List(acts.size - folders.size) { "" } + folders.map { "›" })
+    }
+
+
     /**
      * その日に聴いた曲目（多く聴いた順）。あとで名前を変えた・消した曲も、聴いたときの曲名で残し、
      * 薄くして「File not found」（鳴らせないだけ）
@@ -1344,6 +1411,23 @@ private fun WheelApp(
     }
 
     /** 長押しのメニューを開く: 曲、アルバム、フォルダ。できることがなければ開かない */
+    /** Folders の中の行なら、今いるフォルダの id と、Folders の一番上のフォルダ（移す先を選ぶ画面の始まり） */
+    fun movable(e: Entry): Pair<String, Doc>? {
+        val p = page as? BrowsePage ?: return null
+        if (!p.files || (e !is TrackEntry && e !is FolderEntry)) return null
+        val top = stack.firstOrNull { it is BrowsePage && it.files } as? BrowsePage ?: return null
+        return p.listing.dir.id to top.listing.dir
+    }
+
+    /** 長押しのメニューの「Move…」: 移す先を選ぶ画面（Folders の一番上から）をメニューと入れ替える */
+    fun openMove(t: Uri, src: Doc, fromId: String, root: Doc) {
+        scope.launch {
+            val first = moveLevel(t, src, fromId, root)
+            if (stack.lastOrNull() is ActionsPage) stack.removeAt(stack.lastIndex)
+            stack.add(first)
+        }
+    }
+
     fun openActions(e: Entry) {
         val t = tree ?: return
         val acts = mutableListOf<Pair<String, () -> Unit>>()
@@ -1365,6 +1449,7 @@ private fun WheelApp(
                 // 自分で作ったプレイリストの中なら、外す・動かす
                 val inList = (page as? BrowsePage)?.takeIf { it.kind == ListKind.Playlist && e.index >= 0 }
                 if (inList != null) acts += inPlaylistActions(t, inList, e.index, ::close)
+                movable(e)?.let { (from, root) -> acts += "Move…" to { openMove(t, e.doc, from, root) } }
                 folderOf(e.doc.id)?.let { d ->
                     acts += "Rename" to { replaceWith(SongInfoPage(songInfoFlow(t, SongInfoFlow.Mode.RENAME, d, e.doc))) }
                     acts += "Get Song Info & Artwork" to { replaceWith(SongInfoPage(songInfoFlow(t, SongInfoFlow.Mode.GET, d))) }
@@ -1379,6 +1464,7 @@ private fun WheelApp(
                     val ids = Catalog.tileTracks(Catalog.rows(present(t)), e.doc.id).map { it.id }
                     if (ids.isNotEmpty()) acts += "Add to Playlist…" to { pickPlaylist(t, title, ids); Unit }
                 }
+                movable(e)?.let { (from, root) -> acts += "Move…" to { openMove(t, e.doc, from, root) } }
                 albumFolder(e.doc)?.let { d ->
                     acts += "Get Song Info & Artwork" to { replaceWith(SongInfoPage(songInfoFlow(t, SongInfoFlow.Mode.GET, d))) }
                     acts += "Rename Songs" to { replaceWith(SongInfoPage(songInfoFlow(t, SongInfoFlow.Mode.RENAME, d))) }
@@ -2263,7 +2349,7 @@ private fun ActionsScreen(page: ActionsPage, onTap: (Int) -> Unit) {
                 Text(page.sub, color = ThemeStore.current.subText, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
             }
-            itemsIndexed(page.actions) { i, (label, _) -> ListRow(label, "", i == page.selected) { onTap(i) } }
+            itemsIndexed(page.actions) { i, (label, _) -> ListRow(label, page.marks.getOrElse(i) { "" }, i == page.selected) { onTap(i) } }
         }
     }
 }

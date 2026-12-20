@@ -49,6 +49,18 @@ object FavoriteAlbums {
         fav
     }
 
+    /** フォルダを動かした（[pairs] は 古い id → 新しい id）: お気に入りのフォルダの id も書き換える */
+    fun relocate(ctx: Context, pairs: List<Pair<String, String>>) = synchronized(list) {
+        val next = list.map { it.copy(id = Mover.relocate(it.id, pairs)) }
+        if (next == list) return@synchronized
+        list.clear()
+        list += next
+        val tmp = File(ctx.filesDir, "$FILE.tmp")
+        tmp.writeText(format(list))
+        tmp.renameTo(File(ctx.filesDir, FILE))
+        revision.intValue++
+    }
+
     /** 付けられるのはフォルダとアルバム（アーティストの仮のフォルダは付けない） */
     fun canFavorite(doc: Doc) = doc.isDir && !doc.id.startsWith(Catalog.ARTIST)
 

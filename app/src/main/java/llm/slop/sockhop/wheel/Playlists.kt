@@ -112,6 +112,21 @@ object Playlists {
         return n
     }
 
+    /**
+     * 曲やフォルダを動かした（[moves] は 古い場所 → 新しい場所。フォルダならその中の曲も）: 全部のプレイリストを書き換える
+     */
+    suspend fun followMoves(ctx: Context, tree: Uri, moves: List<Pair<String, String>>): Int {
+        if (moves.isEmpty()) return 0
+        var n = 0
+        for (doc in all(ctx, tree)) {
+            val now = paths(ctx, tree, doc)
+            val next = now.map { Mover.relocate(it, moves) }
+            if (next != now && save(ctx, tree, doc, next)) n++
+        }
+        if (n > 0) EventLog.log("playlist", "followed ${moves.size} moves in $n playlists")
+        return n
+    }
+
     // ---------- 並びの計算（端末なしで試せる） ----------
 
     /** 後ろに足す。もう入っている曲と、足す中の2つ目以降は足さない */
