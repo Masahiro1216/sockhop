@@ -86,6 +86,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
@@ -1608,8 +1609,10 @@ private fun WheelApp(
         }
     }
 
-    // 本体の色が暗いテーマでは、上端の時計や電池のアイコンを白くする
-    val bodyIsLight = theme.body.luminance() > 0.5f
+    // 再生画面は枠を外して全画面（ジャケットを端から端まで、背景はジャケットの色）
+    val full = page == NowPlayingPage && state != null
+    // 本体の色が暗いテーマでは、上端の時計や電池のアイコンを白くする（全画面の再生画面は暗いので白）
+    val bodyIsLight = theme.body.luminance() > 0.5f && !full
     LaunchedEffect(bodyIsLight) {
         val window = (context as? android.app.Activity)?.window ?: return@LaunchedEffect
         WindowCompat.getInsetsController(window, view).run {
@@ -1619,13 +1622,15 @@ private fun WheelApp(
     }
 
     BoxWithConstraints(
-        Modifier.fillMaxSize().background(theme.body)
+        Modifier.fillMaxSize()
+            .then(if (full) Modifier.background(Brush.verticalGradient(listOf(NowPlayingBackdrop.top.value, NowPlayingBackdrop.bottom.value)))
+                  else Modifier.background(theme.body))
             // ロックダウン中は下のバーを隠しているので、その分の余白を取らない。
             // 取ると、電源ボタンで画面を戻したときにバーが一瞬出て、画面が縮んで広がる（実機で確認）。
             // 一瞬出たバーは、ホイールの下端に重なるだけ
             .then(if (LockTaskState.locked.value) Modifier.windowInsetsPadding(WindowInsets.statusBars.union(WindowInsets.displayCutout))
                   else Modifier.safeDrawingPadding())
-            .padding(horizontal = 20.dp, vertical = 24.dp)
+            .padding(horizontal = if (full) 0.dp else 20.dp, vertical = if (full) 0.dp else 24.dp)
     ) {
         // ホイールの直径: 画面幅の78%。正方形に近い画面では高さの40%で抑える
         // ホイールの下に再生中の帯（約64dp）を置くので、高さの36%まで
@@ -1642,10 +1647,10 @@ private fun WheelApp(
                     // 右へなぞると1つ上へ（ロック中・一番上では何もしない）。再生中（音量のバー）と名前の入力では左端からだけ
                     .edgeSwipeBack({ !Guard.locked.value && stack.size > 1 },
                         anywhere = { stack.last() != NowPlayingPage && stack.last() !is NamePage }) { swipeBack() }
-                    .clip(RoundedCornerShape(16.dp))
-                    .border(6.dp, theme.bezel, RoundedCornerShape(16.dp))
-                    .background(theme.screen)
-                    .padding(6.dp)
+                    .then(if (full) Modifier else Modifier.clip(RoundedCornerShape(16.dp))
+                        .border(6.dp, theme.bezel, RoundedCornerShape(16.dp))
+                        .background(theme.screen)
+                        .padding(6.dp))
             ) {
                 when {
                     !loaded -> Message("Loading…")
@@ -1662,6 +1667,7 @@ private fun WheelApp(
                             }
                             volumeShownAt = System.currentTimeMillis()
                         },
+                        full = true,
                     )
                     page == NowPlayingPage -> Message("Connecting…")
                     page is SettingsPage -> SettingsScreen(page, state, onTapRow)
@@ -1698,11 +1704,15 @@ private fun WheelApp(
                 view.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
                 if (!openAdmin()) show("Admin app not installed")
             }
-            if (!showWheel) Box {
+            // 全画面のときは、下の操作は左右に余白を取る（画面の端に付けない）
+            val controls = if (full) Modifier.padding(horizontal = 20.dp) else Modifier
+            if (!showWheel) Box(controls) {
                 TouchBar(
                     onMenu = { feedback.tap(); onMenu() }, onMenuHold = menuHold,
                     onPrev = { feedback.tap(); controller?.seekToPrevious() },
                     onNext = { feedback.tap(); controller?.seekToNext() },
+                    // 全画面では下の再生中の帯を出さないので、再生・一時停止をここに
+                    play = if (full) PlayKey(state?.isPlaying == true) { feedback.tap(); onPlayPause() } else null,
                 )
                 if (Guard.locked.value) LockShade(false) { show(LOCKED_NOTICE) }
             } else ClickWheel(
@@ -1727,11 +1737,12 @@ private fun WheelApp(
                 if (Guard.lockToggledAt.longValue != 0L) show(if (Guard.locked.value) LOCKED_NOTICE else "Unlocked")
             }
             // ホイールの下に浮かぶ帯: 再生中は再生中の曲、そうでなければ最後に聴いた曲。タップで再生中の画面へ
-            Spacer(Modifier.height(14.dp))
+            // 全画面の再生画面では出さない（同じ曲が上に大きく出ている）
+            Spacer(Modifier.height(if (full) 24.dp else 14.dp))
             // 再生の並びの今の曲がカードから消えていて、鳴っていなければ、カードにある最後に聴いた曲を出す
             val queueRow = state?.currentId?.let { rowById[it] }
             val fromQueue = state != null && state.count > 0 && (state.isPlaying || queueRow != null)
-            Box {
+            if (!full) Box {
                 MiniPlayer(state.takeIf { fromQueue }, lastPlayed, queueRow,
                     onOpen = { feedback.tap(); if (page != NowPlayingPage) openMini(lastPlayed, fromQueue) }, onPlayPause = onPlayPause,
                     task = background?.status,

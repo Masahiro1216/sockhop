@@ -38,6 +38,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.snapshotFlow
@@ -88,7 +89,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
  */
 @Composable
 internal fun NowPlayingScreen(state: PlayerState, audio: AudioManager, volumeShownAt: Long, onHeart: () -> Unit = {},
-                              onLyrics: () -> Unit = {}, onVolume: VolumeInput = VolumeInput({}, {})) {
+                              onLyrics: () -> Unit = {}, onVolume: VolumeInput = VolumeInput({}, {}), full: Boolean = false) {
     llm.slop.sockhop.ui.db.TagDb.statsRevision // お気に入りが変わったら描き直す
     val fav = state.currentId?.let { Favorites.isFavorite(it) } == true
     val shown = remember(state.currentId, state.title, state.artist, state.album, llm.slop.sockhop.ui.db.TagDb.tracks) {
@@ -116,28 +117,36 @@ internal fun NowPlayingScreen(state: PlayerState, audio: AudioManager, volumeSho
     val ink = Color.White
     val sub = Color.White.copy(alpha = 0.65f)
     val track = Color.White.copy(alpha = 0.25f)
+    // 全画面のときは、背景（ジャケットの色）は外側の画面全体に塗ってもらう（下の操作の帯まで同じ色にする）
+    SideEffect { NowPlayingBackdrop.top.value = top; NowPlayingBackdrop.bottom.value = bottom }
+    val bg = if (full) Modifier else Modifier.background(Brush.verticalGradient(listOf(top, bottom)))
+    val pads = Pads.of(full)
+    val side = pads.side
 
-    BoxWithConstraints(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(top, bottom)))) {
+    BoxWithConstraints(Modifier.fillMaxSize().then(bg)) {
         // ジャケットは、幅いっぱい（左右の余白を除く）と、下の文字の分を残した高さの小さいほう
         val artSize = min(maxWidth - 40.dp, maxHeight - 168.dp).coerceAtLeast(80.dp)
         val lyrics = WheelLyrics.current.value
         val lyricsOn = WheelLyrics.showing.value && lyrics != null
-        Column(Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 14.dp)) {
-            TopRow(state, lyrics != null, lyricsOn, ink, sub, track, onLyrics)
+        Column(Modifier.fillMaxSize().then(pads.column)) {
+            Box(pads.top) {
+                TopRow(state, lyrics != null, lyricsOn, ink, sub, track, onLyrics)
+            }
             if (lyricsOn) {
                 // 歌詞: 上に小さなジャケットと曲名、その下に歌詞（今の行を白く、曲に合わせて流す）
                 Spacer(Modifier.height(8.dp))
-                LyricsHeader(shown, art, ink, sub, onLyrics)
-                LyricsView(lyrics!!, state.position, state.duration, ink, sub, Modifier.fillMaxWidth().weight(1f), state::seekTo)
+                Box(side) { LyricsHeader(shown, art, ink, sub, onLyrics) }
+                LyricsView(lyrics!!, state.position, state.duration, ink, sub, side.fillMaxWidth().weight(1f), state::seekTo)
             } else {
-                ArtAndTitle(state, shown, art, artSize, fav, ink, sub, track, onHeart, onLyrics)
+                ArtAndTitle(state, shown, art, artSize, fav, ink, sub, track, onHeart, onLyrics, full)
             }
             Spacer(Modifier.height(14.dp))
 
-            Progress(state, ink, sub, track)
-            Spacer(Modifier.height(10.dp))
-
-            VolumeRow(audio, volumeShownAt, ink, sub, track, onVolume)
+            Column(side) {
+                Progress(state, ink, sub, track)
+                Spacer(Modifier.height(10.dp))
+                VolumeRow(audio, volumeShownAt, ink, sub, track, onVolume)
+            }
         }
     }
 }
@@ -184,24 +193,25 @@ private fun LyricsHeader(shown: Shown, art: ImageBitmap?, ink: Color, sub: Color
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun ColumnScope.ArtAndTitle(state: PlayerState, shown: Shown, art: ImageBitmap?, artSize: Dp, fav: Boolean, ink: Color, sub: Color,
-                                    track: Color, onHeart: () -> Unit, onLyrics: () -> Unit) {
-    val theme = ThemeStore.current
-    val scale by animateFloatAsState(if (state.isPlaying) 1f else 0.82f,
+                                    track: Color, onHeart: () -> Unit, onLyrics: () -> Unit, full: Boolean = false) {
+    val scale by animateFloatAsState(if (state.isPlaying) 1f else if (full) FULL_PAUSED else PAUSED,
         spring(dampingRatio = 0.65f, stiffness = 300f), label = "art")
-    Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
-        Box(
-            Modifier.size(artSize).scale(scale)
-                .shadow(if (state.isPlaying) 18.dp else 6.dp, RoundedCornerShape(10.dp))
-                .clip(RoundedCornerShape(10.dp)).background(theme.art)
-                .clickable(onClick = onLyrics), // タップで歌詞（ないときは「No lyrics」）
-            contentAlignment = Alignment.Center,
-        ) {
-            val a = art
-            if (a != null) Image(a, "Album art", Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-            else Text("♪", fontSize = 64.sp, color = theme.artNote)
+    if (full) {
+        // 全画面: 幅いっぱいの正方形（高さが足りなければ、その高さの正方形を真ん中に）。上に寄せる。
+        // 端から端まで出ているときは角を丸めない（止めて縮んだら丸める）
+        BoxWithConstraints(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.TopCenter) {
+            val size = min(maxWidth, maxHeight)
+            val bleed = size >= maxWidth && state.isPlaying
+            ArtBox(art, size, scale, if (bleed) 0.dp else 10.dp, if (bleed) 0.dp else 18.dp, onLyrics)
+        }
+    } else {
+        Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+            ArtBox(art, artSize, scale, 10.dp, if (state.isPlaying) 18.dp else 6.dp, onLyrics)
         }
     }
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    val side = if (full) Modifier.padding(horizontal = 20.dp) else Modifier
+    if (full) Spacer(Modifier.height(16.dp))
+    Row(side, verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(shown.title, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = ink, maxLines = 1,
                 modifier = Modifier.fillMaxWidth().basicMarquee(initialDelayMillis = 2000))
@@ -214,7 +224,44 @@ private fun ColumnScope.ArtAndTitle(state: PlayerState, shown: Shown, art: Image
         Heart(fav, sub, onHeart)
     }
     // 音に合わせて動くバー
-    LevelBars(state.isPlaying, theme.accent, track, Modifier.fillMaxWidth().padding(top = 10.dp).height(30.dp))
+    LevelBars(state.isPlaying, ThemeStore.current.accent, track, side.fillMaxWidth().padding(top = 10.dp).height(30.dp))
+}
+
+/**
+ * 再生画面の余白。枠の中: 全体に余白。全画面: ジャケットだけ端から端まで、ほかの行（[side]）は左右に余白
+ */
+private class Pads(val column: Modifier, val side: Modifier, val top: Modifier) {
+    companion object {
+        private val FRAME = Pads(Modifier.padding(horizontal = 20.dp, vertical = 14.dp), Modifier, Modifier)
+        private val FULL = Modifier.padding(horizontal = 20.dp).let { Pads(Modifier.padding(bottom = 4.dp), it, it.padding(vertical = 6.dp)) }
+        fun of(full: Boolean) = if (full) FULL else FRAME
+    }
+}
+
+/** 止めたときのジャケットの縮み（枠の中・全画面） */
+private const val PAUSED = 0.82f
+private const val FULL_PAUSED = 0.9f
+
+/** ジャケットの絵（なければ ♪）。タップで歌詞 */
+@Composable
+private fun ArtBox(art: ImageBitmap?, size: Dp, scale: Float, corner: Dp, shadow: Dp, onLyrics: () -> Unit) {
+    val theme = ThemeStore.current
+    Box(
+        Modifier.size(size).scale(scale)
+            .shadow(shadow, RoundedCornerShape(corner))
+            .clip(RoundedCornerShape(corner)).background(theme.art)
+            .clickable(onClick = onLyrics), // タップで歌詞（ないときは「No lyrics」）
+        contentAlignment = Alignment.Center,
+    ) {
+        if (art != null) Image(art, "Album art", Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+        else Text("♪", fontSize = 64.sp, color = theme.artNote)
+    }
+}
+
+/** 全画面の再生画面の背景の色（ジャケットから）。外側の画面全体を塗るのに使う */
+internal object NowPlayingBackdrop {
+    val top = mutableStateOf(Color.Black)
+    val bottom = mutableStateOf(Color.Black)
 }
 
 /**

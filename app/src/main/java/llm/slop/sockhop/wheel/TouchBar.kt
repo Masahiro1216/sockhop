@@ -19,6 +19,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
@@ -34,22 +35,31 @@ import kotlin.math.abs
  * MENU（1つ上に戻る。5秒押し続けると管理役）、前の曲、次の曲。再生・一時停止は下の帯のボタン。
  */
 @Composable
-fun TouchBar(onMenu: () -> Unit, onMenuHold: () -> Unit, onPrev: () -> Unit, onNext: () -> Unit, modifier: Modifier = Modifier) {
+fun TouchBar(onMenu: () -> Unit, onMenuHold: () -> Unit, onPrev: () -> Unit, onNext: () -> Unit, modifier: Modifier = Modifier,
+             play: PlayKey? = null) {
     Row(modifier.fillMaxWidth().height(BAR_HEIGHT.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        BarKey("‹  MENU", Modifier.weight(1.4f), onMenu, onMenuHold)
-        BarKey("◀◀", Modifier.weight(1f), onPrev)
-        BarKey("▶▶", Modifier.weight(1f), onNext)
+        val glass = play != null
+        BarKey("‹  MENU", Modifier.weight(1.4f), onMenu, onMenuHold, glass)
+        BarKey("◀◀", Modifier.weight(1f), onPrev, glass = glass)
+        if (play != null) BarKey(if (play.playing) "❚❚" else "▶", Modifier.weight(1f), play.onTap, glass = true)
+        BarKey("▶▶", Modifier.weight(1f), onNext, glass = glass)
     }
 }
 
+/**
+ * 全画面の再生画面の帯に足す、再生・一時停止のボタン（下の再生中の帯を出さないので）。
+ * これを渡すと、帯はジャケットの色の上に乗る透けた見た目になる
+ */
+class PlayKey(val playing: Boolean, val onTap: () -> Unit)
+
 /** 帯のボタン。[onHold] があれば、[MENU_HOLD_MS] 押し続けたらそれ（離しても [onTap] はしない） */
 @Composable
-private fun BarKey(label: String, modifier: Modifier, onTap: () -> Unit, onHold: (() -> Unit)? = null) {
+private fun BarKey(label: String, modifier: Modifier, onTap: () -> Unit, onHold: (() -> Unit)? = null, glass: Boolean = false) {
     val theme = ThemeStore.current
     val tap by rememberUpdatedState(onTap)
     val hold by rememberUpdatedState(onHold)
     Box(
-        modifier.fillMaxHeight().clip(RoundedCornerShape(14.dp)).background(theme.wheel)
+        modifier.fillMaxHeight().clip(RoundedCornerShape(14.dp)).background(if (glass) GLASS else theme.wheel)
             .pointerInput(Unit) {
                 detectTapGestures(onPress = {
                     // 長押しがあれば、5秒押し続けたら長押し、その前に離したらタップ。
@@ -65,12 +75,14 @@ private fun BarKey(label: String, modifier: Modifier, onTap: () -> Unit, onHold:
             },
         contentAlignment = Alignment.Center,
     ) {
-        Text(label, color = theme.wheelLabel, fontSize = 17.sp, fontWeight = FontWeight.Bold,
+        Text(label, color = if (glass) Color.White else theme.wheelLabel, fontSize = 17.sp, fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(horizontal = 6.dp))
     }
 }
 
 private const val BAR_HEIGHT = 58
+/** 透けたボタンの色（ジャケットの色の上） */
+private val GLASS = Color.White.copy(alpha = 0.16f)
 
 /**
  * 右へなぞったら、1つ上に戻る（iPhone の戻るのように）。右へ十分に動き、横の動きが縦より大きいときだけ
