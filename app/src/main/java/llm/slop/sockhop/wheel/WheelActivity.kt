@@ -517,6 +517,8 @@ private class SongInfoPage(val flow: SongInfoFlow) : Page
 /** CD の取り込み（USB の CD ドライブ） */
 private class CdPage : Page {
     var selected by mutableIntStateOf(0)
+    /** 「Stop Importing…」を押して、本当にやめるか聞いているところ（取り込みは押し間違えで止まらないように） */
+    var askStop by mutableStateOf(false)
 }
 
 /** 日ごとの聴いた回数のカレンダー（Play History）。回すと1日ずつ動く */
@@ -740,7 +742,14 @@ private fun WheelApp(
     }
 
     // CD を取り込んだら一覧を読み直す。CD が読めたら CD の画面を出し、ドライブが抜かれたら閉じる
-    LaunchedEffect(Cd.importedAt) { if (Cd.importedAt > 0) rescanAt = System.currentTimeMillis() }
+    // 読み直しても画面は入口に戻さない（取り込みの結果を CD の画面に出したままにする）。指紋を先に合わせておく
+    LaunchedEffect(Cd.importedAt) {
+        val t = tree
+        if (Cd.importedAt == 0L || t == null) return@LaunchedEffect
+        val idx = runCatching { WheelLibrary.scan(context, t) }.getOrNull() ?: return@LaunchedEffect
+        signature = idx.signature
+        TagDb.scan(context, t, full = false)
+    }
     val cdState = Cd.state
     LaunchedEffect(cdState::class) {
         val top = stack.lastOrNull()
@@ -1203,7 +1212,7 @@ private fun WheelApp(
             }
             is SongInfoPage -> if (page.flow.scroll(dir)) feedback.tick()
             is CdPage -> {
-                val next = step(page.selected, dir, cdActions(Cd.state) {}.size)
+                val next = step(page.selected, dir, cdActions(page, Cd.state) {}.size)
                 if (next != page.selected) { page.selected = next; feedback.tick() }
             }
             is HistoryPage -> {
@@ -1246,7 +1255,7 @@ private fun WheelApp(
         when (page) {
             SetupPage -> if (!pickRoot()) show("Parent: hold MENU 5 s → Choose Music Folder")
             is SongInfoPage -> { page.flow.select(); feedback.tick() }
-            is CdPage -> cdActions(Cd.state) { stack.removeAt(stack.lastIndex) }.getOrNull(page.selected)?.second?.invoke()
+            is CdPage -> cdActions(page, Cd.state) { stack.removeAt(stack.lastIndex) }.getOrNull(page.selected)?.second?.invoke()
             // 真ん中: その日に聴いた曲目
             is HistoryPage -> openDay(page.selected)
             is ActionsPage -> page.actions.getOrNull(page.selected)?.second?.invoke()
@@ -1620,7 +1629,7 @@ private fun WheelApp(
                     page is ThemePage -> ThemeScreen(page, onTapRow)
                     page is EqPage -> EqScreen(page, onTapRow)
                     // マスをタップで選ぶ。選んでいるマスをもう一度タップで、その日の曲目
-                    page is CdPage -> CdScreen(page, cdActions(Cd.state) { stack.removeAt(stack.lastIndex) }, onTapRow)
+                    page is CdPage -> CdScreen(page, cdActions(page, Cd.state) { stack.removeAt(stack.lastIndex) }, onTapRow)
                     page is HistoryPage -> HistoryScreen(page) { day ->
                         feedback.tap()
                         if (day == page.selected) openDay(day) else page.selected = day
@@ -2355,9 +2364,15 @@ private fun ActionsScreen(page: ActionsPage, onTap: (Int) -> Unit) {
 }
 
 /** CD の画面の行: できること（名前と動き） */
-private fun cdActions(s: CdState, close: () -> Unit): List<Pair<String, () -> Unit>> = when (s) {
-    is CdState.Ready -> listOf((if (s.already) "Import Again" else "Import CD") to { Cd.import() }, "Eject" to { Cd.eject() })
-    is CdState.Importing -> listOf("Stop Importing" to { Cd.cancel() })
+private fun cdActions(page: CdPage, s: CdState, close: () -> Unit): List<Pair<String, () -> Unit>> = when (s) {
+    is CdState.Ready -> listOf((if (s.already) "Import Again" else "Import CD") to { page.askStop = false; Cd.import() },
+        "Eject" to { Cd.eject() })
+    // 「Import CD」と同じ行なので、もう一度押しただけでは止めない。聞いてから（上は「続ける」）
+    is CdState.Importing -> if (page.askStop) {
+        listOf("Keep Importing" to { page.askStop = false }, "Stop Importing" to { page.askStop = false; Cd.cancel() })
+    } else {
+        listOf("Stop Importing…" to { page.askStop = true; page.selected = 0 })
+    }
     is CdState.Done -> listOf("OK" to close)
     is CdState.Failed -> listOf("Try Again" to { Cd.retry() }, "Eject" to { Cd.eject() })
     // 許可の画面が出なかった・閉じてしまったときに、もう一度出す
