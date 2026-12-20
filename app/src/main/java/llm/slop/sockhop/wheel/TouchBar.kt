@@ -26,6 +26,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.abs
 
@@ -36,13 +37,14 @@ import kotlin.math.abs
  */
 @Composable
 fun TouchBar(onMenu: () -> Unit, onMenuHold: () -> Unit, onPrev: () -> Unit, onNext: () -> Unit, modifier: Modifier = Modifier,
-             play: PlayKey? = null) {
+             play: PlayKey? = null, onSeekHold: (dir: Int, heldMs: Long) -> Unit = { _, _ -> }) {
     Row(modifier.fillMaxWidth().height(BAR_HEIGHT.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         val glass = play != null
         BarKey("‹  MENU", Modifier.weight(1.4f), onMenu, onMenuHold, glass)
-        BarKey("◀◀", Modifier.weight(1f), onPrev, glass = glass)
+        // ◀◀・▶▶ は長押しで巻き戻し・早送り（ホイールと同じ。離すまで）
+        BarKey("◀◀", Modifier.weight(1f), onPrev, glass = glass, seek = { ms -> onSeekHold(-1, ms) })
         if (play != null) BarKey(if (play.playing) "❚❚" else "▶", Modifier.weight(1f), play.onTap, glass = true)
-        BarKey("▶▶", Modifier.weight(1f), onNext, glass = glass)
+        BarKey("▶▶", Modifier.weight(1f), onNext, glass = glass, seek = { ms -> onSeekHold(1, ms) })
     }
 }
 
@@ -52,12 +54,17 @@ fun TouchBar(onMenu: () -> Unit, onMenuHold: () -> Unit, onPrev: () -> Unit, onN
  */
 class PlayKey(val playing: Boolean, val onTap: () -> Unit)
 
-/** 帯のボタン。[onHold] があれば、[MENU_HOLD_MS] 押し続けたらそれ（離しても [onTap] はしない） */
+/**
+ * 帯のボタン。[onHold] があれば、[MENU_HOLD_MS] 押し続けたらそれ（離しても [onTap] はしない）。
+ * [seek] があれば、[SEEK_HOLD_MS] 押し続けたら離すまで [SEEK_REPEAT_MS] ごとにそれ（押してからの時間を渡す）
+ */
 @Composable
-private fun BarKey(label: String, modifier: Modifier, onTap: () -> Unit, onHold: (() -> Unit)? = null, glass: Boolean = false) {
+private fun BarKey(label: String, modifier: Modifier, onTap: () -> Unit, onHold: (() -> Unit)? = null, glass: Boolean = false,
+                   seek: ((Long) -> Unit)? = null) {
     val theme = ThemeStore.current
     val tap by rememberUpdatedState(onTap)
     val hold by rememberUpdatedState(onHold)
+    val seekNow by rememberUpdatedState(seek)
     Box(
         modifier.fillMaxHeight().clip(RoundedCornerShape(14.dp)).background(if (glass) GLASS else theme.wheel)
             .pointerInput(Unit) {
@@ -65,6 +72,11 @@ private fun BarKey(label: String, modifier: Modifier, onTap: () -> Unit, onHold:
                     // 長押しがあれば、5秒押し続けたら長押し、その前に離したらタップ。
                     // 指がずれて取り消されたら何もしない
                     val h = hold
+                    val sk = seekNow
+                    if (sk != null) {
+                        holdToSeek(sk, onTap = tap)
+                        return@detectTapGestures
+                    }
                     val released = if (h == null) tryAwaitRelease() else withTimeoutOrNull(MENU_HOLD_MS) { tryAwaitRelease() }
                     when (released) {
                         null -> h?.invoke()
@@ -77,6 +89,27 @@ private fun BarKey(label: String, modifier: Modifier, onTap: () -> Unit, onHold:
     ) {
         Text(label, color = if (glass) Color.White else theme.wheelLabel, fontSize = 17.sp, fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(horizontal = 6.dp))
+    }
+}
+
+/** 押してすぐ離したらタップ。[SEEK_HOLD_MS] 押し続けたら、離すまで繰り返し [seek] */
+private suspend fun androidx.compose.foundation.gestures.PressGestureScope.holdToSeek(seek: (Long) -> Unit, onTap: () -> Unit) {
+    when (withTimeoutOrNull(SEEK_HOLD_MS) { tryAwaitRelease() }) {
+        true -> onTap()
+        false -> {}
+        null -> {
+            val start = System.currentTimeMillis()
+            kotlinx.coroutines.coroutineScope {
+                val job = launch {
+                    while (true) {
+                        seek(System.currentTimeMillis() - start)
+                        kotlinx.coroutines.delay(SEEK_REPEAT_MS)
+                    }
+                }
+                tryAwaitRelease()
+                job.cancel()
+            }
+        }
     }
 }
 

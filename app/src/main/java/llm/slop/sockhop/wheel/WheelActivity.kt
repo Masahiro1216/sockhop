@@ -1717,6 +1717,7 @@ private fun WheelApp(
                     onNext = { feedback.tap(); controller?.seekToNext() },
                     // 全画面では下の再生中の帯を出さないので、再生・一時停止をここに
                     play = if (full) PlayKey(state?.isPlaying == true) { feedback.tap(); onPlayPause() } else null,
+                    onSeekHold = { dir, ms -> state?.seekBy(dir, ms) },
                 )
                 if (Guard.locked.value) LockShade(false) { show(LOCKED_NOTICE) }
             } else ClickWheel(
