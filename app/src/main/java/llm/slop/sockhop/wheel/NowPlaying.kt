@@ -232,7 +232,7 @@ private class Inks(val ink: Color, val sub: Color, val track: Color)
 @Composable
 private fun TitleRow(t: TitleInfo, modifier: Modifier, full: Boolean) {
     val state = t.state; val shown = t.shown; val ink = t.inks.ink; val sub = t.inks.sub
-    // 1行目: 曲名（長ければ流れる）とハート。2行目: アーティスト — アルバムと、右端に音に合わせて動く細かいバー
+    // 1行目: 曲名（長ければ流れる）とハート。2行目: アーティスト — アルバム。3行目: 右端に音に合わせて動く細かいバー
     Column(modifier) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(shown.title, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = ink, maxLines = 1,
@@ -240,22 +240,22 @@ private fun TitleRow(t: TitleInfo, modifier: Modifier, full: Boolean) {
             // お気に入りのハート（タップか、真ん中の長押しで付け外し）
             Heart(t.fav, sub, t.onHeart)
         }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            // アーティストとアルバム（タグがなければ空き）
-            val byline = listOf(shown.artist, shown.album).filter { it.isNotBlank() }.joinToString(" — ")
-            Text(byline, fontSize = 15.sp, color = sub, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-            // タップで大きなバーの画面。全画面ではジャケットの色の上なので白（テーマの色だとぶつかることがある）
-            LevelBars(state.isPlaying, if (full) ink.copy(alpha = 0.9f) else ThemeStore.current.accent, t.inks.track,
-                Modifier.padding(start = 12.dp).size(width = LEVEL_W.dp, height = LEVEL_H.dp).clickable(onClick = t.onSpectrum),
-                bands = LEVEL_BANDS)
-        }
+        // アーティストとアルバム（タグがなければ行ごと出さない）
+        val byline = listOf(shown.artist, shown.album).filter { it.isNotBlank() }.joinToString(" — ")
+        if (byline.isNotEmpty()) Text(byline, fontSize = 15.sp, color = sub, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.fillMaxWidth())
+        // タップで大きなバーの画面。全画面ではジャケットの色の上なので白（テーマの色だとぶつかることがある）
+        LevelBars(state.isPlaying, if (full) ink.copy(alpha = 0.9f) else ThemeStore.current.accent, t.inks.track,
+            Modifier.align(Alignment.End).padding(top = 8.dp).size(width = LEVEL_W.dp, height = LEVEL_H.dp)
+                .clickable(onClick = t.onSpectrum),
+            bands = LEVEL_BANDS)
     }
 }
 
 /** 全画面で、ジャケットの下に曲名の行のために残す高さ（dp） */
-private const val TITLE_ROOM = 84
+private const val TITLE_ROOM = 112
 
-/** アーティストの行の右端の細かいバー: 本数と大きさ（dp） */
+/** 3行目の右端の細かいバー: 本数と大きさ（dp） */
 private const val LEVEL_BANDS = 48
 private const val LEVEL_W = 120
 private const val LEVEL_H = 28
