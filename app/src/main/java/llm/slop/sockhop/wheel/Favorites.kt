@@ -36,7 +36,7 @@ object Favorites {
         .sortedWith(compareByDescending<Row> { it.plays }.thenBy(NaturalOrder) { it.name }).take(limit)
 
     /** データベースの曲。[present] があれば、今のカードにある曲だけ */
-    fun rows(present: Set<String>?): List<Row> = TagDb.tracks.filter { present == null || it.id in present }.map {
+    fun rows(present: Set<String>?): List<Row> = TagDb.tracks.filter { (present == null || it.id in present) && Catalog.isSong(it.name) }.map {
         val st = TagDb.statsOf(it.id)
         Row(it.id, it.name, it.dir, it.dirName, st.playcount, st.rating > 0)
     }

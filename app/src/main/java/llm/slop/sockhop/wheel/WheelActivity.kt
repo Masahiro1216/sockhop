@@ -742,12 +742,25 @@ private fun WheelApp(
     }
 
     // CD を取り込んだら一覧を読み直す。CD が読めたら CD の画面を出し、ドライブが抜かれたら閉じる
+    /**
+     * 入口の画面の中身（カードの Music の一番上）を作り直す。Folders を開くときはここの並びを使うので、
+     * 古いままだと、一番上に移した曲や取り込んだアルバムのフォルダが Folders に出ない
+     */
+    suspend fun refreshRoot(t: Uri) {
+        val old = stack.firstOrNull() as? BrowsePage ?: return
+        if (!old.isRoot) return
+        val fresh = BrowsePage(WheelLibrary.root(context, t), isRoot = true)
+        fresh.selected = old.selected
+        stack[0] = fresh
+    }
+
     // 読み直しても画面は入口に戻さない（取り込みの結果を CD の画面に出したままにする）。指紋を先に合わせておく
     LaunchedEffect(Cd.importedAt) {
         val t = tree
         if (Cd.importedAt == 0L || t == null) return@LaunchedEffect
         val idx = runCatching { WheelLibrary.scan(context, t) }.getOrNull() ?: return@LaunchedEffect
         signature = idx.signature
+        refreshRoot(t)
         TagDb.scan(context, t, full = false)
     }
     val cdState = Cd.state
@@ -1000,6 +1013,7 @@ private fun WheelApp(
     suspend fun refreshFolders(t: Uri) {
         val idx = WheelLibrary.scan(context, t)
         signature = idx.signature
+        refreshRoot(t)
         val plDir = playlistDirId(t)
         // なくなったフォルダの画面から上は閉じる
         val gone = stack.indexOfFirst { it is BrowsePage && it.files && idx.dirs[it.listing.dir.id] == null }

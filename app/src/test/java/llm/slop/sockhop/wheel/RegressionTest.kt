@@ -12,6 +12,13 @@ import org.junit.Test
  * ほかのファイルにあるバグのテストは README の「バグとテスト」の表にまとめてある。
  */
 class RegressionTest {
+    // 2026-12-20（103 の回帰テスト）: プレイリストのファイル（Missing Test.m3u8）が Recently Added に曲として出ていた
+    @Test fun playlistFilesAreNotSongs() {
+        assertEquals(false, Catalog.isSong("Missing Test.m3u8"))
+        assertEquals(false, Catalog.isSong("old.M3U"))
+        assertEquals(true, Catalog.isSong("01 Ether.flac"))
+    }
+
     // 2026-12-18（92）: 再生画面でジャケットをタップしても何も起きず、歌詞が出ないと思われた
     @Test fun tapShowsLyricsWhenThereAreSome() {
         assertEquals(WheelLyrics.Tap.SHOW, WheelLyrics.tap(showing = false, hasLyrics = true))
