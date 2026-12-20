@@ -167,18 +167,23 @@ object Catalog {
         else -> songListing(dir, tracks(rows, dir.id), byline = false)
     }
 
-    /** データベースの曲。[present] があれば、今のカードにある曲だけ */
     /**
      * 曲として出すファイルか。Sockhop のデータベースは「音声」の種類のファイルを全部入れるので、
      * 種類が audio/x-mpegurl のプレイリスト（.m3u8・.m3u）も入る。それは曲の一覧に出さない
      */
     internal fun isSong(name: String) = !llm.slop.sockhop.PlaylistFiles.isPlaylist(name)
 
-    fun rows(present: Set<String>?): List<Row> = TagDb.tracks.filter { (present == null || it.id in present) && isSong(it.name) }.map {
+    /** データベースの曲。[present] があれば、今のカードにある曲だけ */
+    fun rows(present: Set<String>?): List<Row> =
+        TagDb.tracks.filter { (present == null || it.id in present) && isSong(it.name) }.map(::rowOf)
+
+    /** データベースの1曲（なければ null） */
+    fun row(id: String): Row? = TagDb.tracks.firstOrNull { it.id == id }?.let(::rowOf)
+
+    private fun rowOf(it: llm.slop.sockhop.ui.db.Track) =
         Row(it.id, it.name, it.dir, it.dirName, it.artist, it.albumArtist, it.album, it.discNum, it.trackNum,
             it.title, it.genre,
             // 新しさ: 入ったときの読み込みの回（新しい回ほど大きい）、同じ回ならファイルの日付
             (it.commitId.toLong() shl 42) + (it.modified / 1000).coerceIn(0, (1L shl 42) - 1),
             TagDb.statsOf(it.id).let { st -> if (st.playcount > 0) st.lastplayed else -1L })
-    }
 }

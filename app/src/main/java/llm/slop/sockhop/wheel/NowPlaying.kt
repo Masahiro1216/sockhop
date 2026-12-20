@@ -91,6 +91,9 @@ internal fun NowPlayingScreen(state: PlayerState, audio: AudioManager, volumeSho
                               onLyrics: () -> Unit = {}, onVolume: VolumeInput = VolumeInput({}, {})) {
     llm.slop.sockhop.ui.db.TagDb.statsRevision // お気に入りが変わったら描き直す
     val fav = state.currentId?.let { Favorites.isFavorite(it) } == true
+    val shown = remember(state.currentId, state.title, state.artist, state.album, llm.slop.sockhop.ui.db.TagDb.tracks) {
+        Shown.of(state, state.currentId?.let(Catalog::row))
+    }
     val theme = ThemeStore.current
     val context = LocalContext.current
     // ジャケットと曲情報は Sockhop の TagReader（Rockbox のタグ読み取り、cover.jpg も探す）で読む
@@ -124,10 +127,10 @@ internal fun NowPlayingScreen(state: PlayerState, audio: AudioManager, volumeSho
             if (lyricsOn) {
                 // 歌詞: 上に小さなジャケットと曲名、その下に歌詞（今の行を白く、曲に合わせて流す）
                 Spacer(Modifier.height(8.dp))
-                LyricsHeader(state, art, ink, sub, onLyrics)
+                LyricsHeader(shown, art, ink, sub, onLyrics)
                 LyricsView(lyrics!!, state.position, state.duration, ink, sub, Modifier.fillMaxWidth().weight(1f), state::seekTo)
             } else {
-                ArtAndTitle(state, art, artSize, fav, ink, sub, track, onHeart, onLyrics)
+                ArtAndTitle(state, shown, art, artSize, fav, ink, sub, track, onHeart, onLyrics)
             }
             Spacer(Modifier.height(14.dp))
 
@@ -160,7 +163,7 @@ private fun TopRow(state: PlayerState, hasLyrics: Boolean, lyricsOn: Boolean, in
 
 /** 歌詞を出しているときの上: 小さなジャケットと曲名 */
 @Composable
-private fun LyricsHeader(state: PlayerState, art: ImageBitmap?, ink: Color, sub: Color, onLyrics: () -> Unit) {
+private fun LyricsHeader(shown: Shown, art: ImageBitmap?, ink: Color, sub: Color, onLyrics: () -> Unit) {
     val theme = ThemeStore.current
     // タップでジャケットに戻る
     Row(Modifier.clickable(onClick = onLyrics), verticalAlignment = Alignment.CenterVertically) {
@@ -171,8 +174,8 @@ private fun LyricsHeader(state: PlayerState, art: ImageBitmap?, ink: Color, sub:
         }
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
-            Text(state.title, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (state.artist.isNotBlank()) Text(state.artist, fontSize = 13.sp, color = sub, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(shown.title, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (shown.artist.isNotBlank()) Text(shown.artist, fontSize = 13.sp, color = sub, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -180,7 +183,7 @@ private fun LyricsHeader(state: PlayerState, art: ImageBitmap?, ink: Color, sub:
 /** 歌詞を出していないとき: 大きなジャケット（止めると少し縮む）、曲名とアーティスト、ハート、音に合わせて動くバー */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun ColumnScope.ArtAndTitle(state: PlayerState, art: ImageBitmap?, artSize: Dp, fav: Boolean, ink: Color, sub: Color,
+private fun ColumnScope.ArtAndTitle(state: PlayerState, shown: Shown, art: ImageBitmap?, artSize: Dp, fav: Boolean, ink: Color, sub: Color,
                                     track: Color, onHeart: () -> Unit, onLyrics: () -> Unit) {
     val theme = ThemeStore.current
     val scale by animateFloatAsState(if (state.isPlaying) 1f else 0.82f,
@@ -200,10 +203,10 @@ private fun ColumnScope.ArtAndTitle(state: PlayerState, art: ImageBitmap?, artSi
     }
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text(state.title, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = ink, maxLines = 1,
+            Text(shown.title, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = ink, maxLines = 1,
                 modifier = Modifier.fillMaxWidth().basicMarquee(initialDelayMillis = 2000))
             // アーティストとアルバム（タグがなければ行ごと出さない）
-            val byline = listOf(state.artist, state.album).filter { it.isNotBlank() }.joinToString(" — ")
+            val byline = listOf(shown.artist, shown.album).filter { it.isNotBlank() }.joinToString(" — ")
             if (byline.isNotEmpty()) Text(byline, fontSize = 15.sp, color = sub, maxLines = 1,
                 overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth())
         }
@@ -212,6 +215,20 @@ private fun ColumnScope.ArtAndTitle(state: PlayerState, art: ImageBitmap?, artSi
     }
     // 音に合わせて動くバー
     LevelBars(state.isPlaying, theme.accent, track, Modifier.fillMaxWidth().padding(top = 10.dp).height(30.dp))
+}
+
+/**
+ * 出す曲名・アーティスト・アルバム。立ち上げ直したあと、まだ鳴らしていない曲は、再生の並びがファイル名しか
+ * 持っていない（「01 Ether」、アーティストなし）。そのときはデータベースのタグで埋める
+ */
+internal class Shown(val title: String, val artist: String, val album: String) {
+    companion object {
+        fun of(state: PlayerState, row: Catalog.Row?): Shown {
+            val tagged = state.artist.isNotBlank() || state.album.isNotBlank()
+            if (row == null || tagged) return Shown(state.title, state.artist, state.album)
+            return Shown(row.label, row.byline.takeIf { it != Catalog.UNKNOWN_ARTIST }.orEmpty(), row.album.trim())
+        }
+    }
 }
 
 /** 進み具合のバーと、経った時間・残りの時間 */
@@ -223,7 +240,10 @@ private fun Progress(state: PlayerState, ink: Color, sub: Color, track: Color) {
     Row(Modifier.fillMaxWidth().padding(top = 4.dp)) {
         Text(fmtTime(state.position), fontSize = 11.sp, color = sub)
         Spacer(Modifier.weight(1f))
-        Text("-" + fmtTime((state.duration - state.position).coerceAtLeast(0)), fontSize = 11.sp, color = sub)
+        // 長さが分かるまで（立ち上げ直して、まだ鳴らしていない曲）は残りを出さない（「-0:00」にしない）
+        if (state.duration > 0) {
+            Text("-" + fmtTime((state.duration - state.position).coerceAtLeast(0)), fontSize = 11.sp, color = sub)
+        }
     }
 }
 
