@@ -13,7 +13,20 @@ import java.io.File
  * 見つからない・通信できないときは「Track 01」…の名前にする（あとで Get Song Info で直せる）
  */
 class CdLookup(ctx: Context) {
-    private val api = Api(Net(Lookup.USER_AGENT, File(ctx.cacheDir, "tagger")), acoustIdKey = "")
+    private val net = Net(Lookup.USER_AGENT, File(ctx.cacheDir, "tagger"))
+    private val api = Api(net, acoustIdKey = "")
+
+    /** AccurateRip の盤の ID と、曲ごとの載っている値（載っていない・通信できないときは、どの曲も空） */
+    suspend fun accurateRip(toc: Toc): Pair<AccurateRip.Ids, List<List<AccurateRip.Entry>>> {
+        val ids = AccurateRip.ids(toc)
+        val none = List(ids.tracks) { emptyList<AccurateRip.Entry>() }
+        return try {
+            ids to (net.get(ids.url, cache = false)?.let { AccurateRip.parse(it, ids) } ?: none)
+        } catch (e: java.io.IOException) {
+            EventLog.log("cd", "accuraterip failed: ${e.message}")
+            ids to none
+        }
+    }
 
     suspend fun album(toc: Toc): CdAlbum {
         val id = toc.discId() ?: return CdAlbum.unknown(toc, null)

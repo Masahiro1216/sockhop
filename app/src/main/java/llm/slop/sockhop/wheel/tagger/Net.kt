@@ -40,6 +40,7 @@ class Net(
         MUSICBRAINZ to Pacer(1000, clock = clock),
         COVERART to Pacer(250, clock = clock),
         Lrclib.HOST to Pacer(250, clock = clock),
+        ACCURATERIP to Pacer(500, clock = clock),
     )
 
     /** GET。2xx の本文を返す。404 は null（「ない」という答え）。それ以外の失敗は [Failed] */
@@ -84,6 +85,8 @@ class Net(
         const val ACOUSTID = "api.acoustid.org"
         const val MUSICBRAINZ = "musicbrainz.org"
         const val COVERART = "coverartarchive.org"
+        /** CD の取り込みの確かめ（AccurateRip） */
+        const val ACCURATERIP = "www.accuraterip.com"
         const val RETRIES = 4
         private const val TIMEOUT_MS = 20_000
         private const val MAX_REDIRECTS = 5
@@ -112,7 +115,7 @@ class Net(
                     c.connectTimeout = TIMEOUT_MS
                     c.readTimeout = TIMEOUT_MS
                     c.setRequestProperty("User-Agent", userAgent)
-                    c.setRequestProperty("Accept", "application/json, image/*")
+                    c.setRequestProperty("Accept", "application/json, image/*, application/octet-stream")
                     val code = c.responseCode
                     if (code in 300..399) {
                         u = redirectTarget(u, c.getHeaderField("Location"))

@@ -39,10 +39,15 @@ sealed interface CdState {
     data class Reading(val what: String) : CdState
     /** 取り込める。[already] はもうカードにある */
     data class Ready(val album: CdAlbum, val already: Boolean) : CdState
-    /** 取り込み中: [index] 曲目（0 から）、全体の [fraction] */
-    data class Importing(val album: CdAlbum, val index: Int, val fraction: Float) : CdState
-    /** 取り込んだ。[errors] は読めなかったセクターの数 */
-    data class Done(val album: CdAlbum, val songs: Int, val errors: Int) : CdState
+    /** 取り込み中: [index] 曲目（0 から）、全体の [fraction]、いまやっていること [phase] */
+    data class Importing(val album: CdAlbum, val index: Int, val fraction: Float, val phase: String = "") : CdState
+    /** 取り込んだ。曲ごとの確かめの結果つき */
+    data class Done(val album: CdAlbum, val results: List<RipResult>) : CdState {
+        val songs get() = results.size
+        val accurate get() = results.count { it.verdict == RipResult.Verdict.ACCURATE }
+        val secure get() = results.count { it.verdict == RipResult.Verdict.SECURE }
+        val suspicious get() = results.count { it.verdict == RipResult.Verdict.SUSPICIOUS }
+    }
     data class Failed(val message: String) : CdState
 }
 
@@ -160,7 +165,8 @@ object Cd {
     private fun open(d: UsbDevice) = scope.launch {
         val mmc = Mmc.open(usb(), d)
         if (mmc == null) { state = CdState.Failed("Can't open the CD drive"); return@launch }
-        val type = runCatching { mmc.deviceType() }.getOrDefault(-1)
+        val (type, name) = runCatching { mmc.inquiry() }.getOrDefault(-1 to "")
+        mmc.name = name
         if (type != Mmc.TYPE_CDROM) {
             // CD ドライブではない（USB メモリなど）。カーネルに返す
             EventLog.log("cd", "not a cd drive (type $type)")
@@ -170,7 +176,7 @@ object Cd {
             return@launch
         }
         drive = mmc
-        EventLog.log("cd", "cd drive opened")
+        EventLog.log("cd", "cd drive opened: $name")
         watchDisc()
     }
 

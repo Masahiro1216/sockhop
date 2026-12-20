@@ -2287,6 +2287,25 @@ private fun cdMessage(s: CdState): String = when (s) {
     else -> ""
 }
 
+/** 取り込み終わりの1行: 何曲、AccurateRip で正しかった数、2回読みで確かだった数、あやしい数 */
+private fun cdDoneLine(s: CdState.Done): String = listOfNotNull(
+    "Imported ${s.songs} songs",
+    s.accurate.takeIf { it > 0 }?.let { "$it accurate" },
+    s.secure.takeIf { it > 0 }?.let { "$it secure" },
+    s.suspicious.takeIf { it > 0 }?.let { "$it need checking" },
+).joinToString(" · ")
+
+/** 曲の行の右: 取り込んだ結果（AccurateRip で正しい「AR ✓」、2回読みで同じ「✓」、あやしい「!」） */
+private fun cdMark(s: CdState, i: Int): String? = when {
+    s is CdState.Done -> when (s.results.getOrNull(i)?.verdict) {
+        llm.slop.sockhop.wheel.cd.RipResult.Verdict.ACCURATE -> "AR ✓"
+        llm.slop.sockhop.wheel.cd.RipResult.Verdict.SUSPICIOUS -> "!"
+        else -> "✓"
+    }
+    s is CdState.Importing && i < s.index -> "✓"
+    else -> null
+}
+
 private fun cdLength(ms: Long): String = "%d:%02d".format(ms / 60_000, ms / 1000 % 60)
 
 /**
@@ -2323,8 +2342,7 @@ private fun cdAlbumOf(s: CdState): CdAlbum? = when (s) {
 private fun CdTrackRow(album: CdAlbum, i: Int, s: CdState) {
     val t = album.tracks[i]
     val now = s is CdState.Importing && s.index == i
-    val done = s is CdState.Done || (s is CdState.Importing && i < s.index)
-    ListRow(t.title, if (done) "✓" else cdLength(album.toc.lengthMs(album.toc.audioTracks[i])), false,
+    ListRow(t.title, cdMark(s, i) ?: cdLength(album.toc.lengthMs(album.toc.audioTracks[i])), false,
         sub = t.artist.takeIf { it.isNotEmpty() && it != album.release.artist }, lead = t.number.toString(), playing = if (now) true else null)
 }
 
@@ -2344,8 +2362,8 @@ private fun CdHeader(album: CdAlbum, s: CdState) {
             maxLines = 2, overflow = TextOverflow.Ellipsis)
         Text(album.release.artist, color = theme.accent, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         val line = when (s) {
-            is CdState.Importing -> "Importing song ${s.index + 1} of ${album.tracks.size} · ${(s.fraction * 100).toInt()}%"
-            is CdState.Done -> "Imported ${s.songs} songs" + if (s.errors > 0) " · ${s.errors} unreadable sectors" else ""
+            is CdState.Importing -> "Song ${s.index + 1} of ${album.tracks.size} · ${s.phase} ${(s.fraction * 100).toInt()}%"
+            is CdState.Done -> cdDoneLine(s)
             is CdState.Ready -> if (s.already) "Already on the card" else "${album.tracks.size} songs · ${cdLength(total)}"
             else -> ""
         }

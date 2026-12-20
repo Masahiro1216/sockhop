@@ -22,7 +22,13 @@ class Mmc private constructor(
     private val intf: UsbInterface,
     private val bulkIn: UsbEndpoint,
     private val bulkOut: UsbEndpoint,
-) : Closeable {
+) : Closeable, SectorSource {
+    /** ドライブの名前（INQUIRY。オフセットを覚えるのに使う） */
+    var name = ""
+        internal set
+
+    override fun read(lba: Int, count: Int): ByteArray = readCd(lba, count)
+
     private var tag = 1
 
     /** 命令の失敗。[sense] はドライブが答えた理由（キー・ASC） */
@@ -35,8 +41,12 @@ class Mmc private constructor(
         val becomingReady get() = key == NOT_READY && asc == ASC_BECOMING_READY || key == UNIT_ATTENTION
     }
 
-    /** 周辺機器の種類（5 が CD・DVD） */
-    fun deviceType(): Int = command(byteArrayOf(INQUIRY, 0, 0, 0, INQUIRY_LEN.toByte(), 0), INQUIRY_LEN)[0].toInt() and 0x1F
+    /** 周辺機器の種類（5 が CD・DVD）と、メーカー・機種・版の名前 */
+    fun inquiry(): Pair<Int, String> {
+        val b = command(byteArrayOf(INQUIRY, 0, 0, 0, INQUIRY_LEN.toByte(), 0), INQUIRY_LEN)
+        fun text(from: Int, to: Int) = String(b, from, to - from, Charsets.US_ASCII).trim()
+        return (b[0].toInt() and 0x1F) to listOf(text(8, 16), text(16, 32), text(32, 36)).filter { it.isNotEmpty() }.joinToString(" ")
+    }
 
     /** ディスクが読めるか。読めなければ理由（入っていない・回り始め） */
     fun ready(): Sense? = try {
