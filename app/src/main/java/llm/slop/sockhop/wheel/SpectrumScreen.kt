@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,7 +33,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -43,14 +42,14 @@ import kotlin.math.ln
 
 /**
  * 音のバーだけの画面（再生画面の曲名の右の小さなバーをタップで開く）。
- * 60 Hz〜16 kHz を [BANDS] 本に分け、毎コマなめらかに動かす（上がるときも一瞬で跳ねない）。
+ * 20 Hz〜20 kHz（人に聞こえる範囲）を [BANDS] 本に分け、毎コマなめらかに動かす（上がるときも一瞬で跳ねない）。
+ * 後ろに周波数の目盛りの線（1・2・5 の位置は濃く、ほかは薄く）、下にその数字。
  * それぞれのバーの上に、少し残ってからゆっくり落ちる山の印。下に薄い映り込み。
  * どこかをタップ・MENU・右へなぞるで再生画面に戻る。ホイールはこれまでどおり音量。
  */
 @Composable
 internal fun SpectrumScreen(state: PlayerState, onClose: () -> Unit) {
     val shown = Shown.of(state, state.currentId?.let(Catalog::row))
-    val accent = ThemeStore.current.accent
     val bars = remember { SpectrumBars() }
     LaunchedEffect(state.isPlaying) {
         var last = 0L
@@ -74,8 +73,9 @@ internal fun SpectrumScreen(state: PlayerState, onClose: () -> Unit) {
             if (byline.isNotEmpty()) Text(byline, color = Color.White.copy(alpha = 0.65f), fontSize = 15.sp,
                 maxLines = 1, overflow = TextOverflow.Ellipsis)
             Canvas(Modifier.fillMaxWidth().weight(1f).padding(top = 12.dp)) {
+                drawGrid()
                 bars.frame.intValue // コマごとに描き直す
-                drawBars(bars, accent)
+                drawBars(bars)
             }
             FrequencyLabels()
         }
@@ -84,7 +84,7 @@ internal fun SpectrumScreen(state: PlayerState, onClose: () -> Unit) {
 
 /** バーの高さと山の印。毎コマ [step] で進める */
 private class SpectrumBars {
-    private val spectrum = Spectrum(BANDS, Spectrum.FINE_N)
+    private val spectrum = Spectrum(BANDS, Spectrum.FINE_N, LOW_HZ, HIGH_HZ)
     private val buf = ShortArray(Spectrum.FINE_N)
     val levels = FloatArray(BANDS)
     val peaks = FloatArray(BANDS)
@@ -106,16 +106,40 @@ private class SpectrumBars {
     fun settled() = levels.all { it == 0f } && peaks.all { it == 0f }
 }
 
-private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawBars(bars: SpectrumBars, accent: Color) {
+/** 周波数の位置（0〜1、対数） */
+private fun xOf(hz: Double) = (ln(hz / LOW_HZ) / ln(HIGH_HZ / LOW_HZ)).toFloat()
+
+/** 後ろの目盛りの線: 数字のある所（1・2・5）は濃く、そのあいだ（3・4・6〜9）は薄く */
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawGrid() {
+    val base = size.height * (1 - REFLECTION)
+    var decade = 10.0
+    while (decade < HIGH_HZ) {
+        for (m in 1..9) {
+            val hz = decade * m
+            if (hz < LOW_HZ || hz > HIGH_HZ) continue
+            val major = m == 1 || m == 2 || m == 5
+            val x = xOf(hz) * size.width
+            drawLine(Color.White.copy(alpha = if (major) 0.16f else 0.06f), Offset(x, 0f), Offset(x, base), 1.dp.toPx())
+        }
+        decade *= 10
+    }
+    // 横の線（高さの 1/4 ごと）
+    for (i in 1..3) {
+        val y = base * i / 4
+        drawLine(Color.White.copy(alpha = 0.06f), Offset(0f, y), Offset(size.width, y), 1.dp.toPx())
+    }
+}
+
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawBars(bars: SpectrumBars) {
     val n = BANDS
     val gap = 2.dp.toPx()
     val w = (size.width - gap * (n - 1)) / n
     // 映り込みのぶんを下に残す
     val base = size.height * (1 - REFLECTION)
     val r = CornerRadius(w / 2, w / 2)
-    val top = lerp(accent, Color.White, 0.55f)
-    val fill = Brush.verticalGradient(listOf(top, accent), startY = 0f, endY = base)
-    val mirror = Brush.verticalGradient(listOf(accent.copy(alpha = 0.35f), Color.Transparent), startY = base, endY = size.height)
+    // 白（どのジャケットの色の上でもなじむ）。下ほど少し透ける
+    val fill = Brush.verticalGradient(listOf(Color.White, Color.White.copy(alpha = 0.55f)), startY = 0f, endY = base)
+    val mirror = Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.22f), Color.Transparent), startY = base, endY = size.height)
     val minH = 2.dp.toPx()
     val cap = 2.dp.toPx()
     for (i in 0 until n) {
@@ -124,19 +148,23 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawBars(bars: Spec
         drawRoundRect(fill, Offset(x, base - h), Size(w, h), r)
         drawRoundRect(mirror, Offset(x, base + gap), Size(w, h * REFLECTION / (1 - REFLECTION)), r)
         val p = bars.peaks[i]
-        if (p > 0.02f) drawRoundRect(Color.White.copy(alpha = 0.85f),
+        if (p > 0.02f) drawRoundRect(Color.White,
             Offset(x, base - p * (base - cap * 3) - cap * 2), Size(w, cap), CornerRadius(cap / 2, cap / 2))
     }
 }
 
-/** バーの下の周波数の目盛り（対数の位置に） */
+/** バーの下の周波数の数字（対数の位置に、数字の真ん中を合わせる。両端は内側に収める） */
 @Composable
 private fun FrequencyLabels() {
     BoxWithConstraints(Modifier.fillMaxWidth().height(20.dp)) {
+        val width = constraints.maxWidth
         for ((hz, label) in LABELS) {
-            val f = (ln(hz / LOW_HZ) / ln(HIGH_HZ / LOW_HZ)).toFloat()
-            Text(label, color = Color.White.copy(alpha = 0.5f), fontSize = 12.sp,
-                modifier = Modifier.offset(x = maxWidth * f - 12.dp))
+            Text(label, color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp,
+                modifier = Modifier.layout { m, c ->
+                    val p = m.measure(c.copy(minWidth = 0))
+                    val x = (xOf(hz) * width - p.width / 2).toInt().coerceIn(0, width - p.width)
+                    layout(p.width, p.height) { p.place(x, 0) }
+                })
         }
     }
 }
@@ -149,6 +177,7 @@ private const val REFLECTION = 0.18f
 /** 山の印: 少し残してから落とす */
 private const val PEAK_HOLD_MS = 350L
 private const val PEAK_FALL_MS = 1400f
-private const val LOW_HZ = 60.0
-private const val HIGH_HZ = 16000.0
-private val LABELS = listOf(100.0 to "100", 1000.0 to "1k", 10000.0 to "10k")
+private const val LOW_HZ = 20.0
+private const val HIGH_HZ = 20000.0
+private val LABELS = listOf(20.0 to "20", 50.0 to "50", 100.0 to "100", 200.0 to "200", 500.0 to "500",
+    1000.0 to "1k", 2000.0 to "2k", 5000.0 to "5k", 10000.0 to "10k", 20000.0 to "20k")

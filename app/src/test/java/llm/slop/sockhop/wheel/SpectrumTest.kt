@@ -47,6 +47,14 @@ class SpectrumTest {
         assertTrue(l.indices.maxBy { l[it] } in 4..6)
     }
 
+    /** 大きな表示は 20 Hz〜20 kHz: 18 kHz の音は右の端のほうのバー */
+    @Test fun wideRangeReachesTwentyKilohertz() {
+        val s = Spectrum(96, Spectrum.FINE_N, 20.0, 20000.0)
+        val pcm = ShortArray(Spectrum.FINE_N) { (32767 * sin(2 * PI * 18000.0 * it / 44100)).toInt().toShort() }
+        val l = s.levels(pcm, 44100)
+        assertTrue(l.indices.maxBy { l[it] } >= 92)
+    }
+
     @Test fun glideRisesSmoothlyAndFallsSlowly() {
         val up = Spectrum.glide(0f, 1f, 16)
         assertTrue(up > 0.2f && up < 0.5f) // 一瞬では跳ねない

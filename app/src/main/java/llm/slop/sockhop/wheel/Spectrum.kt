@@ -26,11 +26,11 @@ import kotlin.math.sqrt
  * バーを細かくすると、低い音のバーは FFT の1目盛りより狭くなる。そのときは隣の目盛りとの間を按分する
  * （同じ高さのバーが階段のように並ばないように）。細かい表示では [size] を大きくして低い音を細かく分ける。
  */
-class Spectrum(val bands: Int = 16, val size: Int = N) {
+class Spectrum(val bands: Int = 16, val size: Int = N, low: Double = LOW, high: Double = HIGH) {
     private val re = DoubleArray(size)
     private val im = DoubleArray(size)
     private val window = DoubleArray(size) { 0.5 - 0.5 * cos(2 * PI * it / (size - 1)) }
-    private val edges = DoubleArray(bands + 1) { LOW * (HIGH / LOW).pow(it.toDouble() / bands) }
+    private val edges = DoubleArray(bands + 1) { low * (high / low).pow(it.toDouble() / bands) }
 
     /** 目盛り [k] の強さ */
     private fun mag(k: Int) = sqrt(re[k] * re[k] + im[k] * im[k])

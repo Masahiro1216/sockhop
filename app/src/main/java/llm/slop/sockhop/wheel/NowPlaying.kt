@@ -198,22 +198,41 @@ private fun ColumnScope.ArtAndTitle(state: PlayerState, shown: Shown, art: Image
                                     onSpectrum: () -> Unit = {}) {
     val scale by animateFloatAsState(if (state.isPlaying) 1f else if (full) FULL_PAUSED else PAUSED,
         spring(dampingRatio = 0.65f, stiffness = 300f), label = "art")
+    val title = TitleInfo(state, shown, fav, Inks(ink, sub, track), onHeart, onSpectrum)
     if (full) {
-        // 全画面: 幅いっぱいの正方形（高さが足りなければ、その高さの正方形を真ん中に）。上に寄せる。
+        // 全画面: 幅いっぱいの正方形（高さが足りなければ、曲名の分を残した高さの正方形）を上に。
+        // 余った高さは、曲名の上と下に半分ずつ（ジャケットと曲名の間だけが大きく空かないように）。
         // 端から端まで出ているときは角を丸めない（止めて縮んだら丸める）
-        BoxWithConstraints(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.TopCenter) {
-            val size = min(maxWidth, maxHeight)
+        BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
+            val size = min(maxWidth, maxHeight - TITLE_ROOM.dp).coerceAtLeast(80.dp)
             val bleed = size >= maxWidth && state.isPlaying
-            ArtBox(art, size, scale, if (bleed) 0.dp else 10.dp, if (bleed) 0.dp else 18.dp, onLyrics)
+            Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+                ArtBox(art, size, scale, if (bleed) 0.dp else 10.dp, if (bleed) 0.dp else 18.dp, onLyrics)
+                Spacer(Modifier.weight(1f))
+                TitleRow(title, Modifier.padding(horizontal = 20.dp), full = true)
+                Spacer(Modifier.weight(1f))
+            }
         }
     } else {
         Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
             ArtBox(art, artSize, scale, 10.dp, if (state.isPlaying) 18.dp else 6.dp, onLyrics)
         }
+        TitleRow(title, Modifier, full = false)
     }
-    val side = if (full) Modifier.padding(horizontal = 20.dp) else Modifier
-    if (full) Spacer(Modifier.height(16.dp))
-    Row(side, verticalAlignment = Alignment.CenterVertically) {
+}
+
+/** 曲名の行に出すもの */
+private class TitleInfo(val state: PlayerState, val shown: Shown, val fav: Boolean, val inks: Inks,
+                        val onHeart: () -> Unit, val onSpectrum: () -> Unit)
+
+/** 文字・薄い文字・バーの下地の色 */
+private class Inks(val ink: Color, val sub: Color, val track: Color)
+
+/** 曲名・アーティスト、音のバー、ハートの行 */
+@Composable
+private fun TitleRow(t: TitleInfo, modifier: Modifier, full: Boolean) {
+    val state = t.state; val shown = t.shown; val ink = t.inks.ink; val sub = t.inks.sub
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(shown.title, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = ink, maxLines = 1,
                 modifier = Modifier.fillMaxWidth().basicMarquee(initialDelayMillis = 2000))
@@ -222,14 +241,18 @@ private fun ColumnScope.ArtAndTitle(state: PlayerState, shown: Shown, art: Image
             if (byline.isNotEmpty()) Text(byline, fontSize = 15.sp, color = sub, maxLines = 1,
                 overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth())
         }
-        // 音に合わせて動く細かいバー（曲名の右）。タップで大きなバーの画面
-        LevelBars(state.isPlaying, ThemeStore.current.accent, track,
-            Modifier.padding(start = 10.dp).size(width = LEVEL_W.dp, height = LEVEL_H.dp).clickable(onClick = onSpectrum),
+        // 音に合わせて動く細かいバー（曲名の右）。タップで大きなバーの画面。
+        // 全画面ではジャケットの色の上なので白（テーマの色だとぶつかることがある）
+        LevelBars(state.isPlaying, if (full) ink.copy(alpha = 0.9f) else ThemeStore.current.accent, t.inks.track,
+            Modifier.padding(start = 10.dp).size(width = LEVEL_W.dp, height = LEVEL_H.dp).clickable(onClick = t.onSpectrum),
             bands = LEVEL_BANDS)
         // お気に入りのハート（タップか、真ん中の長押しで付け外し）
-        Heart(fav, sub, onHeart)
+        Heart(t.fav, sub, t.onHeart)
     }
 }
+
+/** 全画面で、ジャケットの下に曲名の行のために残す高さ（dp） */
+private const val TITLE_ROOM = 84
 
 /** 曲名の右の細かいバー: 本数と大きさ（dp） */
 private const val LEVEL_BANDS = 48
