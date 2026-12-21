@@ -1265,6 +1265,8 @@ private fun WheelApp(
                     // 見つからない曲は並びに入れない（入れると黙って飛ばされる）
                     val all = p.listing.items(t)
                     val (kept, at) = Playlists.skipMissing(all.size, { p.listing.tracks[it].id in missing }, entry.index)
+                    // 曲をタップしたら、その曲から並びのとおりに（前に Shuffle を押していても混ぜない。Apple Music と同じ）
+                    c.shuffleModeEnabled = false
                     Queue.play(c, kept.map { all[it] }, at)
                     if (kept.size < all.size) show(Playlists.skippedMessage(all.size - kept.size))
                 }
@@ -1786,12 +1788,16 @@ private fun WheelApp(
         }
     }
 
-    // 横にしたとき（Settings → Landscape が Off でなければ、向きは本体の傾きに合わせる）
+    // 横にしたとき（Settings → Landscape が Off でなければ、向きは本体の傾きに合わせる。落ち着いてから回す: Tilt）
     val mode = LandscapeMode.current.value
-    LaunchedEffect(mode) {
-        (context as? android.app.Activity)?.requestedOrientation =
-            if (mode == LandscapeMode.Off) android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
-            else android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR
+    DisposableEffect(mode) {
+        val activity = context as? android.app.Activity
+        val watcher = if (mode != LandscapeMode.Off && activity != null) TiltWatcher(activity) else null
+        if (watcher == null || !watcher.canDetectOrientation()) {
+            activity?.requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        }
+        watcher?.enable()
+        onDispose { watcher?.stop() }
     }
     val landscape = mode != LandscapeMode.Off &&
         LocalConfiguration.current.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
@@ -1819,7 +1825,9 @@ private fun WheelApp(
             // 一瞬出たバーは、ホイールの下端に重なるだけ
             .then(if (LockTaskState.locked.value) Modifier.windowInsetsPadding(WindowInsets.statusBars.union(WindowInsets.displayCutout))
                   else Modifier.safeDrawingPadding())
-            .padding(horizontal = if (full) 0.dp else 20.dp, vertical = if (full) 0.dp else 24.dp)
+            // 下の操作（ボタン・ホイール）がどの画面でも同じ場所に来るように、下の余白は全画面でも同じ
+            .padding(start = if (full) 0.dp else 20.dp, end = if (full) 0.dp else 20.dp,
+                top = if (full) 0.dp else 24.dp, bottom = 24.dp)
     ) {
         // ホイールの直径: 画面幅の78%。正方形に近い画面では高さの40%で抑える
         // ホイールの下に再生中の帯（約64dp）を置くので、高さの36%まで
@@ -1832,6 +1840,9 @@ private fun WheelApp(
         // 戻るときに指について動く量（px）。0 ならふつう
         val swipeX = remember { Animatable(0f) }
         val swipeScope = rememberCoroutineScope()
+        // 下の再生中の帯の高さ（px）。全画面ではこの分を空ける。まだ測っていなければ 64dp
+        val miniDefault = with(LocalDensity.current) { MINI_DEFAULT_DP.dp.roundToPx() }
+        var miniH by remember { mutableIntStateOf(miniDefault) }
         var swipeW by remember { mutableFloatStateOf(1f) }
         val swipeDensity = LocalDensity.current.density
         val endSwipe by rememberUpdatedState { velocity: Float ->
@@ -1893,9 +1904,11 @@ private fun WheelApp(
         }
         // 画面1枚分の見た目。全画面（再生中）はジャケットの色、ほかは枠付き。
         // 一番上が全画面のときに下に描く枠付きの画面は、ふだんの余白も付ける
-        fun pageFrame(p: Page): Modifier {
+        // 全画面の背景は外側と同じ色なので、ふだんは塗らない（塗ると下の操作との境目に段がつく）。なぞっている間だけ塗る
+        fun pageFrame(p: Page, opaque: Boolean): Modifier {
             val pFull = (p == NowPlayingPage || p == SpectrumPage) && state != null
             return when {
+                pFull && !opaque -> Modifier
                 pFull -> Modifier.background(Brush.verticalGradient(listOf(NowPlayingBackdrop.top.value, NowPlayingBackdrop.bottom.value)))
                 else -> (if (full) Modifier.background(theme.body).padding(start = 20.dp, end = 20.dp, top = 24.dp) else Modifier)
                     .clip(RoundedCornerShape(16.dp))
@@ -1925,7 +1938,7 @@ private fun WheelApp(
                                     // 下の画面は少し左から出てくる
                                     translationX = if (top) swipeX.value else -(swipeW - swipeX.value) * SWIPE_PARALLAX
                                 }
-                                .then(pageFrame(p))
+                                .then(pageFrame(p, opaque = !top || swipeX.value > 0f))
                         ) {
                             PageBody(p)
                             // 下の画面は、上の画面がどくほど明るくなる
@@ -1983,11 +1996,13 @@ private fun WheelApp(
             }
             // ホイールの下に浮かぶ帯: 再生中は再生中の曲、そうでなければ最後に聴いた曲。タップで再生中の画面へ
             // 全画面の再生画面では出さない（同じ曲が上に大きく出ている）
-            Spacer(Modifier.height(if (full) 24.dp else 14.dp))
+            Spacer(Modifier.height(14.dp))
             // 再生の並びの今の曲がカードから消えていて、鳴っていなければ、カードにある最後に聴いた曲を出す
             val queueRow = state?.currentId?.let { rowById[it] }
             val fromQueue = state != null && state.count > 0 && (state.isPlaying || queueRow != null)
-            if (!full) Box {
+            // 全画面では帯を出さないが、同じ高さを空けておく（上のボタンの場所が画面で変わらないように）
+            if (full) Spacer(Modifier.height(with(LocalDensity.current) { miniH.toDp() }))
+            else Box(Modifier.onSizeChanged { if (it.height > 0) miniH = it.height }) {
                 MiniPlayer(state.takeIf { fromQueue }, lastPlayed, queueRow,
                     onOpen = { feedback.tap(); if (page != NowPlayingPage) openMini(lastPlayed, fromQueue) }, onPlayPause = onPlayPause,
                     task = background?.status,
@@ -3054,6 +3069,9 @@ private const val SETTINGS_TICK_MS = 10_000L
 
 /** なぞって戻るとき: 離してから画面が出ていく・元に戻るまで（ミリ秒） */
 private const val SWIPE_OUT_MS = 180
+
+/** 下の再生中の帯の高さの見込み（dp）。測る前に全画面を開いたときに使う */
+private const val MINI_DEFAULT_DP = 64
 private const val SWIPE_BACK_MS = 220
 
 /** なぞって戻るとき、下の画面がどれだけ左から出てくるか（幅に対して）と、最初の暗さ */
