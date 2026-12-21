@@ -60,8 +60,8 @@ object Intro {
     val ready = mutableStateOf(false)
     const val BACKGROUND = 0xFF101214
     private const val MIN_MS = 1400L
-    /** 消え始めるまで。消えるのに 0.45 秒かかるので、全部で約2秒 */
-    private const val WINTER_MIN_MS = 1600L
+    /** 冬（サンタの帽子）は消え始めるまで。消えるのに 0.45 秒かかるので、全部で約5秒（2026-12-21、短すぎたので 1.6 秒から延ばした） */
+    private const val WINTER_MIN_MS = 4600L
 
     /** 出すか: 前に出したときと、電源を入れた回数（端末が数えている）が違うときだけ */
     fun shouldShow(bootCount: Int?, shownAtBoot: Int?): Boolean = bootCount == null || bootCount != shownAtBoot
