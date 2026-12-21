@@ -15,7 +15,8 @@ object History {
     const val DAYS = 7L
     const val MAX_STEP = 7
     const val LABEL_DP = 44
-    val WEEKDAYS = listOf("M", "T", "W", "T", "F", "S", "S")
+    /** 週は日曜に始まり土曜で終わる（日本のカレンダーと同じ） */
+    val WEEKDAYS = listOf("S", "M", "T", "W", "T", "F", "S")
     private val DAY = DateTimeFormatter.ofPattern("EEE, MMM d, yyyy", Locale.US)
     private val SHORT = DateTimeFormatter.ofPattern("MMM d, yyyy", Locale.US)
     private val ALPHAS = floatArrayOf(0.3f, 0.55f, 0.8f, 1f)
@@ -25,10 +26,11 @@ object History {
     fun start(first: LocalDate? = PlayDiary.first(), today: LocalDate = LocalDate.now()): LocalDate =
         LocalDate.of(minOf(first?.year ?: today.year, today.year), 1, 1)
 
-    fun monday(d: LocalDate): LocalDate = d.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+    /** [d] の週の始まり（日曜） */
+    fun weekStart(d: LocalDate): LocalDate = d.with(TemporalAdjusters.previousOrSame(DayOfWeek.SUNDAY))
 
-    /** [firstMonday] の週を0として、[d] が何週目か */
-    fun weekIndex(firstMonday: LocalDate, d: LocalDate): Int = ChronoUnit.WEEKS.between(firstMonday, monday(d)).toInt()
+    /** [firstWeek] の週を0として、[d] が何週目か */
+    fun weekIndex(firstWeek: LocalDate, d: LocalDate): Int = ChronoUnit.WEEKS.between(firstWeek, weekStart(d)).toInt()
 
     /** 回して動く: [start] から [today] の間で */
     fun step(from: LocalDate, days: Int, start: LocalDate, today: LocalDate): LocalDate {
@@ -41,8 +43,8 @@ object History {
     }
 
     /** 週の左の見出し: その週に1日があれば月の名前（1月は年） */
-    fun weekLabel(monday: LocalDate): String {
-        val first = (0L until DAYS).map { monday.plusDays(it) }.firstOrNull { it.dayOfMonth == 1 } ?: return ""
+    fun weekLabel(weekStart: LocalDate): String {
+        val first = (0L until DAYS).map { weekStart.plusDays(it) }.firstOrNull { it.dayOfMonth == 1 } ?: return ""
         return if (first.monthValue == 1) first.year.toString() else first.month.getDisplayName(TextStyle.SHORT, Locale.US)
     }
 

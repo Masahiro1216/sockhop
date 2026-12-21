@@ -2871,11 +2871,11 @@ private fun HistoryScreen(page: HistoryPage, onTap: (java.time.LocalDate) -> Uni
     val theme = ThemeStore.current
     val today = java.time.LocalDate.now()
     val start = History.start()
-    val firstMonday = History.monday(start)
-    val weeks = History.weekIndex(firstMonday, today) + 1
+    val firstWeek = History.weekStart(start)
+    val weeks = History.weekIndex(firstWeek, today) + 1
     val sel = page.selected
-    val ls = rememberLazyListState(History.weekIndex(firstMonday, sel))
-    FollowSelection(ls, History.weekIndex(firstMonday, sel))
+    val ls = rememberLazyListState(History.weekIndex(firstWeek, sel))
+    FollowSelection(ls, History.weekIndex(firstWeek, sel))
     val best = PlayDiary.best(sel.year)
     Column(Modifier.fillMaxSize()) {
         TitleBar("Play History", "", false)
@@ -2887,12 +2887,12 @@ private fun HistoryScreen(page: HistoryPage, onTap: (java.time.LocalDate) -> Uni
         }
         LazyColumn(Modifier.weight(1f).padding(horizontal = 10.dp), state = ls) {
             items(weeks) { w ->
-                val monday = firstMonday.plusWeeks(w.toLong())
+                val week = firstWeek.plusWeeks(w.toLong())
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(History.weekLabel(monday), Modifier.width(History.LABEL_DP.dp), color = theme.subText, fontSize = 12.sp,
+                    Text(History.weekLabel(week), Modifier.width(History.LABEL_DP.dp), color = theme.subText, fontSize = 12.sp,
                         maxLines = 1)
                     for (i in 0L until History.DAYS) {
-                        val d = monday.plusDays(i)
+                        val d = week.plusDays(i)
                         val inRange = !d.isBefore(start) && !d.isAfter(today)
                         val color = if (inRange) History.color(PlayDiary.level(PlayDiary.plays(d), best), theme.accent, theme.subText)
                             else Color.Transparent

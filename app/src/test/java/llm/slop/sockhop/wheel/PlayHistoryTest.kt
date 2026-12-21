@@ -49,12 +49,12 @@ class PlayHistoryTest {
         val today = d("2026-12-19")
         assertEquals(d("2026-01-01"), History.start(null, today))
         assertEquals(d("2025-01-01"), History.start(d("2025-06-03"), today))
-        val first = History.monday(d("2026-01-01")) // 2026-01-01 は木曜
-        assertEquals(d("2025-12-29"), first)
-        assertEquals(0, History.weekIndex(first, d("2026-01-04")))
-        assertEquals(1, History.weekIndex(first, d("2026-01-05")))
+        val first = History.weekStart(d("2026-01-01")) // 2026-01-01 は木曜。週は日曜から
+        assertEquals(d("2025-12-28"), first)
+        assertEquals(0, History.weekIndex(first, d("2026-01-03"))) // 土曜までが同じ週
+        assertEquals(1, History.weekIndex(first, d("2026-01-04"))) // 日曜から次の週
         assertEquals("2026", History.weekLabel(first))
-        assertEquals("Feb", History.weekLabel(d("2026-01-26")))
+        assertEquals("Feb", History.weekLabel(d("2026-02-01")))
         assertEquals("", History.weekLabel(d("2026-01-12")))
     }
 
