@@ -15,7 +15,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -33,7 +32,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.graphics.drawscope.inset
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
@@ -187,22 +186,35 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawBars(bars: Spec
     }
 }
 
-/** バーの下の周波数の数字（対数の位置に、数字の真ん中を合わせる。両端は内側に収める） */
+/**
+ * バーの下の周波数の数字（対数の位置に、数字の真ん中を合わせる。両端は内側に収める）。
+ * 幅が足りず隣とくっつく数字は出さない（右の 20k から順に残す。縦の画面で「10k20k」とつながったため）
+ */
 @Composable
 private fun FrequencyLabels(modifier: Modifier = Modifier) {
-    BoxWithConstraints(modifier.fillMaxWidth().height(20.dp)) {
-        val width = constraints.maxWidth
-        for ((hz, label) in LABELS) {
-            Text(label, color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp,
-                modifier = Modifier.layout { m, c ->
-                    val p = m.measure(c.copy(minWidth = 0))
-                    val x = (xOf(hz) * width - p.width / 2).toInt().coerceIn(0, width - p.width)
-                    layout(p.width, p.height) { p.place(x, 0) }
-                })
+    Layout(
+        content = {
+            for ((_, label) in LABELS) Text(label, color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp, maxLines = 1)
+        },
+        modifier = modifier.fillMaxWidth().height(20.dp),
+    ) { measurables, c ->
+        val width = c.maxWidth
+        val placeables = measurables.map { it.measure(c.copy(minWidth = 0, minHeight = 0)) }
+        val xs = placeables.mapIndexed { i, p ->
+            (xOf(LABELS[i].first) * width - p.width / 2).toInt().coerceIn(0, (width - p.width).coerceAtLeast(0))
         }
+        val gap = LABEL_GAP.dp.roundToPx()
+        val keep = BooleanArray(placeables.size)
+        var left = Int.MAX_VALUE
+        for (i in placeables.indices.reversed()) {
+            if (xs[i] + placeables[i].width + gap <= left) { keep[i] = true; left = xs[i] }
+        }
+        layout(width, c.maxHeight) { placeables.forEachIndexed { i, p -> if (keep[i]) p.place(xs[i], 0) } }
     }
 }
 
+/** 周波数の数字どうしの、少なくとも空ける幅 */
+private const val LABEL_GAP = 6
 /** 左の dB の数字の幅 */
 private const val DB_GUTTER = 30
 /** 横の線と数字（10 dB ごと） */
