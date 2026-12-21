@@ -69,6 +69,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
@@ -98,6 +99,7 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
@@ -189,6 +191,7 @@ class WheelActivity : ComponentActivity() {
         FavoriteAlbums.load(this)
         ThemeStore.load(this)
         FeedbackSettings.load(this)
+        LandscapeMode.load(this)
         Guard.load(this)
         val version = runCatching { packageManager.getPackageInfo(packageName, 0) }.getOrNull()
         EventLog.init(this, "player ${version?.versionName} (${version?.longVersionCode})")
@@ -227,6 +230,7 @@ class WheelActivity : ComponentActivity() {
                 Visualizer.Overlay(isPlaying = { controller?.isPlaying == true }, title = ::nowPlayingTitle)
                 StatusStrip.Bar() // ロックダウン中: いちばん上の行を黒くして、時刻と電池の残り
                 Intro.Overlay(showIntro) // 立ち上がりのロゴ（電源を入れてから1回）
+                StudyTimerAlarm() // 勉強用のタイマーが 0 になったらブルブル
             }
         } }
         handlePickFolder(intent)
@@ -409,7 +413,8 @@ class WheelActivity : ComponentActivity() {
             val playing = controller?.isPlaying == true
             val on = Guard.keepScreenOn(
                 android.os.SystemClock.elapsedRealtime() - lastTouchAt, playing, Guard.pocket.value,
-                Guard.near.value, visualizer = Visualizer.showing.value)
+                Guard.near.value, visualizer = Visualizer.showing.value,
+                clock = LandscapeMode.showing.value)
             if (keptOn.change(on)) {
                 val flag = android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
                 if (on) window.addFlags(flag) else window.clearFlags(flag)
@@ -487,7 +492,8 @@ private object SetupPage : Page
 private class SettingsPage : Page {
     var selected by mutableIntStateOf(0)
 }
-private const val SETTINGS_COUNT = 11
+/** Settings の行の数（[SettingsScreen] の rows と同じ） */
+private const val SETTINGS_COUNT = 13
 private const val ALBUMS_ID = "wheel:albums"
 
 /**
@@ -1333,18 +1339,23 @@ private fun WheelApp(
                     EventLog.log("setting", "wheel=${FeedbackSettings.wheel.value}")
                 }
                 7 -> {
+                    LandscapeMode.current.value = LandscapeMode.current.value.next()
+                    LandscapeMode.save(context); feedback.tick()
+                    EventLog.log("setting", "landscape=${LandscapeMode.current.value}")
+                }
+                8 -> {
                     Guard.autoLock.value = !Guard.autoLock.value; Guard.save(context); feedback.tick()
                     EventLog.log("setting", "autoLock=${Guard.autoLock.value}")
                 }
-                9, 10, 11 -> tree?.let { t ->
+                10, 11, 12 -> tree?.let { t ->
                     val mode = when (page.selected) {
-                        9 -> SongInfoFlow.Mode.GET
-                        10 -> SongInfoFlow.Mode.RENAME
+                        10 -> SongInfoFlow.Mode.GET
+                        11 -> SongInfoFlow.Mode.RENAME
                         else -> SongInfoFlow.Mode.UNDO
                     }
                     stack.add(SongInfoPage(songInfoFlow(t, mode)))
                 }
-                8 -> {
+                9 -> {
                     Guard.pocket.value = !Guard.pocket.value
                     Guard.save(context)
                     EventLog.log("setting", "pocket=${Guard.pocket.value}")
@@ -1614,13 +1625,38 @@ private fun WheelApp(
     // 再生画面は枠を外して全画面（ジャケットを端から端まで、背景はジャケットの色）
     val full = (page == NowPlayingPage || page == SpectrumPage) && state != null
     // 本体の色が暗いテーマでは、上端の時計や電池のアイコンを白くする（全画面の再生画面は暗いので白）
-    val bodyIsLight = theme.body.luminance() > 0.5f && !full
+    val bodyIsLight = theme.body.luminance() > 0.5f && !full &&
+        LocalConfiguration.current.orientation != android.content.res.Configuration.ORIENTATION_LANDSCAPE
     LaunchedEffect(bodyIsLight) {
         val window = (context as? android.app.Activity)?.window ?: return@LaunchedEffect
         WindowCompat.getInsetsController(window, view).run {
             isAppearanceLightStatusBars = bodyIsLight
             isAppearanceLightNavigationBars = bodyIsLight
         }
+    }
+
+    // 横にしたとき（Settings → Landscape が Off でなければ、向きは本体の傾きに合わせる）
+    val mode = LandscapeMode.current.value
+    LaunchedEffect(mode) {
+        (context as? android.app.Activity)?.requestedOrientation =
+            if (mode == LandscapeMode.Off) android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+            else android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR
+    }
+    val landscape = mode != LandscapeMode.Off &&
+        LocalConfiguration.current.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+    SideEffect { LandscapeMode.showing.value = landscape }
+    if (landscape) {
+        Box(
+            Modifier.fillMaxSize()
+                .background(Brush.verticalGradient(listOf(NowPlayingBackdrop.top.value, NowPlayingBackdrop.bottom.value)))
+                .safeDrawingPadding()
+        ) {
+            LandscapeScreen(state, mode)
+            if (Guard.locked.value) LockShade(true) { show(LOCKED_NOTICE) }
+            if (notice.isNotEmpty()) Text(notice, color = Color.White, fontSize = 15.sp,
+                modifier = Modifier.align(Alignment.BottomCenter).background(theme.bezel.copy(alpha = 0.85f)).padding(12.dp))
+        }
+        return
     }
 
     BoxWithConstraints(
@@ -2308,6 +2344,8 @@ private fun SettingsScreen(page: SettingsPage, state: PlayerState?, onTap: (Int)
         "Vibration" to onOff(FeedbackSettings.vibration.value),
         // 画面の下のホイール。Off ならタップと下の帯で操作する
         "Click Wheel" to onOff(FeedbackSettings.wheel.value),
+        // 横にしたときの画面: 左に日時、右に音のバー（Bars）か勉強用のタイマー（Timer）。Off なら縦のまま
+        "Landscape" to LandscapeMode.current.value.label,
         // 画面が消えたらロック（▶❚❚ の長押しで外す）、ポケットの中では効かない
         "Auto Lock" to onOff(Guard.autoLock.value),
         "Pocket Guard" to onOff(Guard.pocket.value),

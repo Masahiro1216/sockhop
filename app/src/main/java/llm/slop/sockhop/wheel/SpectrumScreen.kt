@@ -50,18 +50,6 @@ import kotlin.math.ln
 @Composable
 internal fun SpectrumScreen(state: PlayerState, onClose: () -> Unit) {
     val shown = Shown.of(state, state.currentId?.let(Catalog::row))
-    val bars = remember { SpectrumBars() }
-    LaunchedEffect(state.isPlaying) {
-        var last = 0L
-        while (true) {
-            withFrameNanos { now ->
-                val dt = if (last == 0L) FRAME_MS else ((now - last) / 1_000_000).coerceIn(1, 100)
-                last = now
-                bars.step(state.isPlaying, dt)
-            }
-            if (!state.isPlaying && bars.settled()) break
-        }
-    }
     Box(
         Modifier.fillMaxSize().clickable(remember { MutableInteractionSource() }, indication = null, onClick = onClose)
             .padding(horizontal = 16.dp, vertical = 18.dp),
@@ -72,13 +60,34 @@ internal fun SpectrumScreen(state: PlayerState, onClose: () -> Unit) {
             val byline = listOf(shown.artist, shown.album).filter { it.isNotBlank() }.joinToString(" — ")
             if (byline.isNotEmpty()) Text(byline, color = Color.White.copy(alpha = 0.65f), fontSize = 15.sp,
                 maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Canvas(Modifier.fillMaxWidth().weight(1f).padding(top = 12.dp)) {
-                drawGrid()
-                bars.frame.intValue // コマごとに描き直す
-                drawBars(bars)
-            }
-            FrequencyLabels()
+            SpectrumView(state, Modifier.fillMaxWidth().weight(1f).padding(top = 12.dp))
         }
+    }
+}
+
+/** 目盛りの線・バー・下の周波数の数字（この画面と、横にしたときの右側で使う）。曲がなければ平らなまま */
+@Composable
+internal fun SpectrumView(state: PlayerState?, modifier: Modifier = Modifier) {
+    val playing = state?.isPlaying == true
+    val bars = remember { SpectrumBars() }
+    LaunchedEffect(playing) {
+        var last = 0L
+        while (true) {
+            withFrameNanos { now ->
+                val dt = if (last == 0L) FRAME_MS else ((now - last) / 1_000_000).coerceIn(1, 100)
+                last = now
+                bars.step(playing, dt)
+            }
+            if (!playing && bars.settled()) break
+        }
+    }
+    Column(modifier) {
+        Canvas(Modifier.fillMaxWidth().weight(1f)) {
+            drawGrid()
+            bars.frame.intValue // コマごとに描き直す
+            drawBars(bars)
+        }
+        FrequencyLabels()
     }
 }
 

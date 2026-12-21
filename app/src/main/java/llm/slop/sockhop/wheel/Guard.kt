@@ -58,9 +58,13 @@ object Guard {
      */
     fun lockedAfterScreenOff(autoLock: Boolean, locked: Boolean) = autoLock || locked
 
-    /** 画面をつけておくか。ポケットの中（[near]）ではつけない。ビジュアライザーを出していて鳴っている間はつけておく */
-    fun keepScreenOn(sinceTouchMs: Long, playing: Boolean, pocketGuard: Boolean, near: Boolean, visualizer: Boolean = false) =
-        !near && (sinceTouchMs < SCREEN_ON_MS || (playing && (!pocketGuard || visualizer)))
+    /**
+     * 画面をつけておくか。ポケットの中（[near]）ではつけない。ビジュアライザーを出していて鳴っている間はつけておく。
+     * 横にした画面（[clock]: 置き時計・タイマー）は、鳴っていなくてもつけておく
+     */
+    fun keepScreenOn(sinceTouchMs: Long, playing: Boolean, pocketGuard: Boolean, near: Boolean, visualizer: Boolean = false,
+                     clock: Boolean = false) =
+        !near && (sinceTouchMs < SCREEN_ON_MS || clock || (playing && (!pocketGuard || visualizer)))
 
     /**
      * ロックを掛けた・外したときのブルっ。掛けた = しっかり1回（ブーッ）、外した = 2回（ブルブル）。

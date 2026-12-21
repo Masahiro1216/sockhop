@@ -32,6 +32,12 @@ class GuardSleepTest {
         org.junit.Assert.assertFalse(Guard.keepScreenOn(0, playing = true, pocketGuard = false, near = true))
     }
 
+    @Test fun landscapeClockKeepsScreenOnUnlessCovered() {
+        val m = 60_000L
+        assertTrue(Guard.keepScreenOn(30 * m, playing = false, pocketGuard = true, near = false, clock = true))
+        assertFalse(Guard.keepScreenOn(30 * m, playing = false, pocketGuard = true, near = true, clock = true))
+    }
+
     @Test fun visualizerKeepsScreenOnOnlyWhilePlayingAndUncovered() {
         val m = 60_000L
         assertTrue(Guard.keepScreenOn(30 * m, playing = true, pocketGuard = true, near = false, visualizer = true))
