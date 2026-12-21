@@ -1865,7 +1865,8 @@ private fun WheelApp(
                 p == SetupPage -> Message(
                     "No music folder yet\n\nParent: hold MENU for 5 s,\nthen Choose Music Folder\n(the Music folder on the microSD card)")
                 p is BrowsePage -> BrowseScreen(p, es, state, fastAt, rootTiles,
-                    onHold = { e -> p.selected = es.indexOf(e); openActions(e) }) { feedback.tap(); open(it) }
+                    onHold = { e -> p.selected = es.indexOf(e); openActions(e) },
+                    onHeart = { e -> feedback.tap(); toggleEntry(e) }) { feedback.tap(); open(it) }
                 p == NowPlayingPage && state != null -> NowPlayingScreen(
                     state, audio, volumeShownAt, onHeart = { state.currentId?.let(::toggleFavorite) },
                     onLyrics = { feedback.tap(); toggleLyrics() },
@@ -2066,6 +2067,7 @@ private const val DIM_ALPHA = 0.45f
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 private fun ListRow(label: String, trailing: String, selected: Boolean, height: Int = 52, sub: String? = null,
                     icon: MenuIcon? = null, lead: String? = null, playing: Boolean? = null, dim: Boolean = false,
+                    heart: Boolean? = null, onHeart: (() -> Unit)? = null,
                     onLongClick: (() -> Unit)? = null, onClick: (() -> Unit)? = null) {
     val theme = ThemeStore.current
     Row(
@@ -2081,18 +2083,35 @@ private fun ListRow(label: String, trailing: String, selected: Boolean, height: 
             MenuIconView(icon, if (selected) theme.onAccent else theme.accent, Modifier.size(26.dp))
             Spacer(Modifier.width(16.dp))
         }
-        // 薄い行（ファイルが見つからない曲）。選んでいる間は読めるように濃く
-        Column(Modifier.weight(1f).alpha(if (dim && !selected) DIM_ALPHA else 1f)) {
-            Text(label, color = if (selected) theme.onAccent else theme.ink,
-                fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-                fontSize = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            // 副題（アルバムのアーティスト、曲のアーティスト）。Apple Music と同じく名前の下に小さく
-            if (sub != null) Text(sub, color = if (selected) theme.onAccent.copy(alpha = 0.8f) else theme.subText,
-                fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-        Text(trailing, color = if (selected) theme.onAccent else theme.subText, fontSize = 17.sp)
+        RowLabel(label, sub, selected, dim, Modifier.weight(1f))
+        if (heart != null) RowHeart(heart, selected, onHeart)
+        if (trailing.isNotEmpty()) Text(trailing, color = if (selected) theme.onAccent else theme.subText, fontSize = 17.sp)
     }
     Box(Modifier.fillMaxWidth().height(1.dp).background(theme.divider))
+}
+
+/** 行の名前と副題。[dim] は薄い行（ファイルが見つからない曲）。選んでいる間は読めるように濃く */
+@Composable
+private fun RowLabel(label: String, sub: String?, selected: Boolean, dim: Boolean, modifier: Modifier) {
+    val theme = ThemeStore.current
+    Column(modifier.alpha(if (dim && !selected) DIM_ALPHA else 1f)) {
+        Text(label, color = if (selected) theme.onAccent else theme.ink,
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+            fontSize = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        // 副題（アルバムのアーティスト、曲のアーティスト）。Apple Music と同じく名前の下に小さく
+        if (sub != null) Text(sub, color = if (selected) theme.onAccent.copy(alpha = 0.8f) else theme.subText,
+            fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+/** 行のハート（[heart] が true = ♥、false = ♡）。タップで付け外し。指で押しやすいように広めに取る */
+@Composable
+private fun RowHeart(heart: Boolean, selected: Boolean, onHeart: (() -> Unit)?) {
+    val theme = ThemeStore.current
+    Box(
+        Modifier.size(HEART_TOUCH_DP.dp).then(if (onHeart != null) Modifier.clickable(onClick = onHeart) else Modifier),
+        contentAlignment = Alignment.Center,
+    ) { Text(if (heart) "♥" else "♡", color = if (selected) theme.onAccent else theme.subText, fontSize = 19.sp) }
 }
 
 /**
@@ -2136,12 +2155,10 @@ private fun FollowSelection(ls: LazyListState, selected: Int) {
 
 @Composable
 private fun BrowseScreen(page: BrowsePage, entries: List<Entry>, state: PlayerState?, fastAt: Long, tiles: RootTiles,
-                         onHold: (Entry) -> Unit = {}, onOpen: (Entry) -> Unit) {
+                         onHold: (Entry) -> Unit = {}, onHeart: (Entry) -> Unit = {}, onOpen: (Entry) -> Unit) {
     if (page.isRoot) { RootScreen(page, entries, tiles, onHold, onOpen); return }
     if (page.grid) { AlbumGridScreen(page, entries, onHold, onOpen); return }
-    // アルバム（タグのアルバムか、曲だけが入ったフォルダ）を開いたときは、上にジャケットと年・形式を出す
-    val header = page.kind == ListKind.Folder && page.listing.folders.isEmpty() && page.listing.tracks.isNotEmpty() &&
-        (page.listing.dir.id.startsWith(Catalog.ALBUM) || !page.listing.dir.id.startsWith("wheel:"))
+    val header = hasAlbumHeader(page)
     // 見出しがあるとき、1曲目を選んでいる間は見出しごと見せる
     FollowSelection(page.listState, if (!header) page.selected else if (page.selected == 0) 0 else page.selected + 1)
     // 速く回している間（と止めてから少し）は、選んでいる行の頭文字を大きく出す
@@ -2155,58 +2172,43 @@ private fun BrowseScreen(page: BrowsePage, entries: List<Entry>, state: PlayerSt
     Box(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize()) {
         TitleBar(
-            title = if (page.isRoot) "Music" else page.listing.dir.name,
-            right = if (page.isRoot || page.kind == ListKind.Playlists) "" else page.listing.size.toString(),
+            title = page.listing.dir.name,
+            right = if (page.kind == ListKind.Playlists) "" else page.listing.size.toString(),
             playing = state?.isPlaying == true,
         )
-        if (page.listing.size == 0 && !page.isRoot && page.kind != ListKind.Playlists) {
-            Message(when (page.kind) {
-                ListKind.Favorites -> "No favorites yet\n\nHold the center button\non a song or album to add it"
-                ListKind.MostPlayed -> "Nothing played yet"
-                ListKind.Recent, ListKind.Playlists, ListKind.Day -> "No songs"
-                ListKind.Playlist -> "No songs yet\n\nHold the center button\non a song or album\nand choose Add to Playlist"
-                ListKind.Folder -> "No songs\n\nPut music in the Music folder\non the microSD card"
-            })
+        if (page.listing.size == 0 && page.kind != ListKind.Playlists) {
+            Message(emptyMessage(page.kind))
             return@Column
         }
         TagDb.statsRevision // お気に入り・回数が変わったら描き直す
+        // この画面でハートをタップした行（外したあとも ♡ を残す）
+        val touched = remember(page) { mutableStateListOf<String>() }
         FavoriteAlbums.revision.intValue
         LazyColumn(Modifier.fillMaxSize(), state = page.listState) {
             if (header) item { AlbumHeader(page.listing) }
             itemsIndexed(entries) { i, entry ->
-                val label = labelOf(page, entry)
-                val trailing = when (entry) {
-                    is FolderEntry -> if (FavoriteAlbums.contains(entry.doc.id)) "♥  ›" else "›"
-                    is PlaylistEntry -> "›"
-                    is TrackEntry -> when {
-                        // よく聴く曲では回数を必ず出す（再生中なら ♪ も）
-                        // よく聴く曲では回数を必ず出す（再生中の印は左の小さなバー）
-                        page.kind == ListKind.MostPlayed -> Favorites.plays(entry.doc.id).toString()
-                        Favorites.isFavorite(entry.doc.id) -> "♥"
-                        else -> ""
-                    }
-                    else -> "›"
-                }
-                val sub = (entry as? FolderEntry)?.doc?.id?.let { page.listing.subs[it] }
-                    ?: (entry as? TrackEntry)?.doc?.id?.let { page.listing.subs[it] }
-                // アルバムの画面では、曲の左に曲番号（Apple Music のように）
-                val lead = if (header && entry is TrackEntry) TagDb.track(entry.doc.id)?.trackNum?.takeIf { it > 0 }?.toString() ?: "" else null
-                // 再生中の曲は左に小さなバー（Apple Music のように。アルバムの画面では曲番号の代わり）
-                val current = entry is TrackEntry && entry.doc.id == state?.currentId
-                ListRow(label, trailing, i == page.selected, sub = sub, lead = lead,
-                    playing = if (current) state?.isPlaying == true else null,
-                    dim = entry is TrackEntry && entry.doc.id in page.missing,
-                    onLongClick = if (holdable(entry)) ({ onHold(entry) }) else null) { page.selected = i; onOpen(entry) }
+                BrowseRow(page, entry, i, header, state, touched, onHold, onHeart, onOpen)
             }
         }
     }
     val letter = entries.getOrNull(page.selected)?.takeIf { it is FolderEntry || it is TrackEntry }?.let { initialOf(labelOf(page, it)) }
-    androidx.compose.animation.AnimatedVisibility(showLetter && letter != null, Modifier.align(Alignment.Center),
+    LetterBubble(showLetter, letter, Modifier.align(Alignment.Center))
+    }
+}
+
+/** アルバム（タグのアルバムか、曲だけが入ったフォルダ）を開いたときは、上にジャケットと年・形式を出す */
+private fun hasAlbumHeader(page: BrowsePage): Boolean =
+    page.kind == ListKind.Folder && page.listing.folders.isEmpty() && page.listing.tracks.isNotEmpty() &&
+        (page.listing.dir.id.startsWith(Catalog.ALBUM) || !page.listing.dir.id.startsWith("wheel:"))
+
+/** 速く回している間に出す、選んでいる行の大きな頭文字 */
+@Composable
+private fun LetterBubble(show: Boolean, letter: String?, modifier: Modifier) {
+    androidx.compose.animation.AnimatedVisibility(show && letter != null, modifier,
         enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(80)), exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(250))) {
         Box(Modifier.size(120.dp).background(Color(0xCC1B1F24), RoundedCornerShape(24.dp)), contentAlignment = Alignment.Center) {
             Text(letter ?: "", color = Color.White, fontSize = 64.sp, fontWeight = FontWeight.Bold, maxLines = 1)
         }
-    }
     }
 }
 
@@ -3072,6 +3074,65 @@ private const val SWIPE_OUT_MS = 180
 
 /** 下の再生中の帯の高さの見込み（dp）。測る前に全画面を開いたときに使う */
 private const val MINI_DEFAULT_DP = 64
+
+/** 一覧の1行（曲・アルバム・フォルダ・プレイリスト） */
+@Composable
+private fun BrowseRow(page: BrowsePage, entry: Entry, i: Int, header: Boolean, state: PlayerState?, touched: MutableList<String>,
+                      onHold: (Entry) -> Unit, onHeart: (Entry) -> Unit, onOpen: (Entry) -> Unit) {
+    val label = labelOf(page, entry)
+    val trailing = trailingOf(page, entry)
+    val favId = favIdOf(page, entry)
+    val heart = heartOf(entry, favId, touched)
+    val sub = (entry as? FolderEntry)?.doc?.id?.let { page.listing.subs[it] }
+        ?: (entry as? TrackEntry)?.doc?.id?.let { page.listing.subs[it] }
+    // アルバムの画面では、曲の左に曲番号（Apple Music のように）
+    val lead = if (header && entry is TrackEntry) TagDb.track(entry.doc.id)?.trackNum?.takeIf { it > 0 }?.toString() ?: "" else null
+    // 再生中の曲は左に小さなバー（Apple Music のように。アルバムの画面では曲番号の代わり）
+    val current = entry is TrackEntry && entry.doc.id == state?.currentId
+    ListRow(label, trailing, i == page.selected, sub = sub, lead = lead,
+        playing = if (current) state?.isPlaying == true else null,
+        dim = entry is TrackEntry && entry.doc.id in page.missing,
+        heart = heart, onHeart = favId?.let { id -> { touched += id; onHeart(entry) } },
+        onLongClick = if (holdable(entry)) ({ onHold(entry) }) else null) { page.selected = i; onOpen(entry) }
+}
+
+/** 一覧が空のときの案内 */
+private fun emptyMessage(kind: ListKind): String = when (kind) {
+    ListKind.Favorites -> "No favorites yet\n\nHold the center button\non a song or album to add it"
+    ListKind.MostPlayed -> "Nothing played yet"
+    ListKind.Recent, ListKind.Playlists, ListKind.Day -> "No songs"
+    ListKind.Playlist -> "No songs yet\n\nHold the center button\non a song or album\nand choose Add to Playlist"
+    ListKind.Folder -> "No songs\n\nPut music in the Music folder\non the microSD card"
+}
+
+/** 行の右の文字: よく聴く曲では回数、曲は何もなし、ほかは「›」 */
+private fun trailingOf(page: BrowsePage, entry: Entry): String = when (entry) {
+    is TrackEntry -> if (page.kind == ListKind.MostPlayed) Favorites.plays(entry.doc.id).toString() else ""
+    else -> "›"
+}
+
+/**
+ * ハートを付け外しできる行なら、その id（曲とアルバム。よく聴く曲の画面は回数を出すので除く。
+ * フォルダの画面のフォルダには出さない: Masahiro の希望。フォルダは長押しのメニューからは付けられる）
+ */
+private fun favIdOf(page: BrowsePage, entry: Entry): String? = when {
+    entry is TrackEntry && page.kind != ListKind.MostPlayed -> entry.doc.id
+    entry is FolderEntry && entry.doc.id.startsWith(Catalog.ALBUM) -> entry.doc.id
+    else -> null
+}
+
+/**
+ * 行のハート: true = ♥、false = ♡、null = 出さない。
+ * 外したあとも、この画面にいる間は ♡ で残して付け直せるようにする（[touched] はこの画面でタップした行）
+ */
+private fun heartOf(entry: Entry, favId: String?, touched: List<String>): Boolean? {
+    if (favId == null) return null
+    val fav = if (entry is TrackEntry) Favorites.isFavorite(favId) else FavoriteAlbums.contains(favId)
+    return if (fav) true else if (favId in touched) false else null
+}
+
+/** 一覧の行のハートの、指で押せる広さ（dp） */
+private const val HEART_TOUCH_DP = 44
 private const val SWIPE_BACK_MS = 220
 
 /** なぞって戻るとき、下の画面がどれだけ左から出てくるか（幅に対して）と、最初の暗さ */
