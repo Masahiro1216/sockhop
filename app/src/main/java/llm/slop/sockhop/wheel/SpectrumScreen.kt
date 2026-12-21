@@ -34,7 +34,12 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.graphics.drawscope.inset
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -81,13 +86,18 @@ internal fun SpectrumView(state: PlayerState?, modifier: Modifier = Modifier) {
             if (!playing && bars.settled()) break
         }
     }
+    val measurer = rememberTextMeasurer()
     Column(modifier) {
         Canvas(Modifier.fillMaxWidth().weight(1f)) {
-            drawGrid()
-            bars.frame.intValue // コマごとに描き直す
-            drawBars(bars)
+            // 左に dB の目盛りの数字、その右にバー
+            drawDbLabels(measurer)
+            inset(left = DB_GUTTER.dp.toPx(), top = 0f, right = 0f, bottom = 0f) {
+                drawGrid()
+                bars.frame.intValue // コマごとに描き直す
+                drawBars(bars)
+            }
         }
-        FrequencyLabels()
+        FrequencyLabels(Modifier.padding(start = DB_GUTTER.dp))
     }
 }
 
@@ -132,10 +142,25 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawGrid() {
         }
         decade *= 10
     }
-    // 横の線（高さの 1/4 ごと）
-    for (i in 1..3) {
-        val y = base * i / 4
-        drawLine(Color.White.copy(alpha = 0.06f), Offset(0f, y), Offset(size.width, y), 1.dp.toPx())
+    // 横の線（10 dB ごと。0 dB は少し濃く）
+    for (db in DB_MARKS) {
+        val y = yOfDb(db, base, 2.dp.toPx())
+        drawLine(Color.White.copy(alpha = if (db == 0) 0.14f else 0.07f), Offset(0f, y), Offset(size.width, y), 1.dp.toPx())
+    }
+}
+
+/** [db]（0〜-60）の高さ。バーの高さと同じ計算（上に山の印のぶんを残す） */
+private fun yOfDb(db: Int, base: Float, cap: Float) = base - ((db + Spectrum.RANGE_DB) / Spectrum.RANGE_DB).toFloat() * (base - cap * 3)
+
+/** 左の dB の数字（0・-10・…・-50）。横の線の高さに、数字の真ん中を合わせる */
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawDbLabels(measurer: TextMeasurer) {
+    val base = size.height * (1 - REFLECTION)
+    val gutter = DB_GUTTER.dp.toPx()
+    val style = TextStyle(color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp)
+    for (db in DB_MARKS) {
+        val t = measurer.measure(db.toString(), style)
+        val y = (yOfDb(db, base, 2.dp.toPx()) - t.size.height / 2f).coerceAtLeast(0f)
+        drawText(t, topLeft = Offset(gutter - t.size.width - 5.dp.toPx(), y))
     }
 }
 
@@ -164,8 +189,8 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawBars(bars: Spec
 
 /** バーの下の周波数の数字（対数の位置に、数字の真ん中を合わせる。両端は内側に収める） */
 @Composable
-private fun FrequencyLabels() {
-    BoxWithConstraints(Modifier.fillMaxWidth().height(20.dp)) {
+private fun FrequencyLabels(modifier: Modifier = Modifier) {
+    BoxWithConstraints(modifier.fillMaxWidth().height(20.dp)) {
         val width = constraints.maxWidth
         for ((hz, label) in LABELS) {
             Text(label, color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp,
@@ -178,6 +203,10 @@ private fun FrequencyLabels() {
     }
 }
 
+/** 左の dB の数字の幅 */
+private const val DB_GUTTER = 30
+/** 横の線と数字（10 dB ごと） */
+private val DB_MARKS = listOf(0, -10, -20, -30, -40, -50)
 /** 本数（細かく） */
 private const val BANDS = 96
 private const val FRAME_MS = 16L

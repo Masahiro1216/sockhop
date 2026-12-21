@@ -68,7 +68,8 @@ class Spectrum(val bands: Int = 16, val size: Int = N, low: Double = LOW, high: 
         const val FINE_N = 4096
         private const val LOW = 60.0
         private const val HIGH = 16000.0
-        private const val RANGE_DB = 60.0
+        /** バーの高さの幅（一番下が -60 dB、一番上が 0 dB）。目盛りの数字もこれに合わせる */
+        const val RANGE_DB = 60.0
         private const val TILT_DB = 3.0
 
         /** その場で書き換える基数2の FFT */
