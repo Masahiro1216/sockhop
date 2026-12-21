@@ -30,6 +30,8 @@ import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerInputScope
+import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -131,14 +133,26 @@ private val GLASS = Color.White.copy(alpha = 0.16f)
  * 左端で触り始めたときだけ（[anywhere] が false）。
  */
 object EdgeSwipe {
-    /** 端から何 dp までで触り始めたら数えるか */
-    const val EDGE_DP = 32f
+    /** 指を離したとき、画面の幅のどれだけ動かしていたら戻るか */
+    const val COMMIT_FRACTION = 0.33f
 
-    /** 何 dp 右へ動いたら戻るか */
-    const val DISTANCE_DP = 64f
+    /** これより速く右へはらったら（dp/秒）、短くても戻る */
+    const val FLING_DP_PER_S = 800f
 
-    fun isBack(startX: Float, dx: Float, dy: Float, density: Float, anywhere: Boolean = false): Boolean =
-        (anywhere || startX <= EDGE_DP * density) && dx >= DISTANCE_DP * density && abs(dy) < dx
+    /** 離したときに戻るか（動かした量 [offset] と、指の横の速さ [velocity]。どちらも px） */
+    fun commits(offset: Float, width: Float, velocity: Float, density: Float): Boolean =
+        offset > 0f && (offset >= width * COMMIT_FRACTION || velocity >= FLING_DP_PER_S * density)
+
+    /**
+     * 指がここまで動いたとき、戻るなぞりか。true: 右へ動き出した。false: 縦・左へ動き出した
+     * （一覧のスクロールなど、下の画面に任せる）。null: まだ決めない（[slop] 以内）
+     */
+    fun starts(dx: Float, dy: Float, slop: Float): Boolean? = when {
+        abs(dy) > slop && abs(dy) >= abs(dx) -> false
+        dx < -slop -> false
+        dx > slop && dx > abs(dy) -> true
+        else -> null
+    }
 
     /**
      * 横になぞって使う部品の場所（画面全体の座標）。ここで触り始めたら戻らない（音量のバー・名前の入力）。
@@ -156,36 +170,54 @@ fun Modifier.noSwipeBack(): Modifier {
 }
 
 /**
- * [EdgeSwipe] を見張る。下の画面より先に見て（Initial）、戻ると決めたときだけ指の動きを横取りする
- * （横取りすると、なぞった行のタップにもならない）。それまでは何も取らないので、タップはそのまま届く。
- * [enabled] が false（ロック中・一番上）なら見ない。
+ * 右へのなぞりを見張って、指について画面を動かす（[onDrag] に動いた分の px、[onEnd] に離したときの横の速さ px/秒）。
+ * 下の画面より先に見て（Initial）、右へ動き出したと決めてからだけ指の動きを横取りする
+ * （横取りすると、なぞった行のタップや一覧のスクロールにならない）。縦に動き出したら一覧のスクロールに任せる。
+ * [enabled] が false（ロック中・一番上）なら見ない。[EdgeSwipe.zones] で触り始めたときも見ない
  */
 @Composable
-fun Modifier.edgeSwipeBack(enabled: () -> Boolean, anywhere: () -> Boolean, onBack: () -> Unit): Modifier {
+fun Modifier.swipeBack(enabled: () -> Boolean, onDrag: (Float) -> Unit, onEnd: (Float) -> Unit): Modifier {
     // この見張りの左上（画面全体の座標）。[EdgeSwipe.zones] と比べるため。描き直しても同じ入れ物を使う
     val origin = remember { arrayOf(Offset.Zero) }
     return onGloballyPositioned { origin[0] = it.positionInRoot() }
-        .pointerInput(Unit) { watchSwipe(enabled, anywhere, onBack) { origin[0] } }
+        .pointerInput(Unit) { watchSwipe(enabled, onDrag, onEnd) { origin[0] } }
 }
 
-private suspend fun androidx.compose.ui.input.pointer.PointerInputScope.watchSwipe(
-    enabled: () -> Boolean, anywhere: () -> Boolean, onBack: () -> Unit, origin: () -> Offset,
+private suspend fun PointerInputScope.watchSwipe(
+    enabled: () -> Boolean, onDrag: (Float) -> Unit, onEnd: (Float) -> Unit, origin: () -> Offset,
 ) {
     awaitEachGesture {
         val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-        val any = anywhere()
-        if (!enabled() || (!any && down.position.x > EdgeSwipe.EDGE_DP * density)) return@awaitEachGesture
-        val at = down.position + origin()
-        if (EdgeSwipe.zones.values.any { it.contains(at) }) return@awaitEachGesture
-        var fired = false
-        var pressed = true
-        while (pressed) {
+        if (!enabled() || EdgeSwipe.zones.values.any { it.contains(down.position + origin()) }) return@awaitEachGesture
+        val slop = viewConfiguration.touchSlop
+        val tracker = VelocityTracker()
+        tracker.addPosition(down.uptimeMillis, down.position)
+        var dragging = false
+        var lastX = down.position.x
+        var open = true
+        while (open) {
             val c = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == down.id }
-            pressed = c != null && c.pressed
-            if (c != null && pressed) {
+            if (c == null || !c.pressed) {
+                if (dragging) {
+                    c?.let { tracker.addPosition(it.uptimeMillis, it.position); it.consume() }
+                    onEnd(if (c == null) 0f else tracker.calculateVelocity().x)
+                }
+                open = false
+            } else {
+                tracker.addPosition(c.uptimeMillis, c.position)
                 val d = c.position - down.position
-                if (!fired && EdgeSwipe.isBack(down.position.x, d.x, d.y, density, any)) { fired = true; onBack() }
-                if (fired) c.consume()
+                if (!dragging) {
+                    when (EdgeSwipe.starts(d.x, d.y, slop)) {
+                        false -> return@awaitEachGesture
+                        true -> { dragging = true; lastX = down.position.x + slop }
+                        null -> Unit
+                    }
+                }
+                if (dragging) {
+                    onDrag(c.position.x - lastX)
+                    lastX = c.position.x
+                    c.consume()
+                }
             }
         }
     }

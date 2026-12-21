@@ -11,6 +11,13 @@
  */
 package llm.slop.sockhop.wheel
 
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.key
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.Animatable
 import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
@@ -1822,57 +1829,109 @@ private fun WheelApp(
         // なぞりの見張りは最初に作ったままなので、戻る処理はいつも今のものを呼ぶ
         val swipeBack by rememberUpdatedState { feedback.tap(); onMenu() }
         Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+        // 戻るときに指について動く量（px）。0 ならふつう
+        val swipeX = remember { Animatable(0f) }
+        val swipeScope = rememberCoroutineScope()
+        var swipeW by remember { mutableFloatStateOf(1f) }
+        val swipeDensity = LocalDensity.current.density
+        val endSwipe by rememberUpdatedState { velocity: Float ->
+            swipeScope.launch {
+                if (EdgeSwipe.commits(swipeX.value, swipeW, velocity, swipeDensity)) {
+                    swipeX.animateTo(swipeW, tween(SWIPE_OUT_MS))
+                    swipeBack()
+                } else {
+                    swipeX.animateTo(0f, tween(SWIPE_BACK_MS))
+                }
+                swipeX.snapTo(0f)
+            }
+        }
+        // 画面1枚分の中身。戻る途中は、1つ上の画面も下に描く
+        @Composable
+        fun PageBody(p: Page) {
+            val es = if (p === page) entries else (p as? BrowsePage)?.let { entriesFor(it, rootTiles) }.orEmpty()
+            when {
+                !loaded -> Message("Loading…")
+                p == SetupPage -> Message(
+                    "No music folder yet\n\nParent: hold MENU for 5 s,\nthen Choose Music Folder\n(the Music folder on the microSD card)")
+                p is BrowsePage -> BrowseScreen(p, es, state, fastAt, rootTiles,
+                    onHold = { e -> p.selected = es.indexOf(e); openActions(e) }) { feedback.tap(); open(it) }
+                p == NowPlayingPage && state != null -> NowPlayingScreen(
+                    state, audio, volumeShownAt, onHeart = { state.currentId?.let(::toggleFavorite) },
+                    onLyrics = { feedback.tap(); toggleLyrics() },
+                    onVolume = VolumeInput(step = { dir -> if (dir != 0) volumeStep(dir) }) { v ->
+                        if (v != audio.getStreamVolume(AudioManager.STREAM_MUSIC)) {
+                            audio.setStreamVolume(AudioManager.STREAM_MUSIC, v, 0)
+                            feedback.tick()
+                        }
+                        volumeShownAt = System.currentTimeMillis()
+                    },
+                    full = true,
+                    onSpectrum = { feedback.tap(); stack.add(SpectrumPage) },
+                )
+                p == SpectrumPage && state != null -> SpectrumScreen(state) { feedback.tap(); onMenu() }
+                p == NowPlayingPage || p == SpectrumPage -> Message("Connecting…")
+                p is SettingsPage -> SettingsScreen(p, state, onTapRow)
+                p is AlarmPage -> AlarmScreen(p, onTapRow) { feedback.tick() }
+                p is ActionsPage -> ActionsScreen(p, onTapRow)
+                p is PickPage -> PickScreen(p, onTapRow, onCancel = { onMenu() },
+                    onNew = { feedback.tap(); tree?.let { pickNew(it, p) } },
+                    onDone = { feedback.tap(); tree?.let { pickDone(it, p) } })
+                p is ThemePage -> ThemeScreen(p, onTapRow)
+                p is EqPage -> EqScreen(p, onTapRow)
+                // マスをタップで選ぶ。選んでいるマスをもう一度タップで、その日の曲目
+                p is CdPage -> CdScreen(p, cdActions(p, Cd.state) { stack.removeAt(stack.lastIndex) }, onTapRow)
+                p is HistoryPage -> HistoryScreen(p) { day ->
+                    feedback.tap()
+                    if (day == p.selected) openDay(day) else p.selected = day
+                }
+                p is NamePage -> Column(Modifier.fillMaxSize()) {
+                    TitleBar(p.title, "", false)
+                    NameField(p.initial) { name -> if (!name.isNullOrBlank()) p.done(name) }
+                }
+                p is SongInfoPage -> SongInfoScreen(p.flow, onClose = { onMenu() }) { i -> feedback.tap(); onTapSongInfo(p, i) }
+            }
+        }
+        // 画面1枚分の見た目。全画面（再生中）はジャケットの色、ほかは枠付き。
+        // 一番上が全画面のときに下に描く枠付きの画面は、ふだんの余白も付ける
+        fun pageFrame(p: Page): Modifier {
+            val pFull = (p == NowPlayingPage || p == SpectrumPage) && state != null
+            return when {
+                pFull -> Modifier.background(Brush.verticalGradient(listOf(NowPlayingBackdrop.top.value, NowPlayingBackdrop.bottom.value)))
+                else -> (if (full) Modifier.background(theme.body).padding(start = 20.dp, end = 20.dp, top = 24.dp) else Modifier)
+                    .clip(RoundedCornerShape(16.dp))
+                    .border(6.dp, theme.bezel, RoundedCornerShape(16.dp))
+                    .background(theme.screen)
+                    .padding(6.dp)
+            }
+        }
             Box(
                 Modifier
                     .fillMaxWidth()
                     .weight(1f)
-                    // 右へなぞると1つ上へ（ロック中・一番上では何もしない）。どの画面でも、どこから触り始めても。
-                    // ただし横になぞって使う部品（音量のバー・名前の入力）の上で触り始めたときは戻らない（noSwipeBack）
-                    .edgeSwipeBack({ !Guard.locked.value && stack.size > 1 }, anywhere = { true }) { swipeBack() }
-                    .then(if (full) Modifier else Modifier.clip(RoundedCornerShape(16.dp))
-                        .border(6.dp, theme.bezel, RoundedCornerShape(16.dp))
-                        .background(theme.screen)
-                        .padding(6.dp))
+                    .onSizeChanged { swipeW = it.width.toFloat().coerceAtLeast(1f) }
+                    // 右へなぞると、指について画面が動き、離すと1つ上へ（ロック中・一番上では何もしない）。
+                    // どの画面でも、どこから触り始めても。横になぞって使う部品（音量のバー・名前の入力）の上では戻らない
+                    .swipeBack({ !Guard.locked.value && stack.size > 1 },
+                        onDrag = { dx -> swipeScope.launch { swipeX.snapTo((swipeX.value + dx).coerceIn(0f, swipeW)) } },
+                        onEnd = { v -> endSwipe(v) })
             ) {
-                when {
-                    !loaded -> Message("Loading…")
-                    page == SetupPage -> Message("No music folder yet\n\nParent: hold MENU for 5 s,\nthen Choose Music Folder\n(the Music folder on the microSD card)")
-                    page is BrowsePage -> BrowseScreen(page, entries, state, fastAt, rootTiles,
-                        onHold = { e -> page.selected = entries.indexOf(e); openActions(e) }) { feedback.tap(); open(it) }
-                    page == NowPlayingPage && state != null -> NowPlayingScreen(
-                        state, audio, volumeShownAt, onHeart = { state.currentId?.let(::toggleFavorite) },
-                        onLyrics = { feedback.tap(); toggleLyrics() },
-                        onVolume = VolumeInput(step = { dir -> if (dir != 0) volumeStep(dir) }) { v ->
-                            if (v != audio.getStreamVolume(AudioManager.STREAM_MUSIC)) {
-                                audio.setStreamVolume(AudioManager.STREAM_MUSIC, v, 0)
-                                feedback.tick()
-                            }
-                            volumeShownAt = System.currentTimeMillis()
-                        },
-                        full = true,
-                        onSpectrum = { feedback.tap(); stack.add(SpectrumPage) },
-                    )
-                    page == SpectrumPage && state != null -> SpectrumScreen(state) { feedback.tap(); onMenu() }
-                    page == NowPlayingPage || page == SpectrumPage -> Message("Connecting…")
-                    page is SettingsPage -> SettingsScreen(page, state, onTapRow)
-                    page is AlarmPage -> AlarmScreen(page, onTapRow) { feedback.tick() }
-                    page is ActionsPage -> ActionsScreen(page, onTapRow)
-                    page is PickPage -> PickScreen(page, onTapRow, onCancel = { onMenu() },
-                        onNew = { feedback.tap(); tree?.let { pickNew(it, page) } },
-                        onDone = { feedback.tap(); tree?.let { pickDone(it, page) } })
-                    page is ThemePage -> ThemeScreen(page, onTapRow)
-                    page is EqPage -> EqScreen(page, onTapRow)
-                    // マスをタップで選ぶ。選んでいるマスをもう一度タップで、その日の曲目
-                    page is CdPage -> CdScreen(page, cdActions(page, Cd.state) { stack.removeAt(stack.lastIndex) }, onTapRow)
-                    page is HistoryPage -> HistoryScreen(page) { day ->
-                        feedback.tap()
-                        if (day == page.selected) openDay(day) else page.selected = day
+                val under = if (swipeX.value > 0f && stack.size > 1) stack[stack.size - 2] else null
+                listOfNotNull(under, page).forEach { p ->
+                    key(p) {
+                        val top = p === page
+                        Box(
+                            Modifier.fillMaxSize()
+                                .graphicsLayer {
+                                    // 下の画面は少し左から出てくる
+                                    translationX = if (top) swipeX.value else -(swipeW - swipeX.value) * SWIPE_PARALLAX
+                                }
+                                .then(pageFrame(p))
+                        ) {
+                            PageBody(p)
+                            // 下の画面は、上の画面がどくほど明るくなる
+                            if (!top) Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = SWIPE_DIM * (1f - swipeX.value / swipeW))))
+                        }
                     }
-                    page is NamePage -> Column(Modifier.fillMaxSize()) {
-                        TitleBar(page.title, "", false)
-                        NameField(page.initial) { name -> if (!name.isNullOrBlank()) page.done(name) }
-                    }
-                    page is SongInfoPage -> SongInfoScreen(page.flow, onClose = { onMenu() }) { i -> feedback.tap(); onTapSongInfo(page, i) }
                 }
                 // ロック中は画面に触っても効かない（上に錠の印）
                 if (Guard.locked.value) LockShade(true) { show(LOCKED_NOTICE) }
@@ -2992,6 +3051,14 @@ private const val ALARM_FALLBACK_SONGS = 50
 private const val HOLD_FIRST_MS = 450L
 private const val HOLD_REPEAT_MS = 110L
 private const val SETTINGS_TICK_MS = 10_000L
+
+/** なぞって戻るとき: 離してから画面が出ていく・元に戻るまで（ミリ秒） */
+private const val SWIPE_OUT_MS = 180
+private const val SWIPE_BACK_MS = 220
+
+/** なぞって戻るとき、下の画面がどれだけ左から出てくるか（幅に対して）と、最初の暗さ */
+private const val SWIPE_PARALLAX = 0.3f
+private const val SWIPE_DIM = 0.25f
 private const val WAKE_MS = 10_000L
 private const val ALARM_MUSIC_HINT = "Hold a song, album or playlist\nand choose Use for Alarm"
 internal const val LOCKED_NOTICE = "🔒 Locked · hold the top side button to unlock"
