@@ -180,7 +180,6 @@ internal fun LandscapeScreen(state: PlayerState?, mode: LandscapeMode, modifier:
 
 @Composable
 private fun ClockPanel(state: PlayerState?, modifier: Modifier) {
-    val c = LocalContext.current
     var now by remember { mutableStateOf(LocalDateTime.now()) }
     LaunchedEffect(Unit) {
         while (true) {
@@ -188,7 +187,7 @@ private fun ClockPanel(state: PlayerState?, modifier: Modifier) {
             delay(1000L - System.currentTimeMillis() % 1000L) // 秒の変わり目に合わせる
         }
     }
-    val time = DateTimeFormatter.ofPattern(if (android.text.format.DateFormat.is24HourFormat(c)) "H:mm" else "h:mm", Locale.ENGLISH)
+    val time = DateTimeFormatter.ofPattern("H:mm", Locale.ENGLISH) // いつも24時間（上の黒い行の時刻と同じ）
     Column(modifier) {
         Text(now.format(time), color = Color.White, fontSize = 96.sp, fontWeight = FontWeight.Light,
             style = TextStyle(fontFeatureSettings = "tnum"), maxLines = 1)
