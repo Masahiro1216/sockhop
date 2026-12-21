@@ -77,7 +77,8 @@ object StatusStrip {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            Clock()
+            // 横の画面（置き時計）では大きな時刻を出しているので、小さい時刻は出さない
+            if (LandscapeMode.showing.value) Spacer(Modifier) else Clock()
             Battery()
         }
     }
