@@ -350,7 +350,8 @@ private fun VolumeRow(audio: AudioManager, volumeShownAt: Long, ink: Color, sub:
             Speaker(waves = 0, color = icon)
         }
         Box(
-            Modifier.weight(1f).height(32.dp)
+            // 横になぞって音量を変えるので、ここで触り始めたら戻らない
+            Modifier.weight(1f).height(32.dp).noSwipeBack()
                 .pointerInput(max) {
                     detectTapGestures { o ->
                         val now = audio.getStreamVolume(AudioManager.STREAM_MUSIC)

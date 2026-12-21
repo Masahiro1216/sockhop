@@ -1826,9 +1826,9 @@ private fun WheelApp(
                 Modifier
                     .fillMaxWidth()
                     .weight(1f)
-                    // 右へなぞると1つ上へ（ロック中・一番上では何もしない）。再生中（音量のバー）と名前の入力では左端からだけ
-                    .edgeSwipeBack({ !Guard.locked.value && stack.size > 1 },
-                        anywhere = { stack.last() != NowPlayingPage && stack.last() !is NamePage }) { swipeBack() }
+                    // 右へなぞると1つ上へ（ロック中・一番上では何もしない）。どの画面でも、どこから触り始めても。
+                    // ただし横になぞって使う部品（音量のバー・名前の入力）の上で触り始めたときは戻らない（noSwipeBack）
+                    .edgeSwipeBack({ !Guard.locked.value && stack.size > 1 }, anywhere = { true }) { swipeBack() }
                     .then(if (full) Modifier else Modifier.clip(RoundedCornerShape(16.dp))
                         .border(6.dp, theme.bezel, RoundedCornerShape(16.dp))
                         .background(theme.screen)
@@ -2883,7 +2883,7 @@ private fun NameField(initial: String, onDone: (String?) -> Unit) {
             cursorBrush = SolidColor(theme.accent),
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { onDone(text.text) }),
-            modifier = Modifier.fillMaxWidth().focusRequester(focus).border(2.dp, theme.accent, RoundedCornerShape(8.dp))
+            modifier = Modifier.fillMaxWidth().noSwipeBack().focusRequester(focus).border(2.dp, theme.accent, RoundedCornerShape(8.dp))
                 .padding(12.dp))
         Spacer(Modifier.height(12.dp))
         ListRow("Save", "", true) { onDone(text.text) }
