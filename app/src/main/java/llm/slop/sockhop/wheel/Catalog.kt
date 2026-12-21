@@ -69,7 +69,12 @@ object Catalog {
     fun albums(rows: List<Row>, filter: (Row) -> Boolean = { true }): List<Doc> = rows.filter(filter)
         .map { it.who to it.albumName }.distinct()
         .sortedWith(compareBy<Pair<String, String>, String>(order(UNKNOWN_ALBUM)) { it.second }.thenBy(NaturalOrder) { it.first })
-        .map { (who, album) -> Doc(ALBUM + who + SEP + album, album, isDir = true) }
+        .map { (who, album) -> Doc(albumId(who, album), album, isDir = true) }
+
+    private fun albumId(who: String, album: String) = ALBUM + who + SEP + album
+
+    /** 曲が入っているアルバムの id（Albums の行の id） */
+    fun albumIdOf(row: Row): String = albumId(row.who, row.albumName)
 
     /** そのアーティストのアルバム（アーティストのページ） */
     fun albums(rows: List<Row>, artist: String): List<Doc> = albums(rows) { it.who == artist }

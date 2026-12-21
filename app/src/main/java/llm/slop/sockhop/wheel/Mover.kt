@@ -50,7 +50,6 @@ object Mover {
         if (out.moved.isNotEmpty()) removeIfEmpty(ctx, tree, fromId)
         val paths = out.moved.map { (a, b) -> PlaylistFilesPath.of(a) to PlaylistFilesPath.of(b) }
         runCatching { Playlists.followMoves(ctx, tree, paths) }
-        FavoriteAlbums.relocate(ctx, out.moved)
         EventLog.log("move", "${src.name}: ${out.moved.size} moved, ${out.kept.size} kept, ${out.failed.size} failed")
         out
     }

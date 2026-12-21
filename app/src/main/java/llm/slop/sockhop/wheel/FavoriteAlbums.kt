@@ -12,57 +12,40 @@
 package llm.slop.sockhop.wheel
 
 import android.content.Context
-import androidx.compose.runtime.mutableIntStateOf
 import java.io.File
 import llm.slop.sockhop.ui.Doc
 
 /**
- * お気に入りのアルバム（とフォルダ）。曲のお気に入りは Sockhop のデータベースに入れるが、
- * アルバムやフォルダはデータベースに場所がないので、アプリのファイル（files/wheel-favorite-albums）に
- * 「id<TAB>名前」を1行ずつ書く。端末の中に残り、カードを抜き差ししても消えない。
- * id は、フォルダならその文書の id、タグから作ったアルバムなら Catalog の「wheel:album…」。
+ * 前の版（3.0.0 (127) まで）のお気に入りのアルバム・フォルダ。アプリのファイル（files/wheel-favorite-albums）に
+ * 「id<TAB>名前」を1行ずつ書いていた。今はハートの記録は曲だけ（[Heart]）なので、中の曲のハートに移して消す。
  */
 object FavoriteAlbums {
     private const val FILE = "wheel-favorite-albums"
-    private val list = mutableListOf<Doc>()
-    /** 変わったら増える（Compose で描き直すため） */
-    val revision = mutableIntStateOf(0)
 
-    fun load(ctx: Context) = synchronized(list) {
-        list.clear()
-        list += parse(runCatching { File(ctx.filesDir, FILE).readText() }.getOrDefault(""))
-        revision.intValue++
-    }
-
-    fun all(): List<Doc> = synchronized(list) { list.toList() }
-    fun contains(id: String) = synchronized(list) { list.any { it.id == id } }
-
-    /** 付けたら true、外したら false */
-    fun toggle(ctx: Context, doc: Doc): Boolean = synchronized(list) {
-        val fav = list.none { it.id == doc.id }
-        if (fav) list += Doc(doc.id, doc.name, isDir = true) else list.removeAll { it.id == doc.id }
+    /**
+     * 残っていれば、中の曲にハートを付けて消す。曲がまだ見つからない（データベースを作っている途中など）ものは
+     * ファイルに残して、次に回す。[rows] はデータベースの全部の曲
+     */
+    fun migrate(ctx: Context, rows: List<Catalog.Row>, store: SongHearts) {
         val f = File(ctx.filesDir, FILE)
-        val tmp = File(ctx.filesDir, "$FILE.tmp")
-        tmp.writeText(format(list))
-        tmp.renameTo(f)
-        revision.intValue++
-        fav
+        if (!f.exists()) return
+        val left = migrate(parse(runCatching { f.readText() }.getOrDefault("")), rows, store)
+        if (left.isEmpty()) {
+            f.delete()
+        } else {
+            val tmp = File(ctx.filesDir, "$FILE.tmp")
+            tmp.writeText(format(left))
+            tmp.renameTo(f)
+        }
+        EventLog.log("favorites", "moved old album hearts to songs, ${left.size} left")
     }
 
-    /** フォルダを動かした（[pairs] は 古い id → 新しい id）: お気に入りのフォルダの id も書き換える */
-    fun relocate(ctx: Context, pairs: List<Pair<String, String>>) = synchronized(list) {
-        val next = list.map { it.copy(id = Mover.relocate(it.id, pairs)) }
-        if (next == list) return@synchronized
-        list.clear()
-        list += next
-        val tmp = File(ctx.filesDir, "$FILE.tmp")
-        tmp.writeText(format(list))
-        tmp.renameTo(File(ctx.filesDir, FILE))
-        revision.intValue++
+    /** [docs] の中の曲にハートを付ける。返すのは、曲が見つからずに残ったもの */
+    internal fun migrate(docs: List<Doc>, rows: List<Catalog.Row>, store: SongHearts): List<Doc> = docs.filter { d ->
+        val ids = Catalog.tileTracks(rows, d.id).map { it.id }
+        if (ids.isNotEmpty()) store.set(ids, true)
+        ids.isEmpty()
     }
-
-    /** 付けられるのはフォルダとアルバム（アーティストの仮のフォルダは付けない） */
-    fun canFavorite(doc: Doc) = doc.isDir && !doc.id.startsWith(Catalog.ARTIST)
 
     internal fun parse(text: String): List<Doc> = text.lineSequence().mapNotNull { line ->
         val tab = line.indexOf('\t')

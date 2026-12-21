@@ -286,12 +286,18 @@ object TagDb {
     }
 
     /** Rockbox set_rating_inline(): 0 to 10. */
-    fun setRating(ctx: Context, id: String, rating: Int) {
-        if (!contains(id)) return
+    fun setRating(ctx: Context, id: String, rating: Int) = setRatings(ctx, listOf(id), rating)
+
+    /** WheelPlayer: several tracks at once (an album), written once. */
+    fun setRatings(ctx: Context, ids: List<String>, rating: Int) {
+        val known = ids.filter(::contains)
+        if (known.isEmpty()) return
         synchronized(stats) {
-            val st = stats.getOrPut(id) { Stats() }
-            st.rating = rating.coerceIn(0, 10)
-            st.dirty = true
+            known.forEach { id ->
+                val st = stats.getOrPut(id) { Stats() }
+                st.rating = rating.coerceIn(0, 10)
+                st.dirty = true
+            }
         }
         changed(ctx)
     }

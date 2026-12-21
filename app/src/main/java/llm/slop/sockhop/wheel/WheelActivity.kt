@@ -196,7 +196,6 @@ class WheelActivity : ComponentActivity() {
         SettingsStore.get(this) // Rockbox の設定を読み、エンジンに渡す
         TagDb.load(this)
         Favorites.enableCounting(this) // 聴いた回数を数える
-        FavoriteAlbums.load(this)
         ThemeStore.load(this)
         FeedbackSettings.load(this)
         LandscapeMode.load(this)
@@ -629,7 +628,7 @@ private object PlayAllEntry : MenuEntry("Play")
 private object ShuffleAllEntry : MenuEntry("Shuffle")
 
 /** 長押しのメニューがある行: 曲、プレイリスト、アルバム */
-private fun holdable(e: Entry): Boolean = e is TrackEntry || e is PlaylistEntry || (e is FolderEntry && FavoriteAlbums.canFavorite(e.doc))
+private fun holdable(e: Entry): Boolean = e is TrackEntry || e is PlaylistEntry || (e is FolderEntry && !e.doc.id.startsWith(Catalog.ARTIST))
 
 /** メニューの行の名前（アルバムや曲は null） */
 private fun menuLabel(e: Entry): String? = (e as? MenuEntry)?.label
@@ -959,6 +958,15 @@ private fun WheelApp(
     fun present(t: android.net.Uri): Set<String>? =
         WheelLibrary.index?.takeIf { it.tree == t }?.dirs?.values?.flatten()?.map { it.id }?.toSet()
 
+    /** ハートの記録（曲ごと） */
+    val songHearts = remember { TagDbHearts(context) }
+
+    /** 今のカードの曲から、行のハートを作る。前の版のアルバム・フォルダのハートが残っていれば、先に曲へ移す */
+    fun hearts(): HeartBook {
+        FavoriteAlbums.migrate(context, Catalog.rows(null), songHearts)
+        return HeartBook(Catalog.rows(tree?.let(::present)), songHearts)
+    }
+
     /** 目覚ましで鳴らす曲: 選んだ曲（カードにあるものだけ、その順）。なければお気に入りを混ぜて、それもなければ全部の曲を混ぜて */
     fun alarmItems(t: Uri): List<androidx.media3.common.MediaItem> {
         val rows = Catalog.rows(present(t))
@@ -1214,23 +1222,19 @@ private fun WheelApp(
                 stack.add(NowPlayingPage)
             }
             FavoritesEntry, MostPlayedEntry -> {
-                val all = Favorites.rows(present(t))
-                val fav = entry == FavoritesEntry
-                val rows = if (fav) Favorites.favorites(all) else Favorites.mostPlayed(all)
-                val (docs, dirs) = Favorites.docs(rows)
-                val dir = Doc(if (fav) "wheel:favorites" else "wheel:most", menuLabel(entry)!!, isDir = true)
                 val tagRows = Catalog.rows(present(t))
+                val book = if (entry == FavoritesEntry) hearts() else null
+                val all = Favorites.rows(present(t))
+                // お気に入りでは、上に ♥ のアルバム、下にそれ以外の ♥ の曲（アルバムの曲は、アルバムを開けばある）
+                val inAlbums = book?.songsInLovedAlbums().orEmpty()
+                val rows = if (book != null) Favorites.favorites(all).filter { it.id !in inAlbums } else Favorites.mostPlayed(all)
+                val (docs, dirs) = Favorites.docs(rows)
+                val dir = Doc(if (book != null) "wheel:favorites" else "wheel:most", menuLabel(entry)!!, isDir = true)
                 val labels = tagRows.associate { it.id to it.label } // 曲名はタグの曲名
-                // お気に入りでは、上にアルバム・フォルダ（入れた順）、下に曲。今のカードにあるものだけ
-                val albums = if (!fav) emptyList() else {
-                    val known = WheelLibrary.index?.takeIf { it.tree == t }?.dirs?.keys
-                    FavoriteAlbums.all().filter { d ->
-                        if (Catalog.isVirtual(d.id)) Catalog.tracks(tagRows, d.id).isNotEmpty() else known == null || d.id in known
-                    }
-                }
+                val albums = book?.lovedAlbums(Catalog.albums(tagRows)).orEmpty()
                 stack.add(BrowsePage(Listing(dir, albums, docs, dirs, names = labels,
-                        subs = albums.filter { it.id.startsWith(Catalog.ALBUM) }.associate { it.id to Catalog.artistOf(it.id) }), isRoot = false,
-                    kind = if (fav) ListKind.Favorites else ListKind.MostPlayed))
+                        subs = albums.associate { it.id to Catalog.artistOf(it.id) }), isRoot = false,
+                    kind = if (book != null) ListKind.Favorites else ListKind.MostPlayed))
             }
             is FolderEntry -> scope.launch {
                 // アーティスト・アルバムの仮のフォルダは、タグから一覧を作る
@@ -1484,25 +1488,14 @@ private fun WheelApp(
         onSelect()
     }
 
-    /** 真ん中の長押し: 再生中の曲、または一覧で選んでいる曲を、お気に入りに付け外しする */
-    fun toggleFavorite(id: String) {
+    /** ハートを付け外しする: 曲、またはアルバム（中の曲がまとめて変わる） */
+    fun toggle(heart: Heart) {
         view.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
-        show(when (Favorites.toggle(context, id)) {
+        show(when (heart.toggle()) {
             true -> "♥ Added to Favorites"
             false -> "Removed from Favorites"
-            null -> "Can't add this song yet"
+            null -> if (heart is Heart.Song) "Can't add this song yet" else "Can't add this album yet"
         })
-    }
-
-    /** 一覧の行のお気に入りを付け外しする: 曲、またはアルバム・フォルダ */
-    fun toggleEntry(e: Entry) {
-        when {
-            e is TrackEntry -> toggleFavorite(e.doc.id)
-            e is FolderEntry && FavoriteAlbums.canFavorite(e.doc) -> {
-                view.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
-                show(if (FavoriteAlbums.toggle(context, e.doc)) "♥ Added to Favorites" else "Removed from Favorites")
-            }
-        }
     }
 
     /** 曲のフォルダ（アルバム）。曲の id はフォルダの id + 「/名前」 */
@@ -1607,7 +1600,7 @@ private fun WheelApp(
                 // アーティストと聴いた回数
                 sub = listOfNotNull(row?.who?.takeIf { it.isNotEmpty() }, PlayDiary.timesLabel(Favorites.plays(e.doc.id))).joinToString("  ·  ")
                 val fav = Favorites.isFavorite(e.doc.id)
-                acts += (if (fav) "Remove from Favorites" else "Add to Favorites") to { close(); toggleFavorite(e.doc.id) }
+                acts += (if (fav) "Remove from Favorites" else "Add to Favorites") to { close(); toggle(Heart.Song(e.doc.id, songHearts)) }
                 acts += "Add to Playlist…" to { pickPlaylist(t, title, listOf(e.doc.id)); Unit }
                 acts += "Use for Alarm" to { close(); useForAlarm(title, listOf(e.doc.id)) }
                 // 自分で作ったプレイリストの中なら、外す・動かす
@@ -1623,9 +1616,11 @@ private fun WheelApp(
             e is FolderEntry -> {
                 title = e.doc.name
                 sub = ""
-                if (FavoriteAlbums.canFavorite(e.doc)) {
-                    val fav = FavoriteAlbums.contains(e.doc.id)
-                    acts += (if (fav) "Remove from Favorites" else "Add to Favorites") to { close(); toggleEntry(e) }
+                if (!e.doc.id.startsWith(Catalog.ARTIST)) {
+                    // ハートはアルバムだけ（フォルダには付けない。曲はアルバムを開いて付ける）
+                    hearts().of(e.doc)?.let { h ->
+                        acts += (if (h.isOn) "Remove from Favorites" else "Add to Favorites") to { close(); toggle(h) }
+                    }
                     val ids = Catalog.tileTracks(Catalog.rows(present(t)), e.doc.id).map { it.id }
                     if (ids.isNotEmpty()) acts += "Add to Playlist…" to { pickPlaylist(t, title, ids); Unit }
                     if (ids.isNotEmpty()) acts += "Use for Alarm" to { close(); useForAlarm(title, ids) }
@@ -1866,9 +1861,9 @@ private fun WheelApp(
                     "No music folder yet\n\nParent: hold MENU for 5 s,\nthen Choose Music Folder\n(the Music folder on the microSD card)")
                 p is BrowsePage -> BrowseScreen(p, es, state, fastAt, rootTiles,
                     onHold = { e -> p.selected = es.indexOf(e); openActions(e) },
-                    onHeart = { e -> feedback.tap(); toggleEntry(e) }) { feedback.tap(); open(it) }
+                    hearts = remember(p) { hearts() }, onHeart = { h -> feedback.tap(); toggle(h) }) { feedback.tap(); open(it) }
                 p == NowPlayingPage && state != null -> NowPlayingScreen(
-                    state, audio, volumeShownAt, onHeart = { state.currentId?.let(::toggleFavorite) },
+                    state, audio, volumeShownAt, onHeart = { state.currentId?.let { toggle(Heart.Song(it, songHearts)) } },
                     onLyrics = { feedback.tap(); toggleLyrics() },
                     onVolume = VolumeInput(step = { dir -> if (dir != 0) volumeStep(dir) }) { v ->
                         if (v != audio.getStreamVolume(AudioManager.STREAM_MUSIC)) {
@@ -2155,7 +2150,7 @@ private fun FollowSelection(ls: LazyListState, selected: Int) {
 
 @Composable
 private fun BrowseScreen(page: BrowsePage, entries: List<Entry>, state: PlayerState?, fastAt: Long, tiles: RootTiles,
-                         onHold: (Entry) -> Unit = {}, onHeart: (Entry) -> Unit = {}, onOpen: (Entry) -> Unit) {
+                         hearts: HeartBook, onHold: (Entry) -> Unit = {}, onHeart: (Heart) -> Unit = {}, onOpen: (Entry) -> Unit) {
     if (page.isRoot) { RootScreen(page, entries, tiles, onHold, onOpen); return }
     if (page.grid) { AlbumGridScreen(page, entries, onHold, onOpen); return }
     val header = hasAlbumHeader(page)
@@ -2183,11 +2178,10 @@ private fun BrowseScreen(page: BrowsePage, entries: List<Entry>, state: PlayerSt
         TagDb.statsRevision // お気に入り・回数が変わったら描き直す
         // この画面でハートをタップした行（外したあとも ♡ を残す）
         val touched = remember(page) { mutableStateListOf<String>() }
-        FavoriteAlbums.revision.intValue
         LazyColumn(Modifier.fillMaxSize(), state = page.listState) {
             if (header) item { AlbumHeader(page.listing) }
             itemsIndexed(entries) { i, entry ->
-                BrowseRow(page, entry, i, header, state, touched, onHold, onHeart, onOpen)
+                BrowseRow(page, entry, i, header, state, RowHearts(hearts, touched, onHeart), onHold, onOpen)
             }
         }
     }
@@ -2224,7 +2218,6 @@ private fun AlbumGridScreen(page: BrowsePage, entries: List<Entry>, onHold: (Ent
     val albums = entries.count { it is FolderEntry && it.doc.id in page.albums }
     val others = entries.size - 2 - albums
     TagDb.statsRevision
-    FavoriteAlbums.revision.intValue
     BoxWithConstraints(Modifier.fillMaxSize()) {
         // 半分の高さは px で切り捨ててから dp に戻す（足すと画面の高さを超えないように）
         val density = androidx.compose.ui.platform.LocalDensity.current
@@ -3077,12 +3070,11 @@ private const val MINI_DEFAULT_DP = 64
 
 /** 一覧の1行（曲・アルバム・フォルダ・プレイリスト） */
 @Composable
-private fun BrowseRow(page: BrowsePage, entry: Entry, i: Int, header: Boolean, state: PlayerState?, touched: MutableList<String>,
-                      onHold: (Entry) -> Unit, onHeart: (Entry) -> Unit, onOpen: (Entry) -> Unit) {
+private fun BrowseRow(page: BrowsePage, entry: Entry, i: Int, header: Boolean, state: PlayerState?, hearts: RowHearts,
+                      onHold: (Entry) -> Unit, onOpen: (Entry) -> Unit) {
     val label = labelOf(page, entry)
     val trailing = trailingOf(page, entry)
-    val favId = favIdOf(page, entry)
-    val heart = heartOf(entry, favId, touched)
+    val h = hearts.of(page, entry)
     val sub = (entry as? FolderEntry)?.doc?.id?.let { page.listing.subs[it] }
         ?: (entry as? TrackEntry)?.doc?.id?.let { page.listing.subs[it] }
     // アルバムの画面では、曲の左に曲番号（Apple Music のように）
@@ -3092,7 +3084,7 @@ private fun BrowseRow(page: BrowsePage, entry: Entry, i: Int, header: Boolean, s
     ListRow(label, trailing, i == page.selected, sub = sub, lead = lead,
         playing = if (current) state?.isPlaying == true else null,
         dim = entry is TrackEntry && entry.doc.id in page.missing,
-        heart = heart, onHeart = favId?.let { id -> { touched += id; onHeart(entry) } },
+        heart = h?.let(hearts::shown), onHeart = h?.let { { hearts.tap(it) } },
         onLongClick = if (holdable(entry)) ({ onHold(entry) }) else null) { page.selected = i; onOpen(entry) }
 }
 
@@ -3112,23 +3104,23 @@ private fun trailingOf(page: BrowsePage, entry: Entry): String = when (entry) {
 }
 
 /**
- * ハートを付け外しできる行なら、その id（曲とアルバム。よく聴く曲の画面は回数を出すので除く。
- * フォルダの画面のフォルダには出さない: Masahiro の希望。フォルダは長押しのメニューからは付けられる）
- */
-private fun favIdOf(page: BrowsePage, entry: Entry): String? = when {
-    entry is TrackEntry && page.kind != ListKind.MostPlayed -> entry.doc.id
-    entry is FolderEntry && entry.doc.id.startsWith(Catalog.ALBUM) -> entry.doc.id
-    else -> null
-}
-
-/**
- * 行のハート: true = ♥、false = ♡、null = 出さない。
+ * 一覧の行のハート。曲とアルバムの行に出す（よく聴く曲の画面は回数を出すので除く。フォルダには出さない）。
  * 外したあとも、この画面にいる間は ♡ で残して付け直せるようにする（[touched] はこの画面でタップした行）
  */
-private fun heartOf(entry: Entry, favId: String?, touched: List<String>): Boolean? {
-    if (favId == null) return null
-    val fav = if (entry is TrackEntry) Favorites.isFavorite(favId) else FavoriteAlbums.contains(favId)
-    return if (fav) true else if (favId in touched) false else null
+private class RowHearts(private val book: HeartBook, private val touched: MutableList<String>, private val onHeart: (Heart) -> Unit) {
+    fun of(page: BrowsePage, entry: Entry): Heart? = when {
+        entry is TrackEntry && page.kind != ListKind.MostPlayed -> book.of(entry.doc)
+        entry is FolderEntry -> book.of(entry.doc)
+        else -> null
+    }
+
+    /** true = ♥、false = ♡、null = 出さない */
+    fun shown(heart: Heart): Boolean? = if (heart.isOn) true else if (heart.id in touched) false else null
+
+    fun tap(heart: Heart) {
+        touched += heart.id
+        onHeart(heart)
+    }
 }
 
 /** 一覧の行のハートの、指で押せる広さ（dp） */

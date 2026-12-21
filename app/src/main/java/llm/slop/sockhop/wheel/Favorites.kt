@@ -20,7 +20,7 @@ import llm.slop.sockhop.ui.db.TagDb
  * 聴いた回数とお気に入り。どちらも Sockhop のデータベース（TagDb。Rockbox の tagcache と同じ考え）に
  * 入っている記録を使う。端末の中（アプリのファイル）に残り、カードを抜き差ししても消えない。
  * - 聴いた回数: Rockbox の playcount。15秒以上聴いたか、最後まで行って次へ進んだら1回（数えるのは再生の部品）
- * - お気に入り: Rockbox の rating が 1 以上の曲。付けると 10、外すと 0
+ * - お気に入り: Rockbox の rating が 1 以上の曲。付け外しは [Heart]（アルバムのハートは中の曲から決まる）
  * データベースに入っていない曲（まだ読み込み中など）には付けられない。
  */
 object Favorites {
@@ -47,14 +47,6 @@ object Favorites {
 
     fun isFavorite(id: String) = TagDb.statsOf(id).rating > 0
     fun plays(id: String) = TagDb.statsOf(id).playcount
-
-    /** お気に入りを付け外しする。付けたら true、外したら false、データベースにない曲は null */
-    fun toggle(ctx: Context, id: String): Boolean? {
-        if (!TagDb.contains(id)) return null
-        val fav = !isFavorite(id)
-        TagDb.setRating(ctx, id, if (fav) 10 else 0)
-        return fav
-    }
 
     /** 聴いた回数を数えるのは Rockbox の「Gather Runtime Data」。初期値はオフなので、オンにしておく */
     fun enableCounting(ctx: Context) {

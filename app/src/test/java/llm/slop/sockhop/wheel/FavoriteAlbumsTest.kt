@@ -3,8 +3,6 @@ package llm.slop.sockhop.wheel
 
 import llm.slop.sockhop.ui.Doc
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class FavoriteAlbumsTest {
@@ -17,10 +15,13 @@ class FavoriteAlbumsTest {
         assertEquals(listOf("a"), FavoriteAlbums.parse("a\tA\nnotab\n\ta\na\tA again\n").map { it.id })
     }
 
-    @Test fun artistsCannotBeFavorited() {
-        assertTrue(FavoriteAlbums.canFavorite(Doc("primary:Music/x", "x", true)))
-        assertTrue(FavoriteAlbums.canFavorite(Doc(Catalog.ALBUM + "a\u0001b", "b", true)))
-        assertFalse(FavoriteAlbums.canFavorite(Doc(Catalog.ARTIST + "a", "a", true)))
-        assertFalse(FavoriteAlbums.canFavorite(Doc("song", "song.mp3", false)))
+    @Test fun migrateMovesHeartsToSongs() {
+        fun row(id: String, album: String, dir: String) = Catalog.Row(id, "$id.mp3", dir, dir, "A", "", album, 0, 0)
+        val rows = listOf(row("a1", "Alpha", "d"), row("a2", "Alpha", "d"), row("f1", "Other", "folder"))
+        val store = FakeHearts(rows.map { it.id }.toSet())
+        val missing = Doc("primary:Music/gone", "gone", true)
+        val docs = listOf(Doc(Catalog.albumIdOf(rows[0]), "Alpha", true), Doc("folder", "folder", true), missing)
+        assertEquals(listOf(missing), FavoriteAlbums.migrate(docs, rows, store))
+        assertEquals(setOf("a1", "a2", "f1"), store.on)
     }
 }
