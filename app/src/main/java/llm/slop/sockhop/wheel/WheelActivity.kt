@@ -34,6 +34,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -192,6 +193,19 @@ class WheelActivity : ComponentActivity() {
         ThemeStore.load(this)
         FeedbackSettings.load(this)
         LandscapeMode.load(this)
+        Alarm.load(this)
+        Alarm.schedule(this) // 電源を入れ直したあとや入れ替えのあとも、目覚ましを付け直す
+        val audio = getSystemService(AudioManager::class.java)
+        SleepTimer.audio = audio
+        SleepTimer.alarms = getSystemService(android.app.AlarmManager::class.java)
+        // 画面が消えている間は controller を外している（onStop）ので、端末に「鳴っているか」を聞き、一時停止のキーを送る
+        // （鳴っている再生のセッション = プレーヤーに届く）
+        SleepTimer.isPlaying = { controller?.isPlaying == true || audio.isMusicActive }
+        SleepTimer.pause = {
+            controller?.pause() ?: listOf(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.ACTION_UP).forEach {
+                audio.dispatchMediaKeyEvent(android.view.KeyEvent(it, android.view.KeyEvent.KEYCODE_MEDIA_PAUSE))
+            }
+        }
         Guard.load(this)
         val version = runCatching { packageManager.getPackageInfo(packageName, 0) }.getOrNull()
         EventLog.init(this, "player ${version?.versionName} (${version?.longVersionCode})")
@@ -231,9 +245,12 @@ class WheelActivity : ComponentActivity() {
                 StatusStrip.Bar() // ロックダウン中: いちばん上の行を黒くして、時刻と電池の残り
                 Intro.Overlay(showIntro) // 立ち上がりのロゴ（電源を入れてから1回）
                 StudyTimerAlarm() // 勉強用のタイマーが 0 になったらブルブル
+                // 目覚ましが鳴っている間の画面（ロック中でも押せるよう、いちばん上）
+                AlarmOverlay(onSnooze = { Alarm.snooze(this@WheelActivity) }, onStop = { Alarm.stop(this@WheelActivity) })
             }
         } }
         handlePickFolder(intent)
+        handleAlarm(intent)
     }
 
     private var volumeWatch: android.media.AudioDeviceCallback? = null
@@ -290,6 +307,27 @@ class WheelActivity : ComponentActivity() {
         super.onNewIntent(intent)
         handlePickFolder(intent)
         Cd.onIntent(intent)
+        handleAlarm(intent)
+    }
+
+    /** 端末の目覚まし（[Alarm.schedule]）から来たら、画面を点けて鳴らす */
+    private fun handleAlarm(i: Intent?) {
+        if (i?.action != Alarm.ACTION) return
+        setIntent(Intent(this, WheelActivity::class.java)) // 画面を回しても鳴らし直さない
+        setShowWhenLocked(true)
+        setTurnScreenOn(true)
+        // 画面が消えているときに確実に点ける（setTurnScreenOn は、もう前に出ている画面では効かないことがある）
+        val flags = android.os.PowerManager.SCREEN_BRIGHT_WAKE_LOCK or android.os.PowerManager.ACQUIRE_CAUSES_WAKEUP
+        runCatching {
+            getSystemService(android.os.PowerManager::class.java)?.newWakeLock(flags, "wheel:alarm")?.acquire(WAKE_MS)
+        }
+        Alarm.fire(this)
+    }
+
+    /** 鳴り終わったら、画面を点ける設定を外す */
+    internal fun alarmDone() {
+        setShowWhenLocked(false)
+        setTurnScreenOn(false)
     }
 
     /** 管理役のメニュー「音楽フォルダを選び直す」から来たら、フォルダ選びの画面を開く */
@@ -414,7 +452,7 @@ class WheelActivity : ComponentActivity() {
             val on = Guard.keepScreenOn(
                 android.os.SystemClock.elapsedRealtime() - lastTouchAt, playing, Guard.pocket.value,
                 Guard.near.value, visualizer = Visualizer.showing.value,
-                clock = LandscapeMode.showing.value)
+                clock = LandscapeMode.showing.value || Alarm.ringing.value)
             if (keptOn.change(on)) {
                 val flag = android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
                 if (on) window.addFlags(flag) else window.clearFlags(flag)
@@ -489,11 +527,18 @@ private object NowPlayingPage : Page
 private object SpectrumPage : Page
 private object SetupPage : Page
 
+/** 目覚ましの設定（Settings → Alarm） */
+private class AlarmPage : Page {
+    var selected by mutableIntStateOf(0)
+}
+/** 目覚ましの画面の行: On/Off・時・分・繰り返し・曲 */
+private const val ALARM_ROWS = 5
+
 private class SettingsPage : Page {
     var selected by mutableIntStateOf(0)
 }
 /** Settings の行の数（[SettingsScreen] の rows と同じ） */
-private const val SETTINGS_COUNT = 13
+private const val SETTINGS_COUNT = 15
 private const val ALBUMS_ID = "wheel:albums"
 
 /**
@@ -907,6 +952,16 @@ private fun WheelApp(
     fun present(t: android.net.Uri): Set<String>? =
         WheelLibrary.index?.takeIf { it.tree == t }?.dirs?.values?.flatten()?.map { it.id }?.toSet()
 
+    /** 目覚ましで鳴らす曲: 選んだ曲（カードにあるものだけ、その順）。なければお気に入りを混ぜて、それもなければ全部の曲を混ぜて */
+    fun alarmItems(t: Uri): List<androidx.media3.common.MediaItem> {
+        val rows = Catalog.rows(present(t))
+        val byId = rows.associateBy { it.id }
+        val chosen = if (Alarm.useChosen.value) Alarm.songIds.value.mapNotNull(byId::get) else emptyList()
+        val list = chosen.ifEmpty { rows.filter { Favorites.isFavorite(it.id) }.shuffled() }
+            .ifEmpty { rows.shuffled().take(ALARM_FALLBACK_SONGS) }
+        return Catalog.songListing(Doc("wheel:alarm", "Alarm", isDir = true), list).items(t)
+    }
+
     /** Playlists の画面（自分で作ったプレイリストはカードから読む） */
     suspend fun playlistsPage(t: Uri, selected: Int = 0) = BrowsePage(
         Listing(Doc("wheel:playlists", "Playlists", isDir = true), withContext(Dispatchers.IO) { Playlists.all(context, t) }, emptyList()),
@@ -1240,6 +1295,10 @@ private fun WheelApp(
                 if (n > 1) fastAt = System.currentTimeMillis() // 頭文字を出す
             }
             NowPlayingPage, SpectrumPage -> volumeStep(dir)
+            is AlarmPage -> {
+                val next = step(page.selected, dir, ALARM_ROWS)
+                if (next != page.selected) { page.selected = next; feedback.tick() }
+            }
             is SettingsPage -> {
                 val next = step(page.selected, dir, SETTINGS_COUNT)
                 if (next != page.selected) { page.selected = next; feedback.tick() }
@@ -1301,6 +1360,23 @@ private fun WheelApp(
         return newSongInfoFlow(t, mode, dir, song)
     }
 
+    /** 目覚ましの画面の真ん中・タップ */
+    fun alarmSelect(row: Int) {
+        when (row) {
+            0 -> {
+                Alarm.enabled.value = !Alarm.enabled.value
+                if (Alarm.enabled.value) show("⏰ Alarm set for ${Alarm.timeLabel()}")
+            }
+            1 -> Alarm.hour.intValue = (Alarm.hour.intValue + 1) % HOURS
+            2 -> Alarm.minute.intValue = (Alarm.minute.intValue / MINUTE_STEP * MINUTE_STEP + MINUTE_STEP) % MINUTES
+            3 -> Alarm.repeat.value = Alarm.repeat.value.next()
+            else -> if (Alarm.songIds.value.isEmpty()) show(ALARM_MUSIC_HINT)
+                else Alarm.useChosen.value = !Alarm.useChosen.value
+        }
+        feedback.tick()
+        Alarm.changed(context)
+    }
+
     val onSelect: () -> Unit = {
         when (page) {
             SetupPage -> if (!pickRoot()) show("Parent: hold MENU 5 s → Choose Music Folder")
@@ -1311,6 +1387,7 @@ private fun WheelApp(
             is ActionsPage -> page.actions.getOrNull(page.selected)?.second?.invoke()
             is PickPage -> tree?.let { pickSelect(it, page) }
             is BrowsePage -> entries.getOrNull(page.selected)?.let(::open)
+            is AlarmPage -> alarmSelect(page.selected)
             is SettingsPage -> when (page.selected) {
                 0 -> {
                     state?.toggleShuffle(); feedback.tick()
@@ -1320,42 +1397,47 @@ private fun WheelApp(
                     state?.nextRepeat(); feedback.tick()
                     EventLog.log("setting", "repeat changed")
                 }
-                2 -> stack.add(ThemePage(ThemeStore.index.intValue))
-                3 -> stack.add(EqPage(EqState.index.intValue))
-                4 -> {
+                2 -> stack.add(AlarmPage())
+                3 -> {
+                    SleepTimer.next(); feedback.tick()
+                    if (SleepTimer.running) show("Music stops in ${SleepTimer.PRESETS[SleepTimer.preset.intValue]} min")
+                }
+                4 -> stack.add(ThemePage(ThemeStore.index.intValue))
+                5 -> stack.add(EqPage(EqState.index.intValue))
+                6 -> {
                     FeedbackSettings.sound.value = !FeedbackSettings.sound.value
                     FeedbackSettings.save(context)
                     feedback.tick()
                 }
-                5 -> {
+                7 -> {
                     FeedbackSettings.vibration.value = !FeedbackSettings.vibration.value
                     FeedbackSettings.save(context)
                     feedback.tick()
                 }
-                6 -> {
+                8 -> {
                     FeedbackSettings.wheel.value = !FeedbackSettings.wheel.value
                     FeedbackSettings.save(context)
                     feedback.tick()
                     EventLog.log("setting", "wheel=${FeedbackSettings.wheel.value}")
                 }
-                7 -> {
+                9 -> {
                     LandscapeMode.current.value = LandscapeMode.current.value.next()
                     LandscapeMode.save(context); feedback.tick()
                     EventLog.log("setting", "landscape=${LandscapeMode.current.value}")
                 }
-                8 -> {
+                10 -> {
                     Guard.autoLock.value = !Guard.autoLock.value; Guard.save(context); feedback.tick()
                     EventLog.log("setting", "autoLock=${Guard.autoLock.value}")
                 }
-                10, 11, 12 -> tree?.let { t ->
+                12, 13, 14 -> tree?.let { t ->
                     val mode = when (page.selected) {
-                        10 -> SongInfoFlow.Mode.GET
-                        11 -> SongInfoFlow.Mode.RENAME
+                        12 -> SongInfoFlow.Mode.GET
+                        13 -> SongInfoFlow.Mode.RENAME
                         else -> SongInfoFlow.Mode.UNDO
                     }
                     stack.add(SongInfoPage(songInfoFlow(t, mode)))
                 }
-                9 -> {
+                11 -> {
                     Guard.pocket.value = !Guard.pocket.value
                     Guard.save(context)
                     EventLog.log("setting", "pocket=${Guard.pocket.value}")
@@ -1381,6 +1463,7 @@ private fun WheelApp(
     val onTapRow: (Int) -> Unit = { i ->
         when (page) {
             is SettingsPage -> page.selected = i
+            is AlarmPage -> page.selected = i
             is ActionsPage -> page.selected = i
             is CdPage -> page.selected = i
             is PickPage -> page.selected = i
@@ -1492,6 +1575,13 @@ private fun WheelApp(
         }
     }
 
+    /** 長押しのメニューの「Use for Alarm」: この曲（アルバム・プレイリスト）で起こす */
+    fun useForAlarm(title: String, ids: List<String>) {
+        if (ids.isEmpty()) { show(Playlists.CANT_FIND); return }
+        Alarm.choose(context, title, ids)
+        show("⏰ Alarm music: $title" + if (Alarm.enabled.value) "" else "\nTurn the alarm on in Settings → Alarm")
+    }
+
     fun openActions(e: Entry) {
         val t = tree ?: return
         val acts = mutableListOf<Pair<String, () -> Unit>>()
@@ -1510,6 +1600,7 @@ private fun WheelApp(
                 val fav = Favorites.isFavorite(e.doc.id)
                 acts += (if (fav) "Remove from Favorites" else "Add to Favorites") to { close(); toggleFavorite(e.doc.id) }
                 acts += "Add to Playlist…" to { pickPlaylist(t, title, listOf(e.doc.id)); Unit }
+                acts += "Use for Alarm" to { close(); useForAlarm(title, listOf(e.doc.id)) }
                 // 自分で作ったプレイリストの中なら、外す・動かす
                 val inList = (page as? BrowsePage)?.takeIf { it.kind == ListKind.Playlist && e.index >= 0 }
                 if (inList != null) acts += inPlaylistActions(t, inList, e.index, ::close)
@@ -1528,6 +1619,7 @@ private fun WheelApp(
                     acts += (if (fav) "Remove from Favorites" else "Add to Favorites") to { close(); toggleEntry(e) }
                     val ids = Catalog.tileTracks(Catalog.rows(present(t)), e.doc.id).map { it.id }
                     if (ids.isNotEmpty()) acts += "Add to Playlist…" to { pickPlaylist(t, title, ids); Unit }
+                    if (ids.isNotEmpty()) acts += "Use for Alarm" to { close(); useForAlarm(title, ids) }
                 }
                 movable(e)?.let { (from, root) -> acts += "Move…" to { openMove(t, e.doc, from, root) } }
                 albumFolder(e.doc)?.let { d ->
@@ -1540,6 +1632,11 @@ private fun WheelApp(
                 title = Playlists.nameOf(e.doc)
                 sub = ""
                 acts += playlistActions(t, e.doc, ::replaceWith, ::close)
+                acts += "Use for Alarm" to {
+                    close()
+                    scope.launch { useForAlarm(title, playlistPage(t, e.doc).listing.tracks.map { it.id }) }
+                    Unit
+                }
             }
             else -> return
         }
@@ -1635,6 +1732,53 @@ private fun WheelApp(
         }
     }
 
+    // 目覚ましが鳴ったら: 選んだ曲（なければお気に入りを混ぜて）を小さな音で鳴らし、少しずつ大きくする。
+    // 止めたら（Stop・Snooze・15分）一時停止して、音量と繰り返しを元に戻す
+    val ringing = Alarm.ringing.value
+    val ringController by rememberUpdatedState(controller)
+    val ringTree by rememberUpdatedState(tree)
+    LaunchedEffect(ringing) {
+        if (!ringing) return@LaunchedEffect
+        val music = AudioManager.STREAM_MUSIC
+        val before = audio.getStreamVolume(music)
+        val target = Alarm.targetVolume(audio.getStreamMaxVolume(music))
+        var repeatBefore: Int? = null
+        audio.setStreamVolume(music, 1, 0)
+        try {
+            var waited = 0L
+            while ((ringController == null || ringTree == null) && waited < ALARM_WAIT_MS) { delay(200); waited += 200 }
+            val c = ringController
+            val t = ringTree
+            if (c != null && t != null) {
+                val items = alarmItems(t)
+                repeatBefore = c.repeatMode
+                c.shuffleModeEnabled = false
+                c.repeatMode = Player.REPEAT_MODE_ALL // 1曲だけでも、止めるまで鳴らす
+                if (items.isNotEmpty()) Queue.play(c, items, 0) else c.play()
+                EventLog.log("alarm", "playing ${items.size} songs")
+            }
+            val begin = android.os.SystemClock.elapsedRealtime()
+            var last = 1
+            while (true) {
+                val elapsed = android.os.SystemClock.elapsedRealtime() - begin
+                if (elapsed > Alarm.AUTO_STOP_MS) { Alarm.stop(context); break }
+                // 横のボタンで音量を変えたら、そこからは上げない
+                if (audio.getStreamVolume(music) == last) {
+                    last = Alarm.rampVolume(elapsed, target)
+                    audio.setStreamVolume(music, last, 0)
+                }
+                delay(ALARM_STEP_MS)
+            }
+        } finally {
+            ringController?.let { c ->
+                c.pause()
+                repeatBefore?.let { c.repeatMode = it }
+            }
+            audio.setStreamVolume(music, before, 0)
+            (context as? WheelActivity)?.alarmDone()
+        }
+    }
+
     // 横にしたとき（Settings → Landscape が Off でなければ、向きは本体の傾きに合わせる）
     val mode = LandscapeMode.current.value
     LaunchedEffect(mode) {
@@ -1711,6 +1855,7 @@ private fun WheelApp(
                     page == SpectrumPage && state != null -> SpectrumScreen(state) { feedback.tap(); onMenu() }
                     page == NowPlayingPage || page == SpectrumPage -> Message("Connecting…")
                     page is SettingsPage -> SettingsScreen(page, state, onTapRow)
+                    page is AlarmPage -> AlarmScreen(page, onTapRow) { feedback.tick() }
                     page is ActionsPage -> ActionsScreen(page, onTapRow)
                     page is PickPage -> PickScreen(page, onTapRow, onCancel = { onMenu() },
                         onNew = { feedback.tap(); tree?.let { pickNew(it, page) } },
@@ -2333,11 +2478,19 @@ internal fun initialOf(name: String): String? {
 
 @Composable
 private fun SettingsScreen(page: SettingsPage, state: PlayerState?, onTap: (Int) -> Unit) {
+    // 自動停止の残りの分を出すので、ときどき時計を進める
+    var now by remember { mutableLongStateOf(android.os.SystemClock.elapsedRealtime()) }
+    LaunchedEffect(SleepTimer.endAt.longValue) { // 押した直後も、すぐ正しい残りを出す
+        while (true) { now = android.os.SystemClock.elapsedRealtime(); delay(SETTINGS_TICK_MS) }
+    }
     val onOff = { b: Boolean -> if (b) "On" else "Off" }
     val rows = listOf(
         // 順番どおり／ランダム、繰り返し（しない・全部・1曲）
         "Shuffle" to onOff(state?.shuffle == true),
         "Repeat" to when (state?.repeat) { Player.REPEAT_MODE_ALL -> "All"; Player.REPEAT_MODE_ONE -> "One"; else -> "Off" },
+        // 目覚まし（好きな曲で、少しずつ大きく）と、音楽の自動停止（寝てしまっても止まる）
+        "Alarm" to Alarm.summary(),
+        "Sleep Timer" to SleepTimer.label(SleepTimer.endAt.longValue, now),
         "Theme" to "›",
         "EQ" to EqPresets[EqState.index.intValue].name,
         "Clicker" to onOff(FeedbackSettings.sound.value),
@@ -2363,6 +2516,68 @@ private fun SettingsScreen(page: SettingsPage, state: PlayerState?, onTap: (Int)
             itemsIndexed(rows) { i, (label, value) -> ListRow(label, value, i == page.selected) { onTap(i) } }
         }
     }
+}
+
+/** 目覚ましの画面: 上に大きな時刻（時・分の上下の ▲▼ で変える。押し続けると続けて変わる）、下に行 */
+@Composable
+private fun AlarmScreen(page: AlarmPage, onTap: (Int) -> Unit, onStep: () -> Unit) {
+    val context = LocalContext.current
+    val theme = ThemeStore.current
+    fun bump(dHour: Int, dMinute: Int) {
+        Alarm.hour.intValue = Math.floorMod(Alarm.hour.intValue + dHour, HOURS)
+        Alarm.minute.intValue = Math.floorMod(Alarm.minute.intValue + dMinute, MINUTES)
+        Alarm.changed(context)
+        onStep()
+    }
+    val rows = listOf(
+        "Alarm" to (if (Alarm.enabled.value) "On" else "Off"),
+        "Hour" to Alarm.hour.intValue.toString(),
+        "Minute" to "%02d".format(Alarm.minute.intValue),
+        "Repeat" to Alarm.repeat.value.label,
+        "Music" to Alarm.musicLabel(),
+    )
+    Column(Modifier.fillMaxSize()) {
+        TitleBar("Alarm", "", false)
+        Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically) {
+            TimeField(Alarm.hour.intValue.toString(), theme.ink, { bump(1, 0) }) { bump(-1, 0) }
+            Text(":", color = theme.ink, fontSize = 52.sp, modifier = Modifier.padding(horizontal = 6.dp))
+            TimeField("%02d".format(Alarm.minute.intValue), theme.ink, { bump(0, 1) }) { bump(0, -1) }
+        }
+        LazyColumn(Modifier.fillMaxSize()) {
+            itemsIndexed(rows) { i, (label, value) -> ListRow(label, value, i == page.selected) { onTap(i) } }
+        }
+    }
+}
+
+/** 時か分の数字と、上下の ▲▼（押し続けると続けて変わる） */
+@Composable
+private fun TimeField(value: String, ink: Color, onUp: () -> Unit, onDown: () -> Unit) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        RepeatKey("▲", ink, onUp)
+        Text(value, color = ink, fontSize = 52.sp, fontWeight = FontWeight.Light)
+        RepeatKey("▼", ink, onDown)
+    }
+}
+
+@Composable
+private fun RepeatKey(label: String, ink: Color, onStep: () -> Unit) {
+    val step by rememberUpdatedState(onStep)
+    val scope = rememberCoroutineScope()
+    Box(
+        Modifier.size(width = 72.dp, height = 36.dp).pointerInput(Unit) {
+            detectTapGestures(onPress = {
+                val job = scope.launch {
+                    step()
+                    delay(HOLD_FIRST_MS)
+                    while (true) { step(); delay(HOLD_REPEAT_MS) }
+                }
+                tryAwaitRelease()
+                job.cancel()
+            })
+        },
+        contentAlignment = Alignment.Center,
+    ) { Text(label, color = ink.copy(alpha = 0.6f), fontSize = 20.sp) }
 }
 
 /** 足す先を選ぶ画面: 上に × ＋（左）と ✓（右）、プレイリストの行（○・ジャケット・名前）、下に「New Playlist…」「Add」と数 */
@@ -2766,6 +2981,19 @@ internal fun docExists(ctx: android.content.Context, uri: android.net.Uri): Bool
 /** 右上の物理ボタン（nubia S2 の gpio-keys の KEY_FN） */
 internal val LOCK_KEYS = setOf(android.view.KeyEvent.KEYCODE_FUNCTION)
 internal const val LOCK_KEY_HOLD_MS = 700L
+private const val HOURS = 24
+private const val MINUTES = 60
+private const val MINUTE_STEP = 5
+/** 目覚ましで鳴らす前に、プレーヤーとの接続を待つ長さ */
+private const val ALARM_WAIT_MS = 10_000L
+/** 目覚ましの音量を上げる間隔 */
+private const val ALARM_STEP_MS = 1_000L
+private const val ALARM_FALLBACK_SONGS = 50
+private const val HOLD_FIRST_MS = 450L
+private const val HOLD_REPEAT_MS = 110L
+private const val SETTINGS_TICK_MS = 10_000L
+private const val WAKE_MS = 10_000L
+private const val ALARM_MUSIC_HINT = "Hold a song, album or playlist\nand choose Use for Alarm"
 internal const val LOCKED_NOTICE = "🔒 Locked · hold the top side button to unlock"
 internal const val SCREEN_TICK_MS = 5_000L
 /** 曲を読み込んでから、全部のアルバムの絵を作り始めるまで */

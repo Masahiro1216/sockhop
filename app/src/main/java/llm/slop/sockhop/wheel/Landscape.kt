@@ -194,6 +194,14 @@ private fun ClockPanel(state: PlayerState?, modifier: Modifier) {
             style = TextStyle(fontFeatureSettings = "tnum"), maxLines = 1)
         Text(now.format(DateTimeFormatter.ofPattern("EEEE, MMMM d", Locale.ENGLISH)),
             color = Color.White.copy(alpha = 0.8f), fontSize = 22.sp, maxLines = 1)
+        // 目覚ましの時刻と、自動停止の残り
+        val marks = listOfNotNull(
+            Alarm.timeLabel().takeIf { Alarm.enabled.value }?.let { "⏰ $it" },
+            SleepTimer.endAt.longValue.takeIf { it != 0L }
+                ?.let { "☾ ${SleepTimer.minutesLeft(it, SystemClock.elapsedRealtime())} min" },
+        )
+        if (marks.isNotEmpty()) Text(marks.joinToString("    "), color = Color.White.copy(alpha = 0.6f), fontSize = 16.sp,
+            modifier = Modifier.padding(top = 6.dp))
         if (state != null && state.count > 0) {
             val shown = Shown.of(state, state.currentId?.let(Catalog::row))
             Spacer(Modifier.height(18.dp))
