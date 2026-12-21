@@ -111,11 +111,24 @@ object Guard {
 
     /** 近接センサーの値から「近い」か（センサーの最大の距離より手前、ただし 5 cm まで） */
     fun isNear(distance: Float, maxRange: Float): Boolean = distance < minOf(maxRange, 5f)
+
+    /**
+     * 画面を上にして平らに置いているか（加速度 [x]・[y]・[z]、m/s²）。机に置いて上に何か載せただけで、
+     * ポケットではない。ポケットの中では立っているか、傾いている（Masahiro の希望。2026-12-21）
+     */
+    fun isLyingFaceUp(x: Float, y: Float, z: Float): Boolean {
+        val g = kotlin.math.sqrt(x * x + y * y + z * z)
+        return g > 0f && z / g > FACE_UP_COS
+    }
+
+    /** 真上から [FACE_UP_COS] の角度（約 25°）まで傾いていても、平らとみなす */
+    private const val FACE_UP_COS = 0.9f
 }
 /**
  * 近接センサーを見る。画面に出ている間だけ動かす（[start]・[stop]）。
  * 近くなっても、すぐには画面を消さない（前面カメラに手が近づいただけで消えて、つらかった。2026-12-16）。
- * 近い間は触っても効かず（画面側で捨てる）、[Guard.POCKET_SLEEP_MS] 続いたら管理役に眠らせてもらう
+ * 近い間は触っても効かず（画面側で捨てる）、[Guard.POCKET_SLEEP_MS] 続いたら管理役に眠らせてもらう。
+ * ただし画面を上にして平らに置いているときは、上に何か載っていても近いとみなさない（[Guard.isLyingFaceUp]）
  */
 class PocketSensor(private val context: Context) : SensorEventListener {
     private val main = android.os.Handler(android.os.Looper.getMainLooper())
@@ -161,16 +174,24 @@ class PocketSensor(private val context: Context) : SensorEventListener {
 
     private val sm = context.getSystemService(SensorManager::class.java)
     private val sensor: Sensor? = sm?.getDefaultSensor(Sensor.TYPE_PROXIMITY)
+    private val gravity: Sensor? = sm?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
+    /** 近接センサーが近いと言っている */
+    private var covered = false
+    /** 画面を上にして平らに置いている */
+    private var faceUp = false
 
     fun start() {
         if (!Guard.pocket.value || sensor == null) return
         sm.registerListener(this, sensor, SensorManager.SENSOR_DELAY_NORMAL)
+        gravity?.let { sm.registerListener(this, it, SensorManager.SENSOR_DELAY_NORMAL) }
     }
 
     fun stop() {
         cancelSleep()
         asked = false
         sm?.unregisterListener(this)
+        covered = false
+        faceUp = false
         Guard.near.value = false
     }
 
@@ -178,9 +199,14 @@ class PocketSensor(private val context: Context) : SensorEventListener {
 
     override fun onSensorChanged(e: SensorEvent) {
         val s = sensor ?: return
-        val near = Guard.isNear(e.values.firstOrNull() ?: s.maximumRange, s.maximumRange)
+        when (e.sensor.type) {
+            Sensor.TYPE_PROXIMITY -> covered = Guard.isNear(e.values.firstOrNull() ?: s.maximumRange, s.maximumRange)
+            Sensor.TYPE_ACCELEROMETER -> if (e.values.size >= 3) faceUp = Guard.isLyingFaceUp(e.values[0], e.values[1], e.values[2])
+            else -> return
+        }
+        val near = covered && !faceUp
         if (near == Guard.near.value) return
-        EventLog.log("pocket", if (near) "covered" else "uncovered")
+        EventLog.log("pocket", if (near) "covered" else if (covered) "covered, lying face up" else "uncovered")
         Guard.near.value = near
         if (near) sleepLater() else { cancelSleep(); asked = false }
         onNearChanged?.invoke()

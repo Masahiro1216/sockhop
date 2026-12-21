@@ -14,6 +14,15 @@ class GuardTest {
         assertTrue(Guard.isNear(3f, 10f))
         assertFalse(Guard.isNear(8f, 10f))
     }
+
+    @Test fun lyingFaceUpIsNotAPocket() {
+        assertTrue(Guard.isLyingFaceUp(0f, 0f, 9.8f)) // 机の上
+        assertTrue(Guard.isLyingFaceUp(2f, 1f, 9.5f)) // 少し傾いた机
+        assertFalse(Guard.isLyingFaceUp(0f, 9.8f, 0f)) // 立っている（ポケット）
+        assertFalse(Guard.isLyingFaceUp(0f, 0f, -9.8f)) // 画面が下
+        assertFalse(Guard.isLyingFaceUp(0f, 6f, 7f)) // 斜め
+        assertFalse(Guard.isLyingFaceUp(0f, 0f, 0f))
+    }
 }
 
 class GuardSleepTest {
