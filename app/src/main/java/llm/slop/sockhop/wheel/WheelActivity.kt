@@ -1713,7 +1713,8 @@ private fun WheelApp(
         if (background != null && backgroundBusy == false) {
             Guard.buzz(context, locked = false)
             EventLog.log("songinfo", "background finished")
-            show("Song info is ready.\nTap the bar below.")
+            // 横の画面には帯がない
+            show(if (LandscapeMode.showing.value) "Song info is ready." else "Song info is ready.\nTap the bar below.")
         }
     }
 
@@ -1998,9 +1999,10 @@ private fun WheelApp(
             // 再生の並びの今の曲がカードから消えていて、鳴っていなければ、カードにある最後に聴いた曲を出す
             val queueRow = state?.currentId?.let { rowById[it] }
             val fromQueue = state != null && state.count > 0 && (state.isPlaying || queueRow != null)
-            // 全画面では帯を出さないが、同じ高さを空けておく（上のボタンの場所が画面で変わらないように）
-            if (full) Spacer(Modifier.height(with(LocalDensity.current) { miniH.toDp() }))
-            else Box(Modifier.onSizeChanged { if (it.height > 0) miniH = it.height }) {
+            // 全画面では帯を出さないが、同じ高さを空けておく（上のボタンの場所が画面で変わらないように）。
+            // 裏で曲情報を取っている間は、そこに帯を出す（「Tap the bar below」で開けるように）
+            if (full && background == null) Spacer(Modifier.height(with(LocalDensity.current) { miniH.toDp() }))
+            else Box(controls.onSizeChanged { if (!full && it.height > 0) miniH = it.height }) {
                 MiniPlayer(state.takeIf { fromQueue }, lastPlayed, queueRow,
                     onOpen = { feedback.tap(); if (page != NowPlayingPage) openMini(lastPlayed, fromQueue) }, onPlayPause = onPlayPause,
                     task = background?.status,
