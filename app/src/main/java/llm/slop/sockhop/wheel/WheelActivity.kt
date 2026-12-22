@@ -1251,8 +1251,8 @@ private fun WheelApp(
             // 入口のフォルダ一覧（カードの Music の中を、実際のフォルダの並びのまま。題は「Music」）
             FoldersEntry -> stack.add(BrowsePage(Listing(p.listing.dir.copy(name = "Music"),
                 WheelLibrary.withoutPlaylistDir(p.listing.folders, playlistDirId(t)), p.listing.tracks), isRoot = false, files = true))
-            ArtistsEntry -> stack.add(BrowsePage(Listing(Doc("wheel:artists", "Artists", isDir = true),
-                Catalog.artists(Catalog.rows(present(t))), emptyList()), isRoot = false))
+            ArtistsEntry -> stack.add(BrowsePage(Catalog.artistListing(Doc("wheel:artists", "Artists", isDir = true),
+                Catalog.rows(present(t))), isRoot = false))
             AlbumsEntry -> stack.add(BrowsePage(Catalog.albumListing(Doc(ALBUMS_ID, "Albums", isDir = true),
                 Catalog.albums(Catalog.rows(present(t)))), isRoot = false))
             SongsEntry -> stack.add(BrowsePage(Catalog.songListing(Doc("wheel:songs", "Songs", isDir = true),
@@ -2024,11 +2024,12 @@ private const val DIM_ALPHA = 0.45f
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 private fun ListRow(label: String, trailing: String, selected: Boolean, height: Int = 52, sub: String? = null,
                     icon: MenuIcon? = null, lead: String? = null, playing: Boolean? = null, dim: Boolean = false,
+                    art: String? = null,
                     heart: Boolean? = null, onHeart: (() -> Unit)? = null,
                     onLongClick: (() -> Unit)? = null, onClick: (() -> Unit)? = null) {
     val theme = ThemeStore.current
     Row(
-        Modifier.fillMaxWidth().height(if (sub != null) maxOf(height, 62).dp else height.dp)
+        Modifier.fillMaxWidth().height(if (art != null) maxOf(height, ART_ROW).dp else if (sub != null) maxOf(height, 62).dp else height.dp)
             .background(if (selected) theme.accent else theme.screen)
             // 曲の行は指で長押しするとお気に入りの付け外し
             .then(if (onClick != null) Modifier.combinedClickable(onLongClick = onLongClick, onClick = onClick) else Modifier)
@@ -2036,6 +2037,10 @@ private fun ListRow(label: String, trailing: String, selected: Boolean, height: 
         verticalAlignment = Alignment.CenterVertically,
     ) {
         RowLead(lead, playing, selected)
+        if (art != null) {
+            RowArt(art)
+            Spacer(Modifier.width(14.dp))
+        }
         if (icon != null) {
             MenuIconView(icon, if (selected) theme.onAccent else theme.accent, Modifier.size(26.dp))
             Spacer(Modifier.width(16.dp))
@@ -2045,6 +2050,24 @@ private fun ListRow(label: String, trailing: String, selected: Boolean, height: 
         if (trailing.isNotEmpty()) Text(trailing, color = if (selected) theme.onAccent else theme.subText, fontSize = 17.sp)
     }
     Box(Modifier.fillMaxWidth().height(1.dp).background(theme.divider))
+}
+
+/** ジャケットのある行（Artists）の高さ */
+private const val ART_ROW = 64
+
+/** 行の左の丸いジャケット（[albumId] のタイルの絵。まだないあいだは ♪） */
+@Composable
+private fun RowArt(albumId: String) {
+    val theme = ThemeStore.current
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var art by remember(albumId) { mutableStateOf(ArtStore.cachedThumb(albumId)) }
+    LaunchedEffect(albumId) { if (art == null) art = ArtStore.thumb(context, albumId) }
+    Box(Modifier.size(46.dp).clip(CircleShape).background(theme.art), contentAlignment = Alignment.Center) {
+        val a = art
+        if (a != null) androidx.compose.foundation.Image(a, null, Modifier.fillMaxSize(),
+            contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+        else Text("♪", fontSize = 20.sp, color = theme.artNote)
+    }
 }
 
 /** 行の名前と副題。[dim] は薄い行（ファイルが見つからない曲）。選んでいる間は読めるように濃く */
@@ -3039,7 +3062,8 @@ private fun BrowseRow(page: BrowsePage, entry: Entry, i: Int, header: Boolean, s
     val lead = if (header && entry is TrackEntry) TagDb.track(entry.doc.id)?.trackNum?.takeIf { it > 0 }?.toString() ?: "" else null
     // 再生中の曲は左に小さなバー（Apple Music のように。アルバムの画面では曲番号の代わり）
     val current = entry is TrackEntry && entry.doc.id == state?.currentId
-    ListRow(label, trailing, i == page.selected, sub = sub, lead = lead,
+    val art = (entry as? FolderEntry)?.doc?.id?.let { page.listing.arts[it] }
+    ListRow(label, trailing, i == page.selected, sub = sub, lead = lead, art = art,
         playing = if (current) state?.isPlaying == true else null,
         dim = entry is TrackEntry && entry.doc.id in page.missing,
         heart = h?.let(hearts::shown), onHeart = h?.let { { hearts.tap(it) } },

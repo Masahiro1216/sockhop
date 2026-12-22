@@ -43,7 +43,9 @@ object Catalog {
               val artist: String, val albumArtist: String, val album: String, val disc: Int, val track: Int,
               val title: String = "", val genre: String = "", val added: Long = 0,
               /** 最後に聴いた順番（新しいほど大きい）。聴いたことがなければ -1 */
-              val played: Long = -1) {
+              val played: Long = -1,
+              /** 年のタグ（なければ 0） */
+              val year: Int = 0) {
         val who get() = albumArtist.trim().ifEmpty { artist.trim() }.ifEmpty { UNKNOWN_ARTIST }
         val albumName get() = album.trim().ifEmpty { UNKNOWN_ALBUM }
         val genreName get() = genre.trim().ifEmpty { UNKNOWN_GENRE }
@@ -61,6 +63,22 @@ object Catalog {
 
     fun artists(rows: List<Row>): List<Doc> = rows.map { it.who }.distinct().sortedWith(order(UNKNOWN_ARTIST))
         .map { Doc(ARTIST + it, it, isDir = true) }
+
+    /** Artists の一覧。行の左に、そのアーティストのいちばん新しいアルバムのジャケットを出す */
+    fun artistListing(dir: Doc, rows: List<Row>): Listing {
+        val covers = artistCovers(rows)
+        return Listing(dir, artists(rows), emptyList(), arts = covers.mapKeys { (who, _) -> ARTIST + who })
+    }
+
+    /**
+     * アーティストごとの、いちばん新しいアルバム（ジャケットの id。[tileOf] の id）。
+     * 新しさは年のタグ（アルバムの曲でいちばん大きい年）、同じ年や年がないときは本体に入った新しさ。
+     * 年のあるアルバムは、年のないアルバムより先に選ぶ
+     */
+    fun artistCovers(rows: List<Row>): Map<String, String> = rows.groupBy { it.who }.mapValues { (_, songs) ->
+        songs.groupBy { tileOf(it).id }.maxWith(compareBy<Map.Entry<String, List<Row>>> { e -> e.value.maxOf { it.year } }
+            .thenBy { e -> e.value.maxOf { it.added } }).key
+    }
 
     fun genres(rows: List<Row>): List<Doc> = rows.map { it.genreName }.distinct().sortedWith(order(UNKNOWN_GENRE))
         .map { Doc(GENRE + it, it, isDir = true) }
@@ -190,5 +208,5 @@ object Catalog {
             it.title, it.genre,
             // 新しさ: 入ったときの読み込みの回（新しい回ほど大きい）、同じ回ならファイルの日付
             (it.commitId.toLong() shl 42) + (it.modified / 1000).coerceIn(0, (1L shl 42) - 1),
-            TagDb.statsOf(it.id).let { st -> if (st.playcount > 0) st.lastplayed else -1L })
+            TagDb.statsOf(it.id).let { st -> if (st.playcount > 0) st.lastplayed else -1L }, it.year.coerceAtLeast(0))
 }

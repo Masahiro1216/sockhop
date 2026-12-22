@@ -27,6 +27,8 @@ class Listing(
     val names: Map<String, String> = emptyMap(),
     /** 行の下に小さく出す副題（id → 副題）。アルバムのアーティストなど */
     val subs: Map<String, String> = emptyMap(),
+    /** 行の左に出すジャケット（id → アルバムのタイルの id）。Artists の一覧 */
+    val arts: Map<String, String> = emptyMap(),
 ) {
     val size get() = folders.size + tracks.size
 

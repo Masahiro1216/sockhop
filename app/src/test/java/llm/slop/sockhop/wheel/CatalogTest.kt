@@ -88,4 +88,20 @@ class CatalogTest {
         assertEquals(2, mixedAlbums.size)
         assertEquals(true, Catalog.isAlbumGrid(mixed, mixedAlbums))
     }
+
+    @Test
+    fun artistCoverIsTheNewestAlbumByYearThenAdded() {
+        fun r(name: String, album: String, year: Int, added: Long, who: String = "A") =
+            Catalog.Row(name, name, "d", "D", who, "", album, 0, 0, added = added, year = year)
+        val rows = listOf(
+            r("1", "Old", 1999, added = 50), r("2", "New", 2005, added = 1), r("3", "New", 0, added = 2),
+            r("4", "NoYearLatest", 0, added = 99),
+            r("5", "X", 0, added = 1, who = "B"), r("6", "Y", 0, added = 7, who = "B"),
+        )
+        val covers = Catalog.artistCovers(rows)
+        assertEquals(Catalog.albumIdOf(rows[1]), covers["A"]) // 年のあるいちばん新しいアルバム
+        assertEquals(Catalog.albumIdOf(rows[5]), covers["B"]) // 年がなければ、入った新しさ
+        val l = Catalog.artistListing(llm.slop.sockhop.ui.Doc("wheel:artists", "Artists", isDir = true), rows)
+        assertEquals(covers["A"], l.arts[Catalog.ARTIST + "A"])
+    }
 }
