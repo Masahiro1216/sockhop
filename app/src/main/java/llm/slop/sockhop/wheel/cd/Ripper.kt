@@ -27,6 +27,8 @@ class Ripper(private val ctx: Context, private val drive: Mmc) {
     private var album: CdAlbum? = null
     private var doneSectors = 0L
     private var totalSectors = 1L
+    /** カードに置き終わった曲の数 */
+    private var saved = 0
 
     suspend fun run(album: CdAlbum) {
         this.album = album
@@ -52,19 +54,24 @@ class Ripper(private val ctx: Context, private val drive: Mmc) {
             EventLog.log("cd", "imported: " + results.groupingBy { it.verdict }.eachCount())
             Cd.finished(CdState.Done(album, results))
         } catch (e: CancellationException) {
-            dir?.let { runCatching { files.cleanParts(it) } }
+            stopped(files, dir)
             Cd.state = CdState.Ready(album, files.exists(album))
             throw e
         } catch (e: IOException) {
             EventLog.log("cd", "import failed: ${e.message}")
-            dir?.let { runCatching { files.cleanParts(it) } }
+            stopped(files, dir)
             Cd.state = CdState.Failed("Import stopped: ${e.message}")
         } finally {
             work.listFiles()?.forEach { it.delete() }
         }
     }
 
-    /** オフセット: 覚えていればそれ。なければ AccurateRip に載っている曲を、前後に余分に読んで探す */
+    /** 途中で止まった: 書きかけを消し、済んだ曲があれば一覧に出す */
+    private fun stopped(files: CdFiles, dir: String?) {
+        dir?.let { runCatching { files.cleanParts(it) } }
+        if (saved > 0) Cd.songsAdded()
+    }
+
     /**
      * 曲を書き終えたら、歌詞を取って横に置く（[LyricsFetch]）。MusicBrainz で分かった CD だけ（曲名がないと探せない）。
      * 取れなくても取り込みは成功のまま（記録に残すだけ）
@@ -82,6 +89,7 @@ class Ripper(private val ctx: Context, private val drive: Mmc) {
         }
     }
 
+    /** オフセット: 覚えていればそれ。なければ AccurateRip に載っている曲を、前後に余分に読んで探す */
     private suspend fun offset(album: CdAlbum, ar: List<List<AccurateRip.Entry>>): Pair<Int, String> {
         DriveOffsets.get(ctx, drive.name)?.let { return it to "remembered for this drive" }
         val audio = album.toc.audioTracks
@@ -114,6 +122,7 @@ class Ripper(private val ctx: Context, private val drive: Mmc) {
         val name = album.fileName(album.tracks[i])
         Retag.stamp(out, album.release, album.tracks[i], album.cover)
         files.put(dir, name, out)
+        saved++
         out.delete()
         doneSectors += end - t.lba
         return RipResult(t.number, album.tracks[i].title, name, t.lba, end, reads.test, reads.copy, crc.v1, crc.v2, reads.confidence,

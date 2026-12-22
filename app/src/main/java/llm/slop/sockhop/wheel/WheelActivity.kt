@@ -820,6 +820,7 @@ private fun WheelApp(
         val t = tree
         if (Cd.importedAt == 0L || t == null) return@LaunchedEffect
         val idx = runCatching { WheelLibrary.scan(context, t) }.getOrNull() ?: return@LaunchedEffect
+        if (idx.count == 0) return@LaunchedEffect // カードが抜かれて止まったとき（データベースを空にしない）
         signature = idx.signature
         refreshRoot(t)
         TagDb.scan(context, t, full = false)

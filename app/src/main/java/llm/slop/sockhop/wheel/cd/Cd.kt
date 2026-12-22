@@ -62,7 +62,7 @@ object Cd {
 
     var state by mutableStateOf<CdState>(CdState.None)
         internal set
-    /** 取り込み終わった時刻（一覧を読み直す合図） */
+    /** カードに曲が増えた時刻（取り込みが終わった・途中で止まった。一覧を読み直す合図） */
     var importedAt by mutableLongStateOf(0L)
         internal set
 
@@ -115,7 +115,7 @@ object Cd {
         importJob = scope.launch { Ripper(app, mmc).run(s.album) }
     }
 
-    /** 取り込みをやめる（書きかけは消す） */
+    /** 取り込みをやめる（書きかけは消す。済んだ曲は残り、一覧に出る） */
     fun cancel() {
         importJob?.cancel()
         EventLog.log("cd", "import cancelled")
@@ -137,10 +137,13 @@ object Cd {
     /** 取り込んだあと、CD を出して次を待つ */
     internal fun finished(done: CdState.Done) {
         state = done
-        importedAt = System.currentTimeMillis()
+        songsAdded()
         drive?.eject()
         watchDisc(keep = true)
     }
+
+    /** カードに曲が増えた: 一覧を読み直してもらう */
+    internal fun songsAdded() { importedAt = System.currentTimeMillis() }
 
     private fun usb() = app.getSystemService(UsbManager::class.java)
 
