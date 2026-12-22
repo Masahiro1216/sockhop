@@ -47,6 +47,14 @@ class GuardSleepTest {
         assertFalse(Guard.keepScreenOn(30 * m, playing = false, pocketGuard = true, near = true, clock = true))
     }
 
+    // CD の取り込み中・目覚ましの間は、触らなくても画面を消さない（覆われていても）
+    @Test fun importOrAlarmKeepsScreenOnEvenCovered() {
+        val m = 60_000L
+        assertTrue(Guard.keepScreenOn(30 * m, playing = false, pocketGuard = true, near = false, busy = true))
+        assertTrue(Guard.keepScreenOn(30 * m, playing = false, pocketGuard = true, near = true, busy = true))
+        assertFalse(Guard.keepScreenOn(30 * m, playing = false, pocketGuard = true, near = false, busy = false))
+    }
+
     @Test fun visualizerKeepsScreenOnOnlyWhilePlayingAndUncovered() {
         val m = 60_000L
         assertTrue(Guard.keepScreenOn(30 * m, playing = true, pocketGuard = true, near = false, visualizer = true))

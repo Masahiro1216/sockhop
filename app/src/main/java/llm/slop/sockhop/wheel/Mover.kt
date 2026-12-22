@@ -20,8 +20,7 @@ import llm.slop.sockhop.ui.MusicTree
  * - 移す先に同じ名前のフォルダがあれば、中身をそちらへまとめる（大文字小文字は同じとみなす。カードがそうなので）
  * - 移す先に同じ名前のファイルがあれば、そのファイルは動かさずに残す（上書きはしない）
  * - 動かしたあと空になった元のフォルダは消す（音楽フォルダの一番上は消さない）
- * - プレイリストの中の場所とお気に入りのアルバムも、新しい場所に書き換える。
- *   聴いた回数と曲のお気に入りは、データベースを読み直すときに引き継がれる（TagDb の resurrect）
+ * - 曲の場所を覚えているもの（プレイリスト・目覚まし・Undo の控え）に、新しい場所を知らせる（[SongMoves]）
  */
 object Mover {
     /** 結果: 動かしたもの（古い id → 新しい id）、同じ名前があって残したファイル、動かせなかったもの */
@@ -48,8 +47,7 @@ object Mover {
             place(ctx, tree, src, fromId, toId, out)
         }
         if (out.moved.isNotEmpty()) removeIfEmpty(ctx, tree, fromId)
-        val paths = out.moved.map { (a, b) -> PlaylistFilesPath.of(a) to PlaylistFilesPath.of(b) }
-        runCatching { Playlists.followMoves(ctx, tree, paths) }
+        SongMoves(out.moved).tell(ctx, tree)
         EventLog.log("move", "${src.name}: ${out.moved.size} moved, ${out.kept.size} kept, ${out.failed.size} failed")
         out
     }
@@ -115,15 +113,6 @@ object Mover {
     /** [id] が [dirId] の中か（id はカードの中の場所。「4A21-0000:Music/a/b」） */
     internal fun inside(id: String, dirId: String): Boolean = id.startsWith(dirId.trimEnd('/') + "/")
 
-    /** 場所を、動かした分だけ書き換える（[pairs] は 古い → 新しい。フォルダならその中も） */
-    internal fun relocate(path: String, pairs: List<Pair<String, String>>): String {
-        for ((a, b) in pairs) {
-            if (path == a) return b
-            if (path.startsWith("$a/")) return b + path.substring(a.length)
-        }
-        return path
-    }
-
     internal fun message(moved: Int, kept: Int, failed: Int): String = when {
         moved == 0 && kept == 0 && failed == 0 -> "Nothing to move"
         failed > 0 -> "Couldn't move ${plural(failed, "item")}"
@@ -132,11 +121,6 @@ object Mover {
     }
 
     private fun plural(n: Int, word: String) = "$n $word" + if (n == 1) "" else "s"
-}
-
-/** プレイリストに書く場所（「/Music/…」） */
-internal object PlaylistFilesPath {
-    fun of(id: String) = llm.slop.sockhop.PlaylistFiles.pathOf(id)
 }
 
 /** フォルダ名に使えない文字を除く（カードは FAT なので）。空になれば null */

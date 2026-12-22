@@ -33,7 +33,7 @@ class PlaylistsTest {
 
     @Test fun renamedSongsKeepTheirPlace() {
         val renamed = "/Music/The Strokes/Is This It/02 The Modern Age (Live).mp3"
-        assertEquals(listOf(a, renamed, c), Playlists.renamed(listOf(a, b, c), mapOf(b to renamed)))
+        assertEquals(listOf(a, renamed, c), listOf(a, b, c).map(SongMoves(listOf(b to renamed))::now))
     }
 
     @Test fun fileNamesAreSafeAndDoNotCollide() {
@@ -53,6 +53,6 @@ class PlaylistsTest {
         assertEquals("Added to 聴き流し", Playlists.addedMessage(listOf("Drive" to 0, "聴き流し" to 1)))
         assertEquals("Already in Drive", Playlists.addedMessage(listOf("Drive" to 0)))
         assertEquals("Already in those playlists", Playlists.addedMessage(listOf("Drive" to 0, "聴き流し" to 0)))
-        assertEquals("Couldn't write to the card", Playlists.addedMessage(listOf("Drive" to -1, "聴き流し" to 1)))
+        assertEquals("Couldn't change the playlist", Playlists.addedMessage(listOf("Drive" to -1, "聴き流し" to 1)))
     }
 }

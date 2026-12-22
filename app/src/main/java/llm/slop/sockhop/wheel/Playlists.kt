@@ -25,7 +25,7 @@ import llm.slop.sockhop.wheel.tagger.FileNames
  * 自分で作るプレイリスト（2026-12-17）。カードの音楽フォルダの Playlists/ に、Rockbox と同じ .m3u8 で置く
  * （カードを差し替えても残り、パソコンでも開ける。読み書きは Sockhop の [PlaylistFiles]）。
  * 1行に1曲、音楽フォルダの外から数えた場所（「/Music/アーティスト/アルバム/01 曲.mp3」）。
- * 曲の名前が変わったら（Get Song Info・Rename・Undo）、[followRenames] で中の場所も書き換える
+ * 曲の名前や場所が変わったら（[SongMoves]）、[follow] で中の場所も書き換える
  */
 object Playlists {
     /** 自分で作ったプレイリストの一覧（Playlists/ の .m3u8・.m3u。並びは Rockbox の「Sort Playlists」、ふつうは名前の順） */
@@ -34,9 +34,12 @@ object Playlists {
     /** 一覧に出す名前（拡張子を除く） */
     fun nameOf(doc: Doc) = doc.name.substringBeforeLast('.')
 
-    /** プレイリストの曲の場所（ファイルの順） */
-    suspend fun paths(ctx: Context, tree: Uri, doc: Doc): List<String> =
-        PlaylistFiles.load(ctx, tree, doc.id, doc.name).map { PlaylistFiles.pathOf(it.mediaId) }
+    /** プレイリストの曲の場所（ファイルの順）。読めなければ空（見せるだけのとき用） */
+    suspend fun paths(ctx: Context, tree: Uri, doc: Doc): List<String> = read(ctx, tree, doc).orEmpty()
+
+    /** 同じく、読めなければ null。書き直す前はこちらで読む（空とみなして書くと、中身が消える） */
+    suspend fun read(ctx: Context, tree: Uri, doc: Doc): List<String>? =
+        PlaylistFiles.loadOrNull(ctx, tree, doc.id, doc.name)?.map { PlaylistFiles.pathOf(it.mediaId) }
 
     /** 曲の id（SAF の文書 id）から、プレイリストに書く場所 */
     fun pathOf(trackId: String) = PlaylistFiles.pathOf(trackId)
@@ -67,9 +70,9 @@ object Playlists {
         PlaylistFiles.write(ctx, MusicTree.docUri(tree, doc.id), doc.name, paths)
     }
 
-    /** 曲を後ろに足す（もう入っている曲は足さない）。足した曲の数。書けなければ -1 */
+    /** 曲を後ろに足す（もう入っている曲は足さない）。足した曲の数。読めない・書けないなら -1 */
     suspend fun add(ctx: Context, tree: Uri, doc: Doc, newPaths: List<String>): Int {
-        val now = paths(ctx, tree, doc)
+        val now = read(ctx, tree, doc) ?: return -1
         val next = added(now, newPaths)
         if (next.size == now.size) return 0
         return if (save(ctx, tree, doc, next)) next.size - now.size else -1
@@ -96,34 +99,15 @@ object Playlists {
         Doc(id, file, isDir = false)
     }
 
-    /**
-     * 曲の名前が変わった（[changes] は 古い場所 → 新しい場所）: 全部のプレイリストの中の場所を書き換える。
-     * 書き換えたプレイリストの数
-     */
-    suspend fun followRenames(ctx: Context, tree: Uri, changes: Map<String, String>): Int {
-        if (changes.isEmpty()) return 0
+    /** 曲やフォルダの場所が変わった（[moves] は「/Music/…」の形）: 全部のプレイリストを書き換える。書き換えた数 */
+    suspend fun follow(ctx: Context, tree: Uri, moves: SongMoves): Int {
         var n = 0
         for (doc in all(ctx, tree)) {
-            val now = paths(ctx, tree, doc)
-            val next = renamed(now, changes)
+            val now = read(ctx, tree, doc) ?: continue
+            val next = now.map(moves::now)
             if (next != now && save(ctx, tree, doc, next)) n++
         }
-        if (n > 0) EventLog.log("playlist", "followed ${changes.size} renames in $n playlists")
-        return n
-    }
-
-    /**
-     * 曲やフォルダを動かした（[moves] は 古い場所 → 新しい場所。フォルダならその中の曲も）: 全部のプレイリストを書き換える
-     */
-    suspend fun followMoves(ctx: Context, tree: Uri, moves: List<Pair<String, String>>): Int {
-        if (moves.isEmpty()) return 0
-        var n = 0
-        for (doc in all(ctx, tree)) {
-            val now = paths(ctx, tree, doc)
-            val next = now.map { Mover.relocate(it, moves) }
-            if (next != now && save(ctx, tree, doc, next)) n++
-        }
-        if (n > 0) EventLog.log("playlist", "followed ${moves.size} moves in $n playlists")
+        if (n > 0) EventLog.log("playlist", "songs moved: updated $n playlists")
         return n
     }
 
@@ -155,15 +139,12 @@ object Playlists {
         val songs = added.maxOfOrNull { it.second } ?: 0
         val what = if (songs == 1) "" else "$songs songs "
         return when {
-            failed > 0 -> "Couldn't write to the card"
+            failed > 0 -> "Couldn't change the playlist"
             added.isEmpty() -> if (done.size == 1) "Already in ${done[0].first}" else "Already in those playlists"
             added.size == 1 -> "Added ${what}to ${added[0].first}"
             else -> "Added ${what}to ${added.size} playlists"
         }
     }
-
-    /** 名前が変わった曲の場所を書き換える */
-    internal fun renamed(now: List<String>, changes: Map<String, String>): List<String> = now.map { changes[it] ?: it }
 
     /** プレイリストのファイル名: FAT で使える形 + 拡張子。[taken] とぶつかれば「 (2)」…（大文字小文字は同じとみなす） */
     internal fun fileName(name: String, taken: Collection<String>, ext: String = "m3u8"): String =

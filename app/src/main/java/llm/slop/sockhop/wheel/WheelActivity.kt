@@ -459,7 +459,7 @@ class WheelActivity : ComponentActivity() {
             val on = Guard.keepScreenOn(
                 android.os.SystemClock.elapsedRealtime() - lastTouchAt, playing, Guard.pocket.value,
                 Guard.near.value, visualizer = Visualizer.showing.value,
-                clock = LandscapeMode.showing.value || Alarm.ringing.value)
+                clock = LandscapeMode.showing.value, busy = Guard.busy)
             if (keptOn.change(on)) {
                 val flag = android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
                 if (on) window.addFlags(flag) else window.clearFlags(flag)
@@ -970,13 +970,15 @@ private fun WheelApp(
     }
 
     /** 目覚ましで鳴らす曲: 選んだ曲（カードにあるものだけ、その順）。なければお気に入りを混ぜて、それもなければ全部の曲を混ぜて */
-    fun alarmItems(t: Uri): List<androidx.media3.common.MediaItem> {
+    fun alarmSongs(t: Uri): List<Uri> {
         val rows = Catalog.rows(present(t))
-        val byId = rows.associateBy { it.id }
-        val chosen = if (Alarm.useChosen.value) Alarm.songIds.value.mapNotNull(byId::get) else emptyList()
-        val list = chosen.ifEmpty { rows.filter { Favorites.isFavorite(it.id) }.shuffled() }
-            .ifEmpty { rows.shuffled().take(ALARM_FALLBACK_SONGS) }
-        return Catalog.songListing(Doc("wheel:alarm", "Alarm", isDir = true), list).items(t)
+        val listed = rows.mapTo(HashSet()) { it.id }
+        // 名前を変えた直後は、まだ一覧に新しい名前がないことがあるので、カードも見る
+        val chosen = Alarm.songIds.value.takeIf { Alarm.useChosen.value }.orEmpty()
+            .filter { it in listed || WheelLibrary.onCard(context, t, it) }
+        val list = chosen.ifEmpty { rows.filter { Favorites.isFavorite(it.id) }.map { it.id }.shuffled() }
+            .ifEmpty { rows.map { it.id }.shuffled().take(ALARM_FALLBACK_SONGS) }
+        return list.map { MusicTree.docUri(t, it) }
     }
 
     /** Playlists の画面（自分で作ったプレイリストはカードから読む） */
@@ -1521,9 +1523,9 @@ private fun WheelApp(
         fun edit(change: (List<String>) -> List<String>, select: Int): () -> Unit = {
             close()
             scope.launch {
-                val now = Playlists.paths(context, t, pl)
+                val now = Playlists.read(context, t, pl) ?: run { show("Couldn't change the playlist"); return@launch }
                 val next = change(now)
-                if (next != now && !Playlists.save(context, t, pl, next)) show("Couldn't write to the card")
+                if (next != now && !Playlists.save(context, t, pl, next)) show("Couldn't change the playlist")
                 here.selected = select.coerceIn(0, (next.size - 1).coerceAtLeast(0))
                 refreshPlaylists(t)
             }
@@ -1739,52 +1741,8 @@ private fun WheelApp(
         }
     }
 
-    // 目覚ましが鳴ったら: 選んだ曲（なければお気に入りを混ぜて）を小さな音で鳴らし、少しずつ大きくする。
-    // 止めたら（Stop・Snooze・15分）一時停止して、音量と繰り返しを元に戻す
-    val ringing = Alarm.ringing.value
-    val ringController by rememberUpdatedState(controller)
-    val ringTree by rememberUpdatedState(tree)
-    LaunchedEffect(ringing) {
-        if (!ringing) return@LaunchedEffect
-        val music = AudioManager.STREAM_MUSIC
-        val before = audio.getStreamVolume(music)
-        val target = Alarm.targetVolume(audio.getStreamMaxVolume(music))
-        var repeatBefore: Int? = null
-        audio.setStreamVolume(music, 1, 0)
-        try {
-            var waited = 0L
-            while ((ringController == null || ringTree == null) && waited < ALARM_WAIT_MS) { delay(200); waited += 200 }
-            val c = ringController
-            val t = ringTree
-            if (c != null && t != null) {
-                val items = alarmItems(t)
-                repeatBefore = c.repeatMode
-                c.shuffleModeEnabled = false
-                c.repeatMode = Player.REPEAT_MODE_ALL // 1曲だけでも、止めるまで鳴らす
-                if (items.isNotEmpty()) Queue.play(c, items, 0) else c.play()
-                EventLog.log("alarm", "playing ${items.size} songs")
-            }
-            val begin = android.os.SystemClock.elapsedRealtime()
-            var last = 1
-            while (true) {
-                val elapsed = android.os.SystemClock.elapsedRealtime() - begin
-                if (elapsed > Alarm.AUTO_STOP_MS) { Alarm.stop(context); break }
-                // 横のボタンで音量を変えたら、そこからは上げない
-                if (audio.getStreamVolume(music) == last) {
-                    last = Alarm.rampVolume(elapsed, target)
-                    audio.setStreamVolume(music, last, 0)
-                }
-                delay(ALARM_STEP_MS)
-            }
-        } finally {
-            ringController?.let { c ->
-                c.pause()
-                repeatBefore?.let { c.repeatMode = it }
-            }
-            audio.setStreamVolume(music, before, 0)
-            (context as? WheelActivity)?.alarmDone()
-        }
-    }
+    // 目覚ましが鳴ったら: 選んだ曲（なければお気に入りを混ぜて）を、本体のスピーカーから小さな音で鳴らす
+    AlarmRinger(controller, ready = tree != null) { tree?.let(::alarmSongs).orEmpty() }
 
     // 横にしたとき（Settings → Landscape が Off でなければ、向きは本体の傾きに合わせる。落ち着いてから回す: Tilt）
     val mode = LandscapeMode.current.value
@@ -3057,10 +3015,6 @@ internal const val LOCK_KEY_HOLD_MS = 700L
 private const val HOURS = 24
 private const val MINUTES = 60
 private const val MINUTE_STEP = 5
-/** 目覚ましで鳴らす前に、プレーヤーとの接続を待つ長さ */
-private const val ALARM_WAIT_MS = 10_000L
-/** 目覚ましの音量を上げる間隔 */
-private const val ALARM_STEP_MS = 1_000L
 private const val ALARM_FALLBACK_SONGS = 50
 private const val HOLD_FIRST_MS = 450L
 private const val HOLD_REPEAT_MS = 110L

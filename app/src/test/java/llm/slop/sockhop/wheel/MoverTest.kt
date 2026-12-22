@@ -29,10 +29,10 @@ class MoverTest {
     }
 
     @Test fun relocatesSongsInsideAMovedFolder() {
-        val pairs = listOf("/Music/Strokes/Is This It" to "/Music/The Strokes/Is This It", "/Music/a.mp3" to "/Music/x/a.mp3")
-        assertEquals("/Music/The Strokes/Is This It/01 Is This It.flac", Mover.relocate("/Music/Strokes/Is This It/01 Is This It.flac", pairs))
-        assertEquals("/Music/x/a.mp3", Mover.relocate("/Music/a.mp3", pairs))
-        assertEquals("/Music/Strokes/Is This It 2/01.mp3", Mover.relocate("/Music/Strokes/Is This It 2/01.mp3", pairs))
+        val moves = SongMoves(listOf("/Music/Strokes/Is This It" to "/Music/The Strokes/Is This It", "/Music/a.mp3" to "/Music/x/a.mp3"))
+        assertEquals("/Music/The Strokes/Is This It/01 Is This It.flac", moves.now("/Music/Strokes/Is This It/01 Is This It.flac"))
+        assertEquals("/Music/x/a.mp3", moves.now("/Music/a.mp3"))
+        assertEquals("/Music/Strokes/Is This It 2/01.mp3", moves.now("/Music/Strokes/Is This It 2/01.mp3"))
     }
 
     @Test fun messages() {

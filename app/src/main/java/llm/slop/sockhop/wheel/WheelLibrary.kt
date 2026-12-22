@@ -60,6 +60,12 @@ object WheelLibrary {
     /** そのファイルがカードにあるか。木をまだ読んでいなければ null（分からない） */
     fun exists(tree: Uri, id: String): Boolean? = index?.takeIf { it.tree == tree }?.let { id.lowercase() in it.ids }
 
+    /** 今カードにあるか（読んである木ではなく、カードに聞く） */
+    fun onCard(ctx: Context, tree: Uri, id: String): Boolean = runCatching {
+        ctx.contentResolver.query(MusicTree.docUri(tree, id), arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID), null, null, null)
+            ?.use { it.count > 0 } ?: false
+    }.getOrDefault(false)
+
     @Volatile var index: Index? = null
         private set
 

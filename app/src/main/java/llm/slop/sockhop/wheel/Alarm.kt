@@ -66,6 +66,7 @@ internal enum class AlarmRepeat(val label: String) {
 /**
  * 目覚まし（Settings → Alarm）。好きな曲で起こす。
  * - 鳴らす曲: お気に入りの曲を混ぜて（初めの値）か、長押しのメニューの「Use for Alarm」で選んだ曲・アルバム・プレイリスト
+ * - 本体のスピーカーから鳴らす（イヤホンからは鳴らさない: [AlarmPlayer]）
  * - 音は小さく始めて、[RAMP_MS] かけて [TARGET_SHARE] まで少しずつ大きくする
  * - Snooze で [SNOOZE_MIN] 分後にもう一度。Stop で止める。だれも触らなければ [AUTO_STOP_MS] で止める
  * - 鳴らすのは端末の目覚まし（[AlarmManager.setAlarmClock]）。画面が消えていても、アプリが凍っていても起こしてもらえる
@@ -134,6 +135,14 @@ internal object Alarm {
         EventLog.log("alarm", "music: $label (${ids.size} songs)")
     }
 
+    /** 選んだ曲の名前や場所が変わった: 新しい場所で覚え直す（見失うと、お気に入りで鳴ってしまう） */
+    fun follow(c: Context, moves: SongMoves) {
+        val next = songIds.value.map(moves::now)
+        if (next == songIds.value) return
+        songIds.value = next
+        save(c)
+    }
+
     /** [now] のあとで、次に鳴る時刻。鳴らす日が来なければ null */
     fun nextAt(now: LocalDateTime, h: Int, m: Int, rep: AlarmRepeat): LocalDateTime? {
         return generateSequence(now.toLocalDate().atTime(h, m)) { it.plusDays(1) }.take(DAYS_TO_LOOK)
@@ -187,19 +196,22 @@ internal object Alarm {
         changed(c)
     }
 
-    /** 鳴り始めてから [elapsedMs] のときの音量（1 から [target] まで、まっすぐ上げる） */
-    fun rampVolume(elapsedMs: Long, target: Int): Int {
-        if (target <= 1) return target.coerceAtLeast(1)
+    /**
+     * 鳴り始めてから [elapsedMs] のときの音の大きさ（0〜1。端末の目覚ましの音量に掛ける）。[RAMP_MS] かけて 1 まで。
+     * 耳にはまっすぐ大きくなって聞こえるように、2乗で上げる
+     */
+    fun rampGain(elapsedMs: Long): Float {
         val share = (elapsedMs.toFloat() / RAMP_MS).coerceIn(0f, 1f)
-        return (1 + (target - 1) * share).toInt()
+        return (share * share).coerceAtLeast(MIN_GAIN)
     }
 
-    /** 上げていく先: 最大の [TARGET_SHARE]（大きすぎて驚かないように） */
+    /** 端末の目覚ましの音量: 最大の [TARGET_SHARE]（大きすぎて驚かないように） */
     fun targetVolume(max: Int): Int = (max * TARGET_SHARE).toInt().coerceIn(1, max.coerceAtLeast(1))
 
     const val SNOOZE_MIN = 9
     const val RAMP_MS = 60_000L
     const val AUTO_STOP_MS = 15 * 60_000L
+    private const val MIN_GAIN = 0.02f
     private const val TARGET_SHARE = 0.6f
     private const val DEFAULT_HOUR = 7
     private const val MINUTE_MS = 60_000L

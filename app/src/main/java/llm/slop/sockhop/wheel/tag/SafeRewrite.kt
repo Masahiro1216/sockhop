@@ -14,9 +14,11 @@ package llm.slop.sockhop.wheel.tag
 import android.content.Context
 import android.net.Uri
 import android.provider.DocumentsContract
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import llm.slop.sockhop.ui.MusicTree
+import llm.slop.sockhop.wheel.SongMoves
 import llm.slop.sockhop.wheel.tagger.FileNames
 import llm.slop.sockhop.wheel.tagger.LyricsFiles
 import org.json.JSONArray
@@ -90,14 +92,13 @@ class SafeRewrite(private val ctx: Context, private val tree: Uri) {
         progress(steps.size, steps.size)
         // 3. 終わり
         journal.delete()
-        // 名前が変わった曲は、プレイリストの中の場所も書き換える（できなくても書き換え自体は終わっている）
-        val base = llm.slop.sockhop.PlaylistFiles.pathOf(dirId)
-        val renames = steps.filter { it.name != it.endName }.associate { "$base/${it.name}" to "$base/${it.endName}" }
-        runCatching { llm.slop.sockhop.wheel.Playlists.followRenames(ctx, tree, renames) }
+        // 名前が変わった曲を、場所を覚えているもの（プレイリスト・目覚まし）に知らせる（できなくても書き換え自体は終わっている）
+        SongMoves(steps.mapIndexed { i, s -> s.docId to items.getJSONObject(i).getString("doneId") }.filter { it.first != it.second })
+            .tell(ctx, tree)
         if (keepAsUndo) {
             undoDir.deleteRecursively()
             j.put("finished", System.currentTimeMillis())
-            File(opDir, "undo.json").writeText(j.toString())
+            File(opDir, UNDO).writeText(j.toString())
             if (!opDir.renameTo(undoDir)) throw IOException("can't keep undo")
         } else {
             opDir.deleteRecursively()
@@ -105,12 +106,12 @@ class SafeRewrite(private val ctx: Context, private val tree: Uri) {
     }
 
     /** 直前の取得のアルバム名（元に戻せるものがなければ null） */
-    fun undoTitle(): String? = File(undoDir, "undo.json").takeIf { it.exists() }
+    fun undoTitle(): String? = File(undoDir, UNDO).takeIf { it.exists() }
         ?.let { runCatching { JSONObject(it.readText()).optString("title") }.getOrNull() }
 
     /** 直前の取得を元に戻す: 取得の前の中身と名前に、同じ「操作」の仕組みで戻し、新しく作った歌詞は消す。戻した曲の数 */
     suspend fun undo(progress: (Int, Int) -> Unit): Int = withContext(Dispatchers.IO) {
-        val u = JSONObject(File(undoDir, "undo.json").readText())
+        val u = JSONObject(File(undoDir, UNDO).readText())
         val dirId = u.getString("dirId")
         val items = u.getJSONArray("items")
         // 退避は opDir に作り直すので、元に戻す材料は別の場所へ移してから使う
@@ -126,17 +127,28 @@ class SafeRewrite(private val ctx: Context, private val tree: Uri) {
             u.optBoolean("coverExisted") -> File(material, COVER_BACKUP).readBytes()
             else -> ByteArray(0)
         }
-        try {
+        runCatching {
             deleteCreated(dirId, u.optJSONArray("created"))
             run(dirId, steps, cover, keepAsUndo = false, title = u.optString("title"), progress = progress)
-        } catch (e: IOException) {
-            // 元に戻せなかった: 取得したあとの状態に戻し、元に戻す材料も残す（もう一度試せるように）
-            recover()
+        }.onFailure { e ->
+            // 元に戻せなかった: 取得したあとの状態に戻し、元に戻す材料も残す（もう一度試せるように）。
+            // フォルダがなくなっていると SAF は IOException 以外も投げるので、IOException にそろえる（落ちないように）
+            runCatching { recover() }
             material.renameTo(undoDir)
-            throw e
+            throw e as? CancellationException ?: e as? IOException ?: IOException("can't undo", e)
         }
         material.deleteRecursively()
         steps.count { !LyricsFiles.isLyrics(it.name) }
+    }
+
+    /** 曲やフォルダが動いた: 「元に戻す」の控えの中の場所も書き換える（古い場所を探しに行かないように） */
+    fun follow(moves: SongMoves) {
+        val f = File(undoDir, UNDO).takeIf { it.exists() } ?: return
+        val before = f.readText()
+        val after = moved(JSONObject(before), moves).toString()
+        if (after == JSONObject(before).toString()) return
+        val tmp = File(undoDir, "undo.tmp").apply { writeText(after) }
+        if (!tmp.renameTo(f)) throw IOException("can't update undo")
     }
 
     /** 途中で止まった操作があれば、退避から元に戻す（起動時と、次の操作の前に呼ぶ）。戻したら true */
@@ -298,5 +310,20 @@ class SafeRewrite(private val ctx: Context, private val tree: Uri) {
     companion object {
         const val COVER = "cover.jpg"
         private const val COVER_BACKUP = "cover"
+        private const val UNDO = "undo.json"
+
+        /**
+         * 控え [u] の中の場所を、動いた先に書き換えたもの。曲がそろって同じフォルダにあれば、そこをアルバムのフォルダとする
+         * （「Merge Contents Here」では、フォルダではなく中の曲が動く）
+         */
+        internal fun moved(u: JSONObject, moves: SongMoves): JSONObject {
+            fun each(key: String): List<JSONObject> = u.optJSONArray(key)?.let { a -> List(a.length()) { a.getJSONObject(it) } }.orEmpty()
+            val items = each("items")
+            for (o in items + each("created")) for (k in listOf("docId", "doneId", "id")) {
+                if (o.has(k)) o.put(k, moves.now(o.getString(k)))
+            }
+            val dirs = items.map { it.optString("doneId", it.getString("docId")).substringBeforeLast('/') }.distinct()
+            return u.put("dirId", dirs.singleOrNull() ?: moves.now(u.getString("dirId")))
+        }
     }
 }

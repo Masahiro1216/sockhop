@@ -18,6 +18,7 @@ import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import androidx.compose.runtime.mutableStateOf
+import llm.slop.sockhop.wheel.cd.Cd
 
 /**
  * ポケット対策と軽いロック（iPod のホールドのように）。
@@ -60,11 +61,15 @@ object Guard {
 
     /**
      * 画面をつけておくか。ポケットの中（[near]）ではつけない。ビジュアライザーを出していて鳴っている間はつけておく。
-     * 横にした画面（[clock]: 置き時計・タイマー）は、鳴っていなくてもつけておく
+     * 横にした画面（[clock]: 置き時計・タイマー）は、鳴っていなくてもつけておく。
+     * CD の取り込み中と目覚ましが鳴っている間（[busy]）は、覆われていてもつけておく（消えると、端末がアプリを止めることがある）
      */
     fun keepScreenOn(sinceTouchMs: Long, playing: Boolean, pocketGuard: Boolean, near: Boolean, visualizer: Boolean = false,
-                     clock: Boolean = false) =
-        !near && (sinceTouchMs < SCREEN_ON_MS || clock || (playing && (!pocketGuard || visualizer)))
+                     clock: Boolean = false, busy: Boolean = false) =
+        busy || !near && (sinceTouchMs < SCREEN_ON_MS || clock || (playing && (!pocketGuard || visualizer)))
+
+    /** いま眠らせてはいけない: CD の取り込み中・目覚ましが鳴っている */
+    val busy get() = Cd.importing || Alarm.ringing.value
 
     /**
      * ロックを掛けた・外したときのブルっ。掛けた = しっかり1回（ブーッ）、外した = 2回（ブルブル）。
@@ -164,7 +169,7 @@ class PocketSensor(private val context: Context) : SensorEventListener {
     }
 
     private fun letSleep(why: String) {
-        if (asked || !Guard.near.value) return
+        if (asked || !Guard.near.value || Guard.busy) return
         asked = true
         cancelSleep()
         EventLog.log("pocket", "$why; letting the phone sleep")

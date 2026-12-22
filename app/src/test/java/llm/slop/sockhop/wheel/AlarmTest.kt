@@ -30,10 +30,10 @@ class AlarmTest {
     @Test fun volumeStartsQuietAndRisesToTheTarget() {
         val target = Alarm.targetVolume(25)
         assertEquals(15, target)
-        assertEquals(1, Alarm.rampVolume(0, target))
-        assertEquals(8, Alarm.rampVolume(Alarm.RAMP_MS / 2, target))
-        assertEquals(target, Alarm.rampVolume(Alarm.RAMP_MS, target))
-        assertEquals(target, Alarm.rampVolume(Alarm.RAMP_MS * 5, target))
+        assertEquals(0.02f, Alarm.rampGain(0), 0f)
+        assertEquals(0.25f, Alarm.rampGain(Alarm.RAMP_MS / 2), 0.001f)
+        assertEquals(1f, Alarm.rampGain(Alarm.RAMP_MS), 0f)
+        assertEquals(1f, Alarm.rampGain(Alarm.RAMP_MS * 5), 0f)
         assertEquals(1, Alarm.targetVolume(1))
     }
 

@@ -55,10 +55,14 @@ object PlaylistFiles {
      * .m3u8 (or a UTF-8 BOM) is UTF-8, anything else ISO-8859-1.
      */
     suspend fun load(ctx: Context, tree: Uri, playlistDocId: String, name: String): List<MediaItem> =
+        loadOrNull(ctx, tree, playlistDocId, name).orEmpty()
+
+    /** WheelPlayer: the same, but null if the file can't be read (not the same as an empty playlist). */
+    suspend fun loadOrNull(ctx: Context, tree: Uri, playlistDocId: String, name: String): List<MediaItem>? =
         withContext(Dispatchers.IO) {
             val bytes = runCatching {
                 ctx.contentResolver.openInputStream(MusicTree.docUri(tree, playlistDocId))?.use { it.readBytes() }
-            }.getOrNull() ?: return@withContext emptyList()
+            }.getOrNull() ?: return@withContext null
             val bom = bytes.size >= 3 && bytes[0] == 0xEF.toByte() && bytes[1] == 0xBB.toByte() && bytes[2] == 0xBF.toByte()
             val utf8 = bom || name.lowercase().endsWith(".m3u8")
             val text = if (utf8) String(bytes, if (bom) 3 else 0, bytes.size - (if (bom) 3 else 0), Charsets.UTF_8)
