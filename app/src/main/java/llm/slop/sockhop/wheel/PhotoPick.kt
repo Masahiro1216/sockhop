@@ -46,7 +46,7 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import llm.slop.sockhop.wheel.tag.ArtistPhotoFetch
-import java.io.IOException
+import kotlin.coroutines.cancellation.CancellationException
 
 /**
  * アーティストの写真を選ぶ（長押しの「Choose Photo」）。候補（Wikipedia・Wikidata の画像）を1枚ずつ大きく出し、
@@ -77,13 +77,15 @@ class PhotoPick(val artist: String, val dirs: List<String>) {
 
     /** 候補を集める（画面を開いたとき。閉じたら止まる） */
     suspend fun load(ctx: Context) {
-        state = try {
+        // 通信・答えの形・カードのどれで失敗しても落ちないように、全部受け止める（閉じたときの止める合図だけは通す）
+        state = runCatching {
             val found = ArtistPhotoFetch(ctx).find(artist)
             photos = withContext(Dispatchers.Default) {
                 found.mapNotNull { f -> BitmapFactory.decodeByteArray(f.bytes, 0, f.bytes.size)?.let { Shown(f, it.asImageBitmap()) } }
             }
             Ready(photos)
-        } catch (e: IOException) {
+        }.getOrElse { e ->
+            if (e is CancellationException) throw e
             EventLog.log("photo", "$artist: ${e.message}")
             Failed("Couldn't look for photos.\nCheck Wi-Fi and try again")
         }
@@ -101,11 +103,13 @@ class PhotoPick(val artist: String, val dirs: List<String>) {
     suspend fun save(ctx: Context): String {
         val shown = photos.getOrNull(selected) ?: return ""
         state = Saving()
-        return try {
+        // カードが抜かれた・フォルダが消えたときは、SAF が IOException 以外も投げる
+        return runCatching {
             ArtistPhotoFetch(ctx).save(artist, dirs.first(), shown.found)
             ArtStore.forgetPhoto(dirs)
             "Photo set for $artist"
-        } catch (e: IOException) {
+        }.getOrElse { e ->
+            if (e is CancellationException) throw e
             EventLog.log("photo", "$artist: can't save: ${e.message}")
             state = Ready(photos)
             "Couldn't save the photo"

@@ -76,15 +76,31 @@ object Catalog {
     /**
      * アーティストの写真（artist.jpg）を探すフォルダ: 曲が入ったフォルダの親（Music/アーティスト/アルバム なら
      * Music/アーティスト）、次に曲が入ったフォルダ。音楽フォルダそのもの（[rootId]）とその外は見ない
-     * （そこに置くと全員が同じ写真になる）。「Unknown Artist」は探さない
+     * （そこに置くと全員が同じ写真になる）。「Unknown Artist」は探さない。
+     * ほかのアーティストの曲も入っているフォルダ（Compilations など）も使わない（そこに置くと、その全員が同じ写真になる）
      */
-    fun artistPhotoDirs(rows: List<Row>, rootId: String): Map<String, List<String>> =
-        rows.filter { it.who != UNKNOWN_ARTIST }.groupBy { it.who }.mapValues { (_, songs) ->
+    fun artistPhotoDirs(rows: List<Row>, rootId: String): Map<String, List<String>> {
+        val owners = folderOwners(rows, rootId)
+        return rows.filter { it.who != UNKNOWN_ARTIST }.groupBy { it.who }.mapValues { (who, songs) ->
             val dirs = songs.map { it.dirId }.distinct().filter { it.startsWith(rootId) && it != rootId }
             val parents = dirs.map { it.substringBeforeLast('/', "") }
                 .filter { it.length > rootId.length && it.startsWith(rootId) }
-            (parents + dirs).distinct()
+            (parents + dirs).distinct().filter { owners[it] == setOf(who) }
         }.filterValues { it.isNotEmpty() }
+    }
+
+    /** フォルダ（音楽フォルダより下）ごとの、その中（下のフォルダも）の曲のアーティスト */
+    private fun folderOwners(rows: List<Row>, rootId: String): Map<String, Set<String>> {
+        val owners = HashMap<String, MutableSet<String>>()
+        for (r in rows) {
+            var dir = r.dirId
+            while (dir.length > rootId.length && dir.startsWith(rootId)) {
+                owners.getOrPut(dir) { HashSet() } += r.who
+                dir = dir.substringBeforeLast('/', "")
+            }
+        }
+        return owners
+    }
 
     /**
      * アーティストごとの、いちばん新しいアルバム（ジャケットの id。[tileOf] の id）。

@@ -123,4 +123,18 @@ class CatalogTest {
         assertEquals(null, d["Loose"])
         assertEquals(null, d[Catalog.UNKNOWN_ARTIST])
     }
+
+    @Test
+    fun aFolderSharedWithOtherArtistsIsNotUsedForThePhoto() {
+        fun r(name: String, dir: String, who: String) = Catalog.Row(name, name, dir, "D", who, "", "Al", 0, 0)
+        val rows = listOf(
+            r("1", "R:Music/Various/A1", "A"), r("2", "R:Music/Various/B1", "B"),
+            r("3", "R:Music/Mix", "A"), r("4", "R:Music/Mix", "C"), // 1つのフォルダに2人
+        )
+        val d = Catalog.artistPhotoDirs(rows, "R:Music")
+        // Various には B もいるので、A の写真は A1 にだけ置く。Mix は C もいるので使わない
+        assertEquals(listOf("R:Music/Various/A1"), d["A"])
+        assertEquals(listOf("R:Music/Various/B1"), d["B"])
+        assertEquals(null, d["C"])
+    }
 }

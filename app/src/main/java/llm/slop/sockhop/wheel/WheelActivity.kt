@@ -1400,6 +1400,7 @@ private fun WheelApp(
             0 -> {
                 Alarm.enabled.value = !Alarm.enabled.value
                 if (Alarm.enabled.value) show("⏰ Alarm set for ${Alarm.timeLabel()}")
+                else Alarm.snoozeUntil.longValue = 0L // 切ったら、スヌーズも鳴らさない
             }
             1 -> Alarm.hour.intValue = (Alarm.hour.intValue + 1) % HOURS
             2 -> Alarm.minute.intValue = (Alarm.minute.intValue / MINUTE_STEP * MINUTE_STEP + MINUTE_STEP) % MINUTES
