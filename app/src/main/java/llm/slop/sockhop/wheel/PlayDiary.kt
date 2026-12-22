@@ -2,15 +2,12 @@
 package llm.slop.sockhop.wheel
 
 import android.content.Context
-import android.net.Uri
 import android.os.Handler
 import android.os.Looper
-import android.provider.DocumentsContract
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import llm.slop.sockhop.PlaylistFiles
-import llm.slop.sockhop.ui.MusicTree
 import llm.slop.sockhop.ui.db.TagDb
 import java.io.File
 import java.time.LocalDate
@@ -30,7 +27,6 @@ import java.util.concurrent.Executors
  */
 object PlayDiary {
     private const val DIR = "plays"
-    const val CARD_DIR = ".wheelplayer"
     private const val HEADER = "date,plays"
     private const val PLAYS = "plays-"
     private const val SONGS = "songs-"
@@ -117,44 +113,16 @@ object PlayDiary {
         runCatching { writeCard(ctx, name, text, mime) }.onFailure { android.util.Log.w("PlayDiary", "card $name failed", it) }
     }
 
-    // ---- カード（SAF） ----
-
-    private fun cardDir(ctx: Context, tree: Uri, create: Boolean): String? {
-        val id = MusicTree.rootId(tree).trimEnd('/') + "/" + CARD_DIR
-        if (exists(ctx, tree, id)) return id
-        if (!create) return null
-        return DocumentsContract.createDocument(ctx.contentResolver, MusicTree.docUri(tree, MusicTree.rootId(tree)),
-            DocumentsContract.Document.MIME_TYPE_DIR, CARD_DIR)?.let { DocumentsContract.getDocumentId(it) }
-    }
-
-    private fun exists(ctx: Context, tree: Uri, id: String) = runCatching {
-        ctx.contentResolver.query(MusicTree.docUri(tree, id), arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID),
-            null, null, null)?.use { it.count > 0 } ?: false
-    }.getOrDefault(false)
-
     private fun readCard(ctx: Context, prefix: String): List<String> {
         val tree = WheelLibrary.tree(ctx) ?: return emptyList()
-        val dir = cardDir(ctx, tree, create = false) ?: return emptyList()
-        val files = mutableListOf<String>()
-        ctx.contentResolver.query(DocumentsContract.buildChildDocumentsUriUsingTree(tree, dir),
-            arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME),
-            null, null, null)?.use { c ->
-            while (c.moveToNext()) if (isYearFile(c.getString(1).orEmpty(), prefix)) files += c.getString(0)
-        }
-        return files.mapNotNull { id ->
-            ctx.contentResolver.openInputStream(MusicTree.docUri(tree, id))?.use { it.readBytes().toString(Charsets.UTF_8) }
-        }
+        return CardFolder(ctx, tree).run { names().filter { isYearFile(it, prefix) }.mapNotNull(::read) }
     }
 
     private fun isYearFile(name: String, prefix: String) = name.startsWith(prefix) && (name.endsWith(".csv") || name.endsWith(".tsv"))
 
     private fun writeCard(ctx: Context, name: String, text: String, mime: String) {
         val tree = WheelLibrary.tree(ctx) ?: return
-        val dir = cardDir(ctx, tree, create = true) ?: return
-        val id = "$dir/$name"
-        val uri = if (exists(ctx, tree, id)) MusicTree.docUri(tree, id)
-            else DocumentsContract.createDocument(ctx.contentResolver, MusicTree.docUri(tree, dir), mime, name) ?: return
-        ctx.contentResolver.openOutputStream(uri, "wt")?.use { it.write(text.toByteArray(Charsets.UTF_8)) }
+        CardFolder(ctx, tree).write(name, text, mime)
     }
 
     // ---- 形（テストできる部分） ----

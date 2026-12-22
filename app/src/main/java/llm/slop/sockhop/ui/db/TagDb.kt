@@ -140,6 +140,7 @@ object TagDb {
             val f = File(app.filesDir, FILE)
             if (f.exists()) runCatching { read(f) }.onFailure { Log.w(TAG, "read db failed", it) }
             loaded = true
+            llm.slop.sockhop.wheel.StatsCard.sync(app) // WheelPlayer: カードの控え
             val tree = MusicTree.root(app) ?: return@launch
             val partial = File(app.filesDir, PARTIAL)
             when {
@@ -228,6 +229,7 @@ object TagDb {
                 fullMarker.delete()
                 statsRevision++
                 onStatsChanged?.invoke()
+                llm.slop.sockhop.wheel.StatsCard.sync(app) // WheelPlayer: 新しく入った曲の記録をカードの控えから
             } catch (e: Exception) {
                 Log.w(TAG, "scan failed", e)
             } finally {
@@ -307,6 +309,27 @@ object TagDb {
         onStatsChanged?.invoke()
         val app = ctx.applicationContext
         scope.launch { runCatching { write(File(app.filesDir, FILE)) } }
+        llm.slop.sockhop.wheel.StatsCard.sync(app)
+    }
+
+    /** WheelPlayer: a copy of every record there is (tracks never played or rated have none). */
+    fun records(): Map<String, Stats> = synchronized(stats) {
+        stats.mapValues { (_, s) -> Stats(s.playcount, s.rating, s.playtime, s.lastplayed, s.dirty) }
+    }
+
+    /** WheelPlayer: take these records for tracks that have none here (from the copy on the card). */
+    fun adopt(ctx: Context, found: Map<String, Stats>) {
+        val new = synchronized(stats) {
+            found.filterKeys { it !in stats }.onEach { (id, s) ->
+                s.dirty = true
+                stats[id] = s
+                serial = maxOf(serial, s.lastplayed + 1)
+            }
+        }
+        if (new.isEmpty()) return
+        statsRevision++
+        onStatsChanged?.invoke()
+        write(File(ctx.filesDir, FILE))
     }
 
     /**
