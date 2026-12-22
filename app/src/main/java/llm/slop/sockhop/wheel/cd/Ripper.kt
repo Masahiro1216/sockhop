@@ -116,6 +116,8 @@ class Ripper(private val ctx: Context, private val drive: Mmc) {
         val crc = AccurateRip.Crc((end - t.lba).toLong() * TrackReader.SPS, i == 0, i == audio.lastIndex)
         val reads = reads(reader, t, end, i, crc, entries)
         coroutineContext.ensureActive()
+        // 読んでいる間に入れ替えられていたら、この曲は置かない
+        if (!album.toc.isStillIn(drive::toc)) throw IOException(TrackReader.DISC_GONE)
         show(i, 0, "Saving…")
         val out = File(work, "track.flac")
         encode(reads.chosen, out)
@@ -153,7 +155,9 @@ class Ripper(private val ctx: Context, private val drive: Mmc) {
         coroutineContext.ensureActive()
         flushCache(t)
         show(i, 0, phase)
+        val job = coroutineContext
         return reader.pass(t.lba, end, out, listen) { read ->
+            job.ensureActive() // 「Stop Importing」ですぐ止まるように
             if (read % PROGRESS_EVERY == 0) show(i, read.toLong(), phase)
         }
     }

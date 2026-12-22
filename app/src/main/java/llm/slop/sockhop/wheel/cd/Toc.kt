@@ -44,7 +44,17 @@ data class Toc(val tracks: List<TocTrack>, val leadout: Int) {
         return Base64.getEncoder().encodeToString(sha).replace('+', '.').replace('/', '_').replace('=', '-')
     }
 
+    /**
+     * まだこの CD が入っているか（ドライブのボタンで入れ替えられることがある）。[read] で目次を読み直して比べる。
+     * 続けて読めなければ、抜かれた（入れ替えたばかり）とみなす
+     */
+    fun isStillIn(read: () -> Toc?): Boolean {
+        repeat(READ_TRIES) { runCatching(read).getOrNull()?.let { now -> return now == this } }
+        return false
+    }
+
     companion object {
+        private const val READ_TRIES = 3
         const val SECTOR_BYTES = 2352
         const val SECTORS_PER_SECOND = 75
         const val PREGAP = 150

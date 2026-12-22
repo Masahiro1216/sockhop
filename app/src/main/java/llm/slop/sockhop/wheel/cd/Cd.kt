@@ -66,6 +66,8 @@ object Cd {
     var importedAt by mutableLongStateOf(0L)
         internal set
 
+    val importing get() = state is CdState.Importing
+
     private val usbThread = Executors.newSingleThreadExecutor().asCoroutineDispatcher()
     private val scope = CoroutineScope(SupervisorJob() + usbThread)
     private var drive: Mmc? = null
@@ -112,7 +114,11 @@ object Cd {
         val mmc = drive ?: return
         if (importJob?.isActive == true) return
         watch?.cancel()
-        importJob = scope.launch { Ripper(app, mmc).run(s.album) }
+        importJob = scope.launch {
+            // 曲名を出したあとに、ドライブのボタンで別の CD に替えられていたら、読み直して新しい方を出す
+            if (s.album.toc.isStillIn(mmc::toc)) Ripper(app, mmc).run(s.album)
+            else { EventLog.log("cd", "the disc changed before the import"); watchDisc() }
+        }
     }
 
     /** 取り込みをやめる（書きかけは消す。済んだ曲は残り、一覧に出る） */

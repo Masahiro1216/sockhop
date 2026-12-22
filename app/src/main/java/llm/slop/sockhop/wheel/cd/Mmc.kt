@@ -37,6 +37,8 @@ class Mmc private constructor(
     data class Sense(val key: Int, val asc: Int, val ascq: Int) {
         /** ディスクが入っていない */
         val noDisc get() = key == NOT_READY && asc == ASC_NO_MEDIUM
+        /** 抜かれた・入れ替えられた */
+        val discGone get() = noDisc || key == UNIT_ATTENTION && asc == ASC_MEDIUM_CHANGED
         /** 入ったばかりで、まだ回り始め */
         val becomingReady get() = key == NOT_READY && asc == ASC_BECOMING_READY || key == UNIT_ATTENTION
     }
@@ -157,6 +159,7 @@ class Mmc private constructor(
         private const val UNIT_ATTENTION = 6
         private const val ASC_NO_MEDIUM = 0x3A
         private const val ASC_BECOMING_READY = 0x04
+        private const val ASC_MEDIUM_CHANGED = 0x28
         const val MASS_STORAGE = 8
         private const val BULK_ONLY = 0x50
         /** CD・DVD ドライブの種類 */

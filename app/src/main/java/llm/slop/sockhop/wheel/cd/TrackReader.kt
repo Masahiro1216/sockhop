@@ -2,6 +2,7 @@
 package llm.slop.sockhop.wheel.cd
 
 import java.io.File
+import java.io.IOException
 import java.io.RandomAccessFile
 import java.util.zip.CRC32
 
@@ -12,7 +13,8 @@ fun interface SectorSource {
 
 /**
  * 曲の音を読む。読み取り位置のずれ（[offset] サンプル）を直し、ディスクの外（先頭より前・終わりより後）は無音にする。
- * 読めないときは読み直し、それでもだめなら1セクターずつ。読めないセクターは無音にして数える
+ * 読めないときは読み直し、それでもだめなら1セクターずつ。読めないセクターは無音にして数える。
+ * CD が抜かれた・入れ替えられたときは、無音にせずそこで止める
  */
 class TrackReader(private val source: SectorSource, private val discEnd: Int, private val offset: Int) {
     /** 1回読んだ結果: 音の CRC32（2回読みで比べる）、読めなかったセクターの数 */
@@ -77,18 +79,23 @@ class TrackReader(private val source: SectorSource, private val discEnd: Int, pr
     }
 
     private fun sectors(lba: Int, n: Int): Pair<ByteArray, Int> {
-        repeat(RETRIES) { runCatching { return source.read(lba, n) to 0 } }
+        tryRead(lba, n)?.let { return it to 0 }
         val out = ByteArray(n * Toc.SECTOR_BYTES)
         var bad = 0
         for (k in 0 until n) {
-            val one = one(lba + k)
+            val one = tryRead(lba + k, 1)
             if (one == null) bad++ else one.copyInto(out, k * Toc.SECTOR_BYTES)
         }
         return out to bad
     }
 
-    private fun one(lba: Int): ByteArray? {
-        repeat(RETRIES) { runCatching { return source.read(lba, 1) } }
+    private fun tryRead(lba: Int, n: Int): ByteArray? {
+        repeat(RETRIES) {
+            val r = runCatching { source.read(lba, n) }
+            r.getOrNull()?.let { return it }
+            val e = r.exceptionOrNull()
+            if (e is Mmc.Failed && e.sense?.discGone == true) throw IOException(DISC_GONE)
+        }
         return null
     }
 
@@ -98,6 +105,7 @@ class TrackReader(private val source: SectorSource, private val discEnd: Int, pr
         /** 1回に読む量（26 セクター分のサンプル。約 0.35 秒） */
         const val CHUNK_SAMPLES = 26 * SPS
         private const val RETRIES = 3
+        const val DISC_GONE = "the CD was taken out"
 
         fun word(pcm: ByteArray, at: Int): Long = (pcm[at].toLong() and 0xFF) or ((pcm[at + 1].toLong() and 0xFF) shl 8) or
             ((pcm[at + 2].toLong() and 0xFF) shl 16) or ((pcm[at + 3].toLong() and 0xFF) shl 24)
