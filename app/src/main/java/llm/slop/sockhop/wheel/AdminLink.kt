@@ -20,6 +20,7 @@ import android.net.Uri
 import android.os.Binder
 import android.os.Bundle
 import android.util.Log
+import llm.slop.sockhop.ui.db.TagDb
 import org.json.JSONObject
 import java.io.File
 
@@ -91,8 +92,20 @@ class SettingsBackupProvider : ContentProvider() {
             "import" -> { import(c, JSONObject(arg ?: "{}")); reload(c); EventLog.log("admin", "settings imported"); Bundle() }
             // 記録: arg（前回の最後の行の時刻）より後を返す。管理役が更新の Worker に送る
             "log" -> Bundle().apply { putString("text", EventLog.since(arg)) }
+            // ハート・聴いた回数・Play History を消す（本体とカードの控えの両方。曲・設定・プレイリストは残す）
+            "resetPlayData" -> { resetPlayData(c); Bundle() }
             else -> null
         }
+    }
+
+    private fun resetPlayData(c: Context) {
+        TagDb.load(c) // 立ち上がったばかりで、まだ読んでいなければ読む（読み終わりを待ってから消す）
+        val until = android.os.SystemClock.elapsedRealtime() + LOAD_WAIT_MS
+        while (!TagDb.loaded && android.os.SystemClock.elapsedRealtime() < until) Thread.sleep(LOAD_STEP_MS)
+        check(TagDb.loaded) { "database not loaded" }
+        StatsCard.reset(c)
+        PlayDiary.reset(c)
+        EventLog.log("admin", "play data reset (hearts, play counts, Play History)")
     }
 
     private fun cfg(c: Context) = File(c.filesDir, "config.cfg")
@@ -148,3 +161,6 @@ class SettingsBackupProvider : ContentProvider() {
     override fun delete(uri: Uri, s: String?, a: Array<out String>?) = 0
     override fun update(uri: Uri, v: ContentValues?, s: String?, a: Array<out String>?) = 0
 }
+
+private const val LOAD_WAIT_MS = 10_000L
+private const val LOAD_STEP_MS = 100L

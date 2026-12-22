@@ -34,6 +34,12 @@ class CardFolder(ctx: Context, private val tree: Uri) {
         out.use { it.write(text.toByteArray(Charsets.UTF_8)) }
     }
 
+    /** [name] を消す（なければ何もしない） */
+    fun delete(name: String) {
+        val id = files()[name] ?: return
+        if (!DocumentsContract.deleteDocument(resolver, MusicTree.docUri(tree, id))) throw IOException("can't delete $name")
+    }
+
     private fun dir(): String? = children(MusicTree.rootId(tree))[DIR]
 
     private fun files(): Map<String, String> = dir()?.let(::children).orEmpty()

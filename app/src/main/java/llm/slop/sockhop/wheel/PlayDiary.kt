@@ -71,6 +71,22 @@ object PlayDiary {
         }
     }
 
+    /** 記録を消す（管理役の「Reset Play Data」）: 本体とカードの両方。終わるまで待つ */
+    fun reset(ctx: Context) {
+        val app = ctx.applicationContext
+        io.submit {
+            days.clear()
+            songs.clear()
+            loaded = true // 消したあとで、カードの古い記録を読み直さないように
+            File(app.filesDir, DIR).deleteRecursively()
+            WheelLibrary.tree(app)?.let { t ->
+                val card = CardFolder(app, t)
+                card.names().filter { isYearFile(it, PLAYS) || isYearFile(it, SONGS) }.forEach(card::delete)
+            }
+            changed()
+        }.get()
+    }
+
     /** 画面を開いたとき: まだなら本体とカードから読む */
     fun load(ctx: Context) {
         val app = ctx.applicationContext

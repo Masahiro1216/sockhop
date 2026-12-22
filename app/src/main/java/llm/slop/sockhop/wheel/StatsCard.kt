@@ -31,6 +31,18 @@ object StatsCard {
     /** 本体とカードを合わせた結果: 本体に戻す分（曲の id → 記録）と、カードに書く分 */
     class Merged(val toBody: Map<String, Stats>, val toCard: List<Saved>)
 
+    /**
+     * 記録を消す（管理役の「Reset Play Data」）: 先にカードの控えを消してから本体を消す（逆だと、控えから戻ってしまう）。
+     * 控えの読み書きと同じ糸で、終わるまで待つ
+     */
+    fun reset(ctx: Context) {
+        val app = ctx.applicationContext
+        io.submit {
+            WheelLibrary.tree(app)?.let { CardFolder(app, it).delete(FILE) }
+            TagDb.resetStats(app)
+        }.get()
+    }
+
     /** 記録が変わった・曲を読み直した・立ち上がったとき（裏で） */
     fun sync(ctx: Context) {
         val app = ctx.applicationContext

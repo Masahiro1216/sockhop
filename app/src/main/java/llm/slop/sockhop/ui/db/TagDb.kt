@@ -312,6 +312,14 @@ object TagDb {
         llm.slop.sockhop.wheel.StatsCard.sync(app)
     }
 
+    /** WheelPlayer: forget every track's statistics (hearts, play counts); the tracks stay. */
+    fun resetStats(ctx: Context) {
+        synchronized(stats) { stats.clear(); serial = 0 }
+        statsRevision++
+        onStatsChanged?.invoke()
+        write(File(ctx.filesDir, FILE))
+    }
+
     /** WheelPlayer: a copy of every record there is (tracks never played or rated have none). */
     fun records(): Map<String, Stats> = synchronized(stats) {
         stats.mapValues { (_, s) -> Stats(s.playcount, s.rating, s.playtime, s.lastplayed, s.dirty) }
