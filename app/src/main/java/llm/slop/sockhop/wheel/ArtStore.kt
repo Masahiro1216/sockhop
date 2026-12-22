@@ -193,6 +193,17 @@ object ArtStore {
 
     private fun photoKey(dirs: List<String>) = "photo:" + dirs.joinToString("|")
 
+    /** 写真を置き換えたら増える（一覧の丸い絵を読み直す） */
+    val photoRevision = androidx.compose.runtime.mutableIntStateOf(0)
+
+    /** [dirs] の写真を忘れる（「Choose Photo」で置き換えたあと） */
+    fun forgetPhoto(dirs: List<String>) {
+        val key = photoKey(dirs)
+        thumbs.remove(key)
+        noPhoto -= key
+        photoRevision.intValue++
+    }
+
     /** 覚えている写真、写真がないと分かっていればジャケット、どちらもまだなら null */
     fun cachedPhotoOr(dirs: List<String>, albumId: String): ImageBitmap? {
         val key = photoKey(dirs)

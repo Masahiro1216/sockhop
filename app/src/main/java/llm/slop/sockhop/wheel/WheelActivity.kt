@@ -575,6 +575,9 @@ private class NamePage(val title: String, val initial: String, val done: (String
 /** 曲情報の取得（Get Song Info）、曲名を手で変える（Rename a Song）、直前の1回を元に戻す（Undo Last Change） */
 private class SongInfoPage(val flow: SongInfoFlow) : Page
 
+/** アーティストの写真を選ぶ（長押しの「Choose Photo」） */
+private class PhotoPage(val pick: PhotoPick) : Page
+
 /** CD の取り込み（USB の CD ドライブ） */
 private class CdPage : Page {
     var selected by mutableIntStateOf(0)
@@ -629,7 +632,7 @@ private object PlayAllEntry : MenuEntry("Play")
 private object ShuffleAllEntry : MenuEntry("Shuffle")
 
 /** 長押しのメニューがある行: 曲、プレイリスト、アルバム */
-private fun holdable(e: Entry): Boolean = e is TrackEntry || e is PlaylistEntry || (e is FolderEntry && !e.doc.id.startsWith(Catalog.ARTIST))
+private fun holdable(e: Entry): Boolean = e is TrackEntry || e is PlaylistEntry || e is FolderEntry
 
 /** メニューの行の名前（アルバムや曲は null） */
 private fun menuLabel(e: Entry): String? = (e as? MenuEntry)?.label
@@ -1337,6 +1340,7 @@ private fun WheelApp(
                 }
             }
             is SongInfoPage -> if (page.flow.scroll(dir)) feedback.tick()
+            is PhotoPage -> if (page.pick.scroll(dir)) feedback.tick()
             is CdPage -> {
                 val next = step(page.selected, dir, cdActions(page, Cd.state) {}.size)
                 if (next != page.selected) { page.selected = next; feedback.tick() }
@@ -1377,6 +1381,19 @@ private fun WheelApp(
         return newSongInfoFlow(t, mode, dir, song)
     }
 
+    /** 写真を選ぶ画面の真ん中: 「Keep Current」なら戻る、写真なら置いてから戻る */
+    fun photoSelect(page: PhotoPage) {
+        val p = page.pick
+        if (p.state !is PhotoPick.Ready) return
+        feedback.tick()
+        if (p.keepSelected) { stack.remove(page); return }
+        scope.launch {
+            val msg = p.save(context)
+            stack.remove(page)
+            show(msg)
+        }
+    }
+
     /** 目覚ましの画面の真ん中・タップ */
     fun alarmSelect(row: Int) {
         when (row) {
@@ -1398,6 +1415,7 @@ private fun WheelApp(
         when (page) {
             SetupPage -> if (!pickRoot()) show("Parent: hold MENU 5 s → Choose Music Folder")
             is SongInfoPage -> { page.flow.select(); feedback.tick() }
+            is PhotoPage -> photoSelect(page)
             is CdPage -> cdActions(page, Cd.state) { stack.removeAt(stack.lastIndex) }.getOrNull(page.selected)?.second?.invoke()
             // 真ん中: その日に聴いた曲目
             is HistoryPage -> openDay(page.selected)
@@ -1616,6 +1634,14 @@ private fun WheelApp(
                     acts += "Get Song Info & Artwork" to { replaceWith(SongInfoPage(songInfoFlow(t, SongInfoFlow.Mode.GET, d))) }
                     acts += "Get Lyrics" to { close(); getLyrics(t, d, e.doc.id) }
                 }
+            }
+            e is FolderEntry && e.doc.id.startsWith(Catalog.ARTIST) -> {
+                // アーティスト: 一覧の丸い絵にする写真を選ぶ（写真を置くフォルダがあるときだけ）
+                title = e.doc.name
+                sub = ""
+                val who = e.doc.id.removePrefix(Catalog.ARTIST)
+                val dirs = Catalog.artistPhotoDirs(Catalog.rows(present(t)), MusicTree.rootId(t))[who].orEmpty()
+                if (dirs.isNotEmpty()) acts += "Choose Photo" to { replaceWith(PhotoPage(PhotoPick(who, dirs))) }
             }
             e is FolderEntry -> {
                 title = e.doc.name
@@ -1856,6 +1882,8 @@ private fun WheelApp(
                     TitleBar(p.title, "", false)
                     NameField(p.initial) { name -> if (!name.isNullOrBlank()) p.done(name) }
                 }
+                p is PhotoPage -> PhotoPickScreen(p.pick, titleBar = { right -> TitleBar(p.pick.artist, right, false) },
+                    message = { Message(it) })
                 p is SongInfoPage -> SongInfoScreen(p.flow, onClose = { onMenu() }) { i -> feedback.tap(); onTapSongInfo(p, i) }
             }
         }
@@ -2063,8 +2091,9 @@ private const val ART_ROW = 64
 private fun RowArt(albumId: String, photoDirs: List<String>) {
     val theme = ThemeStore.current
     val context = androidx.compose.ui.platform.LocalContext.current
-    var art by remember(albumId, photoDirs) { mutableStateOf(ArtStore.cachedPhotoOr(photoDirs, albumId)) }
-    LaunchedEffect(albumId, photoDirs) {
+    val rev = ArtStore.photoRevision.intValue // 写真を選び直したら読み直す
+    var art by remember(albumId, photoDirs, rev) { mutableStateOf(ArtStore.cachedPhotoOr(photoDirs, albumId)) }
+    LaunchedEffect(albumId, photoDirs, rev) {
         if (art == null) art = ArtStore.artistPhoto(context, photoDirs) ?: ArtStore.thumb(context, albumId)
     }
     Box(Modifier.size(46.dp).clip(CircleShape).background(theme.art), contentAlignment = Alignment.Center) {

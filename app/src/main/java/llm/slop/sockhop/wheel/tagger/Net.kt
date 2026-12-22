@@ -41,7 +41,8 @@ class Net(
         COVERART to Pacer(250, clock = clock),
         Lrclib.HOST to Pacer(250, clock = clock),
         ACCURATERIP to Pacer(500, clock = clock),
-    )
+    ) + (listOf(WikiPhotos.WIKIDATA, WikiPhotos.JA_WIKI, WikiPhotos.EN_WIKI, WikiPhotos.COMMONS) + WikiPhotos.IMAGE_HOSTS)
+        .associateWith { Pacer(WIKI_GAP_MS, clock = clock) }
 
     /** GET。2xx の本文を返す。404 は null（「ない」という答え）。それ以外の失敗は [Failed] */
     suspend fun get(url: String, cache: Boolean = true): ByteArray? {
@@ -88,15 +89,17 @@ class Net(
         /** CD の取り込みの確かめ（AccurateRip） */
         const val ACCURATERIP = "www.accuraterip.com"
         const val RETRIES = 4
+        /** Wikimedia（アーティストの写真の候補）に聞く間隔 */
+        private const val WIKI_GAP_MS = 200L
         private const val TIMEOUT_MS = 20_000
         private const val MAX_REDIRECTS = 5
 
         internal fun key(url: String) =
             MessageDigest.getInstance("SHA-1").digest(url.toByteArray()).joinToString("") { "%02x".format(it) }
 
-        /** 転送先として許すホスト（Cover Art Archive の絵の置き場） */
+        /** 転送先として許すホスト（Cover Art Archive の絵の置き場、Wikimedia の画像の置き場） */
         internal fun redirectAllowed(host: String) =
-            host == COVERART || host == "archive.org" || host.endsWith(".archive.org")
+            host == COVERART || host == "archive.org" || host.endsWith(".archive.org") || host in WikiPhotos.IMAGE_HOSTS
 
         /** 転送先（https で、許したホストだけ） */
         internal fun redirectTarget(from: String, location: String?): String {
