@@ -273,3 +273,59 @@ private class Line : VisPattern {
         drawPath(path, c.copy(alpha = 0.85f), style = Stroke(width = 1.5.dp.toPx()), blendMode = BlendMode.Plus)
     }
 }
+
+/** 新しい模様が、古い模様の上に溶けるように出てくる長さ */
+private const val FADE_MS = 3_000f
+
+/**
+ * 模様の切り替え: 替えるとすぐには消さず、新しい模様を古い模様の上に [FADE_MS] かけて重ねていく。
+ * 重ねている間は、どちらの模様も動かし続ける
+ */
+internal class PatternMixer(kind: VisKind) {
+    var kind: VisKind = kind
+        private set
+    var current: VisPattern = kind.make()
+        private set
+    /** 消えていく古い模様（重ねていないときは null） */
+    var previous: VisPattern? = null
+        private set
+    /** 新しい模様の濃さ（0〜1）。始まりと終わりはゆっくり */
+    val mix: Float get() = progress * progress * (3f - 2f * progress)
+    private var progress = 1f
+
+    fun show(next: VisKind) {
+        if (next == kind) return
+        previous = current
+        kind = next
+        current = next.make()
+        progress = 0f
+    }
+
+    fun step(st: SceneState, dt: Long) {
+        previous?.step(st, dt)
+        current.step(st, dt)
+        if (previous != null) {
+            progress = (progress + dt / FADE_MS).coerceAtMost(1f)
+            if (progress >= 1f) previous = null
+        }
+    }
+}
+
+/** 鳴っている間、この長さごとに次の模様へ進む */
+internal const val AUTO_TURN_MS = 60_000L
+
+/** 鳴っている時間を数えて、[periodMs] ごとに「次へ」と言う。止まっている間は数えない。手で替えたら [reset] */
+internal class AutoTurn(private val periodMs: Long = AUTO_TURN_MS) {
+    private var played = 0L
+
+    /** 次へ進むときだけ true */
+    fun tick(dt: Long, playing: Boolean): Boolean {
+        if (!playing) return false
+        played += dt
+        if (played < periodMs) return false
+        played = 0L
+        return true
+    }
+
+    fun reset() { played = 0L }
+}

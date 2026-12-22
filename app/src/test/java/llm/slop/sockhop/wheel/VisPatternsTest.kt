@@ -33,3 +33,29 @@ class VisPatternsTest {
         assertEquals(6, VisKind.entries.size)
     }
 }
+
+class VisMixTest {
+    @Test fun autoTurnCountsOnlyPlayingTime() {
+        val a = AutoTurn(1000)
+        assertEquals(false, a.tick(5000, playing = false))
+        assertEquals(false, a.tick(600, playing = true))
+        assertEquals(true, a.tick(500, playing = true))
+        assertEquals(false, a.tick(500, playing = true)) // 数え直し
+        a.reset()
+        assertEquals(false, a.tick(900, playing = true))
+    }
+
+    @Test fun newPatternFadesInOverTheOld() {
+        val m = PatternMixer(VisKind.STARS)
+        val st = SceneState()
+        assertEquals(null, m.previous)
+        m.show(VisKind.BARS)
+        assertEquals(0f, m.mix, 0f)
+        repeat(100) { m.step(st, 16) } // 1.6 秒: まだ重ねている
+        assertEquals(true, m.previous != null && m.mix in 0.1f..0.9f)
+        repeat(100) { m.step(st, 16) } // 3.2 秒: 替わり終わった
+        assertEquals(null, m.previous)
+        assertEquals(1f, m.mix, 0f)
+        assertEquals(VisKind.BARS, m.kind)
+    }
+}

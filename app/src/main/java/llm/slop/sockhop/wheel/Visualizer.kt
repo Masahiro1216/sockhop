@@ -36,7 +36,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
@@ -60,8 +63,12 @@ object Visualizer {
         pattern.intValue = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt("pattern", 0).coerceIn(0, VisKind.entries.size - 1)
     }
 
-    /** 次（[by] = 1）・前（-1）の模様にして覚える */
-    fun turn(c: Context, by: Int) {
+    /** 手で替えた回数（替えたときだけ名前を出すため。自動で進んだときは出さない） */
+    val turnedByHand = mutableIntStateOf(0)
+
+    /** 次（[by] = 1）・前（-1）の模様にして覚える。[byHand] は手で替えたとき */
+    fun turn(c: Context, by: Int, byHand: Boolean = true) {
+        if (byHand) turnedByHand.intValue++
         pattern.intValue = Math.floorMod(pattern.intValue + by, VisKind.entries.size)
         c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putInt("pattern", pattern.intValue).apply()
     }
@@ -147,15 +154,15 @@ private fun LightStatusIcons() {
     }
 }
 
-/** 模様を替えたとき、上に名前を少しだけ出す（最初に開いたときは出さない） */
+/** 手で模様を替えたとき、上に名前を少しだけ出す（開いたときと、自動で進んだときは出さない） */
 @Composable
 private fun PatternName(modifier: Modifier) {
-    val kind = VisKind.entries[Visualizer.pattern.intValue]
+    val turns = Visualizer.turnedByHand.intValue
     var shown by remember { mutableStateOf<VisKind?>(null) }
-    var first by remember { mutableStateOf(true) }
-    LaunchedEffect(kind) {
-        if (first) { first = false; return@LaunchedEffect }
-        shown = kind
+    val opened = remember { turns }
+    LaunchedEffect(turns) {
+        if (turns == opened) return@LaunchedEffect
+        shown = VisKind.entries[Visualizer.pattern.intValue]
         kotlinx.coroutines.delay(NAME_MS)
         shown = null
     }
@@ -164,7 +171,7 @@ private fun PatternName(modifier: Modifier) {
     }
 }
 
-/** 音を読んで、選んでいる模様を毎フレーム描く。模様を替えたら作り直す */
+/** 音を読んで、選んでいる模様を毎フレーム描く。替えたら溶けるように替わり、鳴っている間は [AUTO_TURN_MS] ごとに次へ進む */
 @Composable
 private fun Scene(isPlaying: () -> Boolean, modifier: Modifier) {
     val st = remember { SceneState() }
@@ -172,8 +179,13 @@ private fun Scene(isPlaying: () -> Boolean, modifier: Modifier) {
     val buf = remember { ShortArray(Spectrum.N) }
     val frame = remember { mutableLongStateOf(0L) }
     val kind = VisKind.entries[Visualizer.pattern.intValue]
-    val pattern = remember(kind) { kind.make() }
-    LaunchedEffect(pattern) {
+    val mixer = remember { PatternMixer(kind) }
+    val auto = remember { AutoTurn() }
+    val context = LocalContext.current
+    // 手で替えたら（または自動で進んだら）、溶けるように替える。手で替えたときは、次に進むまでの時間を数え直す
+    LaunchedEffect(kind) { mixer.show(kind) }
+    LaunchedEffect(Visualizer.turnedByHand.intValue) { auto.reset() }
+    LaunchedEffect(Unit) {
         var last = 0L
         while (true) {
             withFrameMillis { now ->
@@ -184,14 +196,25 @@ private fun Scene(isPlaying: () -> Boolean, modifier: Modifier) {
                 val target = if (playing) spectrum.levels(buf, rate) else FloatArray(st.levels.size)
                 waveOf(buf, if (rate > 0) Spectrum.N else 0, st.wave)
                 st.step(dt, target)
-                pattern.step(st, dt)
+                mixer.step(st, dt)
+                if (auto.tick(dt, playing)) Visualizer.turn(context, 1, byHand = false)
                 frame.longValue = now
             }
         }
     }
+    val layer = remember { Paint() }
     Canvas(modifier) {
         frame.longValue // フレームごとに描き直す
-        with(pattern) { draw(st) }
+        val old = mixer.previous
+        if (old == null) {
+            with(mixer.current) { draw(st) }
+        } else {
+            with(old) { draw(st) }
+            layer.alpha = mixer.mix
+            drawContext.canvas.saveLayer(Rect(Offset.Zero, size), layer)
+            with(mixer.current) { draw(st) }
+            drawContext.canvas.restore()
+        }
     }
 }
 
