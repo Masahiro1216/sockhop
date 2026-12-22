@@ -21,15 +21,22 @@ import java.text.Collator
 import java.util.Locale
 
 /** 一覧の1画面ぶん：フォルダが先、曲が後。どちらも自然順。 */
+/** 行の左の丸い絵のもと: 写真（[photoDirs] のフォルダの artist.jpg）、なければ [album] のジャケット */
+data class RowArtSource(val album: String, val photoDirs: List<String>)
+
 class Listing(
     val dir: Doc, val folders: List<Doc>, val tracks: List<Doc>, val trackDirs: List<Doc>? = null,
     /** 行に出す名前（id → 名前）。ないものは Doc の名前（曲は拡張子を除く） */
     val names: Map<String, String> = emptyMap(),
     /** 行の下に小さく出す副題（id → 副題）。アルバムのアーティストなど */
     val subs: Map<String, String> = emptyMap(),
-    /** 行の左に出すジャケット（id → アルバムのタイルの id）。Artists の一覧 */
-    val arts: Map<String, String> = emptyMap(),
 ) {
+    /** 行の左に出す丸い絵（id → 絵のもと）。Artists の一覧だけ（[withArts] で付ける） */
+    var arts: Map<String, RowArtSource> = emptyMap()
+        private set
+
+    fun withArts(a: Map<String, RowArtSource>): Listing = apply { arts = a }
+
     val size get() = folders.size + tracks.size
 
     /**

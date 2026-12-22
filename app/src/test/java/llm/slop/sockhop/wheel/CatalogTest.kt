@@ -91,17 +91,36 @@ class CatalogTest {
 
     @Test
     fun artistCoverIsTheNewestAlbumByYearThenAdded() {
+        val years = HashMap<String, Int>()
         fun r(name: String, album: String, year: Int, added: Long, who: String = "A") =
-            Catalog.Row(name, name, "d", "D", who, "", album, 0, 0, added = added, year = year)
+            Catalog.Row(name, name, "d", "D", who, "", album, 0, 0, added = added).also { years[name] = year }
         val rows = listOf(
             r("1", "Old", 1999, added = 50), r("2", "New", 2005, added = 1), r("3", "New", 0, added = 2),
             r("4", "NoYearLatest", 0, added = 99),
             r("5", "X", 0, added = 1, who = "B"), r("6", "Y", 0, added = 7, who = "B"),
         )
-        val covers = Catalog.artistCovers(rows)
+        val year = { row: Catalog.Row -> years.getValue(row.id) }
+        val covers = Catalog.artistCovers(rows, year)
         assertEquals(Catalog.albumIdOf(rows[1]), covers["A"]) // 年のあるいちばん新しいアルバム
         assertEquals(Catalog.albumIdOf(rows[5]), covers["B"]) // 年がなければ、入った新しさ
-        val l = Catalog.artistListing(llm.slop.sockhop.ui.Doc("wheel:artists", "Artists", isDir = true), rows)
-        assertEquals(covers["A"], l.arts[Catalog.ARTIST + "A"])
+        val l = Catalog.artistListing(llm.slop.sockhop.ui.Doc("wheel:artists", "Artists", isDir = true), rows, "R:Music", year)
+        assertEquals(covers["A"], l.arts[Catalog.ARTIST + "A"]?.album)
+    }
+
+    @Test
+    fun artistPhotoIsLookedForInTheArtistFolderThenTheSongFolder() {
+        fun r(name: String, dir: String, who: String) = Catalog.Row(name, name, dir, "D", who, "", "Al", 0, 0)
+        val root = "R:Music"
+        val rows = listOf(
+            r("1", "R:Music/Band/Album1", "Band"), r("2", "R:Music/Band/Album2", "Band"),
+            r("3", "R:Music/Solo", "Solo"), // 曲がアーティストのフォルダに直接
+            r("4", "R:Music", "Loose"), // 音楽フォルダに直接（探さない）
+            r("5", "R:Music/X/Y", Catalog.UNKNOWN_ARTIST),
+        )
+        val d = Catalog.artistPhotoDirs(rows, root)
+        assertEquals(listOf("R:Music/Band", "R:Music/Band/Album1", "R:Music/Band/Album2"), d["Band"])
+        assertEquals(listOf("R:Music/Solo"), d["Solo"])
+        assertEquals(null, d["Loose"])
+        assertEquals(null, d[Catalog.UNKNOWN_ARTIST])
     }
 }

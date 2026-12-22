@@ -184,6 +184,52 @@ object ArtStore {
         EventLog.log("memory", "album art ready: ${ids.size} albums, ${thumbs.size() shr 20} MB")
     }
 
+    // ---------- アーティストの写真 ----------
+
+    /** アーティストのフォルダに置く写真の名前（大文字・小文字は問わない） */
+    internal val PHOTO_NAMES = listOf("artist.jpg", "artist.jpeg", "artist.png")
+    /** 写真がなかったフォルダの並び（同じ画面で何度も探さない。プレーヤーを開き直すと探し直す） */
+    private val noPhoto = java.util.Collections.synchronizedSet(HashSet<String>())
+
+    private fun photoKey(dirs: List<String>) = "photo:" + dirs.joinToString("|")
+
+    /** 覚えている写真、写真がないと分かっていればジャケット、どちらもまだなら null */
+    fun cachedPhotoOr(dirs: List<String>, albumId: String): ImageBitmap? {
+        val key = photoKey(dirs)
+        return thumbs.get(key) ?: if (dirs.isEmpty() || key in noPhoto) thumbs.get(albumId) else null
+    }
+
+    /** [dirs] の順に artist.jpg を探して、小さい絵にする（本体には保存しない。差し替えたら開き直すと出る） */
+    suspend fun artistPhoto(ctx: Context, dirs: List<String>): ImageBitmap? {
+        val key = photoKey(dirs)
+        val tree = WheelLibrary.tree(ctx)
+        if (dirs.isEmpty() || key in noPhoto || tree == null) return thumbs.get(key)
+        val made = thumbs.get(key) ?: withContext(Dispatchers.IO) {
+            dirs.firstNotNullOfOrNull { dir -> runCatching { photoIn(ctx, tree, dir) }.getOrNull() }
+        }
+        if (made == null) noPhoto += key else thumbs.put(key, made)
+        return made
+    }
+
+    private fun photoIn(ctx: Context, tree: Uri, dir: String): ImageBitmap? {
+        val children = android.provider.DocumentsContract.buildChildDocumentsUriUsingTree(tree, dir)
+        val cols = arrayOf(android.provider.DocumentsContract.Document.COLUMN_DOCUMENT_ID,
+            android.provider.DocumentsContract.Document.COLUMN_DISPLAY_NAME)
+        val byName = HashMap<String, String>()
+        ctx.contentResolver.query(children, cols, null, null, null)?.use { c ->
+            while (c.moveToNext()) byName[c.getString(1).lowercase()] = c.getString(0)
+        }
+        val id = PHOTO_NAMES.firstNotNullOfOrNull { byName[it] } ?: return null
+        val bytes = ctx.contentResolver.openInputStream(MusicTree.docUri(tree, id))?.use { it.readBytes() } ?: return null
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+        var sample = 1
+        while (bounds.outWidth / (sample * 2) >= THUMB_PX && bounds.outHeight / (sample * 2) >= THUMB_PX) sample *= 2
+        val bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = sample })
+            ?: return null
+        return hardware(shrink(bmp.asImageBitmap(), THUMB_PX))
+    }
+
     private const val THUMB_DIR = "art"
     private fun thumbFile(ctx: Context, albumId: String) = File(File(ctx.filesDir, THUMB_DIR), nameOf(albumId) + ".jpg")
 

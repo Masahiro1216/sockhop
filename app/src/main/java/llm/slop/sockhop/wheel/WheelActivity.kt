@@ -1252,7 +1252,7 @@ private fun WheelApp(
             FoldersEntry -> stack.add(BrowsePage(Listing(p.listing.dir.copy(name = "Music"),
                 WheelLibrary.withoutPlaylistDir(p.listing.folders, playlistDirId(t)), p.listing.tracks), isRoot = false, files = true))
             ArtistsEntry -> stack.add(BrowsePage(Catalog.artistListing(Doc("wheel:artists", "Artists", isDir = true),
-                Catalog.rows(present(t))), isRoot = false))
+                Catalog.rows(present(t)), MusicTree.rootId(t)), isRoot = false))
             AlbumsEntry -> stack.add(BrowsePage(Catalog.albumListing(Doc(ALBUMS_ID, "Albums", isDir = true),
                 Catalog.albums(Catalog.rows(present(t)))), isRoot = false))
             SongsEntry -> stack.add(BrowsePage(Catalog.songListing(Doc("wheel:songs", "Songs", isDir = true),
@@ -2024,7 +2024,7 @@ private const val DIM_ALPHA = 0.45f
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 private fun ListRow(label: String, trailing: String, selected: Boolean, height: Int = 52, sub: String? = null,
                     icon: MenuIcon? = null, lead: String? = null, playing: Boolean? = null, dim: Boolean = false,
-                    art: String? = null,
+                    art: RowArtSource? = null,
                     heart: Boolean? = null, onHeart: (() -> Unit)? = null,
                     onLongClick: (() -> Unit)? = null, onClick: (() -> Unit)? = null) {
     val theme = ThemeStore.current
@@ -2038,7 +2038,7 @@ private fun ListRow(label: String, trailing: String, selected: Boolean, height: 
     ) {
         RowLead(lead, playing, selected)
         if (art != null) {
-            RowArt(art)
+            RowArt(art.album, art.photoDirs)
             Spacer(Modifier.width(14.dp))
         }
         if (icon != null) {
@@ -2055,13 +2055,18 @@ private fun ListRow(label: String, trailing: String, selected: Boolean, height: 
 /** ジャケットのある行（Artists）の高さ */
 private const val ART_ROW = 64
 
-/** 行の左の丸いジャケット（[albumId] のタイルの絵。まだないあいだは ♪） */
+/**
+ * 行の左の丸い絵: アーティストの写真（[photoDirs] のフォルダの artist.jpg）、なければ [albumId] のジャケット。
+ * まだ読めていないあいだは ♪
+ */
 @Composable
-private fun RowArt(albumId: String) {
+private fun RowArt(albumId: String, photoDirs: List<String>) {
     val theme = ThemeStore.current
     val context = androidx.compose.ui.platform.LocalContext.current
-    var art by remember(albumId) { mutableStateOf(ArtStore.cachedThumb(albumId)) }
-    LaunchedEffect(albumId) { if (art == null) art = ArtStore.thumb(context, albumId) }
+    var art by remember(albumId, photoDirs) { mutableStateOf(ArtStore.cachedPhotoOr(photoDirs, albumId)) }
+    LaunchedEffect(albumId, photoDirs) {
+        if (art == null) art = ArtStore.artistPhoto(context, photoDirs) ?: ArtStore.thumb(context, albumId)
+    }
     Box(Modifier.size(46.dp).clip(CircleShape).background(theme.art), contentAlignment = Alignment.Center) {
         val a = art
         if (a != null) androidx.compose.foundation.Image(a, null, Modifier.fillMaxSize(),
