@@ -197,6 +197,7 @@ class WheelActivity : ComponentActivity() {
         TagDb.load(this)
         Favorites.enableCounting(this) // 聴いた回数を数える
         ThemeStore.load(this)
+        Visualizer.load(this)
         FeedbackSettings.load(this)
         LandscapeMode.load(this)
         Alarm.load(this)
