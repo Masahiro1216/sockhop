@@ -15,8 +15,13 @@ import java.text.Normalizer
 
 /** 書き換えたあとのファイル名: 「NN 曲名.拡張子」（FAT・exFAT で使える名前にする） */
 object FileNames {
-    /** 拡張子を除いた部分の最大の長さ（文字。FAT の 255 文字より十分短く） */
+    /** 拡張子を除いた部分の最大の長さ（文字） */
     const val MAX_BASE = 120
+    /**
+     * 同じく、UTF-8 のバイト数で。Android はファイル名を 255 バイトで切る（かな・漢字は1文字3バイト）。
+     * 切られると「付けた名前と違う」と失敗するので、拡張子・「 (2)」・付け替えの途中の名前の分を残す
+     */
+    const val MAX_BYTES = 230
     private val BAD = Regex("[\\\\/:*?\"<>|\\p{Cntrl}]")
 
     fun of(track: Track, discs: Int, ext: String): String {
@@ -27,8 +32,20 @@ object FileNames {
     /** 使えない文字を「_」に、続く空白を1つに、末尾の「.」と空白を消し、長さを切る */
     fun clean(name: String): String {
         val s = Normalizer.normalize(name, Normalizer.Form.NFC).replace(BAD, "_").replace(Regex("\\s+"), " ").trim()
-        val cut = if (s.codePointCount(0, s.length) > MAX_BASE) s.substring(0, s.offsetByCodePoints(0, MAX_BASE)) else s
-        return cut.trimEnd('.', ' ').ifEmpty { "_" }
+        return shorten(s).trimEnd('.', ' ').ifEmpty { "_" }
+    }
+
+    /** [MAX_BASE] 文字と [MAX_BYTES] バイトに収まるところまで（文字の途中では切らない） */
+    private fun shorten(s: String): String {
+        var end = 0
+        var bytes = 0
+        repeat(minOf(s.codePointCount(0, s.length), MAX_BASE)) {
+            val next = s.offsetByCodePoints(end, 1)
+            bytes += s.substring(end, next).toByteArray().size
+            if (bytes > MAX_BYTES) return s.substring(0, end)
+            end = next
+        }
+        return s.substring(0, end)
     }
 
     /**

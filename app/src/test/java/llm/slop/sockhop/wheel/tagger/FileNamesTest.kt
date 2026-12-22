@@ -25,15 +25,15 @@ class FileNamesTest {
         assertEquals("_", FileNames.clean("..."))
     }
 
-    @Test fun longNamesAreCutByCharacters() {
-        val long = "あ".repeat(300)
-        val n = FileNames.clean(long)
-        assertEquals(FileNames.MAX_BASE, n.codePointCount(0, n.length))
+    @Test fun longNamesAreCutByCharactersAndBytes() {
+        assertEquals("a".repeat(FileNames.MAX_BASE), FileNames.clean("a".repeat(300)))
+        // かな・漢字は1文字3バイト: Android の 255 バイトに、拡張子や付け替えの途中の名前まで収まる
+        val long = FileNames.clean("あ".repeat(300))
+        assertEquals("あ".repeat(76), long)
+        assertTrue(FileNames.renaming(FileNames.unique("$long.flac", setOf("$long.flac"))).toByteArray().size <= 255)
         // 絵文字（サロゲートペア）の途中で切らない
-        val emoji = "😀".repeat(200)
-        val e = FileNames.clean(emoji)
-        assertEquals(FileNames.MAX_BASE, e.codePointCount(0, e.length))
-        assertTrue(!Character.isHighSurrogate(e.last()))
+        val e = FileNames.clean("😀".repeat(200))
+        assertEquals("😀".repeat(57), e)
     }
 
     @Test fun fullWidthSymbolsAndEmojiStay() {
