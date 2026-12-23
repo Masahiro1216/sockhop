@@ -69,6 +69,7 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -104,6 +105,7 @@ internal fun NowPlayingScreen(state: PlayerState, audio: AudioManager, volumeSho
     val known = remember(state.currentId) { state.currentId?.let(ArtStore::cachedFull) }
     var art by remember(state.currentId) { mutableStateOf<ImageBitmap?>(known?.image) }
     var colors by remember(state.currentId) { mutableStateOf(known?.let { it.top to it.bottom }) }
+    var format by remember(state.currentId) { mutableStateOf<String?>(null) }
     LaunchedEffect(state.currentId) {
         WheelLyrics.current.value = null
         val item = state.currentItem ?: run { art = null; colors = null; return@LaunchedEffect }
@@ -111,6 +113,12 @@ internal fun NowPlayingScreen(state: PlayerState, audio: AudioManager, volumeSho
         val f = ArtStore.full(context, item)
         art = f?.image
         colors = f?.let { it.top to it.bottom }
+        // この曲の形式（「MP3 · 320 kbps · 44.1 kHz」）。アルバムの中でも曲ごとに違うことがある
+        format = item.requestMetadata.mediaUri?.let { u ->
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                AudioInfo.read(context, u, u.lastPathSegment?.substringAfterLast('/').orEmpty())
+            }
+        }?.let(AudioInfo::format)
     }
     // ジャケットがないときは、テーマの選択色を暗くしたもの
     val fallback = darken(theme.accent)
@@ -145,7 +153,7 @@ internal fun NowPlayingScreen(state: PlayerState, audio: AudioManager, volumeSho
             Spacer(Modifier.height(14.dp))
 
             Column(side) {
-                Progress(state, ink, sub, track)
+                Progress(state, ink, sub, track, format)
                 Spacer(Modifier.height(10.dp))
                 VolumeRow(audio, volumeShownAt, ink, sub, track, onVolume)
             }
@@ -317,7 +325,7 @@ internal class Shown(val title: String, val artist: String, val album: String) {
  * バーは横になぞると動かせる（なぞった分だけ。離したらそこへ移る。なぞっている間は太くして、時間もその位置を出す）
  */
 @Composable
-private fun Progress(state: PlayerState, ink: Color, sub: Color, track: Color) {
+private fun Progress(state: PlayerState, ink: Color, sub: Color, track: Color, format: String?) {
     // なぞっている間の位置（なぞっていないときは null）
     var dragMs by remember { mutableStateOf<Long?>(null) }
     val shownMs = dragMs ?: state.position
@@ -344,7 +352,9 @@ private fun Progress(state: PlayerState, ink: Color, sub: Color, track: Color) {
     ) { Bar(fraction, ink, track, barHeight.dp) }
     Row(Modifier.fillMaxWidth()) {
         Text(fmtTime(shownMs), fontSize = 11.sp, color = sub)
-        Spacer(Modifier.weight(1f))
+        // 時間の間に、この曲の形式
+        Text(format.orEmpty(), fontSize = 11.sp, color = sub, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Center, modifier = Modifier.weight(1f).padding(horizontal = 8.dp))
         // 長さが分かるまで（立ち上げ直して、まだ鳴らしていない曲）は残りを出さない（「-0:00」にしない）
         if (state.duration > 0) {
             Text("-" + fmtTime((state.duration - shownMs).coerceAtLeast(0)), fontSize = 11.sp, color = sub)

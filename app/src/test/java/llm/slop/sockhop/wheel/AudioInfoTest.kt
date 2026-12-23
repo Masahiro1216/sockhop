@@ -40,4 +40,19 @@ class AudioInfoTest {
         assertEquals("Hi-Res Lossless", AudioInfo.badge(AudioInfo.Info("flac", 96000, 3000, 24)))
         assertNull(AudioInfo.badge(AudioInfo.Info("AAC", 44100, 256, 0)))
     }
+
+    @Test fun albumLineShowsRangesWhenSongsDiffer() {
+        fun mp3(kbps: Int, hz: Long = 44100) = AudioInfo.Info("MP3", hz, kbps, 0)
+        assertEquals("MP3 · 320 kbps · 44.1 kHz", AudioInfo.format(listOf(mp3(320), mp3(320))))
+        assertEquals("MP3 · 192–320 kbps · 44.1 kHz", AudioInfo.format(listOf(mp3(320), mp3(192), mp3(256))))
+        assertEquals("MP3 · 128 kbps · 44.1–48 kHz", AudioInfo.format(listOf(mp3(128, 48000), mp3(128))))
+        assertEquals("MP3 / AAC", AudioInfo.format(listOf(mp3(320), AudioInfo.Info("aac", 44100, 256, 0), mp3(192))))
+        val cd = AudioInfo.Info("FLAC", 44100, 900, 16)
+        val hiRes = AudioInfo.Info("FLAC", 96000, 3000, 24)
+        assertEquals("FLAC · 44.1–96 kHz / 16–24-bit", AudioInfo.format(listOf(cd, hiRes)))
+        assertEquals("Lossless", AudioInfo.badge(listOf(hiRes, cd)))
+        assertEquals("Hi-Res Lossless", AudioInfo.badge(listOf(hiRes, hiRes)))
+        assertNull(AudioInfo.badge(listOf(cd, mp3(320))))
+        assertEquals("MP3 · 44.1 kHz", AudioInfo.format(listOf(mp3(0)))) // ビットレートが分からない
+    }
 }

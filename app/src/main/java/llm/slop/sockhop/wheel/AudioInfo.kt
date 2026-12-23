@@ -28,28 +28,54 @@ object AudioInfo {
     fun isLossless(codec: String) = codec.uppercase() in LOSSLESS
 
     /** 「FLAC · 44.1 kHz / 16-bit」「MP3 · 320 kbps」のような1行 */
-    fun format(i: Info): String {
-        val c = i.codec.uppercase().ifEmpty { "?" }
+    fun format(i: Info): String = format(listOf(i))
+
+    /**
+     * アルバムの全曲を1行に。曲ごとに違う値は幅で出す（「MP3 · 192–320 kbps · 44.1 kHz」）。
+     * 形式が混ざっていれば形式の名前だけ（「MP3 / AAC」）。分からない値（0）は数えない
+     */
+    fun format(all: List<Info>): String {
+        val codecs = all.map { it.codec.uppercase().ifEmpty { "?" } }.distinct()
+        if (codecs.size != 1) return codecs.joinToString(" / ")
+        val c = codecs.single()
+        val hz = span(all.map { it.hz }, ::khzNumber, " kHz")
         val parts = mutableListOf(c)
         if (isLossless(c)) {
-            if (i.hz > 0) parts += khz(i.hz) + (if (i.bits > 0) " / ${i.bits}-bit" else "")
+            val bits = span(all.map { it.bits.toLong() }, Long::toString, "-bit")
+            if (hz != null) parts += hz + (bits?.let { " / $it" } ?: "")
         } else {
-            if (i.kbps > 0) parts += "${i.kbps} kbps"
-            if (i.hz > 0) parts += khz(i.hz)
+            span(all.map { it.kbps.toLong() }, Long::toString, " kbps")?.let { parts += it }
+            hz?.let { parts += it }
         }
         return parts.joinToString(" · ")
     }
 
     /** 「Hi-Res Lossless」（48 kHz を超えて 24-bit 以上）・「Lossless」・なし */
-    fun badge(i: Info): String? = when {
-        !isLossless(i.codec) -> null
-        i.hz > 48_000 && i.bits >= 24 -> "Hi-Res Lossless"
+    fun badge(i: Info): String? = badge(listOf(i))
+
+    /** アルバム: 全曲がロスレスなら「Lossless」、さらに全曲がハイレゾなら「Hi-Res Lossless」 */
+    fun badge(all: List<Info>): String? = when {
+        all.isEmpty() || !all.all { isLossless(it.codec) } -> null
+        all.all { it.hz > HI_RES_HZ && it.bits >= HI_RES_BITS } -> "Hi-Res Lossless"
         else -> "Lossless"
     }
 
-    internal fun khz(hz: Long): String {
+    private const val HI_RES_HZ = 48_000L
+    private const val HI_RES_BITS = 24
+
+    /** 値の幅（「192–320 kbps」）。全部同じなら1つ、分からない値だけなら null */
+    private fun span(values: List<Long>, show: (Long) -> String, unit: String): String? {
+        val known = values.filter { it > 0 }
+        val lo = known.minOrNull() ?: return null
+        val hi = known.max()
+        return (if (lo == hi) show(lo) else show(lo) + "–" + show(hi)) + unit
+    }
+
+    internal fun khz(hz: Long): String = khzNumber(hz) + " kHz"
+
+    private fun khzNumber(hz: Long): String {
         val k = hz / 1000.0
-        return (if (k == Math.floor(k)) k.toLong().toString() else "%.1f".format(java.util.Locale.US, k)) + " kHz"
+        return if (k == Math.floor(k)) k.toLong().toString() else "%.1f".format(java.util.Locale.US, k)
     }
 
     /** ファイルの頭からビット数（FLAC・WAV のみ。分からなければ 0） */

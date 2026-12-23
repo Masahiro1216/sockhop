@@ -2396,7 +2396,7 @@ private fun RootScreen(page: BrowsePage, entries: List<Entry>, tiles: RootTiles,
 
 /**
  * アルバムの画面の上（Apple Music のアルバムの画面のように）: 大きなジャケット、アルバム名、アーティスト、
- * 「ジャンル · 年」、形式（「Lossless」の印と「FLAC · 44.1 kHz / 16-bit」）。1曲目のタグと形式から出す。
+ * 「ジャンル · 年」、形式（「Lossless」の印と「FLAC · 44.1 kHz / 16-bit」）。タグは1曲目から、形式は全曲から（違えば幅で）。
  */
 @Composable
 private fun AlbumHeader(l: Listing) {
@@ -2406,13 +2406,14 @@ private fun AlbumHeader(l: Listing) {
     val dir = l.trackDirs?.firstOrNull() ?: l.dir
     val t = TagDb.track(first.id)
     var art by remember(first.id) { mutableStateOf(ArtStore.cachedFull(first.id)?.image) }
-    var info by remember(first.id) { mutableStateOf<AudioInfo.Info?>(null) }
+    var info by remember(first.id) { mutableStateOf<List<AudioInfo.Info>>(emptyList()) }
     LaunchedEffect(first.id) {
         val tree = WheelLibrary.tree(context) ?: return@LaunchedEffect
         val item = llm.slop.sockhop.ui.MusicTree.item(tree, first, dir)
         art = ArtStore.full(context, item)?.image
+        // 形式は曲ごとに違うことがあるので全曲を読む（違えば幅で出す）
         info = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-            AudioInfo.read(context, llm.slop.sockhop.ui.MusicTree.docUri(tree, first.id), first.name)
+            l.tracks.mapNotNull { AudioInfo.read(context, llm.slop.sockhop.ui.MusicTree.docUri(tree, it.id), it.name) }
         }
     }
     val album = if (l.dir.id.startsWith(Catalog.ALBUM)) l.dir.name else t?.album?.trim()?.ifEmpty { null } ?: l.dir.name
@@ -2430,7 +2431,7 @@ private fun AlbumHeader(l: Listing) {
             maxLines = 2, overflow = TextOverflow.Ellipsis)
         if (artist.isNotEmpty()) Text(artist, color = theme.accent, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         if (meta.isNotEmpty()) Text(meta, color = theme.subText, fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
-        info?.let { i ->
+        info.takeIf { it.isNotEmpty() }?.let { i ->
             Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 AudioInfo.badge(i)?.let { b ->
                     Text(b, color = theme.subText, fontSize = 11.sp, fontWeight = FontWeight.Bold,
