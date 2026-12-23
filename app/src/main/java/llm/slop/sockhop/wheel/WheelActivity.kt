@@ -1887,7 +1887,8 @@ private fun WheelApp(
                     onMove = { d -> if (p.pick.scroll(d)) feedback.tap() }, onUse = { photoSelect(p) },
                     titleBar = { right -> TitleBar(p.pick.artist, right, false) },
                     message = { Message(it) })
-                p is SongInfoPage -> SongInfoScreen(p.flow, onClose = { onMenu() }) { i -> feedback.tap(); onTapSongInfo(p, i) }
+                p is SongInfoPage -> SongInfoScreen(p.flow, onClose = { onMenu() },
+                    onMove = { d -> if (p.flow.scroll(d)) feedback.tap() }) { i -> feedback.tap(); onTapSongInfo(p, i) }
             }
         }
         // 画面1枚分の見た目。全画面（再生中）はジャケットの色、ほかは枠付き。
@@ -2943,16 +2944,19 @@ private fun HistoryScreen(page: HistoryPage, onTap: (java.time.LocalDate) -> Uni
 }
 
 @Composable
-private fun SongInfoScreen(flow: SongInfoFlow, onClose: () -> Unit, onTap: (Int) -> Unit) {
+private fun SongInfoScreen(flow: SongInfoFlow, onClose: () -> Unit, onMove: (Int) -> Unit, onTap: (Int) -> Unit) {
     LaunchedEffect(flow.done) { if (flow.done) onClose() }
     val ls = rememberLazyListState()
     FollowSelection(ls, flow.selected)
     Column(Modifier.fillMaxSize()) {
-        TitleBar(flow.title, "", false)
+        val covers = flow.covers
+        TitleBar(flow.title, if (covers != null) "${flow.selected + 1} / ${flow.rows.size}" else "", false)
         val msg = flow.message
         val editing = flow.editing
         if (editing != null) NameField(editing, flow::submit)
         else if (msg != null) Message(msg)
+        else if (covers != null) CoverPickScreen(covers, flow.selected, touch = !FeedbackSettings.wheel.value,
+            onMove = onMove, onUse = { onTap(flow.selected) }, message = { Message(it) })
         else LazyColumn(Modifier.fillMaxSize(), state = ls) {
             itemsIndexed(flow.rows) { i, r -> ListRow(r.label, r.trailing, i == flow.selected, sub = r.sub) { onTap(i) } }
         }

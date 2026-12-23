@@ -29,6 +29,8 @@ import llm.slop.sockhop.wheel.tagger.LyricsFiles
 import llm.slop.sockhop.wheel.tagger.Net
 import llm.slop.sockhop.wheel.tagger.Proposal
 import llm.slop.sockhop.wheel.tagger.ReleaseDetail
+import llm.slop.sockhop.wheel.tagger.WikiCovers
+import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import java.io.File
 
@@ -45,7 +47,13 @@ class Lookup(private val ctx: Context, private val tree: Uri) {
 
     /** 書き換えの案。[lyrics] は [proposals] と同じ順（取れなかった曲・もう歌詞のファイルがある曲は null） */
     class Plan(val songs: List<Song>, val release: ReleaseDetail, val proposals: List<Proposal>, val cover: ByteArray?,
-               val lyrics: List<Lrclib.Found?> = proposals.map { null })
+               val lyrics: List<Lrclib.Found?> = proposals.map { null }) {
+        /** ジャケットだけ [cover] にしたもの */
+        fun withCover(cover: ByteArray) = Plan(songs, release, proposals, cover, lyrics)
+    }
+
+    /** Wikipedia で見つけたジャケットの候補。[jpeg] は書き込める形 */
+    class CoverFound(val about: String, val jpeg: ByteArray)
 
     private val net = Net(USER_AGENT, File(ctx.cacheDir, "tagger"))
     private val api = Api(net, BuildConfig.ACOUSTID_KEY)
@@ -89,6 +97,14 @@ class Lookup(private val ctx: Context, private val tree: Uri) {
             lyrics[i] = api.lyrics(proposals[i].track!!, release.title)
         }
         return Plan(scan.songs, release, proposals, cover, lyrics)
+    }
+
+    /** Cover Art Archive にないときの、ジャケットの候補（[WikiCovers]）。なければ空。通信できなければ [Net.Failed] */
+    suspend fun covers(release: ReleaseDetail): List<CoverFound> {
+        val answer = net.get(WikiCovers.searchUrl(release.title, release.artist)) ?: return emptyList()
+        return WikiCovers.covers(JSONObject(String(answer, Charsets.UTF_8)), release.artist).mapNotNull { c ->
+            net.get(c.url)?.let { toJpeg(it) }?.let { CoverFound("${c.title}\n${c.about}", it) }
+        }
     }
 
     companion object {

@@ -12,6 +12,7 @@
 package llm.slop.sockhop.wheel.tag
 
 import android.content.Context
+import android.graphics.BitmapFactory
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.Uri
@@ -19,10 +20,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import llm.slop.sockhop.BuildConfig
 import llm.slop.sockhop.ui.Doc
 import llm.slop.sockhop.wheel.Catalog
@@ -35,7 +40,8 @@ import java.io.IOException
 
 /**
  * Settings → Get Song Info の流れ（ホイールだけで操作する）:
- * フォルダを選ぶ → Wi-Fi の確認 → 調べる（MENU で中止）→ 候補が近ければアルバムを選ぶ → 変更の一覧（行ごとに ON/OFF）
+ * フォルダを選ぶ → Wi-Fi の確認 → 調べる（MENU で中止）→ 候補が近ければアルバムを選ぶ
+ * → Cover Art Archive にジャケットがなければ Wikipedia の候補から選ぶ → 変更の一覧（行ごとに ON/OFF）
  * → Write Changes → 書く → 結果。Settings → Rename a Song は、フォルダ → 曲 → キーボードで新しい曲名 → 書く。
  * Settings → Undo Last Change は、直前の1回（取得でも名前の変更でも）を、確かめてから元に戻す。
  * 画面の形（題・行・お知らせ）だけを出し、描くのは WheelActivity
@@ -64,10 +70,14 @@ class SongInfoFlow(
 
     class Row(val label: String, val trailing: String = "", val sub: String? = null)
 
+    /** ジャケットの候補1つ（説明と、画面に出す絵） */
+    class Cover(val found: Lookup.CoverFound, val image: ImageBitmap)
+
     private sealed interface Step
     private class Folders(val dirs: List<Pair<Doc, String>>) : Step
     private class Busy(val text: String) : Step
     private class Choose(val dir: Doc, val scan: Lookup.Scan) : Step
+    private class PickCover(val dir: Doc, val plan: Lookup.Plan, val covers: List<Cover>) : Step
     private class Changes(val dir: Doc, val plan: Lookup.Plan, val on: BooleanArray) : Step
     private class Message(val text: String, val title: String = "Get Song Info") : Step
     private class ConfirmUndo(val album: String) : Step
@@ -92,6 +102,7 @@ class SongInfoFlow(
         is Folders -> "Choose an Album Folder"
         is Busy -> name
         is Choose -> "Which Album?"
+        is PickCover -> s.plan.release.title
         is Changes -> s.plan.release.title
         is Message -> s.title
         is ConfirmUndo -> UNDO
@@ -101,6 +112,9 @@ class SongInfoFlow(
 
     /** 名前を入力する画面なら、入力欄に最初に入れておく今の曲名。ほかの画面では null */
     val editing: String? get() = (step as? Edit)?.current
+
+    /** ジャケットを選ぶ画面なら、その候補（[selected] が候補の数なら「付けない」）。ほかの画面では null */
+    val covers: List<Cover>? get() = (step as? PickCover)?.covers
 
     /** 行のない画面では、真ん中に出す文 */
     val message: String? get() = when (val s = step) {
@@ -115,6 +129,7 @@ class SongInfoFlow(
         is Choose -> s.scan.candidates.map { c ->
             Row(c.title, "${c.trackCount} songs", listOfNotNull(c.year?.toString(), c.country, "${c.matchedFiles} matched").joinToString(" · "))
         }
+        is PickCover -> s.covers.map { Row(it.found.about) } + Row("No Cover")
         is Changes -> listOf(Row("Write Changes", "${s.on.count { it }} songs")) + s.plan.proposals.mapIndexed { i, p ->
             val t = p.track
             val new = if (t == null) "not found" else "%02d %s".format(t.number, t.title)
@@ -155,13 +170,22 @@ class SongInfoFlow(
         when (val s = step) {
             is Folders -> s.dirs.getOrNull(selected)?.let { start(it.first) }
             is Choose -> s.scan.candidates.getOrNull(selected)?.let { makePlan(s.dir, s.scan, it) }
-            is Changes -> if (selected == 0) write(s) else toggle(s, selected - 1)
+            is PickCover -> useCover(s)
+            is Changes -> writeOrToggle(s)
             is ConfirmUndo -> if (selected == 0) undo(s.album) else done = true
             is Songs -> s.songs.getOrNull(selected)?.let { (song, title) -> go(Edit(s.dir, song, title)) }
             is Busy -> if (canRunInBackground) stop()
             else -> Unit
         }
     }
+
+    /** 選んだジャケットを付けて（「No Cover」なら付けずに）、変更の一覧へ */
+    private fun useCover(s: PickCover) {
+        val cover = s.covers.getOrNull(selected)
+        showChanges(s.dir, if (cover == null) s.plan else s.plan.withCover(cover.found.jpeg))
+    }
+
+    private fun writeOrToggle(s: Changes) = if (selected == 0) write(s) else toggle(s, selected - 1)
 
     /** 調べるのをやめる（真ん中）。長押しのメニューから来たときは画面を閉じる */
     private fun stop() {
@@ -210,7 +234,7 @@ class SongInfoFlow(
             else -> false
         }
         return when (val s = step) {
-            is Choose, is Changes, is Songs -> { go(Folders(folders())); true }
+            is Choose, is PickCover, is Changes, is Songs -> { go(Folders(folders())); true }
             is Edit -> { openSongs(s.dir); true }
             else -> false
         }
@@ -291,9 +315,28 @@ class SongInfoFlow(
                 if (plan == null) { go(Message("Couldn't get this album.\nTry again later.")); return@failSafe }
                 EventLog.log("songinfo", "plan ${plan.release.title} (${plan.release.id}) cover=${plan.cover != null}" +
                     " lyrics=${plan.lyrics.count { it != null }}")
-                go(Changes(dir, plan, BooleanArray(plan.proposals.size) { plan.proposals[it].enabled }))
+                val covers = if (plan.cover == null) findCovers(plan) else emptyList()
+                if (covers.isEmpty()) showChanges(dir, plan) else go(PickCover(dir, plan, covers))
             }
         }
+    }
+
+    private fun showChanges(dir: Doc, plan: Lookup.Plan) =
+        go(Changes(dir, plan, BooleanArray(plan.proposals.size) { plan.proposals[it].enabled }))
+
+    /** ジャケットの候補。取れなくても曲名などは書けるように、失敗は「候補なし」にする（止める合図だけは通す） */
+    private suspend fun findCovers(plan: Lookup.Plan): List<Cover> {
+        go(Busy("Looking for a cover…"))
+        return runCatching {
+            val found = Lookup(ctx, tree).covers(plan.release)
+            withContext(Dispatchers.Default) {
+                found.mapNotNull { f -> BitmapFactory.decodeByteArray(f.jpeg, 0, f.jpeg.size)?.let { Cover(f, it.asImageBitmap()) } }
+            }
+        }.getOrElse { e ->
+            if (e is CancellationException) throw e
+            EventLog.log("songinfo", "cover: ${e.message}")
+            emptyList()
+        }.also { EventLog.log("songinfo", "cover: ${it.size} candidates") }
     }
 
     private fun write(s: Changes) {

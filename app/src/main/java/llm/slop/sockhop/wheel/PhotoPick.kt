@@ -53,6 +53,7 @@ import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import llm.slop.sockhop.wheel.tag.ArtistPhotoFetch
+import llm.slop.sockhop.wheel.tag.SongInfoFlow
 
 /**
  * アーティストの写真を選ぶ（長押しの「Choose Photo」）。候補（Wikipedia・Wikidata の画像）を1枚ずつ大きく出し、
@@ -201,5 +202,28 @@ private fun PhotoCandidate(artist: String, shown: PhotoPick.Shown, hint: String)
         Text(listOf(f.image.author, f.image.license).filter(String::isNotEmpty).joinToString(" · ").ifEmpty { f.image.file },
             color = theme.subText, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
         Text(hint, color = theme.accent, fontSize = 14.sp)
+    }
+}
+
+/** Get Song Info の途中で、ジャケットを選ぶ画面。[selected] が候補の数と同じなら「付けない」 */
+@Composable
+internal fun CoverPickScreen(covers: List<SongInfoFlow.Cover>, selected: Int, touch: Boolean, onMove: (Int) -> Unit, onUse: () -> Unit,
+                             message: @Composable (String) -> Unit) {
+    val theme = ThemeStore.current
+    val key = if (touch) "Use" else "Center"
+    Column(Modifier.fillMaxSize()) {
+        Box(Modifier.weight(1f).fillMaxWidth()) {
+            val c = covers.getOrNull(selected)
+            if (c == null) message("No Cover\n\n${if (touch) "Skip" else "Center"}: go on\nwithout adding a cover")
+            else Column(Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Image(c.image, null, Modifier.weight(1f).fillMaxWidth(), contentScale = ContentScale.Fit)
+                Text(c.found.about, color = theme.subText, fontSize = 13.sp, maxLines = 3, overflow = TextOverflow.Ellipsis,
+                    textAlign = TextAlign.Center)
+                Text("$key: use this cover", color = theme.accent, fontSize = 14.sp)
+            }
+        }
+        if (touch) PickKeys(canBack = selected > 0, canNext = selected < covers.size,
+            useLabel = if (selected < covers.size) "Use" else "Skip", onMove = onMove, onUse = onUse)
     }
 }
