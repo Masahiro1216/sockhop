@@ -121,6 +121,12 @@ object Cd {
         }
     }
 
+    /** 取り込む前の [album] のジャケットを [jpeg] にする（選んでいる間に CD が替わっていたら何もしない） */
+    fun useCover(album: CdAlbum, jpeg: ByteArray) {
+        val s = state as? CdState.Ready ?: return
+        if (s.album === album) state = CdState.Ready(album.withCover(jpeg), s.already)
+    }
+
     /** 取り込みをやめる（書きかけは消す。済んだ曲は残り、一覧に出る） */
     fun cancel() {
         importJob?.cancel()

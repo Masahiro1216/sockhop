@@ -578,6 +578,9 @@ private class SongInfoPage(val flow: SongInfoFlow) : Page
 /** アーティストの写真を選ぶ（長押しの「Choose Photo」） */
 private class PhotoPage(val pick: PhotoPick) : Page
 
+/** CD のジャケットを選ぶ（CD の画面の「Choose Cover」） */
+private class CdCoverPage(val pick: CoverPick) : Page
+
 /** CD の取り込み（USB の CD ドライブ） */
 private class CdPage : Page {
     var selected by mutableIntStateOf(0)
@@ -833,7 +836,7 @@ private fun WheelApp(
         val top = stack.lastOrNull()
         when {
             cdState is CdState.Ready && top !is CdPage -> stack.add(CdPage())
-            cdState == CdState.None -> stack.removeAll { it is CdPage }
+            cdState == CdState.None -> stack.removeAll { it is CdPage || it is CdCoverPage }
         }
         (stack.lastOrNull() as? CdPage)?.selected = 0
     }
@@ -1341,8 +1344,9 @@ private fun WheelApp(
             }
             is SongInfoPage -> if (page.flow.scroll(dir)) feedback.tick()
             is PhotoPage -> if (page.pick.scroll(dir)) feedback.tick()
+            is CdCoverPage -> if (page.pick.scroll(dir)) feedback.tick()
             is CdPage -> {
-                val next = step(page.selected, dir, cdActions(page, Cd.state) {}.size)
+                val next = step(page.selected, dir, cdActions(page, Cd.state, {}).size)
                 if (next != page.selected) { page.selected = next; feedback.tick() }
             }
             is HistoryPage -> {
@@ -1394,6 +1398,21 @@ private fun WheelApp(
         }
     }
 
+    /** CD のジャケットを選ぶ画面の真ん中: 選んだものを付けて（「No Cover」なら付けずに）CD の画面へ戻る */
+    fun cdCoverSelect(page: CdCoverPage) {
+        if (page.pick.covers == null) return
+        feedback.tick()
+        page.pick.chosen?.let { Cd.useCover(page.pick.album, it.jpeg) }
+        stack.remove(page)
+        (stack.lastOrNull() as? CdPage)?.selected = 0 // 「Choose Cover」の行が消えて「Eject」に当たらないように
+    }
+
+    /** CD の画面の行を押した */
+    fun cdSelect(page: CdPage) {
+        cdActions(page, Cd.state, close = { stack.removeAt(stack.lastIndex) }, chooseCover = { stack.add(CdCoverPage(CoverPick(it))) })
+            .getOrNull(page.selected)?.second?.invoke()
+    }
+
     /** 目覚ましの画面の真ん中・タップ */
     fun alarmSelect(row: Int) {
         when (row) {
@@ -1417,7 +1436,8 @@ private fun WheelApp(
             SetupPage -> if (!pickRoot()) show("Parent: hold MENU 5 s → Choose Music Folder")
             is SongInfoPage -> { page.flow.select(); feedback.tick() }
             is PhotoPage -> photoSelect(page)
-            is CdPage -> cdActions(page, Cd.state) { stack.removeAt(stack.lastIndex) }.getOrNull(page.selected)?.second?.invoke()
+            is CdCoverPage -> cdCoverSelect(page)
+            is CdPage -> cdSelect(page)
             // 真ん中: その日に聴いた曲目
             is HistoryPage -> openDay(page.selected)
             is ActionsPage -> page.actions.getOrNull(page.selected)?.second?.invoke()
@@ -1874,7 +1894,7 @@ private fun WheelApp(
                 p is ThemePage -> ThemeScreen(p, onTapRow)
                 p is EqPage -> EqScreen(p, onTapRow)
                 // マスをタップで選ぶ。選んでいるマスをもう一度タップで、その日の曲目
-                p is CdPage -> CdScreen(p, cdActions(p, Cd.state) { stack.removeAt(stack.lastIndex) }, onTapRow)
+                p is CdPage -> CdScreen(p, cdActions(p, Cd.state, {}), onTapRow)
                 p is HistoryPage -> HistoryScreen(p) { day ->
                     feedback.tap()
                     if (day == p.selected) openDay(day) else p.selected = day
@@ -1883,6 +1903,10 @@ private fun WheelApp(
                     TitleBar(p.title, "", false)
                     NameField(p.initial) { name -> if (!name.isNullOrBlank()) p.done(name) }
                 }
+                p is CdCoverPage -> CdCoverScreen(p.pick, touch = !FeedbackSettings.wheel.value,
+                    onMove = { d -> if (p.pick.scroll(d)) feedback.tap() }, onUse = { cdCoverSelect(p) },
+                    titleBar = { right -> TitleBar(p.pick.album.release.title, right, false) },
+                    message = { Message(it) })
                 p is PhotoPage -> PhotoPickScreen(p.pick, touch = !FeedbackSettings.wheel.value,
                     onMove = { d -> if (p.pick.scroll(d)) feedback.tap() }, onUse = { photoSelect(p) },
                     titleBar = { right -> TitleBar(p.pick.artist, right, false) },
@@ -2769,8 +2793,9 @@ private fun ActionsScreen(page: ActionsPage, onTap: (Int) -> Unit) {
 }
 
 /** CD の画面の行: できること（名前と動き） */
-private fun cdActions(page: CdPage, s: CdState, close: () -> Unit): List<Pair<String, () -> Unit>> = when (s) {
-    is CdState.Ready -> listOf((if (s.already) "Import Again" else "Import CD") to { page.askStop = false; Cd.import() },
+private fun cdActions(page: CdPage, s: CdState, close: () -> Unit, chooseCover: (CdAlbum) -> Unit = {}): List<Pair<String, () -> Unit>> = when (s) {
+    is CdState.Ready -> listOfNotNull((if (s.already) "Import Again" else "Import CD") to { page.askStop = false; Cd.import() },
+        if (s.album.needsCover) "Choose Cover" to { chooseCover(s.album) } else null,
         "Eject" to { Cd.eject() })
     // 「Import CD」と同じ行なので、もう一度押しただけでは止めない。聞いてから（上は「続ける」）
     is CdState.Importing -> if (page.askStop) {

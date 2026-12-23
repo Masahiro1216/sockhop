@@ -55,6 +55,19 @@ class CdTest {
         return "%02X%02X%08X".format(a.first().number, a.last().number, toc.end(a.last()) + 150)
     }
 
+    // 「Choose Cover」は、名前が分かっていてジャケットがない CD だけに出す
+    @Test fun coverIsAskedOnlyForKnownAlbumsWithoutOne() {
+        val toc = Toc.parse(tocBytes(listOf(Triple(1, 0, false)), 7500))!!
+        val unknown = CdAlbum.unknown(toc, "id")
+        assertFalse(unknown.needsCover)
+        val known = CdAlbum(toc, "id", unknown.release, 1, null, known = true)
+        assertTrue(known.needsCover)
+        val chosen = known.withCover(byteArrayOf(1))
+        assertFalse(chosen.needsCover)
+        assertEquals(known.release, chosen.release)
+        assertEquals(1, chosen.cover!!.size)
+    }
+
     @Test fun badTocIsNull() {
         assertNull(Toc.parse(ByteArray(2)))
         assertNull(Toc.parse(tocBytes(emptyList(), 100)))

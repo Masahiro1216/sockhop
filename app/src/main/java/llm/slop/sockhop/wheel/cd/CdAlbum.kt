@@ -17,6 +17,12 @@ class CdAlbum(val toc: Toc, val discId: String?, val release: ReleaseDetail, val
             ?: Track(disc, t.number, unknownTitle(t.number), release.artist, "", (toc.lengthMs(t) / 1000).toInt())
     }
 
+    /** ジャケットだけ [cover] にしたもの */
+    fun withCover(cover: ByteArray) = CdAlbum(toc, discId, release, disc, cover, known)
+
+    /** 名前は分かったが、ジャケットがない（「Choose Cover」を出す） */
+    val needsCover get() = known && cover == null
+
     /** カードの中の置き場: Music/アーティスト/アルバム */
     val artistFolder get() = FileNames.clean(release.artist.ifEmpty { UNKNOWN_ARTIST })
     val albumFolder get() = FileNames.clean(release.title.ifEmpty { UNKNOWN_ALBUM })

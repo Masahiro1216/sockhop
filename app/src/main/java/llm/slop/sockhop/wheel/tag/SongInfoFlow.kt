@@ -12,7 +12,6 @@
 package llm.slop.sockhop.wheel.tag
 
 import android.content.Context
-import android.graphics.BitmapFactory
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.Uri
@@ -20,14 +19,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asImageBitmap
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import llm.slop.sockhop.BuildConfig
 import llm.slop.sockhop.ui.Doc
 import llm.slop.sockhop.wheel.Catalog
@@ -70,14 +65,11 @@ class SongInfoFlow(
 
     class Row(val label: String, val trailing: String = "", val sub: String? = null)
 
-    /** ジャケットの候補1つ（説明と、画面に出す絵） */
-    class Cover(val found: Lookup.CoverFound, val image: ImageBitmap)
-
     private sealed interface Step
     private class Folders(val dirs: List<Pair<Doc, String>>) : Step
     private class Busy(val text: String) : Step
     private class Choose(val dir: Doc, val scan: Lookup.Scan) : Step
-    private class PickCover(val dir: Doc, val plan: Lookup.Plan, val covers: List<Cover>) : Step
+    private class PickCover(val dir: Doc, val plan: Lookup.Plan, val covers: List<CoverFetch.Cover>) : Step
     private class Changes(val dir: Doc, val plan: Lookup.Plan, val on: BooleanArray) : Step
     private class Message(val text: String, val title: String = "Get Song Info") : Step
     private class ConfirmUndo(val album: String) : Step
@@ -114,7 +106,7 @@ class SongInfoFlow(
     val editing: String? get() = (step as? Edit)?.current
 
     /** ジャケットを選ぶ画面なら、その候補（[selected] が候補の数なら「付けない」）。ほかの画面では null */
-    val covers: List<Cover>? get() = (step as? PickCover)?.covers
+    val covers: List<CoverFetch.Cover>? get() = (step as? PickCover)?.covers
 
     /** 行のない画面では、真ん中に出す文 */
     val message: String? get() = when (val s = step) {
@@ -129,7 +121,7 @@ class SongInfoFlow(
         is Choose -> s.scan.candidates.map { c ->
             Row(c.title, "${c.trackCount} songs", listOfNotNull(c.year?.toString(), c.country, "${c.matchedFiles} matched").joinToString(" · "))
         }
-        is PickCover -> s.covers.map { Row(it.found.about) } + Row("No Cover")
+        is PickCover -> s.covers.map { Row(it.about) } + Row("No Cover")
         is Changes -> listOf(Row("Write Changes", "${s.on.count { it }} songs")) + s.plan.proposals.mapIndexed { i, p ->
             val t = p.track
             val new = if (t == null) "not found" else "%02d %s".format(t.number, t.title)
@@ -182,7 +174,7 @@ class SongInfoFlow(
     /** 選んだジャケットを付けて（「No Cover」なら付けずに）、変更の一覧へ */
     private fun useCover(s: PickCover) {
         val cover = s.covers.getOrNull(selected)
-        showChanges(s.dir, if (cover == null) s.plan else s.plan.withCover(cover.found.jpeg))
+        showChanges(s.dir, if (cover == null) s.plan else s.plan.withCover(cover.jpeg))
     }
 
     private fun writeOrToggle(s: Changes) = if (selected == 0) write(s) else toggle(s, selected - 1)
@@ -325,18 +317,13 @@ class SongInfoFlow(
         go(Changes(dir, plan, BooleanArray(plan.proposals.size) { plan.proposals[it].enabled }))
 
     /** ジャケットの候補。取れなくても曲名などは書けるように、失敗は「候補なし」にする（止める合図だけは通す） */
-    private suspend fun findCovers(plan: Lookup.Plan): List<Cover> {
+    private suspend fun findCovers(plan: Lookup.Plan): List<CoverFetch.Cover> {
         go(Busy("Looking for a cover…"))
-        return runCatching {
-            val found = Lookup(ctx, tree).covers(plan.release)
-            withContext(Dispatchers.Default) {
-                found.mapNotNull { f -> BitmapFactory.decodeByteArray(f.jpeg, 0, f.jpeg.size)?.let { Cover(f, it.asImageBitmap()) } }
-            }
-        }.getOrElse { e ->
+        return runCatching { CoverFetch(ctx).find(plan.release) }.getOrElse { e ->
             if (e is CancellationException) throw e
             EventLog.log("songinfo", "cover: ${e.message}")
             emptyList()
-        }.also { EventLog.log("songinfo", "cover: ${it.size} candidates") }
+        }
     }
 
     private fun write(s: Changes) {
