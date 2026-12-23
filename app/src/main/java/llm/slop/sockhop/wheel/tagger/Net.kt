@@ -23,13 +23,15 @@ import java.security.MessageDigest
 /**
  * 曲情報の取得で使う通信の全部（ここ以外からは外に出ない）。
  * - 相手は許可リストのホストだけ（Cover Art Archive の絵は archive.org へ転送されるので、それも許す）
- * - 相手ごとに [Pacer] で間隔を守り、503・429 は間隔を広げて [RETRIES] 回まで再試行
+ * - 相手ごとに [Pacer] で間隔を守る。混んでいる（429・5xx）・つながらない・時間切れのときは、
+ *   間隔を倍々に広げながら（指数バックオフ）[RETRIES] 回まで試す
  * - 答えは URL ごとにキャッシュする（MusicBrainz・Cover Art Archive の URL は MBID を含むので、同じアルバムは2回聞かない）
  */
 class Net(
     private val userAgent: String,
     private val cacheDir: File?,
     private val clock: () -> Long = System::currentTimeMillis,
+    private val sleep: suspend (Long) -> Unit = { delay(it) },
     private val fetch: (String, String) -> Response = ::httpGet,
 ) {
     class Response(val code: Int, val body: ByteArray, val contentType: String?)
@@ -49,9 +51,17 @@ class Net(
         val pacer = pacerFor(url)
         val file = if (cache) cacheDir?.let { File(it, key(url)) } else null
         file?.takeIf { it.exists() }?.let { f -> return f.readBytes().takeIf { it.isNotEmpty() } }
+        var lost: IOException? = null
         repeat(RETRIES) {
-            delay(pacer.reserve())
-            val r = withContext(Dispatchers.IO) { fetch(url, userAgent) }
+            sleep(pacer.reserve())
+            val got = runCatching { withContext(Dispatchers.IO) { fetch(url, userAgent) } }
+            val e = got.exceptionOrNull()
+            if (e is IOException && e !is Failed) {
+                lost = e // つながらない・時間切れ: 間を空けてもう一度
+                pacer.backoff()
+                return@repeat
+            }
+            val r = got.getOrThrow() // 許さない転送・取り消しなどはそのまま
             when (r.code) {
                 in 200..299 -> {
                     pacer.ok()
@@ -63,11 +73,11 @@ class Net(
                     file?.let { save(it, ByteArray(0)) } // 「ない」も覚える
                     return null
                 }
-                429, 503 -> pacer.backoff()
+                in RETRY_CODES -> { lost = null; pacer.backoff() }
                 else -> throw Failed("HTTP ${r.code}", r.code)
             }
         }
-        throw Failed("busy", 503)
+        throw lost?.let { Failed("network: $it") } ?: Failed("busy", 503)
     }
 
     private fun pacerFor(url: String): Pacer {
@@ -88,7 +98,10 @@ class Net(
         const val COVERART = "coverartarchive.org"
         /** CD の取り込みの確かめ（AccurateRip） */
         const val ACCURATERIP = "www.accuraterip.com"
-        const val RETRIES = 4
+        /** 試す回数。MusicBrainz なら待ちは 2・4・8・16・32 秒と倍々に延び、全部で 1 分ほどであきらめる */
+        const val RETRIES = 6
+        /** 混んでいるという答え。間を空ければ通る */
+        private val RETRY_CODES = setOf(429, 500, 502, 503, 504)
         /** Wikimedia（アーティストの写真の候補）に聞く間隔 */
         private const val WIKI_GAP_MS = 200L
         private const val TIMEOUT_MS = 20_000

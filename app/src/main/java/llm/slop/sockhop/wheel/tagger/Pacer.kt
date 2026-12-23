@@ -14,9 +14,9 @@ package llm.slop.sockhop.wheel.tagger
 /**
  * 問い合わせの間隔を守る（相手ごとに1つ）。時計は差し替えられる（JVM でテストする）。
  * - [minGapMs]: 次の問い合わせまでに空ける時間（AcoustID は 1 秒に 3 回まで → 334 ms、MusicBrainz は 1 秒に 1 回まで → 1000 ms）
- * - 503・429 のあとは間隔を倍にする（[maxGapMs] まで）。うまくいったら元に戻す
+ * - 混んでいる・つながらないときは間隔を倍にする（指数バックオフ。[maxGapMs] まで）。うまくいったら元に戻す
  */
-class Pacer(private val minGapMs: Long, private val maxGapMs: Long = minGapMs * 16, private val clock: () -> Long) {
+class Pacer(private val minGapMs: Long, private val maxGapMs: Long = MAX_GAP_MS, private val clock: () -> Long) {
     private var next = 0L
     var gapMs = minGapMs
         private set
@@ -36,4 +36,9 @@ class Pacer(private val minGapMs: Long, private val maxGapMs: Long = minGapMs * 
     }
 
     @Synchronized fun ok() { gapMs = minGapMs }
+
+    companion object {
+        /** 広げる間隔の上限。相手が数十秒止まっても待てるように */
+        const val MAX_GAP_MS = 32_000L
+    }
 }
