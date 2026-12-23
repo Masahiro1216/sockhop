@@ -49,6 +49,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -311,21 +312,49 @@ internal class Shown(val title: String, val artist: String, val album: String) {
     }
 }
 
-/** 進み具合のバーと、経った時間・残りの時間 */
+/**
+ * 進み具合のバーと、経った時間・残りの時間。
+ * バーは横になぞると動かせる（なぞった分だけ。離したらそこへ移る。なぞっている間は太くして、時間もその位置を出す）
+ */
 @Composable
 private fun Progress(state: PlayerState, ink: Color, sub: Color, track: Color) {
-    // 進み具合
-    val fraction = if (state.duration > 0) state.position.toFloat() / state.duration else 0f
-    Bar(fraction, ink, track, 4.dp)
-    Row(Modifier.fillMaxWidth().padding(top = 4.dp)) {
-        Text(fmtTime(state.position), fontSize = 11.sp, color = sub)
+    // なぞっている間の位置（なぞっていないときは null）
+    var dragMs by remember { mutableStateOf<Long?>(null) }
+    val shownMs = dragMs ?: state.position
+    val fraction = if (state.duration > 0) shownMs.toFloat() / state.duration else 0f
+    val barHeight by animateFloatAsState(if (dragMs != null) SEEK_ACTIVE else SEEK_IDLE, label = "seek")
+    // なぞり始め・離したときに、そのときの曲の状態を使う（曲が変わっても古いのを掴まない）
+    val now by rememberUpdatedState(state)
+    Box(
+        // 横になぞるので、ここで触り始めたら戻らない。細いバーでも指で触れるように、触れる高さは広く取る
+        Modifier.fillMaxWidth().height(24.dp).noSwipeBack()
+            .pointerInput(Unit) {
+                var start = 0L
+                var dx = 0f
+                detectHorizontalDragGestures(
+                    onDragStart = { start = now.position; dx = 0f; if (now.duration > 0) dragMs = start },
+                    onDragEnd = { dragMs?.let(now::seekTo); dragMs = null },
+                    onDragCancel = { dragMs = null },
+                ) { _, d ->
+                    dx += d
+                    if (now.duration > 0) dragMs = SeekTouch.dragged(start, dx, size.width.toFloat(), now.duration)
+                }
+            },
+        contentAlignment = Alignment.Center,
+    ) { Bar(fraction, ink, track, barHeight.dp) }
+    Row(Modifier.fillMaxWidth()) {
+        Text(fmtTime(shownMs), fontSize = 11.sp, color = sub)
         Spacer(Modifier.weight(1f))
         // 長さが分かるまで（立ち上げ直して、まだ鳴らしていない曲）は残りを出さない（「-0:00」にしない）
         if (state.duration > 0) {
-            Text("-" + fmtTime((state.duration - state.position).coerceAtLeast(0)), fontSize = 11.sp, color = sub)
+            Text("-" + fmtTime((state.duration - shownMs).coerceAtLeast(0)), fontSize = 11.sp, color = sub)
         }
     }
 }
+
+/** 曲の位置のバーの太さ（dp）: ふだんと、なぞっている間 */
+private const val SEEK_IDLE = 4f
+private const val SEEK_ACTIVE = 10f
 
 /** 画面で音量を変えたとき: [step] はホイールの1目盛り分（1 上げる・-1 下げる・0 何もしない）、[set] はその段にする */
 internal class VolumeInput(val step: (Int) -> Unit, val set: (Int) -> Unit)
