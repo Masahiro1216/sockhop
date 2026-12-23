@@ -1883,7 +1883,9 @@ private fun WheelApp(
                     TitleBar(p.title, "", false)
                     NameField(p.initial) { name -> if (!name.isNullOrBlank()) p.done(name) }
                 }
-                p is PhotoPage -> PhotoPickScreen(p.pick, titleBar = { right -> TitleBar(p.pick.artist, right, false) },
+                p is PhotoPage -> PhotoPickScreen(p.pick, touch = !FeedbackSettings.wheel.value,
+                    onMove = { d -> if (p.pick.scroll(d)) feedback.tap() }, onUse = { photoSelect(p) },
+                    titleBar = { right -> TitleBar(p.pick.artist, right, false) },
                     message = { Message(it) })
                 p is SongInfoPage -> SongInfoScreen(p.flow, onClose = { onMenu() }) { i -> feedback.tap(); onTapSongInfo(p, i) }
             }
