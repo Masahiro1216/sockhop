@@ -36,11 +36,13 @@ class LyricsFetch(ctx: Context) {
     /** フォルダの中の1曲: ファイル名と、聞くときに使うタグ（曲名・アーティスト・長さ） */
     class Song(val fileName: String, val track: Track)
 
-    /** [added] 新しく置いた数、[wanted] 歌詞がなくて探した数、[had] もとから歌詞があった数 */
-    class Result(val added: Int, val wanted: Int, val had: Int) {
+    /** [added] 新しく置いた数、[wanted] 歌詞がなくて探した数、[had] もとから歌詞があった数、[cut] 通信に失敗して途中でやめた */
+    class Result(val added: Int, val wanted: Int, val had: Int, val cut: Boolean = false) {
         /** 終わったときに出す言葉 */
         fun message(): String = when {
             wanted == 0 -> "Already has lyrics"
+            cut && added == 0 -> "Couldn't get lyrics"
+            cut -> "Connection lost. Added lyrics for $added of $wanted"
             added == 0 -> "No lyrics found"
             else -> "Added lyrics for $added of $wanted"
         }
@@ -51,10 +53,8 @@ class LyricsFetch(ctx: Context) {
         val names = withContext(Dispatchers.IO) { files.names(dirId) }
         val want = songs.filter { LyricsFiles.of(it.fileName, names).isEmpty() }
         var added = 0
-        want.forEachIndexed { k, s ->
-            progress(k, want.size)
-            val found = api.lyrics(s.track, album) ?: return@forEachIndexed
-            val name = LyricsFiles.renamed("x" + found.ext, s.fileName)
+        val lost = api.lyricsOfAll(want.map { it.track }, album, { progress(it, want.size) }) { k, found ->
+            val name = LyricsFiles.renamed("x" + found.ext, want[k].fileName)
             val f = File(work, "l$k${found.ext}").apply { writeText(found.text.trimEnd() + "\n") }
             try {
                 withContext(Dispatchers.IO) { files.put(dirId, name, f) }
@@ -66,7 +66,8 @@ class LyricsFetch(ctx: Context) {
             }
         }
         progress(want.size, want.size)
-        EventLog.log("lyrics", "$album: added $added of ${want.size} (had ${songs.size - want.size})")
-        return Result(added, want.size, songs.size - want.size)
+        EventLog.log("lyrics", "$album: added $added of ${want.size} (had ${songs.size - want.size})" +
+            lost?.let { ", stopped early: ${it.message}" }.orEmpty())
+        return Result(added, want.size, songs.size - want.size, cut = lost != null)
     }
 }

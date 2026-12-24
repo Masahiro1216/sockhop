@@ -20,6 +20,7 @@ import kotlinx.coroutines.withContext
 import llm.slop.sockhop.BuildConfig
 import llm.slop.sockhop.ui.Doc
 import llm.slop.sockhop.ui.MusicTree
+import llm.slop.sockhop.wheel.EventLog
 import llm.slop.sockhop.wheel.tagger.AlbumCandidate
 import llm.slop.sockhop.wheel.tagger.AlbumMatcher
 import llm.slop.sockhop.wheel.tagger.Api
@@ -87,10 +88,11 @@ class Lookup(private val ctx: Context, private val tree: Uri) {
             proposals[i].track != null && LyricsFiles.of(scan.songs[i].doc.name, names).isEmpty()
         }
         val lyrics = MutableList<Lrclib.Found?>(proposals.size) { null }
-        want.forEachIndexed { k, i ->
-            progress(k, want.size)
-            lyrics[i] = api.lyrics(proposals[i].track!!, release.title)
+        // 途中で通信が切れても、取れた分の歌詞と、曲の情報・ジャケットは書ける
+        val lost = api.lyricsOfAll(want.map { proposals[it].track!! }, release.title, { progress(it, want.size) }) { k, found ->
+            lyrics[want[k]] = found
         }
+        if (lost != null) EventLog.log("lyrics", "${release.title}: stopped early: ${lost.message}")
         return Plan(scan.songs, release, proposals, cover, lyrics)
     }
 

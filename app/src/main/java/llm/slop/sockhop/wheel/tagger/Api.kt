@@ -39,17 +39,37 @@ class Api(private val net: Net, private val acoustIdKey: String) {
 
     /**
      * 歌詞（[Lrclib]）。まず曲名・アーティスト・アルバム・長さで聞き、なければ探し直す。なければ null。
-     * 通信の失敗も null（歌詞が取れなくても、曲の情報とジャケットは書けるように）
+     * この曲だけの失敗（400 など・読めない答え）も null。サーバーに届かない・混んだままのときは [Net.Failed]
      */
     suspend fun lyrics(t: Track, album: String): Lrclib.Found? = try {
         net.get(Lrclib.getUrl(t, album))?.let { Lrclib.fromGet(JSONObject(String(it, Charsets.UTF_8))) }
             ?: net.get(Lrclib.searchUrl(t))?.let { Lrclib.pick(JSONArray(String(it, Charsets.UTF_8)), t, album) }
     } catch (e: Net.Failed) {
+        if (e.outage) throw e
         android.util.Log.w("WheelTag", "lyrics ${t.title}: ${e.message}")
         null
     } catch (e: org.json.JSONException) {
         android.util.Log.w("WheelTag", "lyrics ${t.title}: $e")
         null
+    }
+
+    /**
+     * [tracks] の歌詞を順に聞き、見つかった曲だけ [found] に（何番目か, 歌詞）で渡す。[progress] は聞く前の（何番目か）。
+     * サーバーに届かなくなったら、残りの曲は聞かずにその失敗を返す。最後まで聞けたら null（1曲ごとに [Net.RETRIES] 回ずつ待つと、アルバム1枚で30分を超えるため）
+     */
+    suspend fun lyricsOfAll(
+        tracks: List<Track>, album: String, progress: (Int) -> Unit, found: suspend (Int, Lrclib.Found) -> Unit,
+    ): Net.Failed? {
+        tracks.forEachIndexed { k, t ->
+            progress(k)
+            val f = try {
+                lyrics(t, album)
+            } catch (e: Net.Failed) {
+                return e
+            }
+            if (f != null) found(k, f)
+        }
+        return null
     }
 
     companion object {

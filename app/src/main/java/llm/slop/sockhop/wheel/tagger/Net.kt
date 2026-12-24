@@ -35,7 +35,10 @@ class Net(
     private val fetch: (String, String) -> Response = ::httpGet,
 ) {
     class Response(val code: Int, val body: ByteArray, val contentType: String?)
-    class Failed(message: String, val code: Int = 0) : IOException(message)
+    class Failed(message: String, val code: Int = 0) : IOException(message) {
+        /** 相手に届かない・混んだまま（続けて聞いても、また待たされるだけ） */
+        val outage: Boolean get() = code == 0 || code in RETRY_CODES
+    }
 
     private val pacers = mapOf(
         ACOUSTID to Pacer(334, clock = clock),
