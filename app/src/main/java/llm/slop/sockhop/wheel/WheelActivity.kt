@@ -2256,8 +2256,8 @@ private fun LetterBubble(show: Boolean, letter: String?, modifier: Modifier) {
 /**
  * アルバムが並ぶ画面（Apple Music のアーティストの画面のように）: 上に丸いジャケットと名前、「再生」「シャッフル」、
  * その下にジャケットを2列で並べ、アルバムでないフォルダ（「All Songs」など）は一番下に1行ずつ。
- * 見出しとジャケットの1段は、どちらも画面のちょうど半分の高さにする。こうすると、画面にはいつも
- * 見出しと1段、または2段がぴったり収まり、ジャケットが画面の端で切れない。
+ * 見出しとジャケットの1段は、どちらも画面のちょうど半分の高さにする（ホイールなしの縦に長い画面では3分の1）。
+ * こうすると、画面にはいつも見出しと段がぴったり収まり、ジャケットが画面の端で切れない。
  * アーティストの画面では、ジャケットの下にアルバムの年。ほかの画面ではアーティスト
  */
 @Composable
@@ -2266,20 +2266,22 @@ private fun AlbumGridScreen(page: BrowsePage, entries: List<Entry>, onHold: (Ent
     val others = entries.size - 2 - albums
     TagDb.statsRevision
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        // 半分の高さは px で切り捨ててから dp に戻す（足すと画面の高さを超えないように）
+        val widest = (maxWidth - 40.dp) / 2
+        val perScreen = GridLayout.rowsPerScreen(maxHeight / (widest + TILE_LABEL + 12.dp))
+        // 1段の高さは px で切り捨ててから dp に戻す（足すと画面の高さを超えないように）
         val density = androidx.compose.ui.platform.LocalDensity.current
-        val half = with(density) { (constraints.maxHeight / 2).toDp() }
-        val side = minOf((maxWidth - 40.dp) / 2, half - TILE_LABEL - 12.dp)
-        val layout = GridLayout(albums, others, GridLayout.blockHalves(others, (OTHER_ROW * others) / half))
+        val row = with(density) { (constraints.maxHeight / perScreen).toDp() }
+        val side = minOf(widest, row - TILE_LABEL - 12.dp)
+        val layout = GridLayout(albums, others, GridLayout.blockRows(others, (OTHER_ROW * others) / row, perScreen))
         FollowSelection(page.listState, layout.itemOf(page.selected))
         LazyColumn(Modifier.fillMaxSize(), state = page.listState) {
-            item { GridHeader(page, (entries.getOrNull(2) as? FolderEntry)?.doc, Modifier.height(half), onOpen) }
+            item { GridHeader(page, (entries.getOrNull(2) as? FolderEntry)?.doc, Modifier.height(row), onOpen) }
             items(layout.tiles) { r ->
-                TileRow(page, entries, r, side, Modifier.height(half), onHold, onOpen)
+                TileRow(page, entries, r, side, Modifier.height(row), onHold, onOpen)
             }
-            // 一番下の1行ずつのフォルダは、まとめて半分か画面1つ分の高さの箱に入れる（ジャケットの段がずれないように）
-            if (layout.blockHalves > 0) item {
-                Column(Modifier.fillMaxWidth().height(half * layout.blockHalves)) {
+            // 一番下の1行ずつのフォルダは、まとめて何段か分の高さの箱に入れる（ジャケットの段がずれないように）
+            if (layout.blockRows > 0) item {
+                Column(Modifier.fillMaxWidth().height(row * layout.blockRows)) {
                     repeat(others) { OtherRow(page, entries, 2 + albums + it, onOpen) }
                 }
             } else items(others) { OtherRow(page, entries, 2 + albums + it, onOpen) }

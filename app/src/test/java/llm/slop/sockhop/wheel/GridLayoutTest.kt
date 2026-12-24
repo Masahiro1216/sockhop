@@ -23,10 +23,26 @@ class GridLayoutTest {
     }
 
     @Test fun twoAlbumsInEachRow() {
-        val l = GridLayout(albums = 5, others = 2, blockHalves = 0)
+        val l = GridLayout(albums = 5, others = 2, blockRows = 0)
         assertEquals(listOf(0 to 2, 2 to 2, 4 to 1), l.tiles.map { it.first to it.count })
         // ホイールの番号（0, 1 はボタン）→ 画面の項目（0 は上のボタン）
         assertEquals(listOf(0, 0, 1, 1, 2, 2, 3, 4, 5), (0..8).map { l.itemOf(it) })
-        assertEquals(4, GridLayout(albums = 5, others = 2, blockHalves = 1).itemOf(8))
+        assertEquals(4, GridLayout(albums = 5, others = 2, blockRows = 1).itemOf(8))
+    }
+
+    @Test fun tallScreenHoldsThreeRows() {
+        // ホイールなしの本体: 561dp の画面に 189dp の段。ホイールありは2段に足りなくても2段
+        assertEquals(3, GridLayout.rowsPerScreen(561f / 189f))
+        assertEquals(3, GridLayout.rowsPerScreen(2.77f)) // エミュレーター（上の帯が太い）
+        assertEquals(2, GridLayout.rowsPerScreen(2.7f))
+        assertEquals(2, GridLayout.rowsPerScreen(1.5f))
+    }
+
+    @Test fun foldersAtTheBottomFillWholeRows() {
+        assertEquals(0, GridLayout.blockRows(others = 0, rows = 0f, perScreen = 3))
+        assertEquals(1, GridLayout.blockRows(others = 1, rows = 0.3f, perScreen = 3))
+        assertEquals(2, GridLayout.blockRows(others = 6, rows = 1.7f, perScreen = 3))
+        assertEquals(3, GridLayout.blockRows(others = 9, rows = 2.5f, perScreen = 3))
+        assertEquals(0, GridLayout.blockRows(others = 9, rows = 2.5f, perScreen = 2))
     }
 }

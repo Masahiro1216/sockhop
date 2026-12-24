@@ -13,10 +13,10 @@ package llm.slop.sockhop.wheel
 
 /**
  * アルバムの画面の項目の並び: 見出し（ボタン2つ）、ジャケット2つで1段、一番下のフォルダ（箱1つか1行ずつ）。
- * [blockHalves] は一番下のフォルダの箱の高さ（画面の半分がいくつ分か。0 なら箱にしない）。
+ * [blockRows] は一番下のフォルダの箱の高さ（ジャケットの段がいくつ分か。0 なら箱にしない）。
  * 2026-12-16 に Albums をアーティストごとの見出しで区切ったが、アルバム名の順のほうがよい、と Masahiro（12-17）。区切りはやめた
  */
-internal class GridLayout(val albums: Int, val others: Int, val blockHalves: Int) {
+internal class GridLayout(val albums: Int, val others: Int, val blockRows: Int) {
     /** ジャケットの1段: [first] 番目（アルバムの中の番号）から [count] 個 */
     class Tiles(val first: Int, val count: Int)
 
@@ -28,18 +28,19 @@ internal class GridLayout(val albums: Int, val others: Int, val blockHalves: Int
         return when {
             sel < 2 -> 0
             a < albums -> 1 + a / 2
-            blockHalves > 0 -> 1 + tiles.size
+            blockRows > 0 -> 1 + tiles.size
             else -> 1 + tiles.size + (a - albums)
         }
     }
 
     companion object {
-        /** 一番下のフォルダの行の高さの合計が、画面の半分の [halves] 倍のとき、箱の高さ。画面1つに収まらなければ 0 */
-        fun blockHalves(others: Int, halves: Float): Int = when {
-            others == 0 -> 0
-            halves <= 1f -> 1
-            halves <= 2f -> 2
-            else -> 0
+        /** 1画面の段の数。[fit] は、すき間なしの段がいくつ入るか。少し足りないだけ（1段の4分の1まで）なら、縮めて入れる。最低2段 */
+        fun rowsPerScreen(fit: Float): Int = (fit + 0.25f).toInt().coerceAtLeast(2)
+
+        /** 一番下のフォルダの行の高さの合計が [rows] 段分のとき、箱の高さ。画面1つ（[perScreen] 段）に収まらなければ 0 */
+        fun blockRows(others: Int, rows: Float, perScreen: Int): Int = when {
+            others == 0 || rows > perScreen -> 0
+            else -> kotlin.math.ceil(rows).toInt()
         }
     }
 }
